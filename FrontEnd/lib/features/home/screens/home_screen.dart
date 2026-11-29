@@ -13,18 +13,22 @@ import '../../news/providers/news_provider.dart';
 import '../../news/widgets/news_carousel_widget.dart';
 import '../../notifications/providers/achievement_announcer.dart';
 import '../../notifications/providers/notification_provider.dart';
+import '../../srs/providers/srs_provider.dart';
 import '../../streaks/providers/streak_provider.dart';
 import '../providers/home_provider.dart';
 import '../widgets/home_app_bar.dart';
 import '../widgets/home_greeting.dart';
 import '../widgets/home_layout.dart';
-import '../widgets/home_stat_cards.dart';
+import '../widgets/home_goal_card.dart';
+import '../widgets/home_review_card.dart';
+import '../widgets/home_week_card.dart';
 import '../widgets/next_lesson_card.dart';
 import '../widgets/study_corner.dart';
 import '../widgets/word_of_day_card.dart';
 
-/// Trang chủ: lời chào, chỉ số, bài học tiếp theo, góc học tập, từ mới hôm nay
-/// và tin tức mới — theo thứ tự đó, trên nền kem của bảng màu dịu.
+/// Trang chủ theo Japanese Cozy: lời chào kèm mèo Yuzu, mục tiêu hôm nay, bài
+/// học tiếp theo, lịch tuần, lời nhắc ôn tập, góc học tập, từ mới hôm nay và
+/// tin tức mới — theo thứ tự đó, trên nền giấy kem.
 ///
 /// Không có nút làm mới: kéo xuống để làm mới cả màn (kéo bằng chuột cũng được
 /// trên web, để desktop không mất đường làm mới).
@@ -58,6 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
       context.read<StreakProvider>().loadStreak(),
       context.read<HomeProvider>().load(userLevel: level),
       context.read<NotificationProvider>().refreshUnreadCount(),
+      context.read<SrsProvider>().loadDueCount(),
       // Huy hiệu nhận lúc app đang đóng (vd. tắt app ngay sau khi nộp bài).
       context.read<AchievementAnnouncer>().check(),
     ]);
@@ -76,6 +81,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final home = context.watch<HomeProvider>();
     final user = context.watch<AuthProvider>().user;
     final streak = context.watch<StreakProvider>().currentStreak;
+    final dueCount = context.watch<SrsProvider>().dueCount ?? 0;
+    final now = DateTime.now();
     final fullName = user?.fullName?.trim();
     final name =
         fullName == null || fullName.isEmpty ? user?.username : fullName;
@@ -102,13 +109,19 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  HomeGreeting(name: name, now: DateTime.now()),
+                  HomeGreeting(name: name, now: now),
                   const SizedBox(height: HomeLayout.block),
-                  HomeStatCards(
-                      streakDays: streak?.currentStreak,
-                      totalXp: streak?.totalXP),
+                  HomeGoalCard(streak: streak),
                   const SizedBox(height: HomeLayout.block),
                   NextLessonCard(state: home.nextLesson),
+                  if (streak != null) ...[
+                    const SizedBox(height: HomeLayout.block),
+                    HomeWeekCard(streak: streak, now: now),
+                  ],
+                  if (dueCount > 0) ...[
+                    const SizedBox(height: HomeLayout.block),
+                    HomeReviewCard(dueCount: dueCount),
+                  ],
                   const SizedBox(height: HomeLayout.section),
                   HomeSectionHeader(title: l10n.studyCorner),
                   const StudyCorner(),

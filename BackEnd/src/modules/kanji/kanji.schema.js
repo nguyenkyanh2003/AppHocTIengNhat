@@ -18,7 +18,15 @@ const lessonRef = z.preprocess((value) => (value === '' ? null : value), objectI
 
 export const idParams = z.object({ id: objectId });
 
-export const listQuery = paginationQuery.extend({ level: optionalQuery(jlptLevel) });
+/** Số bộ thủ Khang Hy (1–214), xem `kanji-radicals.js`. */
+const radicalNumber = z.coerce.number().int().min(1).max(214);
+
+export const listQuery = paginationQuery.extend({
+  level: optionalQuery(jlptLevel),
+  radical: optionalQuery(radicalNumber),
+});
+
+export const radicalsQuery = z.object({ level: optionalQuery(jlptLevel) });
 
 export const searchQuery = z.object({
   keyword: z.string().trim().min(1, 'Vui lòng nhập từ khóa tìm kiếm.').max(50),

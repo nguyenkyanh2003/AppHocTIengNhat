@@ -183,6 +183,40 @@ có `--overwrite`. Vì vậy:
 `apply-vocabulary-fixes.js` và `apply-vocabulary-tags.js` chạy lại không ghi gì thêm; script sửa dừng,
 không ghi dòng nào, nếu DB khác lúc soát (nghĩa đã bị sửa tay, khoá mới đã là từ khác).
 
+### Kho Kanji JLPT N5–N1
+
+Kho Kanji (khoảng 2.200 chữ, chia theo cấp JLPT và 214 bộ thủ Khang Hy) ghép từ dữ liệu mở:
+âm On/Kun, âm Hán Việt, nghĩa tiếng Anh, số nét, độ phổ biến và bộ thủ từ
+[KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project) (giấy phép EDRDG, ghi nguồn);
+cấp JLPT theo danh sách của Jonathan Waller (tanos.co.uk); nét viết từ KanjiVG; từ ví dụ lấy
+từ chính kho từ vựng của app. Âm Hán Việt và nghĩa tiếng Việt của N5–N4 soạn tay trong
+`BackEnd/data/kanji-vi-n5-n4.json`; N3–N1 hiện nghĩa tiếng Anh, ghi "(EN)", chờ dịch.
+
+```powershell
+cd BackEnd
+node scripts/import-kanji-catalog.js                  # chỉ đọc: tải và in kế hoạch
+node scripts/import-kanji-catalog.js --apply          # thêm chữ mới, điền trường còn thiếu
+node scripts/import-kanji-catalog.js --levels=N5,N4   # chỉ một số cấp
+```
+
+Chữ đã có trong kho (kể cả chữ quản trị viên tự nhập) không bao giờ bị ghi đè, chỉ được điền
+trường còn trống.
+
+### Thứ tự nét Kanji (luyện viết)
+
+Hoạt ảnh thứ tự nét và màn luyện viết cần dữ liệu nét của từng chữ, lấy từ
+[KanjiVG](https://kanjivg.tagaini.net) (© Ulrich Apel, giấy phép CC BY-SA 3.0):
+
+```powershell
+cd BackEnd
+node scripts/import-kanji-strokes.js          # chỉ đọc: tải và in kế hoạch
+node scripts/import-kanji-strokes.js --apply  # ghi vào Kanji.stroke_order_svg
+```
+
+Script tải bản KanjiVG đã ghim qua jsDelivr nên cần mạng; chữ đã có nét thì giữ
+nguyên (thêm `--force` để nạp lại). Chữ chưa có nét thì app báo "chưa có dữ liệu
+nét" thay vì vẽ sai.
+
 ### Video bài học
 
 N5 bài 1–12, N4 bài 1–19 và N3 bài 1–9 đi theo các chủ đề cấp 1, 2 và 3 của *つながるひろがる

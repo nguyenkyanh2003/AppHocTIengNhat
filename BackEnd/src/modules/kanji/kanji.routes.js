@@ -21,6 +21,7 @@ export const createKanjiRoutes = ({
 
   router.get('/', authenticate, validate({ query: schema.listQuery }), asyncHandler(controller.list));
   router.get('/search', authenticate, validate({ query: schema.searchQuery }), asyncHandler(controller.search));
+  router.get('/radicals', authenticate, validate({ query: schema.radicalsQuery }), asyncHandler(controller.radicals));
   router.get('/:id', authenticate, byId, asyncHandler(controller.getById));
   router.post('/:id/mark-learned', authenticate, byId, asyncHandler(controller.markLearned));
   router.delete('/:id/mark-learned', authenticate, byId, asyncHandler(controller.unmarkLearned));

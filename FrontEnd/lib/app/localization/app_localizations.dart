@@ -47,6 +47,14 @@ class AppLocalizations {
       'level_finished': 'Bạn đã học hết bài',
       'browse_lessons': 'Xem các bài học',
       'study_corner': 'Góc học tập',
+      'home_goal_title': 'Mục tiêu hôm nay',
+      'home_goal_left': 'Còn {n} XP nữa',
+      'home_goal_done': 'Đã đạt mục tiêu hôm nay',
+      'home_week': 'Tuần này',
+      'home_week_count': 'Đã học {n}/7 ngày',
+      'home_review_due': '{n} thẻ đến hạn ôn',
+      'home_review_hint': 'Ôn đúng hạn để nhớ lâu hơn',
+      'home_review_cta': 'Ôn ngay',
       'example_label': 'Ví dụ',
       'listen_pronunciation': 'Nghe phát âm',
       'continue_eyebrow': 'TIẾP TỤC BÀI HỌC',
@@ -270,6 +278,14 @@ class AppLocalizations {
       'level_finished': 'You have finished every lesson in',
       'browse_lessons': 'Browse lessons',
       'study_corner': 'Study corner',
+      'home_goal_title': "Today's goal",
+      'home_goal_left': '{n} XP to go',
+      'home_goal_done': 'Goal reached today',
+      'home_week': 'This week',
+      'home_week_count': 'Studied {n}/7 days',
+      'home_review_due': '{n} cards due for review',
+      'home_review_hint': 'Review on time to remember longer',
+      'home_review_cta': 'Review now',
       'example_label': 'Example',
       'listen_pronunciation': 'Listen',
       'continue_eyebrow': 'CONTINUE LEARNING',
@@ -493,6 +509,14 @@ class AppLocalizations {
       'level_finished': 'すべて完了しました：',
       'browse_lessons': 'レッスン一覧',
       'study_corner': '学習コーナー',
+      'home_goal_title': '今日の目標',
+      'home_goal_left': 'あと {n} XP',
+      'home_goal_done': '今日の目標を達成',
+      'home_week': '今週',
+      'home_week_count': '{n}/7日 学習済み',
+      'home_review_due': '復習カード {n} 枚',
+      'home_review_hint': '期限どおりに復習して長く覚えよう',
+      'home_review_cta': '復習する',
       'example_label': '例文',
       'listen_pronunciation': '発音を聞く',
       'continue_eyebrow': '学習を続ける',
@@ -725,6 +749,14 @@ class AppLocalizations {
   String get levelFinished => translate('level_finished');
   String get browseLessons => translate('browse_lessons');
   String get studyCorner => translate('study_corner');
+  String get homeGoalTitle => translate('home_goal_title');
+  String homeGoalLeft(int xp) => translate('home_goal_left').replaceAll('{n}', '$xp');
+  String get homeGoalDone => translate('home_goal_done');
+  String get homeWeek => translate('home_week');
+  String homeWeekCount(int days) => translate('home_week_count').replaceAll('{n}', '$days');
+  String homeReviewDue(int cards) => translate('home_review_due').replaceAll('{n}', '$cards');
+  String get homeReviewHint => translate('home_review_hint');
+  String get homeReviewCta => translate('home_review_cta');
   String get exampleLabel => translate('example_label');
   String get listenPronunciation => translate('listen_pronunciation');
   String get latestNews => translate('latest_news');

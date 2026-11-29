@@ -47,6 +47,7 @@ import 'package:apphoctiengnnhat/features/jlpt/screens/jlpt_exam_screen.dart';
 import 'package:apphoctiengnnhat/features/jlpt/screens/jlpt_list_screen.dart';
 import 'package:apphoctiengnnhat/features/jlpt/screens/jlpt_practice_screen.dart';
 import 'package:apphoctiengnnhat/features/kanji/screens/kanji_detail_screen.dart';
+import 'package:apphoctiengnnhat/features/kanji/screens/kanji_writing_screen.dart';
 import 'package:apphoctiengnnhat/features/kanji/screens/kanji_list_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/lesson_detail_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/lesson_list_screen.dart';
@@ -125,6 +126,7 @@ final Map<String, Widget Function()> _screens = {
   'bộ từ vựng': () => VocabularySetScreen(setId: _id('vocabularySet')),
   'kanji': () => const KanjiListScreen(),
   'chi tiết kanji': () => KanjiDetailScreen(kanjiId: _id('kanji')),
+  'luyện viết kanji': () => KanjiWritingScreen(kanjiId: _id('kanji')),
   'ngữ pháp': () => const GrammarListScreen(),
   'chi tiết ngữ pháp': () => GrammarDetailScreen(grammarId: _id('grammar')),
   'bài tập': () => const ExerciseListScreen(),

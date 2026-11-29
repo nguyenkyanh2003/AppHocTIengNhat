@@ -50,7 +50,7 @@ class AppTheme {
         border: AppColors.border,
         textPrimary: AppColors.textPrimary,
         textSecondary: AppColors.textSecondary,
-        appBarBackground: AppColors.surface,
+        appBarBackground: AppColors.background,
         appBarForeground: AppColors.textPrimary,
         snackBarBackground: AppColors.textPrimary,
         calm: CalmColors.light,
@@ -65,7 +65,7 @@ class AppTheme {
         border: AppColors.darkBorder,
         textPrimary: AppColors.darkTextPrimary,
         textSecondary: AppColors.darkTextSecondary,
-        appBarBackground: AppColors.darkSurface,
+        appBarBackground: AppColors.darkBackground,
         appBarForeground: AppColors.darkTextPrimary,
         snackBarBackground: AppColors.darkSurfaceVariant,
         calm: CalmColors.dark,
@@ -88,8 +88,8 @@ class AppTheme {
     required CalmColors calm,
     required AppThemeColors colors,
   }) {
-    // Thanh điều hướng chính theo bảng màu dịu: nền thẻ, mục đang chọn là
-    // viên thuốc tím nhạt, chữ Be Vietnam Pro. Dùng chung cho thanh dưới
+    // Thanh điều hướng chính theo bảng màu Cozy: nền thẻ, mục đang chọn là
+    // viên thuốc sương (Mist Green), chữ Nunito Sans. Dùng chung cho thanh dưới
     // (điện thoại) và rail (màn rộng) để hai kiểu không lệch nhau.
     WidgetStateProperty<T> bySelection<T>(T selected, T other) =>
         WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? selected : other);
@@ -98,8 +98,14 @@ class AppTheme {
       AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w500, color: calm.navInactive),
     );
 
+    // Mặt chữ mặc định cho mọi `TextStyle` không tự đặt font (nút, tiêu đề
+    // thanh trên, hộp thoại...), để không chỗ nào rơi về Roboto.
+    final baseFont = AppTypography.ui(size: AppTypography.body);
+
     return ThemeData(
       useMaterial3: true,
+      fontFamily: baseFont.fontFamily,
+      fontFamilyFallback: baseFont.fontFamilyFallback,
       extensions: [calm, colors],
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: calm.card,
@@ -139,28 +145,31 @@ class AppTheme {
         primary: textPrimary,
         secondary: textSecondary,
       ),
-      // Thanh trên cùng màu bề mặt, chữ mực đậm: đầu trang nhẹ và sạch, màu
-      // thương hiệu để dành cho thứ bấm được. Một đường kẻ mảnh thay cho bóng
-      // đổ, vì nền trang cũng gần trắng.
+      // Thanh trên cùng liền màu với nền giấy, chữ mực đậm: đầu trang nhẹ như
+      // trang sổ, màu thương hiệu để dành cho thứ bấm được. Nội dung cuộn
+      // xuống dưới thì hiện một đường kẻ mảnh để tách hai lớp.
       appBarTheme: AppBarTheme(
         backgroundColor: appBarBackground,
         foregroundColor: appBarForeground,
         surfaceTintColor: Colors.transparent,
         elevation: AppElevation.none,
+        scrolledUnderElevation: AppElevation.none,
         centerTitle: true,
-        titleTextStyle: TextStyle(
-          fontSize: AppTypography.title,
-          fontWeight: FontWeight.bold,
+        titleTextStyle: AppTypography.ui(
+          size: AppTypography.subtitle,
+          weight: FontWeight.w800,
           color: appBarForeground,
         ),
         iconTheme: IconThemeData(color: appBarForeground),
-        shape: Border(bottom: BorderSide(color: border)),
       ),
+      // Thẻ phẳng viền mảnh như giấy dán trên sổ, không bóng xám.
       cardTheme: CardTheme(
         color: surface,
-        elevation: AppElevation.low,
-        shadowColor: Colors.black26,
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
+        elevation: AppElevation.none,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.lgAll,
+          side: BorderSide(color: border),
+        ),
         margin: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
           vertical: AppSpacing.sm,
@@ -170,13 +179,21 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
-          elevation: AppElevation.low,
+          elevation: AppElevation.none,
+          minimumSize: const Size(64, 48),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.xl,
             vertical: AppSpacing.md,
           ),
-          shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.buttonAll),
+          textStyle: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w700),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(64, 48),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.buttonAll),
+          textStyle: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w700),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -186,7 +203,7 @@ class AppTheme {
             horizontal: AppSpacing.lg,
             vertical: AppSpacing.sm,
           ),
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          textStyle: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w700),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -196,8 +213,9 @@ class AppTheme {
             horizontal: AppSpacing.xl,
             vertical: AppSpacing.md,
           ),
-          shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          minimumSize: const Size(64, 48),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.buttonAll),
+          textStyle: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w700),
         ).copyWith(
           // Nút bị khoá thì viền mờ cùng chữ, không giữ màu thương hiệu như còn bấm được.
           side: WidgetStateProperty.resolveWith((states) => BorderSide(
@@ -233,9 +251,9 @@ class AppTheme {
           borderRadius: AppRadius.mdAll,
           borderSide: BorderSide(color: colors.error, width: 2),
         ),
-        labelStyle: TextStyle(fontSize: 14, color: textSecondary),
-        floatingLabelStyle: TextStyle(fontSize: 16, color: colors.primary),
-        hintStyle: TextStyle(fontSize: 14, color: textSecondary),
+        labelStyle: AppTypography.ui(size: AppTypography.bodySmall, color: textSecondary),
+        floatingLabelStyle: AppTypography.ui(size: AppTypography.body, color: colors.primary),
+        hintStyle: AppTypography.ui(size: AppTypography.bodySmall, color: textSecondary),
         prefixIconColor: textSecondary,
         suffixIconColor: textSecondary,
       ),
@@ -243,14 +261,8 @@ class AppTheme {
         backgroundColor: surface,
         selectedItemColor: colors.primary,
         unselectedItemColor: textSecondary,
-        selectedLabelStyle: const TextStyle(
-          fontSize: AppTypography.caption,
-          fontWeight: FontWeight.w600,
-        ),
-        unselectedLabelStyle: const TextStyle(
-          fontSize: AppTypography.caption,
-          fontWeight: FontWeight.normal,
-        ),
+        selectedLabelStyle: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w700),
+        unselectedLabelStyle: AppTypography.ui(size: AppTypography.caption),
         type: BottomNavigationBarType.fixed,
         elevation: AppElevation.high,
       ),
@@ -264,12 +276,9 @@ class AppTheme {
         selectedColor: colors.primary.withValues(alpha: 0.2),
         disabledColor: border,
         labelStyle:
-            TextStyle(fontSize: AppTypography.caption, color: textPrimary),
+            AppTypography.ui(size: AppTypography.caption, color: textPrimary),
         // Nền chip đang chọn là màu nhạt, chữ trắng trên đó gần như không đọc được.
-        secondaryLabelStyle: TextStyle(
-          fontSize: AppTypography.caption,
-          color: colors.primaryStrong,
-        ),
+        secondaryLabelStyle: AppTypography.ui(size: AppTypography.caption, color: colors.primaryStrong),
         checkmarkColor: colors.primaryStrong,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
@@ -279,14 +288,11 @@ class AppTheme {
       ),
       dialogTheme: DialogTheme(
         backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
         elevation: AppElevation.high,
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.lgAll),
-        titleTextStyle: TextStyle(
-          fontSize: AppTypography.title,
-          fontWeight: FontWeight.bold,
-          color: textPrimary,
-        ),
-        contentTextStyle: TextStyle(fontSize: 14, color: textSecondary),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.xlAll),
+        titleTextStyle: AppTypography.ui(size: AppTypography.title, weight: FontWeight.w800, color: textPrimary),
+        contentTextStyle: AppTypography.ui(size: AppTypography.bodySmall, color: textSecondary, height: 1.5),
       ),
       dividerTheme: DividerThemeData(color: border, thickness: 1, space: 1),
       iconTheme: IconThemeData(color: textPrimary, size: 24),
@@ -300,12 +306,20 @@ class AppTheme {
       progressIndicatorTheme: ProgressIndicatorThemeData(color: colors.primary),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: snackBarBackground,
-        contentTextStyle: const TextStyle(fontSize: 14, color: Colors.white),
-        // Nền snackbar tối ở cả hai chế độ, nên nút hành động dùng tím sáng cho
+        contentTextStyle: AppTypography.ui(size: AppTypography.bodySmall, color: Colors.white),
+        // Nền snackbar tối ở cả hai chế độ, nên nút hành động dùng sage sáng cho
         // cả hai; mặc định `inversePrimary` của chế độ tối chìm vào nền.
         actionTextColor: AppColors.darkPrimary,
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.smAll),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
         behavior: SnackBarBehavior.floating,
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: false,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+        ),
       ),
     );
   }

@@ -1,5 +1,6 @@
 import '../../../core/network/api_envelope.dart';
 import '../../srs/models/srs_progress.dart';
+import 'kanji_radical.dart';
 
 class Kanji {
   final String id;
@@ -11,6 +12,15 @@ class Kanji {
   final String? level; // N5, N4, N3, N2, N1
   final String? strokeOrderSvg; // SVG vẽ nét
   final List<KanjiExample> examples;
+
+  /// Nghĩa tiếng Anh từ KANJIDIC2 — dùng khi chữ chưa có nghĩa tiếng Việt.
+  final String? meaningEn;
+
+  /// Bộ thủ Khang Hy của chữ, kèm tên Hán Việt; `null` với chữ chưa có dữ liệu.
+  final KanjiRadical? radical;
+
+  /// Số nét theo KANJIDIC2; `null` khi chưa có.
+  final int? strokeCount;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -27,12 +37,21 @@ class Kanji {
     this.level,
     this.strokeOrderSvg,
     this.examples = const [],
+    this.meaningEn,
+    this.radical,
+    this.strokeCount,
     this.createdAt,
     this.updatedAt,
     this.srsProgress,
   });
 
   bool get isInReview => srsProgress != null;
+
+  /// Nghĩa tiếng Việt, chưa có thì nghĩa tiếng Anh (xem [isMeaningEnglish]).
+  String? get displayMeaning => meaning ?? meaningEn;
+
+  /// [displayMeaning] đang là nghĩa tiếng Anh — màn hình ghi rõ "(EN)".
+  bool get isMeaningEnglish => meaning == null && meaningEn != null;
 
   factory Kanji.fromJson(JsonObject json) {
     final progress = json['srs_progress'];
@@ -49,6 +68,9 @@ class Kanji {
         for (final example in json['examples'] as List? ?? const [])
           if (example is Map) KanjiExample.fromJson(Map<String, dynamic>.from(example)),
       ],
+      meaningEn: json['meaning_en'] as String?,
+      radical: KanjiRadical.maybeFromJson(json['radical_info']),
+      strokeCount: (json['stroke_count'] as num?)?.toInt(),
       createdAt: _dateOf(json['createdAt']),
       updatedAt: _dateOf(json['updatedAt']),
       srsProgress: progress is Map ? SrsProgress.fromJson(Map<String, dynamic>.from(progress)) : null,
@@ -66,6 +88,9 @@ class Kanji {
         level: level,
         strokeOrderSvg: strokeOrderSvg,
         examples: examples,
+        meaningEn: meaningEn,
+        radical: radical,
+        strokeCount: strokeCount,
         createdAt: createdAt,
         updatedAt: updatedAt,
         srsProgress: progress,

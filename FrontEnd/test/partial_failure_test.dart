@@ -14,7 +14,7 @@ import 'package:apphoctiengnnhat/app/app_providers.dart';
 import 'package:apphoctiengnnhat/app/localization/app_localizations.dart';
 import 'package:apphoctiengnnhat/app/theme/app_theme.dart';
 import 'package:apphoctiengnnhat/features/exercise/services/exercise_service.dart';
-import 'package:apphoctiengnnhat/features/home/widgets/home_stat_cards.dart';
+import 'package:apphoctiengnnhat/features/home/widgets/home_goal_card.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/lesson_detail_screen.dart';
 import 'package:apphoctiengnnhat/features/progress/screens/learning_history_screen.dart';
 import 'package:apphoctiengnnhat/features/progress/screens/user_statistics_screen.dart';
@@ -266,12 +266,12 @@ void main() {
       supportedLocales: const [Locale('vi', 'VN')],
       locale: const Locale('vi', 'VN'),
       home: const Scaffold(
-        body: HomeStatCards(streakDays: null, totalXp: null),
+        body: HomeGoalCard(streak: null),
       ),
     ));
     await tester.pump();
 
-    expect(find.text('—'), findsNWidgets(2));
+    expect(find.text('—'), findsNWidgets(3), reason: 'vòng mục tiêu, chuỗi ngày và XP');
     expect(find.textContaining('0'), findsNothing);
   });
 

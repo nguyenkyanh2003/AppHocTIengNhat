@@ -1,24 +1,29 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../vocabulary/models/vocabulary.dart';
 import '../../vocabulary/providers/vocabulary_provider.dart';
 import '../models/flashcard_deck.dart';
+import '../models/flashcard_session.dart';
 import '../widgets/flashcard_completion_card.dart';
 import '../widgets/flashcard_study_controls.dart';
 import '../widgets/flashcard_study_parts.dart';
 import '../widgets/flashcard_widget.dart';
 
+/// Học thẻ: lật thẻ xem nghĩa, rồi tự chấm "Chưa nhớ" (thẻ quay lại cuối phiên)
+/// hay "Đã nhớ" (thẻ xong). Phiên xong khi mọi thẻ đều nhớ.
+///
+/// Thẻ lấy từ bộ thẻ tự tạo, từ danh sách từ vựng đang lọc, hoặc từ vựng tải
+/// theo cấp độ.
 class FlashcardStudyScreen extends StatefulWidget {
   final String? level;
   final List<Vocabulary>? vocabularies;
-  final FlashcardDeck? flashcardDeck; // Hỗ trợ bộ thẻ tùy chỉnh
+  final FlashcardDeck? flashcardDeck;
 
   const FlashcardStudyScreen({super.key, this.level, this.vocabularies, this.flashcardDeck});
 
@@ -27,10 +32,10 @@ class FlashcardStudyScreen extends StatefulWidget {
 }
 
 class _FlashcardStudyScreenState extends State<FlashcardStudyScreen> {
-  int _currentIndex = 0;
-  List<FlashcardFace> _studyList = [];
-  bool _isLoading = true;
-  final _pageController = PageController();
+  FlashcardSession<FlashcardFace>? _session;
+
+  /// Tăng mỗi lần chấm thẻ, để thẻ mới (kể cả thẻ cũ quay lại) luôn mở ở mặt trước.
+  int _step = 0;
 
   @override
   void initState() {
@@ -40,42 +45,6 @@ class _FlashcardStudyScreenState extends State<FlashcardStudyScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _loadCards();
     });
-  }
-
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
-
-  bool get _canGoBack => _currentIndex > 0;
-  bool get _canGoForward => _currentIndex < _studyList.length;
-
-  void _goToPrevious() {
-    if (_canGoBack) _pageController.previousPage(duration: AppDurations.normal, curve: Curves.easeOut);
-  }
-
-  void _goToNext() {
-    if (_canGoForward) _pageController.nextPage(duration: AppDurations.normal, curve: Curves.easeOut);
-  }
-
-  /// Mũi tên trái/phải chuyển thẻ.
-  ///
-  /// Trên desktop, vuốt không phải cử chỉ có thật; bàn phím và hai nút ở dưới
-  /// là đường điều hướng chính, kéo chuột chỉ là lối phụ.
-  KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-      return KeyEventResult.ignored;
-    }
-    if (event.logicalKey == LogicalKeyboardKey.arrowLeft) {
-      _goToPrevious();
-      return KeyEventResult.handled;
-    }
-    if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
-      _goToNext();
-      return KeyEventResult.handled;
-    }
-    return KeyEventResult.ignored;
   }
 
   /// Bộ thẻ tự tạo, danh sách từ được truyền vào, hoặc từ vựng tải theo cấp độ.
@@ -96,46 +65,72 @@ class _FlashcardStudyScreenState extends State<FlashcardStudyScreen> {
       }
       cards = provider.vocabularies.map(faceOfVocabulary).toList();
     }
-
-    cards.shuffle(math.Random());
-    if (mounted) {
-      setState(() {
-        _studyList = cards;
-        _isLoading = false;
-      });
-    }
+    if (mounted) setState(() => _session = FlashcardSession(cards));
   }
 
-  void _restartStudy() {
-    setState(() => _studyList.shuffle(math.Random()));
-    _pageController.jumpToPage(0);
+  String get _title =>
+      widget.flashcardDeck?.title ?? (widget.level != null ? 'Từ vựng ${widget.level}' : 'Học thẻ từ vựng');
+
+  void _answer({required bool known}) {
+    final session = _session;
+    if (session == null || session.isFinished) return;
+    setState(() {
+      known ? session.markKnown() : session.markAgain();
+      _step++;
+    });
+  }
+
+  void _restart() => setState(() {
+        _session?.restart();
+        _step++;
+      });
+
+  /// ← "Chưa nhớ", → "Đã nhớ": trên desktop bàn phím là đường chấm thẻ chính.
+  KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    if (event.logicalKey == LogicalKeyboardKey.arrowLeft) {
+      _answer(known: false);
+      return KeyEventResult.handled;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
+      _answer(known: true);
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading || _studyList.isEmpty) {
+    final session = _session;
+    if (session == null || session.total == 0) {
       return AppScaffold(
-        title: 'Học Flashcard',
+        title: _title,
         body: ContentWidthLimit(
-          child: _isLoading ? const Center(child: CircularProgressIndicator()) : const FlashcardStudyEmpty(),
+          child: session == null ? const Center(child: CircularProgressIndicator()) : const FlashcardStudyEmpty(),
         ),
       );
     }
 
+    final card = session.current;
+    final colors = context.colors;
     return Scaffold(
-      backgroundColor: context.colors.surfaceVariant,
       appBar: AppBar(
-        title: const Text('Học Flashcard'),
-        elevation: 0,
-        backgroundColor: context.colors.surfaceVariant,
-        foregroundColor: context.colors.textPrimary,
+        centerTitle: false,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(_title, overflow: TextOverflow.ellipsis),
+            Text('${session.total} thẻ',
+                style: AppTypography.ui(size: AppTypography.caption, color: colors.textSecondary)),
+          ],
+        ),
         actions: [
           Center(
             child: Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.lg),
+              padding: const EdgeInsets.only(right: 20),
               child: Text(
-                '${_currentIndex + 1}/${_studyList.length}',
-                style: Theme.of(context).textTheme.titleMedium,
+                card == null ? 'Xong' : '${session.position} / ${session.total}',
+                style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w700, color: colors.textSecondary),
               ),
             ),
           ),
@@ -143,43 +138,50 @@ class _FlashcardStudyScreenState extends State<FlashcardStudyScreen> {
       ),
       body: ContentWidthLimit(
         child: SafeArea(
+          top: false,
           child: Focus(
             autofocus: true,
             onKeyEvent: _handleKey,
             child: Column(
               children: [
-                FlashcardStudyProgress(current: _currentIndex, total: _studyList.length),
-                Expanded(
-                  child: PageView.builder(
-                    controller: _pageController,
-                    itemCount: _studyList.length + 1,
-                    onPageChanged: (index) => setState(() => _currentIndex = index),
-                    itemBuilder: (context, index) {
-                      if (index == _studyList.length) {
-                        return FlashcardCompletionCard(restartStudy: _restartStudy);
-                      }
-                      final card = _studyList[index];
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-                        child: FlashcardWidget(
-                          frontText: card.front,
-                          frontSubtext: card.frontSubtext,
-                          backText: card.back,
-                          backSubtext: card.backSubtext,
+                FlashcardStudyProgress(value: session.progress),
+                if (card == null)
+                  Expanded(
+                    child: FlashcardCompletionCard(
+                      known: session.known,
+                      againCount: session.againCount,
+                      restartStudy: _restart,
+                    ),
+                  )
+                else ...[
+                  Expanded(
+                    child: Center(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+                        child: AnimatedSwitcher(
+                          duration: AppDurations.normal,
+                          child: FlashcardWidget(
+                            key: ValueKey(_step),
+                            frontText: card.front,
+                            frontSubtext: card.frontSubtext,
+                            backText: card.back,
+                            backSubtext: card.backSubtext,
+                          ),
                         ),
-                      );
-                    },
+                      ),
+                    ),
                   ),
-                ),
-                FlashcardNavigationControls(
-                  currentIndex: _currentIndex,
-                  studyList: _studyList,
-                  canGoBack: _canGoBack,
-                  canGoForward: _canGoForward,
-                  goToPrevious: _goToPrevious,
-                  goToNext: _goToNext,
-                ),
-                const SizedBox(height: AppSpacing.xxl),
+                  if (FlashcardSpeakButton.canSpeak(card.front)) ...[
+                    FlashcardSpeakButton(
+                      text: FlashcardSpeakButton.canSpeak(card.frontSubtext ?? '') ? card.frontSubtext! : card.front,
+                    ),
+                    AppGap.lg,
+                  ],
+                  FlashcardAnswerBar(
+                    onAgain: () => _answer(known: false),
+                    onKnown: () => _answer(known: true),
+                  ),
+                ],
               ],
             ),
           ),

@@ -23,14 +23,14 @@ abstract final class AppTypography {
   /// Mặt chữ tiếng Nhật trên thẻ chính của màn chi tiết từ vựng.
   static const double wordHero = 56;
 
-  /// Nunito cho chữ Latin: dấu tiếng Việt đầy đủ, nét bo tròn thân thiện hợp
-  /// phong cách "Duolingo" của app.
+  /// Nunito Sans cho chữ Latin (Japanese Cozy): dấu tiếng Việt đầy đủ, nét mềm
+  /// nhưng không tròn kiểu đồ chơi.
   ///
-  /// Nunito không có chữ Nhật, mà tiêu đề, nút, thẻ từ... đều có lẫn kana và
-  /// kanji. Thiếu font dự phòng, Flutter web phải tự tải Noto Sans JP theo
-  /// từng mảnh ký tự lần đầu gặp: chữ hiện ô trống rồi mới vẽ lại, trang giật
-  /// đúng lúc người học đang cuộn. Dự phòng bằng chính Zen Maru Gothic thì chữ
-  /// Nhật ở mọi chỗ dùng chung hai mặt chữ đã tải từ lúc dựng theme.
+  /// Nunito Sans không có chữ Nhật, mà tiêu đề, nút, thẻ từ... đều có lẫn kana
+  /// và kanji. Thiếu font dự phòng, Flutter web phải tự tải chữ Nhật theo từng
+  /// mảnh ký tự lần đầu gặp: chữ hiện ô trống rồi mới vẽ lại, trang giật đúng
+  /// lúc người học đang cuộn. Dự phòng bằng chính Noto Sans JP thì chữ Nhật ở
+  /// mọi chỗ dùng chung hai mặt chữ đã tải từ lúc dựng theme.
   static TextStyle _latin({
     required double size,
     required FontWeight weight,
@@ -38,7 +38,7 @@ abstract final class AppTypography {
     double? height,
     double? letterSpacing,
   }) {
-    final style = GoogleFonts.nunito(
+    final style = GoogleFonts.nunitoSans(
       fontSize: size,
       fontWeight: weight,
       color: color,
@@ -51,20 +51,19 @@ abstract final class AppTypography {
     ]);
   }
 
-  /// Zen Maru Gothic chỉ ở hai độ đậm: thường và đậm.
+  /// Noto Sans JP chỉ ở hai độ đậm: thường và đậm.
   ///
-  /// Mỗi độ đậm là một file font ~3,8 MB tải lúc chạy; gộp về hai mức thì mở
+  /// Mỗi độ đậm là một file font vài MB tải lúc chạy; gộp về hai mức thì mở
   /// bài học không phải chờ tải thêm font nào nữa.
-  static TextStyle _japanese(FontWeight weight) => GoogleFonts.zenMaruGothic(
+  static TextStyle _japanese(FontWeight weight) => GoogleFonts.notoSansJp(
         fontWeight:
             weight.value >= FontWeight.w600.value ? FontWeight.w700 : FontWeight.w500,
       );
 
-  /// Be Vietnam Pro — chữ giao diện của bảng màu dịu (Trang chủ, thanh điều
-  /// hướng). Vẽ riêng cho tiếng Việt nên dấu đặt gọn, không đè dòng trên; nét
-  /// hiện đại, bớt "đồ chơi" hơn Nunito + Baloo. Chỉ nạp bốn độ đậm 400–700.
+  /// Chữ giao diện của bảng màu Cozy (Trang chủ, thanh điều hướng). Cùng mặt
+  /// chữ Nunito Sans với `textTheme` để cả app chỉ có một giọng chữ Latin.
   ///
-  /// Không có chữ Nhật, nên cũng dự phòng bằng Zen Maru Gothic như [_latin].
+  /// Không có chữ Nhật, nên cũng dự phòng bằng Noto Sans JP như [_latin].
   static TextStyle ui({
     required double size,
     FontWeight weight = FontWeight.w400,
@@ -72,7 +71,7 @@ abstract final class AppTypography {
     double? height,
     double? letterSpacing,
   }) {
-    final style = GoogleFonts.beVietnamPro(
+    final style = GoogleFonts.nunitoSans(
       fontSize: size,
       fontWeight: weight,
       color: color,
@@ -85,21 +84,15 @@ abstract final class AppTypography {
     ]);
   }
 
-  /// Baloo 2 — chữ mập, bo tròn, dành riêng cho tiêu đề lớn/hero (màn chào,
-  /// thẻ "Tiếp tục học"). Không dùng cho `textTheme` chung vì quá đậm nét cho
-  /// văn bản thường.
+  /// Tiêu đề lớn/hero (màn chào, thẻ "Tiếp tục học", màn hoàn thành bài):
+  /// Nunito Sans rất đậm, chữ hơi khít lại cho khối tiêu đề gọn.
   static TextStyle heroDisplay({
     double size = display,
     FontWeight weight = FontWeight.w800,
     Color? color,
     double? height,
   }) =>
-      GoogleFonts.baloo2(
-        fontSize: size,
-        fontWeight: weight,
-        color: color,
-        height: height,
-      );
+      ui(size: size, weight: weight, color: color, height: height, letterSpacing: -0.3);
 
   static TextTheme textTheme({
     required Color primary,
@@ -171,8 +164,8 @@ abstract final class AppTypography {
       );
 
   /// Chữ Nhật là nội dung chính của app, không phải trang trí: kanji cần cỡ lớn
-  /// và dòng thoáng thì mới đọc được nét. Zen Maru Gothic phủ đủ kanji/kana
-  /// mà Nunito không có, và nét bo tròn hợp với phần chữ Latin.
+  /// và dòng thoáng thì mới đọc được nét. Noto Sans JP phủ đủ kanji/kana mà
+  /// Nunito Sans không có, nét chuẩn sách giáo khoa nên dễ nhìn ra từng nét.
   ///
   /// `size` chỉ dành cho kanji đứng một mình làm tiêu điểm (thẻ ôn, màn chi
   /// tiết kanji, từ mới hôm nay) — chữ Hán cần to hơn hẳn chữ Latin cùng vai
@@ -180,9 +173,9 @@ abstract final class AppTypography {
   static TextStyle japaneseDisplay({
     Color? color,
     double size = 40,
-    FontWeight weight = FontWeight.w700,
+    FontWeight weight = FontWeight.w500,
   }) =>
-      GoogleFonts.zenMaruGothic(
+      GoogleFonts.notoSansJp(
         fontSize: size,
         fontWeight: weight,
         height: 1.4,
@@ -190,7 +183,7 @@ abstract final class AppTypography {
       );
 
   /// Câu tiếng Nhật trong hội thoại, ví dụ, đề bài.
-  static TextStyle japaneseBody({Color? color}) => GoogleFonts.zenMaruGothic(
+  static TextStyle japaneseBody({Color? color}) => GoogleFonts.notoSansJp(
         fontSize: subtitle,
         fontWeight: FontWeight.w500,
         height: 1.7,
@@ -198,7 +191,7 @@ abstract final class AppTypography {
       );
 
   /// Cách đọc (hiragana) đi kèm chữ Nhật — nhỏ và nhạt hơn câu chính.
-  static TextStyle japaneseReading({required Color color}) => GoogleFonts.zenMaruGothic(
+  static TextStyle japaneseReading({required Color color}) => GoogleFonts.notoSansJp(
         fontSize: bodySmall,
         fontWeight: FontWeight.w500,
         height: 1.5,

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/calm_colors.dart';
 
-/// Núi Phú Sĩ và mặt trời, vẽ bằng code trên nền trong suốt — hoà vào thẻ xanh
+/// Núi Phú Sĩ và mặt trời đất nung, vẽ bằng code trên nền trong suốt — hoà vào thẻ
 /// thay vì một ảnh nền trắng đặt lên trên, và nét luôn sắc ở mọi mật độ điểm
 /// ảnh. Chỉ để trang trí nên ẩn khỏi trình đọc màn hình.
 class NextLessonIllustration extends StatelessWidget {
@@ -16,7 +16,7 @@ class NextLessonIllustration extends StatelessWidget {
     return ExcludeSemantics(
       child: CustomPaint(
         size: Size.square(size),
-        painter: _MountainPainter(sun: CalmColors.of(context).warm),
+        painter: _MountainPainter(sun: CalmColors.of(context).today),
       ),
     );
   }

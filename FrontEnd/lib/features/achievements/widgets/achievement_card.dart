@@ -6,7 +6,8 @@ import '../../../app/theme/app_typography.dart';
 import '../models/achievement.dart';
 import 'achievement_rarity.dart';
 
-/// Một huy hiệu cùng tiến độ: đã đạt thì nền đặc theo độ hiếm, còn khoá thì có thanh
+/// Một huy hiệu cùng tiến độ, như một nhãn dán trong sổ: đã đạt thì huy hiệu là
+/// nhãn tròn viền trắng trên nền màu độ hiếm, còn khoá thì có ổ khoá và thanh
 /// tiến độ.
 class AchievementCard extends StatelessWidget {
   const AchievementCard({super.key, required this.userAchievement});
@@ -18,24 +19,11 @@ class AchievementCard extends StatelessWidget {
     final item = userAchievement;
     final achievement = item.achievement;
     final done = item.isCompleted;
-    final onFill = done ? Colors.white : null;
 
     return Card(
-      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
-      elevation: done ? 4 : 1,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Padding(
         padding: AppSpacing.page,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          gradient: done
-              ? LinearGradient(
-                  colors: achievementRarityFill(achievement.rarity),
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                )
-              : null,
-        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -50,7 +38,7 @@ class AchievementCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: AppTypography.body,
                       fontWeight: FontWeight.bold,
-                      color: onFill ?? context.colors.textPrimary,
+                      color: context.colors.textPrimary,
                     ),
                   ),
                   AppGap.xs,
@@ -58,7 +46,7 @@ class AchievementCard extends StatelessWidget {
                     achievement.displayDescription,
                     style: TextStyle(
                       fontSize: AppTypography.caption,
-                      color: onFill ?? context.colors.textSecondary,
+                      color: context.colors.textSecondary,
                     ),
                   ),
                   AppGap.sm,
@@ -67,7 +55,7 @@ class AchievementCard extends StatelessWidget {
                   else
                     _ProgressLine(item: item),
                   AppGap.sm,
-                  AchievementRarityChip(achievement.rarity, onFill: done),
+                  AchievementRarityChip(achievement.rarity),
                 ],
               ),
             ),
@@ -86,16 +74,21 @@ class _BadgeIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final done = item.isCompleted;
+    final colors = context.colors;
+    final hue = achievementRarityFill(item.achievement.rarity).first;
 
+    // Đã đạt: nhãn dán tròn, viền trắng ngà như được bóc dán lên trang.
     return Container(
       width: 60,
       height: 60,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: done
-            ? Colors.white.withValues(alpha: 0.2)
-            : context.colors.surfaceVariant,
-        borderRadius: BorderRadius.circular(12),
+        color: done ? Color.alphaBlend(hue.withValues(alpha: 0.22), colors.surface) : colors.surfaceVariant,
+        shape: BoxShape.circle,
+        border: Border.all(color: done ? colors.surface : colors.border, width: done ? 4 : 1),
+        boxShadow: done
+            ? [BoxShadow(color: colors.textPrimary.withValues(alpha: 0.12), blurRadius: 6, offset: const Offset(0, 2))]
+            : null,
       ),
       child: done
           ? FittedBox(
@@ -105,7 +98,7 @@ class _BadgeIcon extends StatelessWidget {
                 style: const TextStyle(fontSize: AppTypography.display),
               ),
             )
-          : Icon(Icons.lock_outline, color: context.colors.textSecondary),
+          : Icon(Icons.lock_outline, color: colors.textSecondary),
     );
   }
 }
@@ -126,15 +119,15 @@ class _EarnedLine extends StatelessWidget {
 
     return Row(
       children: [
-        const Icon(Icons.check_circle, color: Colors.white, size: 16),
+        Icon(Icons.check_circle, color: context.colors.readable(AppColors.success), size: 16),
         AppGap.xs,
         Expanded(
           child: Text(
             parts.join(' • '),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: AppTypography.caption,
-              color: Colors.white,
-              fontWeight: FontWeight.w500,
+              color: context.colors.readable(AppColors.success),
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),

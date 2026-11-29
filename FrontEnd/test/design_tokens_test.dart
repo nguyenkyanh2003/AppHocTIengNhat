@@ -99,7 +99,7 @@ void main() {
         file.readAsStringSync().contains('2196F3'),
         isFalse,
         reason: '${file.path} vẫn dùng Material Blue cũ; màu chủ đạo hiện tại '
-            'là AppColors.primary (#4F46E5).',
+            'là AppColors.primary (sage #56705A).',
       );
     }
   });

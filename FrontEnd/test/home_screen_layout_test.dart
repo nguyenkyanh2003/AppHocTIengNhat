@@ -24,6 +24,7 @@ import 'package:apphoctiengnnhat/features/lessons/models/lesson.dart';
 import 'package:apphoctiengnnhat/features/news/providers/news_provider.dart';
 import 'package:apphoctiengnnhat/features/notifications/providers/notification_provider.dart';
 import 'package:apphoctiengnnhat/features/notifications/services/notification_service.dart';
+import 'package:apphoctiengnnhat/features/srs/providers/srs_provider.dart';
 import 'package:apphoctiengnnhat/features/streaks/providers/streak_provider.dart';
 import 'package:apphoctiengnnhat/features/vocabulary/models/vocabulary.dart';
 import 'package:apphoctiengnnhat/shared/widgets/content_pane.dart';
@@ -98,6 +99,7 @@ Widget _app({required ThemeData theme, HomeService? service, int unread = 0}) {
       ChangeNotifierProvider(create: (_) => NewsProvider()),
       ChangeNotifierProvider(create: (_) => HomeProvider(service: service)),
       ChangeNotifierProvider(create: (_) => NotificationProvider(service: _FakeNotificationService(unread))),
+      ChangeNotifierProvider(create: (_) => SrsProvider()),
     ],
     child: MaterialApp.router(
       theme: theme,

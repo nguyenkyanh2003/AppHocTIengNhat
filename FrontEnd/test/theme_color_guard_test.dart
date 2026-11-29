@@ -39,8 +39,6 @@ const _forbidden = <String, String>{
 
 /// Chỗ được phép, kèm lý do: giao diện ở đây không đổi theo chế độ sáng / tối.
 const _allowed = <String, String>{
-  'lib/features/home/widgets/next_lesson_card.dart':
-      'nút trắng trên thẻ xanh, thẻ giữ màu ở cả hai chế độ',
   'lib/features/lessons/widgets/video/lesson_video_player.dart':
       'khung video luôn nền đen',
   'lib/shared/widgets/chunky_card.dart':

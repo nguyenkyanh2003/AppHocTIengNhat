@@ -14,6 +14,15 @@ export const createKanjiRepository = ({ Kanji: kanjiModel = Kanji, Lesson: lesso
     return kanjiModel.countDocuments(filter);
   },
 
+  /** Số chữ của từng bộ thủ trong [filter]: `[{ radical, count }]`, bỏ chữ chưa có bộ. */
+  async countByRadical(filter) {
+    const rows = await kanjiModel.aggregate([
+      { $match: { ...filter, radical: { $type: 'number' } } },
+      { $group: { _id: '$radical', count: { $sum: 1 } } },
+    ]);
+    return rows.map((row) => ({ radical: row._id, count: row.count }));
+  },
+
   search({ filter, limit }) {
     return kanjiModel.find(filter).sort(OLDEST_FIRST).limit(limit).lean();
   },

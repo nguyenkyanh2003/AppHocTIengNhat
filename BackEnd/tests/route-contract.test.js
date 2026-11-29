@@ -29,7 +29,7 @@ const routeMounts = new Map([
 ]);
 
 const routePattern = /router\.(get|post|put|patch|delete)\(\s*["']([^"']+)/g;
-const expectedCount = 144;
+const expectedCount = 145;
 // Update this digest only after intentionally reviewing a public route change.
 // 2026-09-14: +1 route `GET /api/lesson/situations` (danh sách tình huống có bài học).
 // 2026-09-20: -4 route ở đợt cutover đường ghi hoạt động (spec streak §3.1, §3.6).
@@ -78,7 +78,9 @@ const expectedCount = 144;
 // 2026-11-14: one-style (lessons, lesson-progress) — gỡ `GET /api/lesson/level/:capDo`, `DELETE /api/lesson`
 //   (xoá hàng loạt), `POST /api/lesson/:id/duplicate`, `GET /api/lesson-progress/stats` và
 //   `GET /api/lesson-progress/level/:level`: chỉ còn method service/provider Flutter không ai gọi.
-const expectedSignatureHash = '0ac28bcc67f4cc42ec7438f4255878624f2ca5f2718a11c9d4e0d92c8e7e80f6';
+// 2026-11-29: +1 route `GET /api/kanji/radicals` — số chữ của từng bộ thủ Khang Hy theo cấp, cho
+//   cách học Kanji theo bộ thủ; danh sách lọc theo bộ qua `GET /api/kanji?radical=`.
+const expectedSignatureHash = '9d9fc1474fa87566a1ad631fcc339ca96c320baae7632f6696b9cdb0b9ca7936';
 
 const collectSignatures = async () => {
   const signatures = [];

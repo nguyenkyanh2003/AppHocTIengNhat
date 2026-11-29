@@ -35,6 +35,7 @@ import '../../features/jlpt/screens/jlpt_list_screen.dart';
 import '../../features/jlpt/screens/jlpt_practice_screen.dart';
 import '../../features/kanji/screens/kanji_detail_screen.dart';
 import '../../features/kanji/screens/kanji_list_screen.dart';
+import '../../features/kanji/screens/kanji_writing_screen.dart';
 import '../../features/lessons/screens/lesson_detail_screen.dart';
 import '../../features/lessons/screens/lesson_list_screen.dart';
 import '../../features/lessons/screens/lesson_study_screen.dart';
@@ -127,6 +128,7 @@ abstract final class AppRouter {
     '/vocabulary/:id',
     '/kanji',
     '/kanji/:id',
+    '/kanji/:id/write',
     '/grammar',
     '/grammar/:id',
     '/exercise',
@@ -413,6 +415,14 @@ abstract final class AppRouter {
                   path: ':id',
                   builder: (context, state) =>
                       KanjiDetailScreen(kanjiId: state.pathParameters['id']!),
+                  routes: [
+                    // Luyện viết một chữ: mở từ thẻ "Thứ tự nét" ở trang chi tiết.
+                    GoRoute(
+                      path: 'write',
+                      builder: (context, state) =>
+                          KanjiWritingScreen(kanjiId: state.pathParameters['id']!),
+                    ),
+                  ],
                 ),
               ],
             ),

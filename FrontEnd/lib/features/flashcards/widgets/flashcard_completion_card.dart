@@ -1,58 +1,61 @@
 import 'package:flutter/material.dart';
-import '../../../app/theme/app_tokens.dart';
 
-/// Thẻ chúc mừng khi học hết bộ.
+import '../../../app/theme/app_tokens.dart';
+import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/yuzu_mascot.dart';
+
+/// Học hết phiên: Yuzu chúc mừng, số từ đã nhớ và số lần phải học lại.
 class FlashcardCompletionCard extends StatelessWidget {
   const FlashcardCompletionCard({
     super.key,
+    required this.known,
+    required this.againCount,
     required this.restartStudy,
   });
 
+  final int known;
+  final int againCount;
   final VoidCallback restartStudy;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      child: Card(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        elevation: 4,
-        child: Center(
+    final colors = context.colors;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Container(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: AppRadius.xlAll,
+            border: Border.all(color: colors.border),
+          ),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.check_circle_outline_rounded,
-                  color: context.colors.readable(AppColors.success), size: 80),
-              const SizedBox(height: 24),
+              const YuzuMascot(size: 120, semanticLabel: 'Mèo Yuzu chúc mừng'),
+              AppGap.lg,
+              Text('Hoàn thành!',
+                  style: AppTypography.ui(size: AppTypography.headline, weight: FontWeight.w800, color: colors.textPrimary)),
+              AppGap.sm,
               Text(
-                'Hoàn thành!',
-                style: Theme.of(context).textTheme.displayMedium,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Bạn đã học hết bộ từ này.',
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: context.colors.textSecondary,
-                    ),
+                againCount == 0
+                    ? 'Bạn nhớ cả $known từ ngay lần đầu.'
+                    : 'Bạn đã nhớ $known từ, học lại $againCount lượt.',
                 textAlign: TextAlign.center,
+                style: AppTypography.ui(size: AppTypography.body, color: colors.textSecondary, height: 1.5),
               ),
-              const SizedBox(height: 40),
-              ElevatedButton.icon(
-                icon: const Icon(Icons.refresh),
-                label: const Text('Học lại từ đầu'),
-                style: ElevatedButton.styleFrom(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
+              AppGap.xl,
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: const Text('Học lại từ đầu'),
+                  onPressed: restartStudy,
                 ),
-                onPressed: restartStudy,
               ),
-              const SizedBox(height: 16),
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Thoát'),
-              ),
+              AppGap.sm,
+              TextButton(onPressed: () => Navigator.pop(context), child: const Text('Thoát')),
             ],
           ),
         ),

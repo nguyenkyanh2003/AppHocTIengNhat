@@ -57,6 +57,27 @@ test('danh sách theo cấp độ, phân trang; không chọn cấp thì lấy m
   ]);
 });
 
+test('lọc theo bộ thủ, mỗi chữ kèm tên và nghĩa của bộ', async () => {
+  const { calls, service } = build({ results: { findPage: [{ ...KANJI, radical: 39 }], count: 1 } });
+
+  const { items } = await service.list({ page: 1, limit: 20, level: 'N5', radical: 39 });
+
+  assert.deepEqual(calls[0], ['findPage', { filter: { level: 'N5', radical: 39 }, skip: 0, limit: 20 }]);
+  assert.deepEqual(items[0].radical_info, { number: 39, character: '子', name: 'Tử', meaning: 'con' });
+});
+
+test('bộ thủ của một cấp: bộ nhiều chữ trước, kèm tên Hán Việt; số bộ lạ bị bỏ', async () => {
+  const { calls, service } = build({
+    results: { countByRadical: [{ radical: 75, count: 3 }, { radical: 85, count: 5 }, { radical: 9, count: 3 }, { radical: 999, count: 1 }] },
+  });
+
+  const radicals = await service.radicals({ level: 'N4' });
+
+  assert.deepEqual(calls, [['countByRadical', { level: 'N4' }]]);
+  assert.deepEqual(radicals.map((row) => [row.number, row.name, row.count]), [[85, 'Thủy', 5], [9, 'Nhân', 3], [75, 'Mộc', 3]]);
+  assert.equal(radicals[0].variant, '氵');
+});
+
 test('tìm nguyên văn trên chữ, Hán Việt, âm On/Kun và nghĩa; không thấy là danh sách rỗng', async () => {
   const { calls, service } = build({ results: { search: [] } });
 
@@ -66,7 +87,7 @@ test('tìm nguyên văn trên chữ, Hán Việt, âm On/Kun và nghĩa; không 
   assert.deepEqual(calls, [['search', {
     filter: {
       level: 'N5',
-      $or: ['character', 'hanviet', 'onyomi', 'kunyomi', 'meaning'].map((field) => ({ [field]: pattern })),
+      $or: ['character', 'hanviet', 'onyomi', 'kunyomi', 'meaning', 'meaning_en'].map((field) => ({ [field]: pattern })),
     },
     limit: 50,
   }]]);

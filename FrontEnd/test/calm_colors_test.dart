@@ -26,9 +26,12 @@ void main() {
         'chữ phụ trên nền màn': (c.textSecondary, c.background),
         'chữ chính trên thẻ': (c.textPrimary, c.card),
         'chữ phụ trên thẻ': (c.textSecondary, c.card),
-        'chữ trắng trên thẻ xanh': (c.onGreen, c.green),
-        'nhãn nhỏ trên thẻ xanh': (c.onGreenEyebrow, c.green),
-        'dòng phụ trên thẻ xanh': (c.onGreenMuted, c.green),
+        'chữ trắng trên nút sage': (c.onGreen, c.green),
+        'chữ chính trên khối Tiếp tục học': (c.onHero, c.hero),
+        'nhãn và dòng phụ trên khối Tiếp tục học': (c.onHeroMuted, c.hero),
+        'chữ chính trên lời nhắc ôn tập': (c.textPrimary, c.reminder),
+        'dòng phụ trên lời nhắc ôn tập': (c.onReminderMuted, c.reminder),
+        'số ngày hôm nay trên lịch tuần': (c.today, c.card),
         'nút trắng chữ xanh': (c.green, Colors.white),
         'liên kết tím trên nền màn': (c.accent, c.background),
         'chữ tím trên nền tím nhạt (tag, mục đang chọn)': (c.accent, c.accentSoft),
@@ -47,12 +50,15 @@ void main() {
         });
       }
 
-      // Icon và chữ 漢 là thành phần đồ hoạ: WCAG yêu cầu ≥ 3:1.
+      // Chữ Hán đại diện là thành phần đồ hoạ: WCAG yêu cầu ≥ 3:1.
       for (final entry in c.tiles.entries) {
-        test('icon ô ${entry.key.name} trên nền ô (≥ 3:1)', () {
-          expect(contrast(entry.value.foreground, entry.value.background), greaterThanOrEqualTo(3));
+        test('chữ ô ${entry.key.name} trên ô trắng ngà (≥ 3:1)', () {
+          expect(contrast(entry.value, c.card), greaterThanOrEqualTo(3));
         });
       }
+      test('vòng mục tiêu sage trên thẻ (≥ 3:1)', () {
+        expect(contrast(c.accent, c.card), greaterThanOrEqualTo(3));
+      });
     });
   }
 

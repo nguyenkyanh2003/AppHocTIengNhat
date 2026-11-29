@@ -17,22 +17,16 @@ class KanjiListCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 15),
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
       decoration: BoxDecoration(
         color: context.colors.surface,
-        borderRadius: BorderRadius.circular(15),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        borderRadius: AppRadius.lgAll,
+        border: Border.all(color: context.colors.border),
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: AppRadius.lgAll,
           onTap: () {
             context.push('/kanji/${kanji.id}');
           },
@@ -40,31 +34,22 @@ class KanjiListCard extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                // Kanji character với gradient background
+                // Chữ Kanji trên ô giấy kem, như ô vở tập viết.
                 Container(
-                  width: 70,
-                  height: 70,
+                  width: 68,
+                  height: 68,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.kanjiCoral, AppColors.kanjiCoralEnd],
-                    ),
-                    borderRadius: BorderRadius.circular(15),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.kanjiCoral.withValues(alpha: 0.3),
-                        blurRadius: 8,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+                    color: context.colors.surfaceVariant,
+                    borderRadius: AppRadius.mdAll,
+                    border: Border.all(color: context.colors.border),
                   ),
                   child: Center(
                     child: Text(
                       kanji.character,
-                      style: const TextStyle(
-                        fontSize: AppTypography.display,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
+                      style: AppTypography.japaneseDisplay(
+                        size: 36,
+                        color: context.colors.textPrimary,
+                      ).copyWith(height: 1),
                     ),
                   ),
                 ),
@@ -84,9 +69,11 @@ class KanjiListCard extends StatelessWidget {
                           ),
                         ),
                       const SizedBox(height: 4),
-                      if (kanji.meaning != null)
+                      if (kanji.displayMeaning != null)
                         Text(
-                          kanji.meaning!,
+                          kanji.isMeaningEnglish ? '${kanji.displayMeaning} (EN)' : kanji.displayMeaning!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: AppTypography.bodySmall,
                             color: context.colors.textSecondary,
@@ -103,15 +90,14 @@ class KanjiListCard extends StatelessWidget {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color:
-                                      AppColors.primary.withValues(alpha: 0.1),
+                                  color: context.colors.primarySoft,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
                                   'Âm Hán: ${kanji.onyomi.join(", ")}',
                                   style: TextStyle(
                                     fontSize: AppTypography.caption,
-                                    color: context.colors.primary,
+                                    color: context.colors.primaryStrong,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,

@@ -1,71 +1,75 @@
 import 'package:flutter/material.dart';
+
 import '../../../app/theme/app_tokens.dart';
+import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/pronounce.dart';
 
-/// Nút chuyển thẻ trước và sau.
-///
-/// Khổ hẹp (điện thoại nhỏ, chữ phóng to) thì nút chỉ còn mũi tên kèm chú thích
-/// khi giữ, để số thứ tự thẻ ở giữa không bị ép tràn.
-class FlashcardNavigationControls extends StatelessWidget {
-  const FlashcardNavigationControls({
-    super.key,
-    required this.currentIndex,
-    required this.studyList,
-    required this.canGoBack,
-    required this.canGoForward,
-    required this.goToPrevious,
-    required this.goToNext,
-  });
+/// Hai nút chấm thẻ dưới cùng màn học: "Chưa nhớ" (thẻ quay lại cuối phiên) và
+/// "Đã nhớ" (thẻ xong). Phím ← / → làm cùng việc trên bàn phím.
+class FlashcardAnswerBar extends StatelessWidget {
+  const FlashcardAnswerBar({super.key, required this.onAgain, required this.onKnown});
 
-  /// Dưới bề rộng này, hai nút có chữ cộng số thứ tự không còn vừa một hàng.
-  static const double labelledMinWidth = 420;
-
-  final int currentIndex;
-  final List<dynamic> studyList;
-  final bool canGoBack;
-  final bool canGoForward;
-  final VoidCallback goToPrevious;
-  final VoidCallback goToNext;
+  final VoidCallback onAgain;
+  final VoidCallback onKnown;
 
   @override
   Widget build(BuildContext context) {
-    final total = studyList.length;
-    final position = currentIndex >= total ? total : currentIndex + 1;
-    final back = canGoBack ? goToPrevious : null;
-    final next = canGoForward ? goToNext : null;
-
+    final colors = context.colors;
+    final style = AppTypography.ui(size: AppTypography.body, weight: FontWeight.w700);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final compact = constraints.maxWidth < labelledMinWidth;
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              compact
-                  ? IconButton.outlined(onPressed: back, icon: const Icon(Icons.chevron_left), tooltip: 'Thẻ trước')
-                  : OutlinedButton.icon(
-                      onPressed: back,
-                      icon: const Icon(Icons.chevron_left),
-                      label: const Text('Thẻ trước'),
-                    ),
-              Flexible(
-                child: Text(
-                  currentIndex >= total ? 'Đã hết thẻ' : '$position / $total',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.labelLarge,
-                ),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, AppSpacing.xl),
+      child: Row(
+        children: [
+          Expanded(
+            child: FilledButton(
+              onPressed: onAgain,
+              style: FilledButton.styleFrom(
+                backgroundColor: Color.alphaBlend(AppColors.streak.withValues(alpha: 0.22), colors.surface),
+                foregroundColor: colors.textPrimary,
+                minimumSize: const Size(0, 52),
+                textStyle: style,
               ),
-              compact
-                  ? IconButton.filled(onPressed: next, icon: const Icon(Icons.chevron_right), tooltip: 'Thẻ sau')
-                  : FilledButton.icon(
-                      onPressed: next,
-                      icon: const Icon(Icons.chevron_right),
-                      label: const Text('Thẻ sau'),
-                    ),
-            ],
-          );
-        },
+              child: const Text('Chưa nhớ'),
+            ),
+          ),
+          AppGap.md,
+          Expanded(
+            child: FilledButton(
+              onPressed: onKnown,
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 52), textStyle: style),
+              child: const Text('Đã nhớ'),
+            ),
+          ),
+        ],
       ),
+    );
+  }
+}
+
+/// Nút tròn nghe phát âm của mặt trước. Chỉ hiện khi mặt trước có chữ Nhật,
+/// vì giọng đọc của app là giọng tiếng Nhật.
+class FlashcardSpeakButton extends StatelessWidget {
+  const FlashcardSpeakButton({super.key, required this.text});
+
+  final String text;
+
+  static final _japanese = RegExp(r'[぀-ヿ一-鿿]');
+
+  static bool canSpeak(String text) => _japanese.hasMatch(text);
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return IconButton.outlined(
+      tooltip: 'Nghe phát âm',
+      iconSize: 22,
+      style: IconButton.styleFrom(
+        backgroundColor: colors.surface,
+        side: BorderSide(color: colors.border),
+        minimumSize: const Size(52, 52),
+      ),
+      icon: Icon(Icons.volume_up_outlined, color: colors.textPrimary),
+      onPressed: () => pronounce(context, text: text, hint: 'Thẻ vẫn học được bằng mắt.'),
     );
   }
 }

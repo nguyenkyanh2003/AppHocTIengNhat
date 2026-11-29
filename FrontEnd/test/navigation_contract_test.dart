@@ -45,6 +45,7 @@ void main() {
         '/vocabulary/:id',
         '/kanji',
         '/kanji/:id',
+        '/kanji/:id/write',
         '/grammar',
         '/grammar/:id',
         '/exercise',

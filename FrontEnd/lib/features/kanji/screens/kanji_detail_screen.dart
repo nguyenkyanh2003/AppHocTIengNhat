@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
@@ -6,16 +7,17 @@ import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../srs/widgets/srs_confirm_dialog.dart';
 import '../models/kanji.dart';
+import '../models/kanji_strokes.dart';
 import '../providers/kanji_detail_provider.dart';
 import '../services/kanji_service.dart';
 import '../widgets/kanji_detail_header.dart';
 import '../widgets/kanji_example_list.dart';
-import '../widgets/kanji_meaning_card.dart';
 import '../widgets/kanji_readings_card.dart';
 import '../widgets/kanji_review_button.dart';
+import '../widgets/kanji_stroke_order_card.dart';
 
-/// Chi tiết một chữ Kanji: Hán Việt, nghĩa, cách đọc, ví dụ — và nút đưa chữ
-/// vào lịch ôn tập (spec Kanji SRS §3).
+/// Chi tiết một chữ Kanji: Hán Việt, nghĩa, cách đọc, thứ tự nét (mở màn
+/// luyện viết), ví dụ — và nút đưa chữ vào lịch ôn tập (spec Kanji SRS §3).
 ///
 /// Provider tạo cùng màn và huỷ khi rời màn; [service] chỉ để test truyền
 /// service giả.
@@ -70,49 +72,56 @@ class _KanjiDetailView extends StatelessWidget {
       body: AsyncView<Kanji>(
         state: provider.detailState,
         onRetry: () => provider.load(kanjiId),
-        builder: (context, kanji) => CustomScrollView(
-          slivers: [
-            KanjiDetailHeader(kanji: kanji),
-            // `SliverAppBar` giữ nguyên bề rộng cửa sổ; chỉ nội dung đọc
-            // bên dưới mới bị bó lại cho khỏi dài quá tầm mắt.
-            SliverLayoutBuilder(
-              builder: (context, constraints) => SliverPadding(
-                padding: ContentPane.paddingFor(
-                  constraints.crossAxisExtent,
-                  maxWidth: AppContentWidth.reading,
-                  base: EdgeInsets.zero,
-                ),
-                sliver: SliverToBoxAdapter(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [context.colors.surface, context.colors.surfaceVariant],
-                      ),
-                    ),
+        builder: (context, kanji) {
+          final strokes = KanjiStrokes.parse(kanji.strokeOrderSvg);
+          return CustomScrollView(
+            slivers: [
+              KanjiDetailHeader(kanji: kanji),
+              // `SliverAppBar` giữ nguyên bề rộng cửa sổ; chỉ nội dung đọc
+              // bên dưới mới bị bó lại cho khỏi dài quá tầm mắt.
+              SliverLayoutBuilder(
+                builder: (context, constraints) => SliverPadding(
+                  padding: ContentPane.paddingFor(
+                    constraints.crossAxisExtent,
+                    maxWidth: AppContentWidth.reading,
+                    base: EdgeInsets.zero,
+                  ),
+                  sliver: SliverToBoxAdapter(
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        KanjiMeaningCard(
+                        KanjiHero(
                           kanji: kanji,
+                          strokes: strokes,
                           footer: KanjiReviewButton(
                             progress: kanji.srsProgress,
                             saving: provider.isSaving,
                             onPressed: () => _toggleReview(context, kanji),
                           ),
                         ),
-                        if (kanji.onyomi.isNotEmpty || kanji.kunyomi.isNotEmpty)
-                          KanjiReadingsCard(kanji: kanji),
+                        if (kanji.onyomi.isNotEmpty || kanji.kunyomi.isNotEmpty) KanjiReadingsCard(kanji: kanji),
+                        KanjiStrokeOrderCard(
+                          strokes: strokes,
+                          onPractice: () => context.push('/kanji/${kanji.id}/write'),
+                        ),
                         if (kanji.examples.isNotEmpty) KanjiExampleList(examples: kanji.examples),
-                        AppGap.lg,
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+                          child: Text(
+                            'Dữ liệu Kanji: KANJIDIC2 (EDRDG) · nét chữ: KanjiVG (CC BY-SA 3.0)',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
+                        AppGap.xl,
                       ],
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
-        ),
+            ],
+          );
+        },
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/localization/app_localizations.dart';
+import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/calm_colors.dart';
 import '../../../core/state/view_state.dart';
@@ -9,7 +10,8 @@ import '../../lessons/models/lesson_study_step.dart';
 import '../models/next_lesson.dart';
 import 'next_lesson_illustration.dart';
 
-/// Thẻ "Bài học tiếp theo" — điểm nhấn chính của Trang chủ.
+/// Thẻ "Bài học tiếp theo" — điểm nhấn chính của Trang chủ: nền sương, chữ
+/// mực, nút sage đậm.
 ///
 /// Mọi con số đều từ tiến độ thật của người học. Chưa nạp được tiến độ (đang
 /// tải, lỗi mạng, trình độ chưa có bài) thì thẻ vẫn dẫn tới danh sách bài học
@@ -42,8 +44,7 @@ class NextLessonCard extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-          color: calm.green, borderRadius: BorderRadius.circular(24)),
+      decoration: BoxDecoration(color: calm.hero, borderRadius: AppRadius.lgAll),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -58,23 +59,23 @@ class NextLessonCard extends StatelessWidget {
                       l10n.nextLessonEyebrow.toUpperCase(),
                       style: AppTypography.ui(
                         size: 12,
-                        weight: FontWeight.w600,
-                        color: calm.onGreenEyebrow,
-                        letterSpacing: 12 * 0.08,
+                        weight: FontWeight.w700,
+                        color: calm.onHeroMuted,
+                        letterSpacing: 12 * 0.06,
                       ),
                     ),
                     const SizedBox(height: 6),
                     if (title == null)
-                      _Placeholder(width: 160, height: 24, color: calm.onGreen)
+                      _Placeholder(width: 160, height: 24, color: calm.onHero)
                     else
                       Text(
                         title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.ui(
-                            size: 22,
-                            weight: FontWeight.w700,
-                            color: calm.onGreen,
+                            size: 20,
+                            weight: FontWeight.w800,
+                            color: calm.onHero,
                             height: 1.25),
                       ),
                     if (meta != null) ...[
@@ -82,15 +83,15 @@ class NextLessonCard extends StatelessWidget {
                       Row(
                         children: [
                           Icon(Icons.schedule_rounded,
-                              size: 14, color: calm.onGreenMuted),
+                              size: 14, color: calm.onHeroMuted),
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
                               meta,
                               style: AppTypography.ui(
                                   size: 13.5,
-                                  weight: FontWeight.w500,
-                                  color: calm.onGreenMuted),
+                                  weight: FontWeight.w600,
+                                  color: calm.onHeroMuted),
                             ),
                           ),
                         ],
@@ -135,7 +136,7 @@ class _LevelProgress extends StatelessWidget {
     final calm = CalmColors.of(context);
     final l10n = AppLocalizations.of(context);
     final label = AppTypography.ui(
-        size: 13, weight: FontWeight.w500, color: calm.onGreenMuted);
+        size: 13, weight: FontWeight.w600, color: calm.onHeroMuted);
 
     return Semantics(
       label:
@@ -156,12 +157,12 @@ class _LevelProgress extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             ClipRRect(
-              borderRadius: BorderRadius.circular(3),
+              borderRadius: AppRadius.pillAll,
               child: LinearProgressIndicator(
                 value: next.levelProgress,
-                minHeight: 6,
-                backgroundColor: calm.onGreen.withValues(alpha: 0.2),
-                valueColor: AlwaysStoppedAnimation(calm.warm),
+                minHeight: 8,
+                backgroundColor: calm.card,
+                valueColor: AlwaysStoppedAnimation(calm.accent),
               ),
             ),
           ],
@@ -185,11 +186,10 @@ class _ContinueButton extends StatelessWidget {
       child: FilledButton(
         onPressed: onPressed,
         style: FilledButton.styleFrom(
-          backgroundColor: Colors.white,
-          foregroundColor: calm.green,
+          backgroundColor: calm.green,
+          foregroundColor: calm.onGreen,
           elevation: 0,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.buttonAll),
           textStyle: AppTypography.ui(size: 16, weight: FontWeight.w700),
         ),
         child: Text('$label →'),

@@ -2,6 +2,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/api_envelope.dart';
 import '../../srs/models/srs_progress.dart';
 import '../models/kanji.dart';
+import '../models/kanji_radical.dart';
 
 class KanjiService {
   KanjiService({ApiClient? client}) : _client = client ?? ApiClient();
@@ -11,13 +12,21 @@ class KanjiService {
   static const pageSize = 20;
 
   /// Kho Kanji theo thứ tự giáo trình; lưu ngoại tuyến được vì không phụ thuộc người xem.
-  Future<Paged<Kanji>> list({int page = 1, int limit = pageSize, String? level}) async {
+  /// [radical]: chỉ chữ thuộc bộ thủ số này (1–214).
+  Future<Paged<Kanji>> list({int page = 1, int limit = pageSize, String? level, int? radical}) async {
     final query = Uri(queryParameters: {
       'page': '$page',
       'limit': '$limit',
       if (level != null) 'level': level,
+      if (radical != null) 'radical': '$radical',
     }).query;
     return Paged.fromJson(await _client.get('/kanji?$query', cache: true), Kanji.fromJson);
+  }
+
+  /// Các bộ thủ có chữ trong [level] (mọi cấp khi `null`), bộ nhiều chữ trước.
+  Future<List<KanjiRadical>> radicals({String? level}) async {
+    final query = Uri(queryParameters: {if (level != null) 'level': level}).query;
+    return listOf(await _client.get('/kanji/radicals?$query', cache: true), KanjiRadical.fromJson);
   }
 
   /// Tối đa 50 chữ khớp [keyword] trên chữ, Hán Việt, âm On/Kun hoặc nghĩa.

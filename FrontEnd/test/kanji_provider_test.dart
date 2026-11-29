@@ -4,6 +4,7 @@ import 'package:apphoctiengnnhat/core/network/api_client.dart';
 import 'package:apphoctiengnnhat/core/network/api_envelope.dart';
 import 'package:apphoctiengnnhat/core/state/view_state.dart';
 import 'package:apphoctiengnnhat/features/kanji/models/kanji.dart';
+import 'package:apphoctiengnnhat/features/kanji/models/kanji_radical.dart';
 import 'package:apphoctiengnnhat/features/kanji/providers/kanji_provider.dart';
 import 'package:apphoctiengnnhat/features/kanji/services/kanji_service.dart';
 
@@ -13,10 +14,17 @@ class _FakeService extends KanjiService {
   int totalPages = 1;
 
   @override
-  Future<Paged<Kanji>> list({int page = 1, int limit = KanjiService.pageSize, String? level}) async {
-    calls.add('list $page ${level ?? '*'}');
+  Future<Paged<Kanji>> list({int page = 1, int limit = KanjiService.pageSize, String? level, int? radical}) async {
+    calls.add('list $page ${level ?? '*'}${radical == null ? '' : ' bộ $radical'}');
     if (failure != null) throw failure!;
     return Paged(items: [Kanji(id: 'p$page', character: '字')], page: page, limit: limit, total: 2, totalPages: totalPages);
+  }
+
+  @override
+  Future<List<KanjiRadical>> radicals({String? level}) async {
+    calls.add('radicals ${level ?? '*'}');
+    if (failure != null) throw failure!;
+    return const [KanjiRadical(number: 85, character: '水', name: 'Thủy', meaning: 'nước', variant: '氵', count: 5)];
   }
 
   @override
@@ -65,6 +73,28 @@ void main() {
 
     await provider.search('');
     expect(service.calls.last, 'list 1 N5');
+  });
+
+  test('theo bộ thủ: lưới bộ của cấp đang chọn → chọn bộ thì tải chữ của bộ → đóng thì về lưới', () async {
+    await provider.filterByLevel('N4');
+    await provider.setMode(KanjiBrowseMode.radicals);
+
+    expect(provider.showsRadicalGrid, isTrue);
+    expect(service.calls.last, 'radicals N4');
+    expect(provider.radicals.valueOrNull?.single.name, 'Thủy');
+
+    await provider.selectRadical(provider.radicals.valueOrNull!.single);
+    expect(provider.showsRadicalGrid, isFalse);
+    expect(service.calls.last, 'list 1 N4 bộ 85');
+
+    await provider.filterByLevel('N5');
+    expect(service.calls.last, 'list 1 N5 bộ 85', reason: 'đổi cấp vẫn giữ bộ đang xem');
+
+    await provider.selectRadical(null);
+    expect(service.calls.last, 'radicals N5');
+
+    await provider.setMode(KanjiBrowseMode.list);
+    expect(service.calls.last, 'list 1 N5', reason: 'về danh sách thì bỏ lọc bộ');
   });
 
   test('lỗi API hiện thành ViewFailure đọc được', () async {

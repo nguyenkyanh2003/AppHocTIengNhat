@@ -8,134 +8,138 @@ export 'app_theme_colors.dart';
 /// và widget không tự đặt `Color(0x...)`, `EdgeInsets.all(17)` hay `Duration`
 /// rời rạc — nếu thiếu giá trị nào thì bổ sung token mới ở file này.
 abstract final class AppColors {
-  // Thương hiệu. `primary` là màu của giao diện; `accent` chỉ dành cho những gì
-  // đo sự tiến bộ của người học (streak, XP, thanh tiến độ) — tách hai vai này
-  // ra để "app đang nói" và "bạn đang tiến bộ" không dùng chung một màu.
-  static const Color primary = Color(0xFF4F46E5);
-  static const Color primaryDark = Color(0xFF4338CA);
-  static const Color primaryLight = Color(0xFFEEF2FF);
-  static const Color secondary = Color(0xFF0EA5E9);
-  static const Color accent = Color(0xFFF59E0B);
+  // Thương hiệu — bảng màu Japanese Cozy (chốt 2026-11-29): xanh sage, cát ấm,
+  // đất nung trên nền giấy kem.
+  //
+  // Sage gốc #829B83 chỉ đạt 2,9:1 với chữ trắng, nên `primary` là bản sage đậm
+  // (5,4:1 với chữ trắng, 4,6:1 khi làm chữ trên [surfaceVariant]). Sage gốc
+  // nằm ở [progress] cho thanh tiến độ và trang trí. `accent` chỉ dành cho những
+  // gì đo sự tiến bộ của người học (streak, XP) — tách khỏi `primary` để "app
+  // đang nói" và "bạn đang tiến bộ" không dùng chung một màu.
+  static const Color primary = Color(0xFF56705A);
+  static const Color primaryDark = Color(0xFF3F5643);
+  static const Color primaryLight = Color(0xFFE6EDE1);
+  static const Color secondary = Color(0xFF96533F);
+  static const Color accent = Color(0xFFD5B18C);
 
-  // Ngữ nghĩa
-  static const Color error = Color(0xFFEF4444);
-  static const Color warning = Color(0xFFF59E0B);
-  static const Color success = Color(0xFF10B981);
+  // Ngữ nghĩa, kéo về tông đất cho hợp bảng màu: đỏ gạch, xanh lá rêu, vàng nghệ.
+  static const Color error = Color(0xFFC25B4A);
+  static const Color warning = Color(0xFFD19A4E);
+  static const Color success = Color(0xFF6E9A6F);
 
-  /// Nền đặc mang chữ trắng: bản gốc chỉ đạt 2,5:1 (success), 2,2:1 (warning),
-  /// 3,8:1 (error). Ba bản này đạt từ 4,5:1 trở lên ở cả hai chế độ.
-  static const Color successStrong = Color(0xFF047857);
-  static const Color warningStrong = Color(0xFFB45309);
-  static const Color errorStrong = Color(0xFFDC2626);
-  static const Color info = Color(0xFF0EA5E9);
+  /// Nền đặc mang chữ trắng: ba màu ngữ nghĩa gốc chỉ đạt khoảng 2,5–3,9:1.
+  /// Ba bản này đạt từ 4,5:1 trở lên ở cả hai chế độ.
+  static const Color successStrong = Color(0xFF3F6B46);
+  static const Color warningStrong = Color(0xFF8F5B1E);
+  static const Color errorStrong = Color(0xFFA8432F);
+  static const Color info = Color(0xFF5D7F99);
 
-  // Bề mặt - chế độ sáng. Thang trung tính ngả xanh để hoà với primary, thay vì
-  // xám trung tính chọi với mọi màu thương hiệu.
-  static const Color background = Color(0xFFF8FAFC);
-  static const Color surface = Colors.white;
-  static const Color surfaceVariant = Color(0xFFF1F5F9);
-  static const Color border = Color(0xFFE2E8F0);
+  // Bề mặt - chế độ sáng: giấy kem (Paper Cream) làm nền, trắng ngà (Soft White)
+  // làm thẻ. Ô nhập liệu sáng hơn nền một bậc để vẫn tách khỏi thẻ trắng ngà.
+  static const Color background = Color(0xFFF3EBDD);
+  static const Color surface = Color(0xFFFFFCF6);
+  static const Color surfaceVariant = Color(0xFFF6F0E4);
+  static const Color border = Color(0xFFEADFCC);
 
-  // Chữ - chế độ sáng
-  static const Color textPrimary = Color(0xFF0F172A);
-  static const Color textSecondary = Color(0xFF475569);
-  static const Color textDisabled = Color(0xFF94A3B8);
+  // Chữ - chế độ sáng. Warm Gray gốc #77776F chỉ đạt 3,8:1 trên nền kem nên chữ
+  // phụ dùng bản đậm hơn.
+  static const Color textPrimary = Color(0xFF3F453D);
+  static const Color textSecondary = Color(0xFF66665E);
+  static const Color textDisabled = Color(0xFF9A9488);
 
-  // Bề mặt - chế độ tối
-  static const Color darkBackground = Color(0xFF0F172A);
-  static const Color darkSurface = Color(0xFF1E293B);
+  // Bề mặt - chế độ tối: than ấm ngả xanh rêu, cùng họ với nền kem ban ngày.
+  static const Color darkBackground = Color(0xFF1E211D);
+  static const Color darkSurface = Color(0xFF282C27);
   // Sáng hơn thẻ nhưng còn đủ tối để chữ phụ trên ô nhập liệu đạt 4.5:1.
-  static const Color darkSurfaceVariant = Color(0xFF2A3950);
-  static const Color darkBorder = Color(0xFF334155);
+  static const Color darkSurfaceVariant = Color(0xFF343A33);
+  static const Color darkBorder = Color(0xFF3E453D);
 
   // Chữ - chế độ tối
-  static const Color darkTextPrimary = Color(0xFFF1F5F9);
-  static const Color darkTextSecondary = Color(0xFF94A3B8);
-  static const Color darkTextDisabled = Color(0xFF7C8BA1);
+  static const Color darkTextPrimary = Color(0xFFEEE9DE);
+  static const Color darkTextSecondary = Color(0xFFB3AD9F);
+  static const Color darkTextDisabled = Color(0xFF8C8679);
 
-  // Thương hiệu - chế độ tối. `primary` quá tối để làm chữ hay icon trên nền tối
-  // (2.3:1), nên ở đó dùng bản sáng hơn; làm nền nút có chữ trắng thì vẫn giữ.
-  static const Color darkPrimary = Color(0xFFA5B4FC);
-  static const Color darkPrimaryStrong = Color(0xFFC7D2FE);
-  static const Color darkPrimarySoft = Color(0xFF2E2A5C);
-  static const Color darkOnPrimary = Color(0xFF1E1B4B);
-  static const Color darkError = Color(0xFFFCA5A5);
+  // Thương hiệu - chế độ tối. `primary` quá tối để làm chữ hay icon trên nền tối,
+  // nên ở đó dùng bản sage sáng; làm nền nút có chữ trắng thì vẫn giữ.
+  static const Color darkPrimary = Color(0xFFA9C7A6);
+  static const Color darkPrimaryStrong = Color(0xFFCFE3CB);
+  static const Color darkPrimarySoft = Color(0xFF2F4232);
+  static const Color darkOnPrimary = Color(0xFF1B2A1D);
+  static const Color darkError = Color(0xFFF0A898);
 
-  // Màu nhận diện từng mảng nội dung. Cùng một mức bão hoà nên các thẻ đứng
-  // cạnh nhau không chọi, khác hẳn bảng Material gốc mỗi màu một cường độ.
-  static const Color vocabulary = Color(0xFF4F46E5);
-  static const Color grammar = Color(0xFF10B981);
-  static const Color kanji = Color(0xFFF59E0B);
-  static const Color lesson = Color(0xFFEC4899);
-  static const Color exercise = Color(0xFF8B5CF6);
-  static const Color jlpt = Color(0xFF6366F1);
-  static const Color notebook = Color(0xFFEAB308);
-  static const Color news = Color(0xFF0EA5E9);
-  static const Color group = Color(0xFF14B8A6);
-  static const Color progress = Color(0xFF22C55E);
+  // Màu nhận diện từng mảng nội dung: cùng độ dịu như đất, lá, gốm, để các thẻ
+  // đứng cạnh nhau không chọi. Làm chữ thì đi qua `context.colors.readable`.
+  static const Color vocabulary = Color(0xFFC98773);
+  static const Color grammar = Color(0xFF5F8F86);
+  static const Color kanji = Color(0xFFB08550);
+  static const Color lesson = Color(0xFF6F8F72);
+  static const Color exercise = Color(0xFF9A7A9C);
+  static const Color jlpt = Color(0xFF6C7A99);
+  static const Color notebook = Color(0xFFC2A04E);
+  static const Color news = Color(0xFF7C93A8);
+  static const Color group = Color(0xFF5F8F86);
+  static const Color progress = Color(0xFF829B83);
 
-  /// Hai chỉ số học tập ở Trang chủ. Hai sắc khác nhau để hai thẻ đứng cạnh
-  /// nhau không dính thành một khối màu: chuỗi ngày là cam lửa, XP là hổ phách.
-  /// Cả hai đều đủ tối để chữ mực đậm đọc rõ trên nền thẻ.
-  static const Color streak = Color(0xFFFF9600);
-  static const Color xp = Color(0xFFFFC800);
+  /// Hai chỉ số học tập: chuỗi ngày là đất nung (Terracotta), XP là cát ấm
+  /// (Warm Sand). Cả hai đủ sáng để chữ mực đậm ([ink]) đọc rõ trên nền.
+  static const Color streak = Color(0xFFC98773);
+  static const Color xp = Color(0xFFD5B18C);
 
-  /// Băng bảo vệ chuỗi: xanh băng, tách khỏi cam của chuỗi để ngày "được băng
-  /// che" không bị đọc nhầm thành ngày đã học trên lịch.
-  static const Color freeze = Color(0xFF38BDF8);
+  /// Băng bảo vệ chuỗi: xanh sương, tách khỏi đất nung của chuỗi để ngày "được
+  /// băng che" không bị đọc nhầm thành ngày đã học trên lịch.
+  static const Color freeze = Color(0xFF9DB8C9);
 
-  /// Hành động chính của Trang chủ ("Tiếp tục học"). Xanh lá đứng tách khỏi tím
-  /// thương hiệu, nên mắt tìm ra ngay việc cần làm tiếp thay vì phải đọc hết.
-  static const Color heroAction = Color(0xFF58CC02);
+  /// Hành động chính ("Tiếp tục học", nút học). Sage đậm, chữ trắng 5,4:1.
+  static const Color heroAction = Color(0xFF56705A);
 
   /// Xám đậm cố định: nền đặc có chữ trắng và màu mặc định của nhãn trạng thái.
   /// Làm chữ thì đi qua `context.colors.readable`.
-  static const Color neutral = Color(0xFF475569);
+  static const Color neutral = Color(0xFF5F5F58);
 
-  /// Mực đậm cố định, dùng trên nền rực không đổi theo chế độ (cam chuỗi ngày, xanh
-  /// băng) và làm nền khung video.
-  static const Color ink = Color(0xFF0F172A);
+  /// Mực đậm cố định, dùng trên nền màu không đổi theo chế độ (đất nung chuỗi
+  /// ngày, xanh băng) và làm nền khung video.
+  static const Color ink = Color(0xFF2B302A);
 
-  /// Màu riêng của các màn Kanji.
-  static const Color kanjiCoral = Color(0xFFFF6B6B);
-  static const Color kanjiCoralEnd = Color(0xFFFF8E53);
+  /// Màu riêng của các màn Kanji: đất nung.
+  static const Color kanjiCoral = Color(0xFFC98773);
+  static const Color kanjiCoralEnd = Color(0xFFB9735F);
 
   /// Độ hiếm của huy hiệu; nền đặc có chữ trắng ở cả hai chế độ.
-  static const Color rarityLegendary = Color(0xFFB45309);
-  static const Color rarityLegendaryEnd = Color(0xFF92400E);
-  static const Color rarityEpic = Color(0xFF7C3AED);
-  static const Color rarityEpicEnd = Color(0xFF6D28D9);
-  static const Color rarityRare = Color(0xFF4F46E5);
-  static const Color rarityRareEnd = Color(0xFF4338CA);
-  static const Color rarityCommon = Color(0xFF64748B);
-  static const Color rarityCommonEnd = Color(0xFF475569);
+  static const Color rarityLegendary = Color(0xFF9A6A2E);
+  static const Color rarityLegendaryEnd = Color(0xFF7E5523);
+  static const Color rarityEpic = Color(0xFF7A5C86);
+  static const Color rarityEpicEnd = Color(0xFF654B70);
+  static const Color rarityRare = Color(0xFF56705A);
+  static const Color rarityRareEnd = Color(0xFF46604A);
+  static const Color rarityCommon = Color(0xFF6E6E66);
+  static const Color rarityCommonEnd = Color(0xFF5A5A53);
 
   /// Huy chương ba hạng đầu bảng xếp hạng.
-  static const Color medalGold = Color(0xFFFFD700);
-  static const Color medalGoldEnd = Color(0xFFFFAA00);
-  static const Color medalSilver = Color(0xFFC0C0C0);
-  static const Color medalSilverEnd = Color(0xFF999999);
-  static const Color medalBronze = Color(0xFFCD7F32);
-  static const Color medalBronzeEnd = Color(0xFF8B4513);
+  static const Color medalGold = Color(0xFFE2BC5C);
+  static const Color medalGoldEnd = Color(0xFFC99A3A);
+  static const Color medalSilver = Color(0xFFC4C1B8);
+  static const Color medalSilverEnd = Color(0xFF9C988E);
+  static const Color medalBronze = Color(0xFFC98B5A);
+  static const Color medalBronzeEnd = Color(0xFF9A6339);
 
   /// Nền đặc của khối chuỗi ngày ở Lịch sử học và nút đăng nhập.
-  static const Color historyHeroStart = Color(0xFF667EEA);
-  static const Color historyHeroEnd = Color(0xFF764BA2);
-  static const Color authButtonEnd = Color(0xFF1565C0);
+  static const Color historyHeroStart = Color(0xFF56705A);
+  static const Color historyHeroEnd = Color(0xFF46604A);
+  static const Color authButtonEnd = Color(0xFF46604A);
 
   /// Bốn mức của lịch hoạt động, ít tới nhiều. Chế độ sáng đậm dần so với ô trống
   /// sáng màu; chế độ tối sáng dần so với ô trống tối màu.
   static const List<Color> heatmapLight = [
-    Color(0xFFA7E3BE),
-    Color(0xFF5CC98E),
-    Color(0xFF2A9D66),
-    Color(0xFF14663F),
+    Color(0xFFC6D6C1),
+    Color(0xFF9DB99A),
+    Color(0xFF7B9A7C),
+    Color(0xFF4F6853),
   ];
   static const List<Color> heatmapDark = [
-    Color(0xFF2E7D5B),
-    Color(0xFF34A36F),
-    Color(0xFF4CC98A),
-    Color(0xFF86EFAC),
+    Color(0xFF34503A),
+    Color(0xFF4A6E50),
+    Color(0xFF6E9572),
+    Color(0xFFA8C9A6),
   ];
 
   /// Chữ hoặc icon đặt trên nền đặc [fill]: trắng khi đủ tương phản, không thì
@@ -147,11 +151,11 @@ abstract final class AppColors {
 
   /// Màu cấp độ JLPT, từ dễ (N5) đến khó (N1).
   static const Map<String, Color> jlptLevels = {
-    'N5': Color(0xFF10B981),
-    'N4': Color(0xFF22C55E),
-    'N3': Color(0xFFEAB308),
-    'N2': Color(0xFFF59E0B),
-    'N1': Color(0xFFEF4444),
+    'N5': Color(0xFF6F9A74),
+    'N4': Color(0xFF8E9F5A),
+    'N3': Color(0xFFC2A04E),
+    'N2': Color(0xFFC98773),
+    'N1': Color(0xFFB4574A),
   };
 }
 
@@ -184,18 +188,26 @@ abstract final class AppGap {
       SizedBox(height: AppSpacing.xl, width: AppSpacing.xl);
 }
 
+/// Bo góc theo Japanese Cozy: tròn vừa phải, không tròn kiểu đồ chơi.
 abstract final class AppRadius {
   static const double sm = 8;
-  static const double md = 12;
-  static const double lg = 16;
 
-  /// Bo góc thẻ nổi khối kiểu Duolingo (`ChunkyCard`) — lớn hơn hẳn thẻ phẳng
-  /// thường ([lg]) để tạo cảm giác đồ chơi, thân thiện.
-  static const double xl = 20;
+  /// Ô nhập liệu, nhãn nhỏ.
+  static const double md = 12;
+
+  /// Nút bấm.
+  static const double button = 14;
+
+  /// Thẻ thường.
+  static const double lg = 18;
+
+  /// Thẻ lớn, hộp thoại, bảng trượt.
+  static const double xl = 24;
   static const double pill = 999;
 
   static const BorderRadius smAll = BorderRadius.all(Radius.circular(sm));
   static const BorderRadius mdAll = BorderRadius.all(Radius.circular(md));
+  static const BorderRadius buttonAll = BorderRadius.all(Radius.circular(button));
   static const BorderRadius lgAll = BorderRadius.all(Radius.circular(lg));
   static const BorderRadius xlAll = BorderRadius.all(Radius.circular(xl));
   static const BorderRadius pillAll = BorderRadius.all(Radius.circular(pill));
@@ -268,67 +280,77 @@ abstract final class AppBreakpoints {
   static const double railExtendedWidth = 256;
 }
 
-/// Bảng màu dịu của Trang chủ (thiết kế 2026-09): nền kem ấm, xanh lá đậm cho
-/// hành động chính, tím cho thao tác và liên kết, cam/vàng dịu cho chuỗi ngày
-/// và XP. Giảm độ rực so với bảng màu Duolingo cũ nhưng giữ nguyên ý nghĩa
-/// từng màu.
+/// Bảng màu Japanese Cozy của Trang chủ và khung điều hướng (chốt 2026-11-29):
+/// nền giấy kem, thẻ trắng ngà, sage đậm cho hành động chính và liên kết, đất
+/// nung cho chuỗi ngày, cát ấm cho XP.
 ///
 /// Đây là giá trị thô cho chế độ sáng. Widget không đọc thẳng từ đây mà qua
 /// `CalmColors.of(context)` để chế độ tối có bộ màu riêng.
 abstract final class AppPalette {
-  static const Color background = Color(0xFFF6F5F0);
-  static const Color card = Color(0xFFFFFFFF);
-  static const Color cardBorder = Color(0xFFE7E5DC);
-  static const Color divider = Color(0xFFEEECE4);
-  static const Color textPrimary = Color(0xFF1C2A22);
-  static const Color textSecondary = Color(0xFF5B6660);
+  static const Color background = AppColors.background;
+  static const Color card = AppColors.surface;
+  static const Color cardBorder = AppColors.border;
+  static const Color divider = Color(0xFFEFE6D7);
+  static const Color textPrimary = AppColors.textPrimary;
+  static const Color textSecondary = AppColors.textSecondary;
 
-  static const Color green = Color(0xFF1D6B48);
-  static const Color onGreenEyebrow = Color(0xFFCDE8D8);
-  static const Color onGreenMuted = Color(0xFFDCEFE3);
-  static const Color warm = Color(0xFFF4C58B);
+  /// Sage đậm: nền thẻ "Tiếp tục học" (chữ trắng 5,4:1) và màu hành động chính.
+  static const Color green = AppColors.primary;
+  static const Color warm = AppColors.accent;
 
-  static const Color purple = Color(0xFF4B3FB0);
-  static const Color purpleSoft = Color(0xFFECE9FB);
+  /// Màu của thao tác, liên kết, mục đang chọn — sage đậm hơn [green] một bậc
+  /// để chữ vẫn đạt 4,5:1 trên nền sương (Mist Green) của mục đang chọn.
+  static const Color purple = Color(0xFF4F6853);
+  static const Color purpleSoft = Color(0xFFE2EADC);
 
-  static const Color streakCard = Color(0xFFFDEEE2);
-  static const Color streakIconBg = Color(0xFFF9D9C0);
-  static const Color streakIcon = Color(0xFFB8531C);
-  static const Color streakValue = Color(0xFF7A3413);
-  static const Color streakLabel = Color(0xFF8C5A3C);
-  static const Color notificationDot = Color(0xFFD0652A);
+  /// Sage gốc và sương: vòng mục tiêu, ngày đã học, nền khối "Tiếp tục học".
+  static const Color sage = AppColors.progress;
+  static const Color mist = Color(0xFFDCE5D6);
+  static const Color dustyRose = Color(0xFFE8D8D1);
+  static const Color onDustyRose = Color(0xFF5E4F49);
 
-  static const Color xpCard = Color(0xFFFBF3D6);
-  static const Color xpIconBg = Color(0xFFF5E6AE);
-  static const Color xpIcon = Color(0xFF9A7208);
-  static const Color xpValue = Color(0xFF6B4E00);
-  static const Color xpLabel = Color(0xFF7A6420);
+  /// Đất nung đậm: chữ và vòng đánh dấu "hôm nay" (đất nung gốc làm chữ chỉ
+  /// đạt 2,6:1).
+  static const Color terracottaDeep = Color(0xFF96533F);
 
-  static const Color kanjiTile = Color(0xFFF4F2EC);
-  static const Color tagGreenBg = Color(0xFFEAF3EE);
-  static const Color tagGreen = Color(0xFF1D5C3E);
+  static const Color streakCard = Color(0xFFF4E6E0);
+  static const Color streakIconBg = Color(0xFFEBD3C9);
+  static const Color streakIcon = Color(0xFFA65E48);
+  static const Color streakValue = Color(0xFF6E3A2A);
+  static const Color streakLabel = Color(0xFF7F4E3F);
+  static const Color notificationDot = AppColors.streak;
 
-  static const Color navInactive = Color(0xFF4A5550);
+  static const Color xpCard = Color(0xFFF6EEDF);
+  static const Color xpIconBg = Color(0xFFEBDCC2);
+  static const Color xpIcon = Color(0xFF8A6A3E);
+  static const Color xpValue = Color(0xFF5E4626);
+  static const Color xpLabel = Color(0xFF6E5636);
+
+  static const Color kanjiTile = Color(0xFFF7F1E6);
+  static const Color tagGreenBg = Color(0xFFE6EDE1);
+  static const Color tagGreen = Color(0xFF46604A);
+
+  static const Color navInactive = AppColors.textSecondary;
 
   /// Hình minh hoạ núi Phú Sĩ trên thẻ "Bài học tiếp theo" (vẽ bằng code, nền
-  /// trong suốt): hai lớp núi sáng dần lên nền xanh và chóp tuyết.
-  static const Color illustrationHill = Color(0xFF2A7C57);
-  static const Color illustrationMountain = Color(0xFF4A9A74);
-  static const Color illustrationSnow = Color(0xFFF1F7F3);
+  /// trong suốt): hai lớp núi sáng dần lên nền sage và chóp tuyết.
+  static const Color illustrationHill = Color(0xFF6F8F72);
+  static const Color illustrationMountain = Color(0xFF8FAA91);
+  static const Color illustrationSnow = AppColors.surface;
 
-  /// Màu từng ô ở "Góc học tập": nền nhạt / icon.
-  static const Color lessonBg = Color(0xFFEAF3EE);
-  static const Color lessonFg = green;
-  static const Color vocabularyBg = purpleSoft;
-  static const Color vocabularyFg = purple;
-  static const Color kanjiBg = Color(0xFFFDEEE2);
-  static const Color kanjiFg = Color(0xFFB8531C);
-  static const Color exerciseBg = Color(0xFFE6EEF8);
-  static const Color exerciseFg = Color(0xFF2F5E9E);
-  static const Color jlptBg = Color(0xFFFBF3D6);
-  static const Color jlptFg = Color(0xFF8A6508);
-  static const Color groupBg = Color(0xFFE3F2F0);
-  static const Color groupFg = Color(0xFF1F6F66);
-  static const Color notebookBg = Color(0xFFF8E8EC);
-  static const Color notebookFg = Color(0xFFA33E5C);
+  /// Màu mèo Yuzu (vẽ bằng code): thân trắng kem, đốm đất nung và nâu sẫm, khăn
+  /// sage, má hồng phấn.
+  static const Color yuzuFur = Color(0xFFFBF5EA);
+  static const Color yuzuPatchDark = Color(0xFF5A4636);
+  static const Color yuzuCheek = Color(0xFFE3B3A3);
+
+  /// Màu chữ Hán đại diện từng ô ở "Góc học tập" (ô trắng ngà). Cùng độ dịu
+  /// để bảy ô đứng cạnh nhau không thành bảng màu sặc sỡ.
+  static const Color lessonFg = Color(0xFF4F6853);
+  static const Color vocabularyFg = terracottaDeep;
+  static const Color kanjiFg = Color(0xFF7E5F38);
+  static const Color exerciseFg = Color(0xFF4E6878);
+  static const Color jlptFg = Color(0xFF7A6630);
+  static const Color groupFg = Color(0xFF45685E);
+  static const Color notebookFg = Color(0xFF8A4F5C);
 }

@@ -1,0 +1,67 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+
+import 'package:apphoctiengnnhat/app/localization/app_localizations.dart';
+import 'package:apphoctiengnnhat/app/theme/app_theme.dart';
+import 'package:apphoctiengnnhat/core/network/api_envelope.dart';
+import 'package:apphoctiengnnhat/features/kanji/models/kanji.dart';
+import 'package:apphoctiengnnhat/features/kanji/models/kanji_radical.dart';
+import 'package:apphoctiengnnhat/features/kanji/providers/kanji_provider.dart';
+import 'package:apphoctiengnnhat/features/kanji/screens/kanji_list_screen.dart';
+import 'package:apphoctiengnnhat/features/kanji/services/kanji_service.dart';
+
+class _FakeService extends KanjiService {
+  @override
+  Future<Paged<Kanji>> list({int page = 1, int limit = KanjiService.pageSize, String? level, int? radical}) async {
+    final items = radical == 85
+        ? [Kanji.fromJson({'_id': 'k1', 'character': '海', 'hanviet': 'Hải', 'meaning': 'biển', 'level': 'N4'})]
+        : [Kanji.fromJson({'_id': 'k2', 'character': '漁', 'hanviet': 'Ngư', 'meaning_en': 'fishing', 'level': 'N1'})];
+    return Paged(items: items, page: 1, limit: limit, total: items.length, totalPages: 1);
+  }
+
+  @override
+  Future<List<KanjiRadical>> radicals({String? level}) async => const [
+        KanjiRadical(number: 85, character: '水', name: 'Thủy', meaning: 'nước', variant: '氵', count: 5),
+        KanjiRadical(number: 75, character: '木', name: 'Mộc', meaning: 'cây gỗ', count: 3),
+      ];
+}
+
+void main() {
+  testWidgets('học theo bộ thủ: lưới bộ → chữ của một bộ kèm mẹo nhớ → đóng về lưới', (tester) async {
+    await tester.pumpWidget(ChangeNotifierProvider(
+      create: (_) => KanjiProvider(service: _FakeService()),
+      child: MaterialApp(
+        theme: AppTheme.lightTheme,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('vi', 'VN')],
+        locale: const Locale('vi', 'VN'),
+        home: const KanjiListScreen(),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('fishing (EN)'), findsOneWidget, reason: 'chưa có nghĩa tiếng Việt thì ghi rõ nghĩa tiếng Anh');
+
+    await tester.tap(find.text('Theo bộ thủ'));
+    await tester.pumpAndSettle();
+    expect(find.text('Thủy'), findsOneWidget);
+    expect(find.text('5 chữ'), findsOneWidget);
+    expect(find.text('氵'), findsOneWidget, reason: 'bộ hiện dạng biến thể hay gặp trong chữ');
+
+    await tester.tap(find.text('Thủy'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bộ Thủy · 水 (氵)'), findsOneWidget);
+    expect(find.text('Chữ có bộ này thường liên quan tới “nước”.'), findsOneWidget);
+    expect(find.text('biển'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Về danh sách bộ thủ'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mộc'), findsOneWidget);
+  });
+}

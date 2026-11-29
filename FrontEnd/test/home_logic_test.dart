@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:apphoctiengnnhat/features/home/models/next_lesson.dart';
 import 'package:apphoctiengnnhat/features/home/services/home_service.dart';
 import 'package:apphoctiengnnhat/features/home/widgets/home_greeting.dart';
-import 'package:apphoctiengnnhat/features/home/widgets/home_stat_cards.dart';
+import 'package:apphoctiengnnhat/features/home/widgets/home_goal_card.dart';
 import 'package:apphoctiengnnhat/features/home/widgets/next_lesson_card.dart';
 import 'package:apphoctiengnnhat/features/lessons/models/lesson.dart';
 

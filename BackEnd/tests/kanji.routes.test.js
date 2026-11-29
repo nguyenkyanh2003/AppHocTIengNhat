@@ -35,6 +35,7 @@ const recordingService = (overrides = {}) => {
     calls,
     list: record('list', { items: [KANJI], total: 1, page: 1, limit: 20 }),
     search: record('search', [KANJI]),
+    radicals: record('radicals', [{ number: 85, character: '水', name: 'Thủy', meaning: 'nước', count: 5 }]),
     getDetail: record('getDetail', { _id: ID, character: '学', srs_progress: null }),
     markLearned: record('markLearned', { progress: { _id: 'p1', item_type: 'Kanji' }, created: true }),
     unmarkLearned: record('unmarkLearned', undefined),
@@ -54,6 +55,24 @@ const buildApp = (service, { authenticateAsAdmin = asUser, file } = {}) => {
   app.use(errorHandler);
   return app;
 };
+
+test('bộ thủ theo cấp: danh sách { data, total }; route không bị /:id nuốt', async () => {
+  const service = recordingService();
+  const response = await request(buildApp(service)).get('/api/kanji/radicals?level=N5');
+
+  assert.equal(response.status, 200);
+  assert.equal(response.body.total, 1);
+  assert.equal(response.body.data[0].name, 'Thủy');
+  assert.deepEqual(service.calls, [['radicals', { level: 'N5' }]]);
+  assert.equal((await request(buildApp(service)).get('/api/kanji/radicals?level=N9')).status, 400);
+});
+
+test('lọc danh sách theo số bộ thủ; số ngoài 1–214 là 400', async () => {
+  const service = recordingService();
+  await request(buildApp(service)).get('/api/kanji?radical=85');
+  assert.equal(service.calls[0][1].radical, 85);
+  assert.equal((await request(buildApp(service)).get('/api/kanji?radical=300')).status, 400);
+});
 
 test('danh sách theo contract phân trang, lọc theo cấp độ', async () => {
   const service = recordingService();

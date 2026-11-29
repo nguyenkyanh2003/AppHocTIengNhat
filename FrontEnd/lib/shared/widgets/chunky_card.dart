@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_tokens.dart';
 
-/// Thẻ "nổi khối" kiểu Duolingo: một mép đặc ở đáy tạo cảm giác 3D; khi bấm,
-/// mặt thẻ lún xuống đúng bằng bề dày mép, như đang nhấn xuống bệ của nó.
+/// Thẻ có mép mỏng ở đáy như tấm giấy dày đặt trên bàn (Japanese Cozy); khi
+/// bấm, mặt thẻ lún xuống đúng bằng bề dày mép, như đang nhấn xuống bệ của nó.
 ///
 /// Hai dạng, suy ra từ [color]:
 /// - **Trung tính** (không truyền `color`): nền bề mặt, viền mảnh, mép cùng
@@ -20,15 +20,15 @@ class ChunkyCard extends StatefulWidget {
     this.onTap,
     this.color,
     this.padding = AppSpacing.card,
-    this.borderRadius = AppRadius.xlAll,
+    this.borderRadius = AppRadius.lgAll,
     this.edgeHeight = edgeDepth,
   });
 
   /// Bề dày mép mặc định của mọi thẻ nổi khối.
-  static const double edgeDepth = 4;
+  static const double edgeDepth = 2;
 
   /// Bề dày viền của thẻ trung tính.
-  static const double borderWidth = 2;
+  static const double borderWidth = 1;
 
   final Widget child;
   final VoidCallback? onTap;
@@ -62,8 +62,8 @@ class _ChunkyCardState extends State<ChunkyCard> {
         (isDark ? AppColors.darkSurface : context.colors.surface);
     final borderColor = isDark ? AppColors.darkBorder : context.colors.border;
 
-    // Thẻ trung tính trên nền sáng: mép trùng màu viền cho ra nét "đồ chơi"
-    // của mockup. Nền tối nuốt mép nhạt, nên ở đó mép phải thẫm hẳn xuống.
+    // Thẻ trung tính trên nền sáng: mép trùng màu viền, chỉ như bề dày tờ
+    // giấy. Nền tối nuốt mép nhạt, nên ở đó mép phải thẫm hẳn xuống.
     final edgeColor = !neutral
         ? ChunkyCard.edgeOf(baseColor)
         : isDark

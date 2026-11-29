@@ -7,6 +7,10 @@ export const createKanjiController = (service) => ({
     return paginated(res, await service.list(req.valid.query));
   },
 
+  async radicals(req, res) {
+    return list(res, await service.radicals(req.valid.query));
+  },
+
   async search(req, res) {
     return list(res, await service.search(req.valid.query));
   },

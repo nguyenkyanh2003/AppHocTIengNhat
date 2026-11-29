@@ -7,9 +7,13 @@ import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../../shared/widgets/paged_list_view.dart';
 import '../models/kanji.dart';
+import '../models/kanji_radical.dart';
 import '../providers/kanji_provider.dart';
 import '../widgets/kanji_list_card.dart';
+import '../widgets/kanji_radical_grid.dart';
 
+/// Kho Kanji: tìm kiếm, lọc theo cấp độ, và hai cách duyệt — danh sách chữ
+/// (chữ hay gặp trước) hoặc học theo bộ thủ (lưới bộ → các chữ cùng bộ).
 class KanjiListScreen extends StatefulWidget {
   const KanjiListScreen({super.key});
 
@@ -45,13 +49,20 @@ class _KanjiListScreenState extends State<KanjiListScreen> {
         child: Column(
           children: [
             _searchBar(provider),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.md, AppSpacing.xl, 0),
+              child: SizedBox(width: double.infinity, child: KanjiBrowseToggle()),
+            ),
             SizedBox(
               height: 60,
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.md, AppSpacing.xl, 0),
                 children: [
-                  _LevelChip(label: 'Tất cả', selected: provider.selectedLevel == null, onTap: () => provider.filterByLevel(null)),
+                  _LevelChip(
+                      label: 'Tất cả',
+                      selected: provider.selectedLevel == null,
+                      onTap: () => provider.filterByLevel(null)),
                   for (final level in _levels)
                     _LevelChip(
                       label: level,
@@ -61,24 +72,39 @@ class _KanjiListScreenState extends State<KanjiListScreen> {
                 ],
               ),
             ),
-            Expanded(
-              child: AsyncView<List<Kanji>>(
-                state: provider.kanjis,
-                onRetry: provider.loadKanjis,
-                isEmpty: (kanjis) => kanjis.isEmpty,
-                emptyTitle: 'Không tìm thấy Kanji nào',
-                emptyIcon: Icons.search_off,
-                builder: (context, kanjis) => PagedListView<Kanji>(
-                  items: kanjis,
-                  padding: const EdgeInsets.all(AppSpacing.xl),
-                  hasMore: provider.hasMore,
-                  isLoadingMore: provider.isLoadingMore,
-                  loadMoreError: provider.loadMoreError,
-                  onLoadMore: provider.loadMore,
-                  itemBuilder: (context, kanji) => KanjiListCard(kanji: kanji),
+            if (provider.showsRadicalGrid)
+              Expanded(
+                child: AsyncView<List<KanjiRadical>>(
+                  state: provider.radicals,
+                  onRetry: provider.loadRadicals,
+                  isEmpty: (radicals) => radicals.isEmpty,
+                  emptyTitle: 'Chưa có dữ liệu bộ thủ cho cấp này',
+                  emptyIcon: Icons.grid_off_rounded,
+                  builder: (context, radicals) => KanjiRadicalGrid(radicals: radicals),
+                ),
+              )
+            else ...[
+              if (provider.selectedRadical case final radical? when provider.mode == KanjiBrowseMode.radicals)
+                KanjiRadicalHeader(radical: radical),
+              Expanded(
+                child: AsyncView<List<Kanji>>(
+                  state: provider.kanjis,
+                  onRetry: provider.loadKanjis,
+                  isEmpty: (kanjis) => kanjis.isEmpty,
+                  emptyTitle: 'Không tìm thấy Kanji nào',
+                  emptyIcon: Icons.search_off,
+                  builder: (context, kanjis) => PagedListView<Kanji>(
+                    items: kanjis,
+                    padding: const EdgeInsets.all(AppSpacing.xl),
+                    hasMore: provider.hasMore,
+                    isLoadingMore: provider.isLoadingMore,
+                    loadMoreError: provider.loadMoreError,
+                    onLoadMore: provider.loadMore,
+                    itemBuilder: (context, kanji) => KanjiListCard(kanji: kanji),
+                  ),
                 ),
               ),
-            ),
+            ],
           ],
         ),
       ),
@@ -93,7 +119,7 @@ class _KanjiListScreenState extends State<KanjiListScreen> {
         decoration: BoxDecoration(
           color: context.colors.surface,
           borderRadius: AppRadius.lgAll,
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10, offset: const Offset(0, 2))],
+          border: Border.all(color: context.colors.border),
         ),
         child: TextField(
           controller: _searchController,

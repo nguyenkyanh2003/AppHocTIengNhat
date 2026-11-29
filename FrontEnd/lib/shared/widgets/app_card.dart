@@ -30,12 +30,13 @@ class AppCard extends StatelessWidget {
       padding: margin,
       child: Material(
         color: theme.cardColor,
-        borderRadius: AppRadius.mdAll,
-        elevation: AppElevation.low,
-        shadowColor: Colors.black26,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.lgAll,
+          side: BorderSide(color: context.colors.border),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.mdAll,
           // `CrossAxisAlignment.stretch` cần chiều cao hữu hạn. Trong danh sách
           // cuộn, item nhận maxHeight vô hạn nên dải màu bên trái sẽ được ép
           // chiều cao vô hạn và layout ném lỗi. `IntrinsicHeight` đo chiều cao
@@ -47,12 +48,7 @@ class AppCard extends StatelessWidget {
                 if (accent != null)
                   Container(
                     width: AppSpacing.xs,
-                    decoration: BoxDecoration(
-                      color: accent,
-                      borderRadius: const BorderRadius.horizontal(
-                        left: Radius.circular(AppRadius.md),
-                      ),
-                    ),
+                    color: accent,
                   ),
                 Expanded(
                   child: Padding(padding: padding, child: child),

@@ -8,13 +8,17 @@ import { toSrsProgressDto } from '../srs/srs.dto.js';
 import { srsRepository } from '../srs/srs.repository.js';
 import { initialProgress } from '../srs/srs-scheduling.js';
 import { REQUIRED_HEADERS, toKanjiDocuments } from './kanji-import.js';
+import { radicalInfo } from './kanji-radicals.js';
 import { kanjiRepository } from './kanji.repository.js';
 
 const ITEM_TYPE = 'Kanji';
 const SEARCH_LIMIT = 50;
-const SEARCHED_FIELDS = ['character', 'hanviet', 'onyomi', 'kunyomi', 'meaning'];
+const SEARCHED_FIELDS = ['character', 'hanviet', 'onyomi', 'kunyomi', 'meaning', 'meaning_en'];
 
 const kanjiNotFound = () => ApiError.notFound('Không tìm thấy Kanji.');
+
+/** Kèm tên và nghĩa của bộ thủ, để app hiện "Bộ Thủy 水" mà không phải giữ bảng 214 bộ. */
+const withRadical = (kanji) => (kanji.radical ? { ...kanji, radical_info: radicalInfo(kanji.radical) } : kanji);
 
 const duplicateKanji = (message) => ApiError.conflict(message, { code: 'DUPLICATE_KANJI' });
 
@@ -45,23 +49,36 @@ export const createKanjiService = ({
   };
 
   return {
-    async list({ page, limit, level }) {
-      const filter = level ? { level } : {};
+    async list({ page, limit, level, radical }) {
+      const filter = { ...(level && { level }), ...(radical && { radical }) };
       const [items, total] = await Promise.all([
         repository.findPage({ filter, skip: toSkip({ page, limit }), limit }),
         repository.count(filter),
       ]);
-      return { items, total, page, limit };
+      return { items: items.map(withRadical), total, page, limit };
+    },
+
+    /**
+     * Các bộ thủ có chữ trong [level] (mọi cấp khi bỏ trống), bộ nhiều chữ trước:
+     * học bộ "năng suất" trước thì nhận ra được nhiều chữ nhất. Danh sách rỗng
+     * khi kho chưa có chữ nào mang số bộ.
+     */
+    async radicals({ level }) {
+      const rows = await repository.countByRadical(level ? { level } : {});
+      return rows
+        .map(({ radical, count }) => ({ ...radicalInfo(radical), count }))
+        .filter((row) => row.character)
+        .sort((a, b) => b.count - a.count || a.number - b.number);
     },
 
     /** Từ khoá khớp nguyên văn, không phân biệt hoa thường; không thấy là danh sách rỗng. */
-    search({ keyword, level }) {
+    async search({ keyword, level }) {
       const pattern = { $regex: escapeRegExp(keyword), $options: 'i' };
       const filter = {
         ...(level && { level }),
         $or: SEARCHED_FIELDS.map((field) => ({ [field]: pattern })),
       };
-      return repository.search({ filter, limit: SEARCH_LIMIT });
+      return (await repository.search({ filter, limit: SEARCH_LIMIT })).map(withRadical);
     },
 
     /** Chi tiết một chữ kèm tiến độ ôn của user đang xem, `null` khi chưa thêm. */
@@ -70,7 +87,7 @@ export const createKanjiService = ({
       if (!kanji) throw kanjiNotFound();
 
       const progress = await srs.findProgress({ userId, itemId: id, itemType: ITEM_TYPE });
-      return { ...kanji, srs_progress: progress ? toSrsProgressDto(progress) : null };
+      return { ...withRadical(kanji), srs_progress: progress ? toSrsProgressDto(progress) : null };
     },
 
     /** Tạo thẻ hộp 1, hoặc trả thẻ đã có mà **không** đổi lịch. Bấm hai lần vẫn một thẻ. */

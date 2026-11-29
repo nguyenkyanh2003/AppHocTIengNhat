@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../app/localization/app_localizations.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/calm_colors.dart';
+import '../../../shared/widgets/yuzu_mascot.dart';
 
-/// "Chào buổi sáng / chiều / tối, {tên}" trên nền màn, kèm một dòng khích lệ.
+/// Lời chào đầu Trang chủ: lời chào tiếng Nhật theo buổi kèm ngày, "Chào buổi
+/// sáng, {tên}", một dòng khích lệ, và mèo Yuzu vẫy tay bên phải.
 class HomeGreeting extends StatelessWidget {
   const HomeGreeting({super.key, required this.name, required this.now});
 
@@ -16,34 +18,71 @@ class HomeGreeting extends StatelessWidget {
   Widget build(BuildContext context) {
     final calm = CalmColors.of(context);
     final l10n = AppLocalizations.of(context);
-    final greeting = switch (greetingPeriod(now)) {
+    final period = greetingPeriod(now);
+    final greeting = switch (period) {
       GreetingPeriod.morning => l10n.greetingMorning,
       GreetingPeriod.afternoon => l10n.greetingAfternoon,
       GreetingPeriod.evening => l10n.greetingEvening,
     };
+    final japanese = switch (period) {
+      GreetingPeriod.morning => 'おはよう',
+      GreetingPeriod.afternoon => 'こんにちは',
+      GreetingPeriod.evening => 'こんばんは',
+    };
+    final trimmed = name?.trim();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Text(
-          name == null || name!.trim().isEmpty
-              ? greeting
-              : '$greeting, ${name!.trim()}',
-          style: AppTypography.ui(
-              size: 24,
-              weight: FontWeight.w700,
-              color: calm.textPrimary,
-              height: 1.25),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text.rich(
+                  TextSpan(children: [
+                    TextSpan(
+                      text: japanese,
+                      style: AppTypography.japaneseReading(color: calm.today)
+                          .copyWith(fontSize: 13, letterSpacing: 1),
+                    ),
+                    TextSpan(text: '  ·  ${homeDateLine(l10n.locale.languageCode, now)}'),
+                  ]),
+                  style: AppTypography.ui(size: 13, color: calm.textSecondary),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  trimmed == null || trimmed.isEmpty ? greeting : '$greeting, $trimmed',
+                  style: AppTypography.ui(
+                      size: 26, weight: FontWeight.w800, color: calm.textPrimary, height: 1.25, letterSpacing: -0.2),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  l10n.homeJourney,
+                  style: AppTypography.ui(size: 15, color: calm.textSecondary, height: 1.45),
+                ),
+              ],
+            ),
+          ),
         ),
-        const SizedBox(height: 4),
-        Text(
-          l10n.homeJourney,
-          style: AppTypography.ui(
-              size: 15, color: calm.textSecondary, height: 1.4),
-        ),
+        const SizedBox(width: 8),
+        const YuzuMascot(size: 112, semanticLabel: 'Mèo Yuzu đang vẫy chào'),
       ],
     );
   }
+}
+
+/// "Thứ Bảy, 29 tháng 11" / "Saturday, 29 Nov" / "11月29日(土)".
+String homeDateLine(String languageCode, DateTime now) {
+  final weekday = now.weekday - 1;
+  return switch (languageCode) {
+    'en' => '${const ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][weekday]}, '
+        '${now.day} ${const ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][now.month - 1]}',
+    'ja' => '${now.month}月${now.day}日(${const ['月', '火', '水', '木', '金', '土', '日'][weekday]})',
+    _ => '${const ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ Nhật'][weekday]}, '
+        '${now.day} tháng ${now.month}',
+  };
 }
 
 enum GreetingPeriod { morning, afternoon, evening }

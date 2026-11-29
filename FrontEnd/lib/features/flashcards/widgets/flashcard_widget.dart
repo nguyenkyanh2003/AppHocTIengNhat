@@ -1,53 +1,43 @@
-import 'package:flutter/material.dart';
-import '../../../app/theme/app_tokens.dart';
 import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 
-/// Flashcard widget với flip animation
+/// Thẻ lật: mặt trước là từ (kèm cách đọc), mặt sau là nghĩa. Chạm để lật.
+///
+/// Thẻ giấy trắng ngà, chữ mực, như một tấm thẻ học viết tay — màu để dành cho
+/// nhãn mặt thẻ và gợi ý, không tô cả thẻ.
 class FlashcardWidget extends StatefulWidget {
-  final String frontText;
-  final String backText;
-  final String? frontSubtext;
-  final String? backSubtext;
-  final VoidCallback? onFlip;
-  final bool showBack;
-  final Color frontColor;
-  final Color backColor;
-
   const FlashcardWidget({
-    Key? key,
+    super.key,
     required this.frontText,
     required this.backText,
     this.frontSubtext,
     this.backSubtext,
     this.onFlip,
     this.showBack = false,
-    this.frontColor = AppColors.primary,
-    this.backColor = AppColors.successStrong,
-  }) : super(key: key);
+  });
+
+  final String frontText;
+  final String backText;
+  final String? frontSubtext;
+  final String? backSubtext;
+  final VoidCallback? onFlip;
+  final bool showBack;
 
   @override
   State<FlashcardWidget> createState() => _FlashcardWidgetState();
 }
 
-class _FlashcardWidgetState extends State<FlashcardWidget>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _animation;
-  bool _showBack = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _showBack = widget.showBack;
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 400),
-      vsync: this,
-    );
-    _animation = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
-  }
+class _FlashcardWidgetState extends State<FlashcardWidget> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    duration: AppDurations.slow,
+    vsync: this,
+    value: widget.showBack ? 1 : 0,
+  );
+  late final Animation<double> _animation = CurvedAnimation(parent: _controller, curve: Curves.easeInOutCubic);
 
   @override
   void dispose() {
@@ -57,185 +47,157 @@ class _FlashcardWidgetState extends State<FlashcardWidget>
 
   void _flip() {
     if (_controller.isAnimating) return;
-
-    setState(() {
-      _showBack = !_showBack;
-    });
-
-    if (_showBack) {
-      _controller.forward();
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    if (_controller.value < 0.5) {
+      reduceMotion ? _controller.value = 1 : _controller.forward();
     } else {
-      _controller.reverse();
+      reduceMotion ? _controller.value = 0 : _controller.reverse();
     }
-
     widget.onFlip?.call();
   }
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: _flip,
-      child: AnimatedBuilder(
-        animation: _animation,
-        builder: (context, child) {
-          final angle = _animation.value * math.pi;
-          final isBack = angle > math.pi / 2;
-
-          return Transform(
-            alignment: Alignment.center,
-            transform: Matrix4.identity()
-              ..setEntry(3, 2, 0.001)
-              ..rotateY(angle),
-            child: isBack
-                ? Transform(
-                    alignment: Alignment.center,
-                    transform: Matrix4.identity()..rotateY(math.pi),
-                    child: _buildBackCard(),
-                  )
-                : _buildFrontCard(),
-          );
-        },
+    return Semantics(
+      button: true,
+      label: 'Thẻ ${widget.frontText}. Chạm để lật',
+      child: GestureDetector(
+        onTap: _flip,
+        child: AnimatedBuilder(
+          animation: _animation,
+          builder: (context, _) {
+            final angle = _animation.value * math.pi;
+            final isBack = angle > math.pi / 2;
+            return Transform(
+              alignment: Alignment.center,
+              transform: Matrix4.identity()
+                ..setEntry(3, 2, 0.001)
+                ..rotateY(angle),
+              child: isBack
+                  ? Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.identity()..rotateY(math.pi),
+                      child: _CardFace(side: 'Mặt sau', child: _back(context)),
+                    )
+                  : _CardFace(side: 'Mặt trước', child: _front(context)),
+            );
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildFrontCard() {
-    return Container(
-      height: 400,
-      margin: const EdgeInsets.symmetric(horizontal: 20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            widget.frontColor,
-            widget.frontColor.withValues(alpha: 0.8),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: widget.frontColor.withValues(alpha: 0.3),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(
-            Icons.lightbulb_outline,
-            color: Colors.white,
-            size: 40,
-          ),
-          const SizedBox(height: 24),
+  Widget _front(BuildContext context) {
+    final colors = context.colors;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (widget.frontSubtext != null)
           Text(
-            widget.frontText,
-            style: const TextStyle(
-              fontSize: 48,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
+            widget.frontSubtext!,
             textAlign: TextAlign.center,
+            style: AppTypography.japaneseReading(color: colors.textSecondary)
+                .copyWith(fontSize: AppTypography.subtitle, letterSpacing: 2),
           ),
-          if (widget.frontSubtext != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              widget.frontSubtext!,
-              style: const TextStyle(
-                fontSize: AppTypography.headline,
-                color: Colors.white70,
-              ),
-              textAlign: TextAlign.center,
+        const SizedBox(height: AppSpacing.sm),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            widget.frontText,
+            textAlign: TextAlign.center,
+            style: AppTypography.japaneseDisplay(size: 64, color: colors.textPrimary).copyWith(height: 1.15),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.sync_rounded, size: 16, color: colors.textSecondary),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text('Chạm để lật',
+                  style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary)),
             ),
           ],
-          const SizedBox(height: 40),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.touch_app, color: Colors.white, size: 16),
-                SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    'Chạm để lật',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: AppTypography.bodySmall,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
-  Widget _buildBackCard() {
+  Widget _back(BuildContext context) {
+    final colors = context.colors;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          widget.backText,
+          textAlign: TextAlign.center,
+          style: AppTypography.ui(
+              size: AppTypography.headline, weight: FontWeight.w800, color: colors.textPrimary, height: 1.3),
+        ),
+        if (widget.backSubtext != null) ...[
+          const SizedBox(height: AppSpacing.lg),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+            decoration: BoxDecoration(color: colors.surfaceVariant, borderRadius: AppRadius.buttonAll),
+            child: Text(
+              widget.backSubtext!,
+              textAlign: TextAlign.center,
+              style: AppTypography.ui(size: AppTypography.body, color: colors.textSecondary, height: 1.5),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Khung chung của hai mặt thẻ: giấy trắng ngà, viền mảnh, bóng rất nhẹ, nhãn
+/// mặt thẻ ở góc.
+class _CardFace extends StatelessWidget {
+  const _CardFace({required this.side, required this.child});
+
+  final String side;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       height: 400,
       margin: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            widget.backColor,
-            widget.backColor.withValues(alpha: 0.8),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(24),
+        color: colors.surface,
+        borderRadius: AppRadius.xlAll,
+        border: Border.all(color: colors.border),
         boxShadow: [
           BoxShadow(
-            color: widget.backColor.withValues(alpha: 0.3),
-            blurRadius: 20,
+            color: colors.textPrimary.withValues(alpha: colors.isDark ? 0.25 : 0.06),
+            blurRadius: 24,
             offset: const Offset(0, 10),
           ),
         ],
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: Stack(
         children: [
-          const Icon(
-            Icons.check_circle_outline,
-            color: Colors.white,
-            size: 40,
-          ),
-          const SizedBox(height: 24),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: Text(
-              widget.backText,
-              style: const TextStyle(
-                fontSize: AppTypography.display,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-              textAlign: TextAlign.center,
+          Positioned(
+            top: 0,
+            right: 0,
+            child: ExcludeSemantics(
+              child: Text(side,
+                  style: AppTypography.ui(
+                      size: AppTypography.caption, weight: FontWeight.w700, color: colors.textSecondary)),
             ),
           ),
-          if (widget.backSubtext != null) ...[
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
-              child: Text(
-                widget.backSubtext!,
-                style: const TextStyle(
-                  fontSize: AppTypography.subtitle,
-                  color: Colors.white70,
-                ),
-                textAlign: TextAlign.center,
-              ),
+          // Chữ phóng to (×2) thì mặt thẻ cuộn được thay vì tràn khỏi khung.
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.lg),
+              child: Center(child: SingleChildScrollView(child: child)),
             ),
-          ],
+          ),
         ],
       ),
     );
