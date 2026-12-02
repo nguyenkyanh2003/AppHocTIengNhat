@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../app/theme/calm_colors.dart';
 import '../../../shared/widgets/level_badge.dart';
 import '../../kanji/widgets/kanji_card_faces.dart';
 import '../../vocabulary/models/vocabulary.dart';
@@ -11,6 +14,11 @@ import '../models/srs_card.dart';
 ///
 /// Người học tự nhớ đáp án **trước** khi lật — lật là một thao tác riêng, nên
 /// thẻ không bao giờ mở sẵn mặt sau.
+///
+/// Cú lật là một vòng quay quanh trục dọc, không phải một lần mờ chéo: người
+/// học thấy đây vẫn là **một** thẻ có hai mặt, thay vì hai nội dung thay nhau
+/// ở cùng một chỗ. Nền giấy giữ nguyên ở cả hai mặt — chuyển động đã nói hết,
+/// đổi thêm màu nền chỉ làm chữ phụ mất tương phản.
 class SrsFlashcard extends StatelessWidget {
   const SrsFlashcard({super.key, required this.card, required this.revealed, this.onReveal});
 
@@ -20,40 +28,78 @@ class SrsFlashcard extends StatelessWidget {
 
   static const double _minHeight = 280;
 
+  /// Độ sâu phối cảnh của cú lật: đủ để thấy thẻ có chiều, chưa tới mức méo chữ.
+  static const double _perspective = 0.0012;
+
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadius.xlAll),
-      child: InkWell(
-        onTap: revealed || card.unavailable ? null : onReveal,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: _minHeight),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            child: AnimatedSwitcher(
-              duration: AppDurations.normal,
-              child: switch (card.item) {
-                _ when card.unavailable => const _Unavailable(key: ValueKey('unavailable')),
-                null => const _Unavailable(key: ValueKey('unavailable')),
-                SrsVocabularyItem(:final vocabulary) => revealed
-                    ? _VocabularyBack(key: const ValueKey('back'), item: vocabulary)
-                    : _VocabularyFront(key: const ValueKey('front'), item: vocabulary),
-                SrsKanjiItem(:final kanji) => revealed
-                    ? KanjiCardBack(key: const ValueKey('back'), kanji: kanji)
-                    : KanjiCardFront(key: const ValueKey('front'), kanji: kanji),
-              },
+    final calm = CalmColors.of(context);
+    final item = card.item;
+    final unavailable = card.unavailable || item == null;
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+
+    return TweenAnimationBuilder<double>(
+      // Không đặt `begin`: thẻ mới dựng ra đã ở đúng mặt của nó, chỉ khi
+      // [revealed] đổi giữa hai lần dựng thì mới có vòng quay.
+      tween: Tween(end: revealed ? 1 : 0),
+      duration: reduceMotion ? Duration.zero : AppDurations.normal,
+      curve: Curves.easeOutCubic,
+      builder: (context, turn, _) {
+        // Quá nửa vòng thì mặt sau mới hướng về người xem.
+        final showBack = turn >= 0.5;
+        final face = unavailable
+            ? const _Unavailable()
+            : showBack
+                ? _back(item)
+                : _front(item);
+
+        return Transform(
+          alignment: Alignment.center,
+          transform: Matrix4.identity()
+            ..setEntry(3, 2, _perspective)
+            ..rotateY(turn * math.pi),
+          child: Transform(
+            // Nửa sau của vòng quay làm nội dung thành ảnh gương; quay bù nửa
+            // vòng nữa để chữ mặt sau đọc xuôi.
+            alignment: Alignment.center,
+            transform: Matrix4.identity()..rotateY(showBack ? math.pi : 0),
+            child: Material(
+              color: calm.card,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: AppRadius.xlAll,
+                side: BorderSide(color: calm.cardBorder),
+              ),
+              child: InkWell(
+                onTap: revealed || unavailable ? null : onReveal,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: _minHeight),
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.xl),
+                    child: face,
+                  ),
+                ),
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
+
+  Widget _front(SrsItem item) => switch (item) {
+        SrsVocabularyItem(:final vocabulary) => _VocabularyFront(item: vocabulary),
+        SrsKanjiItem(:final kanji) => KanjiCardFront(kanji: kanji),
+      };
+
+  Widget _back(SrsItem item) => switch (item) {
+        SrsVocabularyItem(:final vocabulary) => _VocabularyBack(item: vocabulary),
+        SrsKanjiItem(:final kanji) => KanjiCardBack(kanji: kanji),
+      };
 }
 
 class _VocabularyFront extends StatelessWidget {
-  const _VocabularyFront({super.key, required this.item});
+  const _VocabularyFront({required this.item});
 
   final Vocabulary item;
 
@@ -79,7 +125,7 @@ class _VocabularyFront extends StatelessWidget {
 }
 
 class _VocabularyBack extends StatelessWidget {
-  const _VocabularyBack({super.key, required this.item});
+  const _VocabularyBack({required this.item});
 
   final Vocabulary item;
 
@@ -112,7 +158,7 @@ class _VocabularyBack extends StatelessWidget {
 }
 
 class _Unavailable extends StatelessWidget {
-  const _Unavailable({super.key});
+  const _Unavailable();
 
   @override
   Widget build(BuildContext context) {

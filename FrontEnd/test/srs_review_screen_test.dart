@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -86,7 +87,12 @@ class _FakeSrsService extends SrsService {
   }
 }
 
-Future<_FakeSrsService> _pump(WidgetTester tester, Size size, List<List<SrsCard>> batches) async {
+Future<_FakeSrsService> _pump(
+  WidgetTester tester,
+  Size size,
+  List<List<SrsCard>> batches, {
+  TextScaler textScaler = TextScaler.noScaling,
+}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -105,7 +111,13 @@ Future<_FakeSrsService> _pump(WidgetTester tester, Size size, List<List<SrsCard>
         ChangeNotifierProvider(create: (_) => SrsProvider(service: service)),
         ChangeNotifierProvider(create: (_) => StreakProvider()),
       ],
-      child: MaterialApp.router(routerConfig: router),
+      child: MaterialApp.router(
+        routerConfig: router,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+          child: child!,
+        ),
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -173,5 +185,68 @@ void main() {
 
     expect(find.text('Không có thẻ nào đến hạn'), findsOneWidget);
     expect(find.text('Về trang ôn tập'), findsOneWidget);
+  });
+
+  testWidgets('the session bar says which card this is and moves on after a grade', (tester) async {
+    await _pump(tester, const Size(360, 740), [
+      [_card('v1', '名前'), _card('v2', '時間')],
+    ]);
+
+    expect(find.text('Thẻ 1 / 2'), findsOneWidget);
+
+    await tester.tap(find.text('Lật thẻ'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nhớ'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Thẻ 2 / 2'), findsOneWidget);
+  });
+
+  testWidgets('space flips the card and the arrow keys grade it', (tester) async {
+    final service = await _pump(tester, const Size(360, 740), [
+      [_card('v1', '名前')],
+    ]);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pumpAndSettle();
+    expect(find.text('Tên'), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(service.answers, [true]);
+  });
+
+  testWidgets('the grade buttons stay pinned in sight on a short screen', (tester) async {
+    await _pump(tester, const Size(360, 560), [
+      [_card('v1', '名前')],
+    ]);
+
+    await tester.tap(find.text('Lật thẻ'));
+    await tester.pumpAndSettle();
+
+    // Ghim nghĩa là nằm ngoài vùng cuộn, nên không cuộn đi đâu được...
+    expect(
+      find.ancestor(
+          of: find.text('Nhớ'), matching: find.byType(SingleChildScrollView)),
+      findsNothing,
+    );
+    // ...và vẫn ở trong khung nhìn của một máy thấp.
+    expect(tester.getRect(find.text('Nhớ')).bottom, lessThanOrEqualTo(560));
+  });
+
+  testWidgets('phiên ôn không tràn ở bề rộng 320 khi phóng cỡ chữ gấp đôi', (tester) async {
+    await _pump(
+      tester,
+      const Size(320, 800),
+      [
+        [_card('v1', '名前')],
+      ],
+      textScaler: const TextScaler.linear(2),
+    );
+
+    await tester.tap(find.text('Lật thẻ'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
   });
 }

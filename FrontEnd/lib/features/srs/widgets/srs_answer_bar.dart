@@ -58,10 +58,13 @@ class SrsAnswerBar extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          FilledButton.icon(
-            onPressed: onReveal,
-            icon: const Icon(Icons.flip),
-            label: const Text('Lật thẻ'),
+          Tooltip(
+            message: 'Phím cách',
+            child: FilledButton.icon(
+              onPressed: onReveal,
+              icon: const Icon(Icons.flip),
+              label: const Text('Lật thẻ'),
+            ),
           ),
           AppGap.sm,
           TextButton(
@@ -71,19 +74,25 @@ class SrsAnswerBar extends StatelessWidget {
     }
 
     return _Pair(
-      left: OutlinedButton.icon(
-        style: OutlinedButton.styleFrom(foregroundColor: context.colors.error),
-        onPressed: () => onAnswer(false),
-        icon: const Icon(Icons.close),
-        label: const Text('Chưa nhớ'),
+      left: Tooltip(
+        message: 'Mũi trái',
+        child: OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(foregroundColor: context.colors.error),
+          onPressed: () => onAnswer(false),
+          icon: const Icon(Icons.close),
+          label: const Text('Chưa nhớ'),
+        ),
       ),
-      right: FilledButton.icon(
-        style: FilledButton.styleFrom(
-            backgroundColor: AppColors.successStrong,
-            foregroundColor: Colors.white),
-        onPressed: () => onAnswer(true),
-        icon: const Icon(Icons.check),
-        label: const Text('Nhớ'),
+      right: Tooltip(
+        message: 'Mũi phải',
+        child: FilledButton.icon(
+          style: FilledButton.styleFrom(
+              backgroundColor: AppColors.successStrong,
+              foregroundColor: Colors.white),
+          onPressed: () => onAnswer(true),
+          icon: const Icon(Icons.check),
+          label: const Text('Nhớ'),
+        ),
       ),
     );
   }

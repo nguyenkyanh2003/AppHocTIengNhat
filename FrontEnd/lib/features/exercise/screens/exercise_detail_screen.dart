@@ -135,45 +135,55 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
     );
   }
 
+  /// Rời bài đang làm. Đã trả lời câu nào thì hỏi lại — bài làm chỉ nằm trong
+  /// state của màn, thoát là mất sạch.
+  ///
+  /// Mở thẳng đường dẫn bài tập (dán link, tải lại trang trên web) thì không có
+  /// gì để pop, nên lùi về danh sách bài tập chứ không để nút rời bài chết.
+  Future<void> _leave() async {
+    if (_userAnswers.isNotEmpty &&
+        !await confirmLeaveExercise(context, answered: _userAnswers.length)) {
+      return;
+    }
+    if (!mounted) return;
+    context.canPop() ? context.pop() : context.go('/exercise');
+  }
+
   Widget _buildExerciseScreen(Exercise exercise) {
     final minutes = _secondsElapsed ~/ 60;
     final seconds = _secondsElapsed % 60;
     final timeString =
         '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
 
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            context.colors.primarySoft,
-            context.colors.surface,
-          ],
-        ),
-      ),
+    return PopScope(
+      // Nút Back của Android và của trình duyệt đi qua cùng cửa này với nút
+      // rời bài, nên không có đường nào thoát mà mất bài trong im lặng.
+      canPop: _userAnswers.isEmpty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
+      },
       child: SafeArea(
         child: Column(
           children: [
-            ExerciseProgressBar(exercise: exercise, userAnswers: _userAnswers),
+            ExerciseProgressBar(
+                exercise: exercise,
+                userAnswers: _userAnswers,
+                currentIndex: _currentQuestionIndex,
+                onClose: _leave),
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
-                physics:
-                    const NeverScrollableScrollPhysics(), // Disable swipe, use buttons only
+                // Chuyển câu bằng nút, không bằng quét ngang: quét nhầm lúc
+                // đang chọn phương án sẽ nhảy câu.
+                physics: const NeverScrollableScrollPhysics(),
                 itemCount: exercise.questions.length,
-                onPageChanged: (index) {
-                  setState(() {
-                    _currentQuestionIndex = index;
-                  });
-                },
-                itemBuilder: (context, index) {
-                  return ExerciseQuestionCard(
-                      question: exercise.questions[index],
-                      index: index,
-                      userAnswers: _userAnswers,
-                      selectAnswer: _selectAnswer);
-                },
+                onPageChanged: (index) =>
+                    setState(() => _currentQuestionIndex = index),
+                itemBuilder: (context, index) => ExerciseQuestionCard(
+                    question: exercise.questions[index],
+                    index: index,
+                    userAnswers: _userAnswers,
+                    selectAnswer: _selectAnswer),
               ),
             ),
             ExerciseBottomBar(

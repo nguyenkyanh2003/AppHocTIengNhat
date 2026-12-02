@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
-import 'dart:async';
-import '../models/exercise.dart';
-import '../../../app/theme/app_typography.dart';
+
 import '../../../app/theme/app_tokens.dart';
+import '../../../shared/widgets/content_pane.dart';
+import '../models/exercise.dart';
 
 /// Đồng hồ và các nút chuyển câu, nộp bài.
+///
+/// Tách khỏi nội dung bằng một đường kẻ mảnh, không phải bóng đổ: thẻ và thanh
+/// của app đều phẳng viền mảnh, một mảng bóng xám ở đây đọc ra như lớp khác.
 class ExerciseBottomBar extends StatelessWidget {
   const ExerciseBottomBar({
     super.key,
@@ -25,119 +28,128 @@ class ExerciseBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final isFirstQuestion = currentQuestionIndex == 0;
-    final isLastQuestion =
-        currentQuestionIndex == exercise.questions.length - 1;
+    final isLastQuestion = currentQuestionIndex == exercise.questions.length - 1;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: context.colors.surface,
-        boxShadow: [
-          BoxShadow(
-            color: context.colors.textSecondary.withValues(alpha: 0.2),
-            blurRadius: 8,
-            offset: const Offset(0, -2),
-          ),
-        ],
+        color: colors.surface,
+        border: Border(top: BorderSide(color: colors.border)),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Timer
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: context.colors.primarySoft,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: context.colors.primarySoft),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
+      // Viền trên trải hết cửa sổ, nội dung thì thẳng cột với câu hỏi.
+      child: ContentPane(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _Clock(timeString: timeString),
+            AppGap.md,
+            Row(
               children: [
-                Icon(Icons.timer,
-                    color: context.colors.primaryStrong, size: 20),
-                const SizedBox(width: 8),
-                Text(
-                  timeString,
-                  style: TextStyle(
-                    fontSize: AppTypography.body,
-                    fontWeight: FontWeight.bold,
-                    color: context.colors.primaryStrong,
+                if (!isFirstQuestion) ...[
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => pageController.previousPage(
+                        duration: AppDurations.normal,
+                        curve: Curves.easeInOut,
+                      ),
+                      child: const _Label(
+                          icon: Icon(Icons.arrow_back), text: 'Câu trước'),
+                    ),
+                  ),
+                  AppGap.md,
+                ],
+                Expanded(
+                  child: FilledButton(
+                    style: isLastQuestion
+                        ? FilledButton.styleFrom(
+                            backgroundColor: AppColors.successStrong,
+                            foregroundColor: Colors.white,
+                          )
+                        : null,
+                    onPressed: isSubmitting
+                        ? null
+                        : () {
+                            if (isLastQuestion) {
+                              submitExercise();
+                            } else {
+                              pageController.nextPage(
+                                duration: AppDurations.normal,
+                                curve: Curves.easeInOut,
+                              );
+                            }
+                          },
+                    child: _Label(
+                      icon: isSubmitting
+                          ? const SizedBox.square(
+                              dimension: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Icon(isLastQuestion ? Icons.check : Icons.arrow_forward),
+                      text: isLastQuestion ? 'Nộp bài' : 'Câu tiếp',
+                    ),
                   ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 12),
-          // Navigation buttons
-          Row(
-            children: [
-              // Previous button
-              if (!isFirstQuestion)
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      pageController.previousPage(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeInOut,
-                      );
-                    },
-                    icon: const Icon(Icons.arrow_back),
-                    label: const Text('Câu trước'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: context.colors.primaryStrong,
-                      side: BorderSide(color: context.colors.primary),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
-                ),
-              if (!isFirstQuestion) const SizedBox(width: 12),
-              // Next or Submit button
-              Expanded(
-                flex: isFirstQuestion ? 1 : 1,
-                child: ElevatedButton.icon(
-                  onPressed: isSubmitting
-                      ? null
-                      : () {
-                          if (isLastQuestion) {
-                            submitExercise();
-                          } else {
-                            pageController.nextPage(
-                              duration: const Duration(milliseconds: 300),
-                              curve: Curves.easeInOut,
-                            );
-                          }
-                        },
-                  icon: isSubmitting
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2,
-                          ),
-                        )
-                      : Icon(
-                          isLastQuestion ? Icons.check : Icons.arrow_forward),
-                  label: Text(isLastQuestion ? 'Nộp bài' : 'Câu tiếp'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: isLastQuestion
-                        ? AppColors.successStrong
-                        : AppColors.primary,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    elevation: 0,
-                  ),
-                ),
-              ),
-            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Biểu tượng kèm nhãn trong một nút.
+///
+/// Nhãn là `Flexible` nên nó **xuống dòng** khi người học phóng cỡ chữ hệ
+/// thống, thay vì đẩy nút tràn ra khỏi màn. Cùng cách dựng với
+/// `LessonActionButton` của luồng học bài.
+class _Label extends StatelessWidget {
+  const _Label({required this.icon, required this.text});
+
+  final Widget icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        icon,
+        AppGap.sm,
+        Flexible(child: Text(text, textAlign: TextAlign.center)),
+      ],
+    );
+  }
+}
+
+/// Thời gian đã làm bài.
+class _Clock extends StatelessWidget {
+  const _Clock({required this.timeString});
+
+  final String timeString;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: colors.primarySoft,
+        borderRadius: AppRadius.pillAll,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.timer_outlined, color: colors.primaryStrong, size: 20),
+          AppGap.sm,
+          Text(
+            timeString,
+            style: Theme.of(context)
+                .textTheme
+                .titleSmall
+                ?.copyWith(color: colors.primaryStrong),
           ),
         ],
       ),

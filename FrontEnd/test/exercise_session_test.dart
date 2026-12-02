@@ -1,0 +1,203 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:apphoctiengnnhat/app/app_providers.dart';
+import 'package:apphoctiengnnhat/app/localization/app_localizations.dart';
+import 'package:apphoctiengnnhat/app/theme/app_theme.dart';
+import 'package:apphoctiengnnhat/features/exercise/screens/exercise_detail_screen.dart';
+
+const _id = '507f1f77bcf86cd799439011';
+
+Map<String, dynamic> _question(int n) => {
+      '_id': 'q$n',
+      'content': 'Câu hỏi số $n',
+      'answers': [
+        {'_id': 'q$n-a', 'content': 'Đáp án A'},
+        {'_id': 'q$n-b', 'content': 'Đáp án B'},
+      ],
+    };
+
+http.Client _client() => MockClient((request) async {
+      Object body = const {};
+      if (request.url.path.endsWith('/exercise/$_id')) {
+        body = {
+          'data': {
+            '_id': _id,
+            'title': 'Bài luyện từ vựng',
+            'type': 'Từ vựng',
+            'level': 'N5',
+            'time_limit': 0,
+            'questions': [_question(1), _question(2)],
+          },
+        };
+      }
+      return http.Response.bytes(utf8.encode(jsonEncode(body)), 200,
+          headers: const {'content-type': 'application/json; charset=utf-8'});
+    });
+
+Widget _app({TextScaler textScaler = TextScaler.noScaling}) => MultiProvider(
+      providers: createAppProviders(),
+      child: MaterialApp.router(
+        theme: AppTheme.lightTheme,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('vi', 'VN')],
+        locale: const Locale('vi', 'VN'),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+          child: child!,
+        ),
+        routerConfig: GoRouter(routes: [
+          GoRoute(
+            path: '/exercise',
+            builder: (context, state) => Scaffold(
+              body: Center(
+                child: TextButton(
+                  onPressed: () => context.push('/exercise/$_id'),
+                  child: const Text('Danh sách bài tập'),
+                ),
+              ),
+            ),
+          ),
+          GoRoute(
+              path: '/exercise/$_id',
+              builder: (context, state) => const ExerciseDetailScreen(exerciseId: _id)),
+        ], initialLocation: '/exercise'),
+      ),
+    );
+
+/// Mở bài từ danh sách (nên có đường quay lại) rồi bấm bắt đầu.
+Future<void> _start(WidgetTester tester, {TextScaler textScaler = TextScaler.noScaling}) async {
+  await tester.pumpWidget(_app(textScaler: textScaler));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Danh sách bài tập'));
+  await tester.pumpAndSettle();
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  await tester.ensureVisible(find.text('Bắt đầu làm bài'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Bắt đầu làm bài'));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
+}
+
+void main() {
+  setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('đầu màn cho biết đang ở câu nào và đã trả lời bao nhiêu câu', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await http.runWithClient(() async {
+      await _start(tester);
+
+      expect(find.text('Câu 1 / 2'), findsOneWidget);
+      expect(find.text('Đã trả lời 0'), findsOneWidget);
+
+      await tester.tap(find.text('Đáp án A'));
+      await tester.pump();
+      expect(find.text('Đã trả lời 1'), findsOneWidget);
+
+      await tester.tap(find.text('Câu tiếp'));
+      await tester.pumpAndSettle();
+      expect(find.text('Câu 2 / 2'), findsOneWidget);
+    }, _client);
+  });
+
+  testWidgets('rời bài đang làm thì hỏi lại, và "Làm tiếp" giữ nguyên bài làm', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await http.runWithClient(() async {
+      await _start(tester);
+      await tester.tap(find.text('Đáp án A'));
+      await tester.pump();
+
+      await tester.tap(find.byTooltip('Rời bài tập'));
+      await tester.pumpAndSettle();
+      expect(find.text('Thoát bài tập?'), findsOneWidget);
+      expect(find.text('1 câu đã trả lời sẽ không được lưu.'), findsOneWidget);
+
+      await tester.tap(find.text('Làm tiếp'));
+      await tester.pumpAndSettle();
+      expect(find.text('Câu hỏi số 1'), findsOneWidget);
+      expect(find.text('Đã trả lời 1'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Rời bài tập'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Thoát'));
+      await tester.pumpAndSettle();
+      expect(find.text('Danh sách bài tập'), findsOneWidget);
+    }, _client);
+  });
+
+  testWidgets('chưa trả lời câu nào thì rời bài không phải hỏi', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await http.runWithClient(() async {
+      await _start(tester);
+      await tester.tap(find.byTooltip('Rời bài tập'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Thoát bài tập?'), findsNothing);
+      expect(find.text('Danh sách bài tập'), findsOneWidget);
+    }, _client);
+  });
+
+  testWidgets('phương án trả lời là một lựa chọn trong nhóm, không phải một vùng chạm trơ',
+      (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final semantics = tester.ensureSemantics();
+
+    await http.runWithClient(() async {
+      await _start(tester);
+
+      expect(find.bySemanticsLabel('Phương án 1 trên 2: Đáp án A'), findsOneWidget);
+      expect(
+        find.ancestor(of: find.text('Đáp án A'), matching: find.byType(InkWell)),
+        findsOneWidget,
+        reason: 'InkWell có vệt chạm, trạng thái trỏ chuột và tiêu điểm bàn phím',
+      );
+    }, _client);
+    semantics.dispose();
+  });
+
+  testWidgets('màn làm bài không tràn ở bề rộng 320 khi phóng cỡ chữ gấp đôi', (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await http.runWithClient(() async {
+      await _start(tester, textScaler: const TextScaler.linear(2));
+      await tester.tap(find.text('Đáp án A'));
+      await tester.pump();
+      await tester.tap(find.text('Câu tiếp'));
+      await tester.pumpAndSettle();
+    }, _client);
+
+    expect(tester.takeException(), isNull);
+  });
+}

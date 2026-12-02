@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../app/theme/calm_colors.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../streaks/providers/streak_provider.dart';
 import '../models/srs_card.dart';
 import '../providers/srs_provider.dart';
-import '../widgets/srs_answer_bar.dart';
 import '../widgets/srs_card_menu.dart';
 import '../widgets/srs_confirm_dialog.dart';
-import '../widgets/srs_flashcard.dart';
+import '../widgets/srs_review_pane.dart';
 import '../widgets/srs_session_summary.dart';
 import '../widgets/srs_type_filter.dart';
 
@@ -21,6 +22,10 @@ import '../widgets/srs_type_filter.dart';
 ///
 /// Tải đợt đầu dùng [AsyncView]; lỗi của một thao tác trên thẻ hiện ngay dưới
 /// thẻ kèm nút thử lại, không thay cả phiên bằng màn lỗi và làm mất thẻ đang ôn.
+///
+/// Bàn phím là đường chấm thẻ thứ hai: phím cách lật thẻ, ← "Chưa nhớ",
+/// → "Nhớ" — cùng quy ước với màn học bộ thẻ, nên người học không phải nhớ hai
+/// bộ phím cho cùng một việc.
 class SrsReviewScreen extends StatefulWidget {
   const SrsReviewScreen({super.key});
 
@@ -29,6 +34,10 @@ class SrsReviewScreen extends StatefulWidget {
 }
 
 class _SrsReviewScreenState extends State<SrsReviewScreen> {
+  /// Đổi sau mỗi lượt chấm để nhãn xác nhận chạy lại; 0 là chưa chấm thẻ nào.
+  int _gradeToken = 0;
+  bool _lastRemembered = true;
+
   @override
   void initState() {
     super.initState();
@@ -51,6 +60,17 @@ class _SrsReviewScreenState extends State<SrsReviewScreen> {
     if (provider.isFinished) streak.loadStreak();
   }
 
+  /// Chấm một lượt. Nhãn xác nhận chỉ chạy khi lượt đã được ghi, để người học
+  /// không thấy "Nhớ" cho một lượt vừa lỗi mạng.
+  Future<void> _answer(bool remembered) async {
+    await _run((provider) => provider.answer(remembered: remembered));
+    if (!mounted || context.read<SrsProvider>().actionError != null) return;
+    setState(() {
+      _lastRemembered = remembered;
+      _gradeToken++;
+    });
+  }
+
   Future<void> _remove() async {
     final confirmed = await confirmSrsAction(
       context,
@@ -63,6 +83,34 @@ class _SrsReviewScreenState extends State<SrsReviewScreen> {
     }
   }
 
+  /// Phím cách lật thẻ, ← / → chấm lượt. Không nhận phím khi đang gửi hoặc khi
+  /// thẻ mất nội dung — hai trường hợp đó không có lượt nào để chấm.
+  KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    final provider = context.read<SrsProvider>();
+    final card = provider.currentCard;
+    if (card == null || provider.isBusy || card.unavailable) {
+      return KeyEventResult.ignored;
+    }
+
+    if (!provider.isRevealed) {
+      if (event.logicalKey != LogicalKeyboardKey.space) {
+        return KeyEventResult.ignored;
+      }
+      provider.reveal();
+      return KeyEventResult.handled;
+    }
+
+    final remembered = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowRight => true,
+      LogicalKeyboardKey.arrowLeft => false,
+      _ => null,
+    };
+    if (remembered == null) return KeyEventResult.ignored;
+    _answer(remembered);
+    return KeyEventResult.handled;
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<SrsProvider>();
@@ -70,6 +118,7 @@ class _SrsReviewScreenState extends State<SrsReviewScreen> {
 
     return AppScaffold(
       title: 'Ôn tập hôm nay',
+      backgroundColor: CalmColors.of(context).background,
       actions: [
         if (card != null)
           SrsCardMenu(
@@ -79,101 +128,56 @@ class _SrsReviewScreenState extends State<SrsReviewScreen> {
             onRemove: () => _run((provider) => provider.removeCurrent()),
           ),
       ],
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.md),
-            child: SrsTypeFilter(
-              selected: provider.typeFilter,
-              enabled: !provider.isBusy,
-              onChanged: provider.setTypeFilter,
-            ),
-          ),
-          Expanded(
-            child: AsyncView<List<SrsCard>>(
-              state: provider.sessionState,
-              onRetry: provider.reloadBatch,
-              builder: (context, cards) => SingleChildScrollView(
-                child: ContentPane(
-                  child: cards.isEmpty
-                      ? SrsSessionSummary(
-                          tally: provider.tally,
-                          stats: provider.statsState,
-                          onRestart: provider.startSession,
-                          onDone: () => context.go('/review'),
-                        )
-                      : _ReviewPane(
-                          card: cards.first,
-                          queued: cards.length,
-                          provider: provider,
-                          onRun: _run,
-                          onRemove: _remove,
-                        ),
-                ),
+      body: Focus(
+        autofocus: true,
+        onKeyEvent: _handleKey,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.md),
+              child: SrsTypeFilter(
+                selected: provider.typeFilter,
+                enabled: !provider.isBusy,
+                onChanged: provider.setTypeFilter,
               ),
             ),
-          ),
-        ],
+            Expanded(
+              child: AsyncView<List<SrsCard>>(
+                state: provider.sessionState,
+                onRetry: provider.reloadBatch,
+                builder: (context, cards) => cards.isEmpty
+                    ? SingleChildScrollView(
+                        child: ContentPane(
+                          child: SrsSessionSummary(
+                            tally: provider.tally,
+                            stats: provider.statsState,
+                            onRestart: provider.startSession,
+                            onDone: () => context.go('/review'),
+                          ),
+                        ),
+                      )
+                    : SrsReviewPane(
+                        card: cards.first,
+                        queued: cards.length,
+                        handled: provider.handledCount,
+                        due: provider.dueCount,
+                        revealed: provider.isRevealed,
+                        busy: provider.isBusy,
+                        actionError: provider.actionError,
+                        gradeToken: _gradeToken,
+                        lastRemembered: _lastRemembered,
+                        onReveal: provider.reveal,
+                        onAnswer: _answer,
+                        onSkip: () => _run((provider) => provider.skip()),
+                        onRemove: _remove,
+                        onRetryAction: () =>
+                            _run((provider) => provider.retry()),
+                      ),
+              ),
+            ),
+          ],
+        ),
       ),
-    );
-  }
-}
-
-class _ReviewPane extends StatelessWidget {
-  const _ReviewPane({
-    required this.card,
-    required this.queued,
-    required this.provider,
-    required this.onRun,
-    required this.onRemove,
-  });
-
-  final SrsCard card;
-  final int queued;
-  final SrsProvider provider;
-  final Future<void> Function(
-      Future<void> Function(SrsProvider provider) action) onRun;
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final due = provider.dueCount;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          'Thẻ ${provider.handledCount + 1} · còn $queued thẻ trong đợt'
-          '${due == null ? '' : ' · $due thẻ đến hạn'}',
-          style: textTheme.bodySmall,
-          textAlign: TextAlign.center,
-        ),
-        AppGap.md,
-        SrsFlashcard(
-            card: card,
-            revealed: provider.isRevealed,
-            onReveal: provider.reveal),
-        if (provider.actionError case final message?) ...[
-          AppGap.md,
-          ErrorStateView(
-            message: message,
-            compact: true,
-            onRetry: () async => onRun((provider) => provider.retry()),
-          ),
-        ],
-        AppGap.lg,
-        SrsAnswerBar(
-          revealed: provider.isRevealed,
-          unavailable: card.unavailable,
-          busy: provider.isBusy,
-          onReveal: provider.reveal,
-          onAnswer: (remembered) =>
-              onRun((provider) => provider.answer(remembered: remembered)),
-          onSkip: () => onRun((provider) => provider.skip()),
-          onRemove: onRemove,
-        ),
-      ],
     );
   }
 }
