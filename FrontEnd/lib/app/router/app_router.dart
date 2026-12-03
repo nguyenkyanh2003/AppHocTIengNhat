@@ -36,6 +36,7 @@ import '../../features/jlpt/screens/jlpt_practice_screen.dart';
 import '../../features/kanji/screens/kanji_detail_screen.dart';
 import '../../features/kanji/screens/kanji_list_screen.dart';
 import '../../features/kanji/screens/kanji_writing_screen.dart';
+import '../../features/lessons/screens/course_path_screen.dart';
 import '../../features/lessons/screens/lesson_detail_screen.dart';
 import '../../features/lessons/screens/lesson_list_screen.dart';
 import '../../features/lessons/screens/lesson_study_screen.dart';
@@ -119,6 +120,7 @@ abstract final class AppRouter {
     '/account',
     '/admin',
     // Học tập
+    '/roadmap',
     '/lessons',
     '/lessons/:id',
     '/lessons/:id/study',
@@ -378,6 +380,10 @@ abstract final class AppRouter {
             ),
 
             // Học tập
+            GoRoute(
+              path: '/roadmap',
+              builder: (context, state) => const CoursePathScreen(),
+            ),
             GoRoute(
               path: '/lessons',
               builder: (context, state) => const LessonListScreen(),

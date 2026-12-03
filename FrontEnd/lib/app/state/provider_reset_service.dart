@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../features/home/providers/home_provider.dart';
+import '../../features/lessons/providers/course_path_provider.dart';
 import '../../features/lessons/providers/lesson_provider.dart';
 import '../../features/lessons/providers/lesson_progress_provider.dart';
 import '../../features/vocabulary/providers/vocabulary_provider.dart';
@@ -29,6 +30,12 @@ class ProviderResetService {
       context.read<LessonProvider>().clear();
     } catch (e) {
       debugPrint('Error resetting LessonProvider: $e');
+    }
+
+    try {
+      context.read<CoursePathProvider>().clear();
+    } catch (e) {
+      debugPrint('Error resetting CoursePathProvider: $e');
     }
 
     try {

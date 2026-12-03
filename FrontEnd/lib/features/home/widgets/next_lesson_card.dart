@@ -14,7 +14,7 @@ import 'next_lesson_illustration.dart';
 /// mực, nút sage đậm.
 ///
 /// Mọi con số đều từ tiến độ thật của người học. Chưa nạp được tiến độ (đang
-/// tải, lỗi mạng, trình độ chưa có bài) thì thẻ vẫn dẫn tới danh sách bài học
+/// tải, lỗi mạng, trình độ chưa có bài) thì thẻ vẫn dẫn tới màn lộ trình
 /// nhưng ẩn tên bài, thời lượng và thanh tiến độ thay vì hiện số giả.
 class NextLessonCard extends StatelessWidget {
   const NextLessonCard({super.key, required this.state});
@@ -111,10 +111,12 @@ class NextLessonCard extends StatelessWidget {
           const SizedBox(height: 16),
           _ContinueButton(
             label: lesson == null && next != null && next.levelFinished
-                ? l10n.browseLessons
+                ? l10n.viewRoadmap
                 : l10n.continueCta,
+            // Chưa biết bài tiếp theo (đang tải, lỗi, đã xong cả trình độ) thì
+            // mở lộ trình: nó cho thấy cả trình độ, và có hàng chọn cấp kế tiếp.
             onPressed: () => context
-                .push(lesson == null ? '/lessons' : '/lessons/${lesson.id}'),
+                .push(lesson == null ? '/roadmap' : '/lessons/${lesson.id}'),
           ),
         ],
       ),

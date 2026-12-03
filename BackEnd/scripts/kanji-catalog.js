@@ -70,6 +70,19 @@ export const jlptLevelsOf = (kanjiData) => {
   return levels;
 };
 
+/**
+ * Thêm các chữ đã có trong kho mà danh sách JLPT bỏ sót (kanji-data không ghi
+ * cấp cho 分) theo cấp đang lưu, để chúng vẫn được điền trường thiếu như bộ thủ.
+ * Các chữ này đã có nên chỉ được cập nhật, không bao giờ thêm trùng.
+ */
+export const withStoredLevels = (levels, existing, wanted = LEVELS) => {
+  const merged = new Map(levels);
+  for (const doc of existing) {
+    if (!merged.has(doc.character) && wanted.includes(doc.level)) merged.set(doc.character, doc.level);
+  }
+  return merged;
+};
+
 const capitalize = (text) => (text ? text[0].toLocaleUpperCase('vi') + text.slice(1) : text);
 
 /**

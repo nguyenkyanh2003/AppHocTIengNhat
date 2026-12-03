@@ -6,7 +6,7 @@ import '../../../app/state/provider_reset_service.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../../app/theme/app_typography.dart';
-import '../widgets/login_header.dart';
+import '../widgets/auth_header.dart';
 import '../widgets/login_form_fields.dart';
 import '../widgets/login_actions.dart';
 
@@ -99,7 +99,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       // Logo và tiêu đề
-                      const LoginHeader(),
+                      const AuthHeader(
+                        title: 'Chào mừng trở lại!',
+                        subtitle: 'Đăng nhập để tiếp tục học tiếng Nhật.',
+                      ),
 
                       const SizedBox(height: 48),
 

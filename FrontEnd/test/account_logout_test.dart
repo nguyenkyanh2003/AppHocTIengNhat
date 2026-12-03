@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'package:apphoctiengnnhat/app/localization/app_localizations.dart';
+import 'package:apphoctiengnnhat/app/shell/app_navigation.dart';
 import 'package:apphoctiengnnhat/app/shell/hub_screen.dart';
 import 'package:apphoctiengnnhat/app/theme/app_theme.dart';
 import 'package:apphoctiengnnhat/features/auth/providers/auth_provider.dart';
@@ -88,10 +89,16 @@ void main() {
     await _openAccountHub(tester, AuthProvider(authService: _FakeAuthService()));
 
     expect(_logoutTile, findsOneWidget);
-    expect(
-      tester.getTopLeft(_logoutTile).dy,
-      greaterThan(tester.getTopLeft(find.text('Đổi mật khẩu')).dy),
-    );
+    // So với **mọi** mục của hub, không với một nhãn chép tay: đổi thứ tự hay
+    // đổi tên mục thì test này vẫn kiểm đúng thứ nó nói.
+    final logout = tester.getTopLeft(_logoutTile).dy;
+    for (final entry in AppNavigation.destinations(
+            tester.element(find.byType(HubScreen)))
+        .firstWhere((d) => d.path == '/account')
+        .entries) {
+      expect(logout, greaterThan(tester.getTopLeft(find.text(entry.label)).dy),
+          reason: 'Ô Đăng xuất phải đứng sau mục "${entry.label}"');
+    }
   });
 
   testWidgets('bấm Hủy thì vẫn đăng nhập và ở lại hub', (tester) async {

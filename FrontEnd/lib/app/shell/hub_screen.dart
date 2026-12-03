@@ -6,10 +6,14 @@ import '../../shared/widgets/hub_tile.dart';
 import '../theme/app_tokens.dart';
 import 'app_navigation.dart';
 
-/// Trang hub của một đích đến: liệt kê các mục con của nhóm.
+/// Trang hub của một đích đến: lối đi chính, rồi các mục con gom theo nhóm.
 ///
 /// Một màn hình duy nhất phục vụ mọi nhóm (`/study`, `/review`, `/account`,
 /// `/admin`) vì chúng chỉ khác nhau ở dữ liệu, không khác nhau ở bố cục.
+///
+/// Trước đây mọi mục là một ô cùng cỡ trong một lưới phẳng — hub Tài khoản có
+/// mười ô như vậy. Giới hạn bộ nhớ làm việc là bốn mục một nhóm, nên mỗi hub
+/// giờ có nhiều nhất một mục đề cử và các nhóm có tiêu đề.
 ///
 /// Số cột tính từ **bề rộng vùng nội dung** (`LayoutBuilder`), không từ bề
 /// rộng cửa sổ — ở đây rail đã chiếm chỗ rồi.
@@ -23,6 +27,8 @@ class HubScreen extends StatelessWidget {
     final destination = AppNavigation.destinations(context)
         .firstWhere((d) => d.path == destinationPath);
     final footer = destination.footer;
+    final featured = destination.featured;
+    final groups = destination.groups;
 
     return Scaffold(
       appBar: AppBar(title: Text(destination.label)),
@@ -44,33 +50,59 @@ class HubScreen extends StatelessWidget {
               // khi cột rộng ra, còn nội dung ô thì không đổi.
               mainAxisExtent: _tileExtent(context),
             );
+            final sides = padding.copyWith(top: 0, bottom: 0);
+            final slivers = <Widget>[];
 
-            return CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: footer == null
-                      ? padding
-                      : padding.copyWith(bottom: 0),
-                  sliver: SliverGrid(
-                    gridDelegate: grid,
-                    delegate: SliverChildBuilderDelegate(
-                      (context, i) => _EntryTile(entry: destination.entries[i]),
-                      childCount: destination.entries.length,
-                    ),
+            // Khoảng trống phía trên khối kế tiếp: lề trang cho khối đầu, rồi
+            // một khoảng lớn giữa các nhóm. Tiêu đề nhóm nhận khoảng lớn đó và
+            // chỉ cách lưới của nó một khoảng nhỏ, nên nó đọc ra là thuộc về
+            // nhóm bên dưới chứ không lơ lửng giữa hai nhóm.
+            var top = padding.top;
+
+            if (featured != null) {
+              slivers.add(SliverPadding(
+                padding: sides.copyWith(top: top),
+                sliver:
+                    SliverToBoxAdapter(child: _FeatureTile(entry: featured)),
+              ));
+              top = AppSpacing.xl;
+            }
+
+            for (final group in groups.entries) {
+              if (group.key case final title?) {
+                slivers.add(SliverPadding(
+                  padding: sides.copyWith(top: top, bottom: AppSpacing.sm),
+                  sliver: SliverToBoxAdapter(child: _GroupHeader(title)),
+                ));
+                top = 0;
+              }
+              slivers.add(SliverPadding(
+                padding: sides.copyWith(top: top),
+                sliver: SliverGrid(
+                  gridDelegate: grid,
+                  delegate: SliverChildBuilderDelegate(
+                    (context, i) => _EntryTile(entry: group.value[i]),
+                    childCount: group.value.length,
                   ),
                 ),
-                // Ô hành động (Đăng xuất) tách khỏi các mục điều hướng bằng một
-                // khoảng lớn, nhưng vẫn đúng kích thước một ô của lưới.
-                if (footer != null)
-                  SliverPadding(
-                    padding: padding.copyWith(top: AppSpacing.xl),
-                    sliver: SliverGrid(
+              ));
+              top = AppSpacing.xl;
+            }
+
+            // Ô hành động (Đăng xuất) tách khỏi các mục điều hướng bằng một
+            // khoảng lớn, nhưng vẫn đúng kích thước một ô của lưới.
+            slivers.add(SliverPadding(
+              padding: padding.copyWith(
+                  top: footer == null ? 0 : AppSpacing.xxl),
+              sliver: footer == null
+                  ? const SliverToBoxAdapter(child: SizedBox.shrink())
+                  : SliverGrid(
                       gridDelegate: grid,
                       delegate: SliverChildListDelegate([footer(context)]),
                     ),
-                  ),
-              ],
-            );
+            ));
+
+            return CustomScrollView(slivers: slivers);
           },
         ),
       ),
@@ -90,6 +122,42 @@ double _tileExtent(BuildContext context) {
   final scaled = MediaQuery.textScalerOf(context).scale(textBlock);
   final content = scaled > iconBox ? scaled : iconBox;
   return content + AppSpacing.card.vertical + AppSpacing.sm;
+}
+
+/// Tiêu đề một nhóm mục.
+class _GroupHeader extends StatelessWidget {
+  const _GroupHeader(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      title,
+      style: Theme.of(context)
+          .textTheme
+          .titleSmall
+          ?.copyWith(color: context.colors.textSecondary),
+    );
+  }
+}
+
+/// Lối đi chính của hub.
+class _FeatureTile extends StatelessWidget {
+  const _FeatureTile({required this.entry});
+
+  final AppNavEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    return HubFeatureTile(
+      label: entry.label,
+      subtitle: entry.subtitle,
+      icon: entry.icon,
+      onTap: () => context.push(entry.path),
+      trailing: entry.trailing?.call(context),
+    );
+  }
 }
 
 /// Ô dẫn tới trang của một mục con.

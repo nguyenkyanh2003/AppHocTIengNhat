@@ -7,24 +7,14 @@ import '../models/kanji.dart';
 import '../models/kanji_radical.dart';
 import '../services/kanji_service.dart';
 
-/// Hai cách duyệt kho Kanji.
-enum KanjiBrowseMode {
-  /// Danh sách chữ theo cấp độ, chữ hay gặp trước.
-  list,
-
-  /// Lưới bộ thủ; chọn một bộ thì xem các chữ cùng bộ.
-  radicals,
-}
-
-/// Danh sách Kanji của màn tra cứu: lọc theo cấp độ, tải thêm khi cuộn, kết
-/// quả tìm kiếm, hoặc học theo bộ thủ (lưới bộ → chữ của một bộ).
+/// Màn Kanji học theo bộ thủ: lưới bộ của cấp đang chọn → các chữ của một bộ
+/// (tải thêm khi cuộn); gõ tìm kiếm thì hiện kết quả trong cấp đang chọn.
 class KanjiProvider extends ChangeNotifier {
   KanjiProvider({KanjiService? service}) : _service = service ?? KanjiService();
 
   final KanjiService _service;
   late final _kanjis = PagedList<Kanji>(onChanged: _notify);
   ViewState<List<KanjiRadical>> _radicals = const ViewState.idle();
-  KanjiBrowseMode _mode = KanjiBrowseMode.list;
   KanjiRadical? _radical;
   String? _level;
   String _search = '';
@@ -37,21 +27,20 @@ class KanjiProvider extends ChangeNotifier {
   String? get selectedLevel => _level;
   String get searchQuery => _search;
 
-  KanjiBrowseMode get mode => _mode;
   ViewState<List<KanjiRadical>> get radicals => _radicals;
 
-  /// Bộ đang xem ở chế độ bộ thủ; `null` là đang ở lưới bộ.
+  /// Bộ đang xem; `null` là đang ở lưới bộ.
   KanjiRadical? get selectedRadical => _radical;
 
   /// Đang hiện lưới bộ thủ (chưa chọn bộ, không tìm kiếm).
-  bool get showsRadicalGrid => _mode == KanjiBrowseMode.radicals && _radical == null && _search.isEmpty;
+  bool get showsRadicalGrid => _radical == null && _search.isEmpty;
 
   /// Tải lại từ đầu với bộ lọc đang chọn.
   Future<void> loadKanjis() {
     if (showsRadicalGrid) return loadRadicals();
     final level = _level;
     final keyword = _search;
-    final radical = _mode == KanjiBrowseMode.radicals ? _radical?.number : null;
+    final radical = _radical?.number;
     return _kanjis.load(
         (page) => keyword.isEmpty ? _service.list(page: page, level: level, radical: radical) : _searchPage(keyword, level));
   }
@@ -72,15 +61,7 @@ class KanjiProvider extends ChangeNotifier {
   Future<void> filterByLevel(String? level) {
     _level = level;
     // Đổi cấp thì số chữ mỗi bộ đổi theo; bộ đang xem vẫn giữ.
-    if (_mode == KanjiBrowseMode.radicals) _radicals = const ViewState.idle();
-    return loadKanjis();
-  }
-
-  Future<void> setMode(KanjiBrowseMode mode) {
-    if (mode == _mode) return Future.value();
-    _mode = mode;
-    _radical = null;
-    _notify();
+    _radicals = const ViewState.idle();
     return loadKanjis();
   }
 
@@ -91,7 +72,7 @@ class KanjiProvider extends ChangeNotifier {
     return loadKanjis();
   }
 
-  /// Từ khoá rỗng là quay về danh sách theo cấp độ.
+  /// Từ khoá rỗng là quay về lưới bộ (hoặc bộ đang xem).
   Future<void> search(String keyword) {
     _search = keyword.trim();
     return loadKanjis();
@@ -107,7 +88,6 @@ class KanjiProvider extends ChangeNotifier {
   void clear() {
     _kanjis.clear();
     _radicals = const ViewState.idle();
-    _mode = KanjiBrowseMode.list;
     _radical = null;
     _level = null;
     _search = '';

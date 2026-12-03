@@ -12,8 +12,8 @@ import '../providers/kanji_provider.dart';
 import '../widgets/kanji_list_card.dart';
 import '../widgets/kanji_radical_grid.dart';
 
-/// Kho Kanji: tìm kiếm, lọc theo cấp độ, và hai cách duyệt — danh sách chữ
-/// (chữ hay gặp trước) hoặc học theo bộ thủ (lưới bộ → các chữ cùng bộ).
+/// Kho Kanji học theo bộ thủ: lọc theo cấp độ, lưới bộ (bộ nhiều chữ trước) →
+/// các chữ cùng bộ kèm mẹo nhớ; ô tìm kiếm tìm thẳng chữ trong cấp đang chọn.
 class KanjiListScreen extends StatefulWidget {
   const KanjiListScreen({super.key});
 
@@ -49,10 +49,6 @@ class _KanjiListScreenState extends State<KanjiListScreen> {
         child: Column(
           children: [
             _searchBar(provider),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.md, AppSpacing.xl, 0),
-              child: SizedBox(width: double.infinity, child: KanjiBrowseToggle()),
-            ),
             SizedBox(
               height: 60,
               child: ListView(
@@ -84,7 +80,7 @@ class _KanjiListScreenState extends State<KanjiListScreen> {
                 ),
               )
             else ...[
-              if (provider.selectedRadical case final radical? when provider.mode == KanjiBrowseMode.radicals)
+              if (provider.selectedRadical case final radical?)
                 KanjiRadicalHeader(radical: radical),
               Expanded(
                 child: AsyncView<List<Kanji>>(

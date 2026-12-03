@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../core/state/view_state.dart';
+import '../../../shared/widgets/yuzu_mascot.dart';
 import '../models/srs_card.dart';
 import '../models/srs_progress.dart';
 import '../models/srs_tally.dart';
@@ -11,6 +12,9 @@ import '../models/srs_tally.dart';
 /// Phiên có thể dừng khi vẫn còn thẻ đến hạn (người học đã bỏ qua chúng),
 /// nên số còn lại được nói rõ kèm nút mở phiên mới — phiên mới gặp lại thẻ đã
 /// bỏ qua.
+///
+/// Ôn xong thì Yuzu ra chúc mừng; không có thẻ nào đến hạn thì không có gì để
+/// ăn mừng, chỗ đó là một biểu tượng lịch và một câu chỉ đường.
 class SrsSessionSummary extends StatelessWidget {
   const SrsSessionSummary({
     super.key,
@@ -33,11 +37,17 @@ class SrsSessionSummary extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Icon(
-          tally.isEmpty ? Icons.event_available : Icons.celebration_outlined,
-          size: 56,
-          color: context.colors.readable(AppColors.success),
-        ),
+        if (tally.isEmpty)
+          Icon(
+            Icons.event_available,
+            size: 56,
+            color: context.colors.readable(AppColors.success),
+          )
+        else
+          const Center(
+            child: YuzuMascot(
+                size: 120, semanticLabel: 'Mèo Yuzu chúc mừng bạn'),
+          ),
         AppGap.md,
         Text(
           tally.isEmpty ? 'Không có thẻ nào đến hạn' : 'Xong phiên ôn tập',

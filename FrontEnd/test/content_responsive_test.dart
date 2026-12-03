@@ -49,6 +49,7 @@ import 'package:apphoctiengnnhat/features/jlpt/screens/jlpt_practice_screen.dart
 import 'package:apphoctiengnnhat/features/kanji/screens/kanji_detail_screen.dart';
 import 'package:apphoctiengnnhat/features/kanji/screens/kanji_writing_screen.dart';
 import 'package:apphoctiengnnhat/features/kanji/screens/kanji_list_screen.dart';
+import 'package:apphoctiengnnhat/features/lessons/screens/course_path_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/lesson_detail_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/lesson_list_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/lesson_study_screen.dart';
@@ -97,6 +98,10 @@ String _id(String name) => _ids[name] as String;
 final Map<String, Widget Function()> _screens = {
   'trang chủ': () => const HomeScreen(),
   'trang Học tập': () => const HubScreen(destinationPath: '/study'),
+  // Hub Ôn tập có cả mục đề cử lẫn badge số thẻ đến hạn ở hàng đề cử; hub Tài
+  // khoản là hub nhiều nhóm nhất.
+  'trang Ôn tập': () => const HubScreen(destinationPath: '/review'),
+  'trang Tài khoản': () => const HubScreen(destinationPath: '/account'),
   'tìm kiếm': () => const SearchScreen(),
   'ôn tập SRS': () => const SrsReviewScreen(),
   'xếp hạng bạn bè': () => const FriendLeaderboardScreen(),
@@ -116,6 +121,7 @@ final Map<String, Widget Function()> _screens = {
   'cài đặt thông báo': () => const NotificationSettingsScreen(),
   'học offline': () => const OfflineModeScreen(),
   'xuất dữ liệu': () => const ExportScreen(),
+  'lộ trình': () => const CoursePathScreen(),
   'bài học': () => const LessonListScreen(),
   'chi tiết bài học': () => LessonDetailScreen(lessonId: _id('lesson')),
   'học bài': () => LessonStudyScreen(lessonId: _id('lesson')),

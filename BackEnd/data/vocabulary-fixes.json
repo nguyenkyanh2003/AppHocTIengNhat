@@ -2849,5 +2849,110 @@
     "hiragana": "スパイス・コーナー",
     "from": "Góc gia vị (sprice corner)",
     "to": "Góc gia vị (spice corner)"
+  },
+  {
+    "source": "soát lỗi gõ từ vựng N5 (2026-12-03)",
+    "action": "rename",
+    "from": {
+      "word": "エルペーター",
+      "hiragana": "エルペーター"
+    },
+    "to": {
+      "word": "エレベーター",
+      "hiragana": "エレベーター"
+    }
+  },
+  {
+    "source": "soát lỗi gõ từ vựng N5 (2026-12-03)",
+    "action": "rename",
+    "from": {
+      "word": "バチンコ",
+      "hiragana": "バチンコ"
+    },
+    "to": {
+      "word": "パチンコ",
+      "hiragana": "パチンコ"
+    }
+  },
+  {
+    "source": "soát lỗi gõ từ vựng N5 (2026-12-03)",
+    "action": "rename",
+    "from": {
+      "word": "ナイプ",
+      "hiragana": "ナイプ"
+    },
+    "to": {
+      "word": "ナイフ",
+      "hiragana": "ナイフ"
+    }
+  },
+  {
+    "source": "soát lỗi gõ từ vựng N5 (2026-12-03)",
+    "action": "rename",
+    "from": {
+      "word": "はがみ",
+      "hiragana": "はがみ"
+    },
+    "to": {
+      "word": "はがき",
+      "hiragana": "はがき"
+    }
+  },
+  {
+    "source": "soát lỗi gõ từ vựng N5 (2026-12-03)",
+    "action": "rename",
+    "from": {
+      "word": "ダイニングキテン",
+      "hiragana": "ダイニングキテン"
+    },
+    "to": {
+      "word": "ダイニングキッチン",
+      "hiragana": "ダイニングキッチン"
+    }
+  },
+  {
+    "source": "soát lỗi gõ từ vựng N5 (2026-12-03)",
+    "action": "rename",
+    "from": {
+      "word": "レジヤーはくしょ",
+      "hiragana": "レジヤーはくしょ"
+    },
+    "to": {
+      "word": "レジャー白書",
+      "hiragana": "レジャーはくしょ",
+      "hanviet": "BẠCH THƯ"
+    }
+  },
+  {
+    "source": "soát lỗi gõ từ vựng N5 (2026-12-03)",
+    "action": "rename",
+    "from": {
+      "word": "頑張ります",
+      "hiragana": "ばんばります"
+    },
+    "to": {
+      "word": "頑張ります",
+      "hiragana": "がんばります"
+    }
+  },
+  {
+    "source": "soát lỗi gõ từ vựng N5 (2026-12-03)",
+    "action": "rename",
+    "from": {
+      "word": "お土産",
+      "hiragana": "おみあげ"
+    },
+    "to": {
+      "word": "お土産",
+      "hiragana": "おみやげ"
+    }
+  },
+  {
+    "source": "soát lỗi gõ từ vựng N5 (2026-12-03)",
+    "action": "set-meaning",
+    "word": "出張します",
+    "hiragana": "しゅっちょうします",
+    "from": "Làm thêm, làm quá giờ",
+    "to": "Đi công tác"
   }
 ]

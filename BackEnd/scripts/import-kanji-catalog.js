@@ -5,7 +5,15 @@ import mongoose from 'mongoose';
 
 import Kanji from '../model/Kanji.js';
 import Vocabulary from '../model/Vocabulary.js';
-import { KANJIDIC2_URL, KANJI_DATA_URL, LEVELS, jlptLevelsOf, parseKanjidic, planCatalog } from './kanji-catalog.js';
+import {
+  KANJIDIC2_URL,
+  KANJI_DATA_URL,
+  LEVELS,
+  jlptLevelsOf,
+  parseKanjidic,
+  planCatalog,
+  withStoredLevels,
+} from './kanji-catalog.js';
 import { compactKanjiVg, kanjiVgUrls } from './kanji-strokes.js';
 
 /**
@@ -68,18 +76,19 @@ const run = async () => {
   const flags = parseFlags();
   console.log('⬇️  Tải KANJIDIC2 và danh sách cấp JLPT…');
   const [kanjidicGz, kanjiData] = await Promise.all([fetchBuffer(KANJIDIC2_URL), fetchBuffer(KANJI_DATA_URL)]);
-  const levels = new Map(
+  const jlptLevels = new Map(
     [...jlptLevelsOf(JSON.parse(kanjiData.toString('utf8')))].filter(([, level]) => flags.levels.includes(level)),
   );
-  const entries = parseKanjidic(gunzipSync(kanjidicGz).toString('utf8'), new Set(levels.keys()));
   const vietnamese = JSON.parse(await readFile(new URL('../data/kanji-vi-n5-n4.json', import.meta.url), 'utf8'));
-  console.log(`   ${levels.size} chữ JLPT (${flags.levels.join(', ')}), KANJIDIC2 có ${entries.size} chữ`);
 
   await mongoose.connect(process.env.MONGODB_URI, { dbName: process.env.DB_NAME || 'AppHocTiengNhat' });
   console.log(`✅ Đã kết nối ${mongoose.connection.name}`);
 
   try {
     const existing = await Kanji.find().select('-__v').lean();
+    const levels = withStoredLevels(jlptLevels, existing, flags.levels);
+    const entries = parseKanjidic(gunzipSync(kanjidicGz).toString('utf8'), new Set(levels.keys()));
+    console.log(`   ${jlptLevels.size} chữ JLPT (${flags.levels.join(', ')}) + ${levels.size - jlptLevels.size} chữ chỉ có trong kho, KANJIDIC2 có ${entries.size} chữ`);
     const vocabularies = await Vocabulary.find().select('word hiragana meaning level').lean();
     const known = new Set(existing.filter((doc) => doc.stroke_order_svg).map((doc) => doc.character));
 

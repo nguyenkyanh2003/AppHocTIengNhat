@@ -1,0 +1,65 @@
+{
+  "title": "Đề luyện tập JLPT N5 – Số 1",
+  "description": "Đề soạn riêng cho ứng dụng theo cấu trúc JLPT N5: Chữ – Từ vựng, Ngữ pháp, Đọc hiểu. Chưa có phần Nghe. Từ được hỏi nằm trong 【 】.",
+  "level": "N5",
+  "time_limit": 30,
+  "sections": {
+    "moji_goi": [
+      { "mondai": 1, "question_text": "毎朝【七時】に起きます。", "choices": ["ななじ", "なのじ", "しじ", "しちじ"], "correct_answer": 3, "explanation": "七時 đọc là しちじ (7 giờ). 七 đứng một mình đọc なな nhưng giờ thì đọc しち." },
+      { "mondai": 1, "question_text": "今日は【天気】がいいですね。", "choices": ["でんき", "てんぎ", "てんき", "でんぎ"], "correct_answer": 2, "explanation": "天気 (てんき): thời tiết. でんき là 電気 (điện)." },
+      { "mondai": 1, "question_text": "駅の【北口】で待っています。", "choices": ["きたぐち", "みなみぐち", "にしぐち", "ひがしぐち"], "correct_answer": 0, "explanation": "北口 (きたぐち): cửa Bắc. 南 みなみ, 西 にし, 東 ひがし." },
+      { "mondai": 1, "question_text": "この【店】のパンはおいしいです。", "choices": ["いえ", "へや", "まち", "みせ"], "correct_answer": 3, "explanation": "店 (みせ): cửa hàng." },
+      { "mondai": 1, "question_text": "【先週】、友だちと映画を見ました。", "choices": ["ぜんしゅう", "さきしゅう", "せんしゅ", "せんしゅう"], "correct_answer": 3, "explanation": "先週 (せんしゅう): tuần trước." },
+      { "mondai": 2, "question_text": "【やすみ】の日は家で本を読みます。", "choices": ["休み", "体み", "林み", "木み"], "correct_answer": 0, "explanation": "やすみ viết là 休み (ngày nghỉ). 体 là \"thân thể\", dễ nhầm vì giống hình." },
+      { "mondai": 2, "question_text": "【みみ】がいたいです。", "choices": ["目", "手", "口", "耳"], "correct_answer": 3, "explanation": "耳 (みみ): tai. 目 め: mắt, 口 くち: miệng, 手 て: tay." },
+      { "mondai": 2, "question_text": "あたらしい【てれび】を買いました。", "choices": ["テレビ", "テレヒ", "デレビ", "テルビ"], "correct_answer": 0, "explanation": "Từ ngoại lai viết bằng katakana: テレビ (ti vi). Chú ý dấu ゛ ở ビ." },
+      { "mondai": 2, "question_text": "【にし】の空がきれいです。", "choices": ["東", "北", "南", "西"], "correct_answer": 3, "explanation": "西 (にし): phía Tây." },
+      { "mondai": 3, "question_text": "暑いですから、まどを（　）ください。", "choices": ["あけて", "しめて", "つけて", "けして"], "correct_answer": 0, "explanation": "Trời nóng nên \"mở cửa sổ\": まどをあける. しめる là đóng." },
+      { "mondai": 3, "question_text": "きのうはあたまが（　）、学校を休みました。", "choices": ["たかくて", "いたくて", "ながくて", "ひろくて"], "correct_answer": 1, "explanation": "あたまがいたい: đau đầu, nên nghỉ học." },
+      { "mondai": 3, "question_text": "このりんごは一つ100円です。三つで（　）円です。", "choices": ["二百", "三百", "四百", "五百"], "correct_answer": 1, "explanation": "100円 × 3 = 300円 (三百円 さんびゃくえん)." },
+      { "mondai": 3, "question_text": "としょかんで本を二さつ（　）。", "choices": ["かしました", "うりました", "かりました", "おしえました"], "correct_answer": 2, "explanation": "Ở thư viện thì \"mượn\" sách: かりる. かす là cho mượn." },
+      { "mondai": 4, "question_text": "わたしはまいばん十一時にねます。（Câu có nghĩa gần nhất）", "choices": ["よるはいつも十一時にねます。", "あさはいつも十一時にねます。", "よるはときどき十一時にねます。", "あさはときどき十一時にねます。"], "correct_answer": 0, "explanation": "まいばん (mỗi tối) = よるはいつも." },
+      { "mondai": 4, "question_text": "このへやはくらいです。（Câu có nghĩa gần nhất）", "choices": ["このへやはひろくないです。", "このへやはあかるくないです。", "このへやはしずかじゃないです。", "このへやはきれいじゃないです。"], "correct_answer": 1, "explanation": "くらい (tối) = あかるくない (không sáng)." },
+      { "mondai": 4, "question_text": "やまださんはりょうしんにてがみをかきました。（Câu có nghĩa gần nhất）", "choices": ["おじいさんとおばあさんにてがみをかきました。", "おにいさんとおねえさんにてがみをかきました。", "おとうさんとおかあさんにてがみをかきました。", "おとうとといもうとにてがみをかきました。"], "correct_answer": 2, "explanation": "りょうしん (両親): bố mẹ = おとうさんとおかあさん." }
+    ],
+    "bunpou": [
+      { "mondai": 1, "question_text": "わたしはまいあさパン（　）たべます。", "choices": ["を", "に", "で", "が"], "correct_answer": 0, "explanation": "Tân ngữ của động từ たべる dùng trợ từ を." },
+      { "mondai": 1, "question_text": "きのうデパート（　）くつをかいました。", "choices": ["に", "で", "へ", "を"], "correct_answer": 1, "explanation": "Nơi diễn ra hành động (mua) dùng で." },
+      { "mondai": 1, "question_text": "このえいがはあまり（　）。", "choices": ["おもしろいです", "おもしろかったです", "おもしろくないです", "おもしろいでした"], "correct_answer": 2, "explanation": "あまり đi với thể phủ định: あまりおもしろくないです (không hay lắm)." },
+      { "mondai": 1, "question_text": "A「おちゃとコーヒーと、（　）がいいですか。」B「コーヒーがいいです。」", "choices": ["なに", "どれ", "どちら", "どこ"], "correct_answer": 2, "explanation": "Hỏi chọn một trong hai thứ dùng どちら." },
+      { "mondai": 1, "question_text": "へやにねこが二ひき（　）。", "choices": ["あります", "います", "です", "いきます"], "correct_answer": 1, "explanation": "Con vật, người dùng います; đồ vật dùng あります." },
+      { "mondai": 1, "question_text": "しゅくだいを（　）から、あそびにいきます。", "choices": ["して", "した", "する", "しない"], "correct_answer": 0, "explanation": "Vて + から: sau khi làm xong ... thì ..." },
+      { "mondai": 1, "question_text": "あしたいっしょにえいがを見に（　）か。", "choices": ["いって", "いきません", "いきたい", "いった"], "correct_answer": 1, "explanation": "Vませんか: lời mời (cùng đi xem phim không?)." },
+      { "mondai": 1, "question_text": "このケーキは（　）おいしいです。", "choices": ["やすい", "やすくて", "やすいで", "やすくない"], "correct_answer": 1, "explanation": "Nối hai tính từ い: bỏ い thêm くて → やすくて (rẻ và ngon)." },
+      { "mondai": 1, "question_text": "わたしはすしが（　）です。", "choices": ["すき", "すきな", "すきだ", "すきに"], "correct_answer": 0, "explanation": "N が すきです: thích N. すき là tính từ な, đứng trước です không có な." },
+      { "mondai": 2, "question_text": "あの ＿＿ ＿＿ ★ ＿＿ わたしの先生です。（Chọn từ đặt vào chỗ ★）", "choices": ["人", "めがねを", "かけている", "は"], "correct_answer": 0, "explanation": "Câu đúng: あの めがねを かけている 人 は わたしの先生です。Vị trí ★ là 人." },
+      { "mondai": 2, "question_text": "つくえの ＿＿ ★ ＿＿ ＿＿ あります。（Chọn từ đặt vào chỗ ★）", "choices": ["本", "が", "に", "上"], "correct_answer": 2, "explanation": "Câu đúng: つくえの 上 に 本 が あります。Vị trí ★ là に." },
+      { "mondai": 2, "question_text": "これは ＿＿ ＿＿ ★ ＿＿ です。（Chọn từ đặt vào chỗ ★）", "choices": ["ケーキ", "つくった", "母", "が"], "correct_answer": 1, "explanation": "Câu đúng: これは 母 が つくった ケーキ です。Vị trí ★ là つくった." }
+    ],
+    "dokkai": [
+      {
+        "mondai": 4,
+        "group_content": "（つくえの上に、このメモがあります。）\n\nリンさんへ\nきょうは母のたんじょうびですから、はやくかえります。あしたのかいぎのしりょうは、つくえの上におきました。コピーを十まいして、山田さんにわたしてください。\nたなか",
+        "questions": [
+          { "question_text": "リンさんは何をしなければなりませんか。", "choices": ["しりょうをつくります。", "しりょうをコピーして、山田さんにわたします。", "たなかさんにしりょうをわたします。", "たんじょうびのプレゼントをかいます。"], "correct_answer": 1, "explanation": "Mẩu ghi chú nhờ: コピーを十まいして、山田さんにわたしてください." }
+        ]
+      },
+      {
+        "mondai": 5,
+        "group_content": "わたしは毎週土曜日に、近くのこうえんでテニスをします。いっしょにテニスをするのは、大学のともだちのキムさんです。キムさんはテニスがとてもじょうずです。わたしはあまりじょうずじゃありませんが、キムさんがいつもおしえてくれます。\nテニスのあとで、ふたりでこうえんの前のきっさてんに行きます。そこのケーキは安くておいしいです。先週はキムさんのたんじょうびでしたから、わたしがケーキをごちそうしました。",
+        "questions": [
+          { "question_text": "「わたし」は土曜日にだれとテニスをしますか。", "choices": ["大学の先生", "大学のともだちのキムさん", "こうえんの人", "きっさてんの人"], "correct_answer": 1, "explanation": "いっしょにテニスをするのは、大学のともだちのキムさんです." },
+          { "question_text": "先週、「わたし」は何をしましたか。", "choices": ["キムさんにテニスをおしえました。", "ひとりできっさてんに行きました。", "キムさんからケーキをもらいました。", "キムさんにケーキをごちそうしました。"], "correct_answer": 3, "explanation": "先週はキムさんのたんじょうびでしたから、わたしがケーキをごちそうしました." }
+        ]
+      },
+      {
+        "mondai": 6,
+        "group_content": "さくら市スポーツセンター\n・プール　9:00〜20:00　300円\n・ジム　10:00〜21:00　500円\n・テニスコート　9:00〜17:00　1時間800円\n※ 月曜日は休みです。\n※ 子どもは半分のねだんです。",
+        "questions": [
+          { "question_text": "マリアさん（大人）は火曜日の夜7時から、プールとジムをつかいたいです。いくらはらいますか。", "choices": ["300円", "500円", "800円", "1,100円"], "correct_answer": 2, "explanation": "7 giờ tối thứ Ba: bể bơi (mở đến 20:00) 300円 + phòng gym (mở đến 21:00) 500円 = 800円." }
+        ]
+      }
+    ],
+    "choukai": []
+  }
+}

@@ -143,6 +143,10 @@ node scripts/seed-kanji.js
 node scripts/seed-grammar.js
 node scripts/sync-lesson-relations.js
 node scripts/seed-jlpt.js                  # đề luyện JLPT
+node scripts/import-jlpt-mock.js           # 5 đề luyện tập N5–N1 soạn riêng
+node scripts/import-vocab-examples.js --apply   # câu ví dụ cho từ vựng (mục "Nội dung bổ sung")
+node scripts/import-vocab-hanviet.js --apply    # âm Hán Việt còn trống, ghép từ kho Kanji
+node scripts/import-grammar-catalog.js          # 87 mẫu ngữ pháp N5–N4, gắn vào bài học
 node scripts/seedAchievements.js           # danh mục huy hiệu
 node scripts/seed-demo.js --bulk=30        # tài khoản demo, lịch sử học 20 ngày, 4 bạn học, huy hiệu
 node scripts/seed-study-groups.js          # tuỳ chọn, cần có user trước
@@ -190,17 +194,36 @@ Kho Kanji (khoảng 2.200 chữ, chia theo cấp JLPT và 214 bộ thủ Khang H
 [KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project) (giấy phép EDRDG, ghi nguồn);
 cấp JLPT theo danh sách của Jonathan Waller (tanos.co.uk); nét viết từ KanjiVG; từ ví dụ lấy
 từ chính kho từ vựng của app. Âm Hán Việt và nghĩa tiếng Việt của N5–N4 soạn tay trong
-`BackEnd/data/kanji-vi-n5-n4.json`; N3–N1 hiện nghĩa tiếng Anh, ghi "(EN)", chờ dịch.
+`BackEnd/data/kanji-vi-n5-n4.json`; N3, N2, N1 (1.960 chữ) soạn tay trong
+`BackEnd/data/content/kanji-vi-n{3,2,1}.json`. KANJIDIC2 liệt kê nhiều âm Hán Việt và âm đầu tiên
+thường không phải âm thông dụng (戦 "Khuyết", 政 "Chánh"), nên các tệp này ghi âm thông dụng
+(Chiến, Chính) và script nghĩa sửa luôn âm nhập máy, đồng thời chuẩn hoá về Unicode NFC.
 
 ```powershell
 cd BackEnd
 node scripts/import-kanji-catalog.js                  # chỉ đọc: tải và in kế hoạch
 node scripts/import-kanji-catalog.js --apply          # thêm chữ mới, điền trường còn thiếu
 node scripts/import-kanji-catalog.js --levels=N5,N4   # chỉ một số cấp
+node scripts/import-kanji-meanings.js [--apply]       # nghĩa tiếng Việt N3–N1
 ```
+
+Chữ có trong kho mà danh sách JLPT bỏ sót (vd 分) vẫn được điền trường thiếu theo cấp đang lưu.
+`import-kanji-meanings.js` chỉ đụng chữ chưa có nghĩa tiếng Việt.
 
 Chữ đã có trong kho (kể cả chữ quản trị viên tự nhập) không bao giờ bị ghi đè, chỉ được điền
 trường còn trống.
+
+### Nội dung bổ sung (câu ví dụ, ngữ pháp, đề luyện tập)
+
+Mọi script dưới đây chỉ điền chỗ còn trống, không ghi đè nội dung đã có, và chạy lại an toàn. Dữ
+liệu nằm trong `BackEnd/data/content/`.
+
+| Script | Dữ liệu | Ghi chú |
+| --- | --- | --- |
+| `import-vocab-examples.js [--apply]` | `vocab-examples-authored.json`, `vocab-examples-tatoeba.json` | Câu ví dụ cho từ chưa có: câu soạn tay trước, không có thì câu từ [Tatoeba](https://tatoeba.org) (cặp Nhật–Việt, giấy phép CC BY 2.0 FR) |
+| `import-vocab-hanviet.js [--apply]` | kho Kanji | Ghép âm Hán Việt của từ từ âm từng chữ (自転車 → TỰ CHUYỂN XA); từ có chữ ngoài kho hoặc chữ đa âm (二行 → NHỊ HÀNG) lấy âm soạn tay trong `HANVIET_OVERRIDES` |
+| `import-grammar-catalog.js [--dry-run]` | `grammar-n5.json`, `grammar-n4.json` | 87 mẫu, mỗi mẫu 3 câu ví dụ; gắn vào bài học có lời thoại dùng mẫu đó (tối đa 6 mẫu/bài) |
+| `import-jlpt-mock.js [--dry-run]` | `jlpt-mock-n{5,4,3,2,1}.json` | Đề luyện tập soạn riêng: Từ vựng, Ngữ pháp, Đọc hiểu, có giải thích tiếng Việt; chưa có phần Nghe |
 
 ### Thứ tự nét Kanji (luyện viết)
 

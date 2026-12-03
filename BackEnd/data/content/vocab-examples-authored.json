@@ -1,0 +1,7481 @@
+{
+ "_source": "Câu ví dụ do Bố/Claude soạn cho từ vựng N5–N4 không có câu phù hợp trong Tatoeba.",
+ "examples": {
+  "貴方|あなた": [
+   {
+    "sentence": "あなたは学生ですか。",
+    "meaning": "Bạn là sinh viên phải không?"
+   }
+  ],
+  "~さん|~さん": [
+   {
+    "sentence": "田中さんは会社員です。",
+    "meaning": "Anh Tanaka là nhân viên công ty."
+   }
+  ],
+  "~ちゃん|~ちゃん": [
+   {
+    "sentence": "ゆきちゃんは五歳です。",
+    "meaning": "Bé Yuki năm tuổi."
+   }
+  ],
+  "~くん|~くん": [
+   {
+    "sentence": "けんくんはわたしの弟です。",
+    "meaning": "Cậu Ken là em trai tôi."
+   }
+  ],
+  "~人|~じん": [
+   {
+    "sentence": "マリアさんはブラジル人です。",
+    "meaning": "Chị Maria là người Brazil."
+   }
+  ],
+  "社員|しゃいん": [
+   {
+    "sentence": "わたしはIMCの社員です。",
+    "meaning": "Tôi là nhân viên của công ty IMC."
+   }
+  ],
+  "研究者|けんきゅうしゃ": [
+   {
+    "sentence": "ワットさんは大学の研究者です。",
+    "meaning": "Anh Watt là nhà nghiên cứu của trường đại học."
+   }
+  ],
+  "~歳|~さい": [
+   {
+    "sentence": "わたしは二十五歳です。",
+    "meaning": "Tôi hai mươi lăm tuổi."
+   }
+  ],
+  "おいくつ|おいくつ": [
+   {
+    "sentence": "お子さんはおいくつですか。",
+    "meaning": "Cháu nhà anh chị mấy tuổi rồi?"
+   }
+  ],
+  "お名前は?|おなまえは?": [
+   {
+    "sentence": "すみません、お名前は？",
+    "meaning": "Xin lỗi, tên anh/chị là gì ạ?"
+   }
+  ],
+  "初めまして|はじめまして": [
+   {
+    "sentence": "初めまして。ミラーです。",
+    "meaning": "Rất hân hạnh được gặp anh/chị. Tôi là Miller."
+   }
+  ],
+  "こちらは~です。|こちらは~です。": [
+   {
+    "sentence": "こちらはサントスさんです。",
+    "meaning": "Đây là anh Santos."
+   }
+  ],
+  "~から来ました|~からきました。": [
+   {
+    "sentence": "わたしはベトナムから来ました。",
+    "meaning": "Tôi đến từ Việt Nam."
+   }
+  ],
+  "インドネシア|インドネシア": [
+   {
+    "sentence": "ワンさんはインドネシアから来ました。",
+    "meaning": "Anh Wang đến từ Indonesia."
+   }
+  ],
+  "韓国|かんこく": [
+   {
+    "sentence": "キムさんは韓国人です。",
+    "meaning": "Chị Kim là người Hàn Quốc."
+   }
+  ],
+  "桜大学|さくらだいがく": [
+   {
+    "sentence": "わたしは桜大学の学生です。",
+    "meaning": "Tôi là sinh viên trường Đại học Sakura."
+   }
+  ],
+  "富士大学|ふじだいがく": [
+   {
+    "sentence": "富士大学はどこですか。",
+    "meaning": "Trường Đại học Fuji ở đâu?"
+   }
+  ],
+  "パワーでんき|パワーでんき": [
+   {
+    "sentence": "ミラーさんはパワーでんきの社員です。",
+    "meaning": "Anh Miller là nhân viên công ty điện Power."
+   }
+  ],
+  "ブラジルエアー|ブラジルエアー": [
+   {
+    "sentence": "サントスさんはブラジルエアーの社員です。",
+    "meaning": "Anh Santos là nhân viên hãng hàng không Brazil Air."
+   }
+  ],
+  "神戸病院|こうべびょういん": [
+   {
+    "sentence": "ワンさんは神戸病院の医者です。",
+    "meaning": "Anh Wang là bác sĩ ở bệnh viện Kobe."
+   }
+  ],
+  "エジプト|エジプト": [
+   {
+    "sentence": "エジプトはアフリカにあります。",
+    "meaning": "Ai Cập nằm ở châu Phi."
+   }
+  ],
+  "サウジアラビア|サウジアラビア": [
+   {
+    "sentence": "サウジアラビアはとても暑いです。",
+    "meaning": "Ả Rập Xê Út rất nóng."
+   }
+  ],
+  "フィリピン|フィリピン": [
+   {
+    "sentence": "フィリピンの海はきれいです。",
+    "meaning": "Biển Philippines rất đẹp."
+   }
+  ],
+  "この~|この~": [
+   {
+    "sentence": "この本はわたしのです。",
+    "meaning": "Quyển sách này là của tôi."
+   }
+  ],
+  "その~|その~": [
+   {
+    "sentence": "その傘はだれのですか。",
+    "meaning": "Cái ô đó là của ai?"
+   }
+  ],
+  "あの~|あの~": [
+   {
+    "sentence": "あの人はだれですか。",
+    "meaning": "Người kia là ai?"
+   }
+  ],
+  "手帳|てちょう": [
+   {
+    "sentence": "手帳に予定を書きます。",
+    "meaning": "Tôi ghi lịch hẹn vào sổ tay."
+   }
+  ],
+  "テレホンカード|テレホンカード": [
+   {
+    "sentence": "テレホンカードで電話をかけます。",
+    "meaning": "Tôi gọi điện thoại bằng thẻ điện thoại."
+   }
+  ],
+  "ボールペン|ボールペン": [
+   {
+    "sentence": "このボールペンは百円です。",
+    "meaning": "Cây bút bi này giá một trăm yên."
+   }
+  ],
+  "シャープペンシル|シャープペンシル": [
+   {
+    "sentence": "シャープペンシルを貸してください。",
+    "meaning": "Cho tôi mượn cây bút chì bấm."
+   }
+  ],
+  "「カセット」テープ|「カセット」テープ": [
+   {
+    "sentence": "カセットテープで日本語を聞きます。",
+    "meaning": "Tôi nghe tiếng Nhật bằng băng cát-xét."
+   }
+  ],
+  "テープレコーダー|テープレコーダー": [
+   {
+    "sentence": "これは日本のテープレコーダーです。",
+    "meaning": "Đây là máy ghi âm của Nhật."
+   }
+  ],
+  "いす|いす": [
+   {
+    "sentence": "いすの上にかばんがあります。",
+    "meaning": "Trên ghế có cái cặp."
+   }
+  ],
+  "~語|~ご": [
+   {
+    "sentence": "わたしは毎日日本語を勉強します。",
+    "meaning": "Tôi học tiếng Nhật mỗi ngày."
+   }
+  ],
+  "違います|ちがいます": [
+   {
+    "sentence": "いいえ、違います。わたしはミラーです。",
+    "meaning": "Không, nhầm rồi. Tôi là Miller."
+   }
+  ],
+  "そうですか|そうですか": [
+   {
+    "sentence": "そうですか。わかりました。",
+    "meaning": "Thế à. Tôi hiểu rồi."
+   }
+  ],
+  "ほんの気持ちです|ほんのきもちです": [
+   {
+    "sentence": "これ、ほんの気持ちです。どうぞ。",
+    "meaning": "Đây là chút quà nhỏ của tôi. Xin mời nhận."
+   }
+  ],
+  "「どうも」ありがとう「ございます」|「どうも」ありがとう「ございます」": [
+   {
+    "sentence": "どうもありがとうございます。",
+    "meaning": "Cảm ơn anh/chị nhiều."
+   }
+  ],
+  "これからお世話になります|これからおせわになります": [
+   {
+    "sentence": "これからお世話になります。",
+    "meaning": "Từ nay mong được anh/chị giúp đỡ."
+   }
+  ],
+  "こちらこそよろしく|こちらこそよろしく": [
+   {
+    "sentence": "こちらこそよろしくお願いします。",
+    "meaning": "Chính tôi mới mong được anh/chị giúp đỡ."
+   }
+  ],
+  "そこ|そこ": [
+   {
+    "sentence": "トイレはそこです。",
+    "meaning": "Nhà vệ sinh ở chỗ đó."
+   }
+  ],
+  "あちら|あちら": [
+   {
+    "sentence": "エレベーターはあちらです。",
+    "meaning": "Thang máy ở đằng kia ạ."
+   }
+  ],
+  "食堂|しょくどう": [
+   {
+    "sentence": "お昼は食堂で食べます。",
+    "meaning": "Buổi trưa tôi ăn ở nhà ăn."
+   }
+  ],
+  "会議室|かいぎしつ": [
+   {
+    "sentence": "会議室は三階です。",
+    "meaning": "Phòng họp ở tầng ba."
+   }
+  ],
+  "受付|うけつけ": [
+   {
+    "sentence": "受付はどこですか。",
+    "meaning": "Quầy tiếp tân ở đâu?"
+   }
+  ],
+  "エレベーター|エレベーター": [
+   {
+    "sentence": "エレベーターで五階へ行きます。",
+    "meaning": "Tôi đi thang máy lên tầng năm."
+   }
+  ],
+  "エスカレーター|エスカレーター": [
+   {
+    "sentence": "エスカレーターは右にあります。",
+    "meaning": "Thang cuốn ở bên phải."
+   }
+  ],
+  "「お」国|「お」くに": [
+   {
+    "sentence": "お国はどちらですか。",
+    "meaning": "Anh/chị đến từ nước nào?"
+   }
+  ],
+  "うち|うち": [
+   {
+    "sentence": "うちは駅の近くです。",
+    "meaning": "Nhà tôi ở gần nhà ga."
+   }
+  ],
+  "ネクタイ|ネクタイ": [
+   {
+    "sentence": "このネクタイはいくらですか。",
+    "meaning": "Cái cà vạt này bao nhiêu tiền?"
+   }
+  ],
+  "売り場|うりば": [
+   {
+    "sentence": "靴売り場は何階ですか。",
+    "meaning": "Quầy bán giày ở tầng mấy?"
+   }
+  ],
+  "地下|ちか": [
+   {
+    "sentence": "地下に駐車場があります。",
+    "meaning": "Dưới tầng hầm có bãi đỗ xe."
+   }
+  ],
+  "~階|~かい(がい)": [
+   {
+    "sentence": "レストランは七階です。",
+    "meaning": "Nhà hàng ở tầng bảy."
+   }
+  ],
+  "何階|なんがい": [
+   {
+    "sentence": "トイレは何階ですか。",
+    "meaning": "Nhà vệ sinh ở tầng mấy?"
+   }
+  ],
+  "~円|~えん": [
+   {
+    "sentence": "このかばんは三千円です。",
+    "meaning": "Cái cặp này giá ba nghìn yên."
+   }
+  ],
+  "百|ひゃく": [
+   {
+    "sentence": "このりんごは百円です。",
+    "meaning": "Quả táo này giá một trăm yên."
+   }
+  ],
+  "千|せん": [
+   {
+    "sentence": "このパンは千円です。",
+    "meaning": "Cái bánh này giá một nghìn yên."
+   }
+  ],
+  "万|まん": [
+   {
+    "sentence": "この時計は二万円です。",
+    "meaning": "Cái đồng hồ này giá hai vạn yên."
+   }
+  ],
+  "~でございます。|~でございます。": [
+   {
+    "sentence": "ワインの売り場は地下でございます。",
+    "meaning": "Quầy rượu vang ở tầng hầm ạ."
+   }
+  ],
+  "「~を」見せてください|「~を」みせてください。": [
+   {
+    "sentence": "その時計を見せてください。",
+    "meaning": "Cho tôi xem cái đồng hồ đó."
+   }
+  ],
+  "じゃ|じゃ": [
+   {
+    "sentence": "じゃ、これをください。",
+    "meaning": "Thế thì cho tôi cái này."
+   }
+  ],
+  "「~を」ください|「~を」ください": [
+   {
+    "sentence": "このかばんをください。",
+    "meaning": "Cho tôi cái cặp này."
+   }
+  ],
+  "新大阪|しんおおさか": [
+   {
+    "sentence": "新大阪から東京まで新幹線で行きます。",
+    "meaning": "Tôi đi từ Shin-Osaka đến Tokyo bằng tàu Shinkansen."
+   }
+  ],
+  "働きます|はたらきます": [
+   {
+    "sentence": "父は銀行で働きます。",
+    "meaning": "Bố tôi làm việc ở ngân hàng."
+   }
+  ],
+  "休みます|やすみます": [
+   {
+    "sentence": "あしたは会社を休みます。",
+    "meaning": "Ngày mai tôi nghỉ làm."
+   }
+  ],
+  "~時|~じ": [
+   {
+    "sentence": "今、三時です。",
+    "meaning": "Bây giờ là ba giờ."
+   }
+  ],
+  "~分|~ふん": [
+   {
+    "sentence": "今、九時十分です。",
+    "meaning": "Bây giờ là chín giờ mười phút."
+   }
+  ],
+  "何分|なんふん": [
+   {
+    "sentence": "駅まで何分かかりますか。",
+    "meaning": "Đến nhà ga mất mấy phút?"
+   }
+  ],
+  "午前|ごぜん": [
+   {
+    "sentence": "午前九時から働きます。",
+    "meaning": "Tôi làm việc từ chín giờ sáng."
+   }
+  ],
+  "一昨日|おととい": [
+   {
+    "sentence": "一昨日は日曜日でした。",
+    "meaning": "Hôm kia là chủ nhật."
+   }
+  ],
+  "明後日|あさって": [
+   {
+    "sentence": "明後日、京都へ行きます。",
+    "meaning": "Ngày kia tôi đi Kyoto."
+   }
+  ],
+  "水曜日|すいようび": [
+   {
+    "sentence": "水曜日は休みです。",
+    "meaning": "Thứ tư là ngày nghỉ."
+   }
+  ],
+  "木曜日|もくようび": [
+   {
+    "sentence": "木曜日に図書館へ行きます。",
+    "meaning": "Thứ năm tôi đi thư viện."
+   }
+  ],
+  "何曜日|なんようび": [
+   {
+    "sentence": "きょうは何曜日ですか。",
+    "meaning": "Hôm nay là thứ mấy?"
+   }
+  ],
+  "何番|なんばん": [
+   {
+    "sentence": "電話番号は何番ですか。",
+    "meaning": "Số điện thoại của anh/chị là số mấy?"
+   }
+  ],
+  "~から|~から": [
+   {
+    "sentence": "銀行は九時から三時までです。",
+    "meaning": "Ngân hàng làm việc từ chín giờ đến ba giờ."
+   }
+  ],
+  "~まで|~まで": [
+   {
+    "sentence": "毎日五時まで働きます。",
+    "meaning": "Ngày nào tôi cũng làm việc đến năm giờ."
+   }
+  ],
+  "~と~|~と~": [
+   {
+    "sentence": "パンと卵を買いました。",
+    "meaning": "Tôi đã mua bánh mì và trứng."
+   }
+  ],
+  "たいへんですね|たいへんですね": [
+   {
+    "sentence": "毎晩十時まで仕事ですか。たいへんですね。",
+    "meaning": "Tối nào anh cũng làm đến mười giờ à? Vất vả quá nhỉ."
+   }
+  ],
+  "えーと|えーと": [
+   {
+    "sentence": "えーと、駅はこちらです。",
+    "meaning": "À, nhà ga ở phía này."
+   }
+  ],
+  "かしこまりました|かしこまりました": [
+   {
+    "sentence": "はい、かしこまりました。",
+    "meaning": "Vâng, tôi hiểu rồi ạ."
+   }
+  ],
+  "お問い合わせの番号|おといあわせのばんごう": [
+   {
+    "sentence": "お問い合わせの番号は０６の１２３４の５６７８です。",
+    "meaning": "Số điện thoại ông/bà muốn hỏi là 06-1234-5678."
+   }
+  ],
+  "「どうも」ありがとうございました|「どうも」ありがとうございました": [
+   {
+    "sentence": "どうもありがとうございました。",
+    "meaning": "Xin cảm ơn anh/chị rất nhiều."
+   }
+  ],
+  "ペキン|ペキン": [
+   {
+    "sentence": "ペキンは中国の首都です。",
+    "meaning": "Bắc Kinh là thủ đô của Trung Quốc."
+   }
+  ],
+  "バンコク|バンコク": [
+   {
+    "sentence": "バンコクは暑いです。",
+    "meaning": "Băng Cốc thì nóng."
+   }
+  ],
+  "地下鉄|ちかてつ": [
+   {
+    "sentence": "地下鉄で会社へ行きます。",
+    "meaning": "Tôi đi làm bằng tàu điện ngầm."
+   }
+  ],
+  "新幹線|しんかんせん": [
+   {
+    "sentence": "新幹線で東京へ行きます。",
+    "meaning": "Tôi đi Tokyo bằng tàu Shinkansen."
+   }
+  ],
+  "~月|~がつ": [
+   {
+    "sentence": "わたしの誕生日は三月です。",
+    "meaning": "Sinh nhật tôi vào tháng ba."
+   }
+  ],
+  "何月|なんがつ": [
+   {
+    "sentence": "夏休みは何月からですか。",
+    "meaning": "Nghỉ hè bắt đầu từ tháng mấy?"
+   }
+  ],
+  "二日|ふつか": [
+   {
+    "sentence": "二日に友達が来ます。",
+    "meaning": "Ngày mồng hai bạn tôi sẽ đến."
+   }
+  ],
+  "四日|よっか": [
+   {
+    "sentence": "四日に国へ帰ります。",
+    "meaning": "Ngày mồng bốn tôi về nước."
+   }
+  ],
+  "五日|いつか": [
+   {
+    "sentence": "五月五日は子どもの日です。",
+    "meaning": "Ngày năm tháng năm là ngày Thiếu nhi."
+   }
+  ],
+  "六日|むいか": [
+   {
+    "sentence": "六日に会議があります。",
+    "meaning": "Ngày mồng sáu có cuộc họp."
+   }
+  ],
+  "七日|なのか": [
+   {
+    "sentence": "七月七日は七夕です。",
+    "meaning": "Ngày bảy tháng bảy là lễ Thất tịch."
+   }
+  ],
+  "八日|ようか": [
+   {
+    "sentence": "八日に京都へ行きます。",
+    "meaning": "Ngày mồng tám tôi đi Kyoto."
+   }
+  ],
+  "九日|ここのか": [
+   {
+    "sentence": "九日は休みです。",
+    "meaning": "Ngày mồng chín là ngày nghỉ."
+   }
+  ],
+  "十日|とおか": [
+   {
+    "sentence": "十日に給料をもらいます。",
+    "meaning": "Ngày mồng mười tôi nhận lương."
+   }
+  ],
+  "十四日|じゅうよっか": [
+   {
+    "sentence": "十四日にパーティーがあります。",
+    "meaning": "Ngày mười bốn có bữa tiệc."
+   }
+  ],
+  "二十日|はつか": [
+   {
+    "sentence": "二十日に引っ越しします。",
+    "meaning": "Ngày hai mươi tôi chuyển nhà."
+   }
+  ],
+  "二十四日|にじゅうよっか": [
+   {
+    "sentence": "十二月二十四日はクリスマスイブです。",
+    "meaning": "Ngày hai mươi bốn tháng mười hai là đêm Giáng sinh."
+   }
+  ],
+  "~日|~にち": [
+   {
+    "sentence": "きょうは何日ですか。",
+    "meaning": "Hôm nay là ngày bao nhiêu?"
+   }
+  ],
+  "急行|きゅうこう": [
+   {
+    "sentence": "急行は甲子園に止まりますか。",
+    "meaning": "Tàu tốc hành có dừng ở Koshien không?"
+   }
+  ],
+  "特急|とっきゅう": [
+   {
+    "sentence": "特急で大阪へ行きます。",
+    "meaning": "Tôi đi Osaka bằng tàu tốc hành đặc biệt."
+   }
+  ],
+  "番線|ばんせん~": [
+   {
+    "sentence": "京都行きの電車は五番線です。",
+    "meaning": "Tàu đi Kyoto ở sân ga số năm."
+   }
+  ],
+  "伏見|ふしみ": [
+   {
+    "sentence": "伏見は京都にあります。",
+    "meaning": "Fushimi nằm ở Kyoto."
+   }
+  ],
+  "甲子園|こうしえん": [
+   {
+    "sentence": "甲子園で野球を見ました。",
+    "meaning": "Tôi đã xem bóng chày ở Koshien."
+   }
+  ],
+  "大阪城|おおさかじょう": [
+   {
+    "sentence": "大阪城はとても有名です。",
+    "meaning": "Lâu đài Osaka rất nổi tiếng."
+   }
+  ],
+  "吸います|すいます(たばこを~)": [
+   {
+    "sentence": "ここでたばこを吸わないでください。",
+    "meaning": "Xin đừng hút thuốc ở đây."
+   }
+  ],
+  "撮ります|とります": [
+   {
+    "sentence": "公園で写真を撮ります。",
+    "meaning": "Tôi chụp ảnh ở công viên."
+   }
+  ],
+  "写真を撮ります|しゃしんをとります": [
+   {
+    "sentence": "京都で写真を撮りました。",
+    "meaning": "Tôi đã chụp ảnh ở Kyoto."
+   }
+  ],
+  "「友達に~」|「ともだちに~」": [
+   {
+    "sentence": "あした駅で友達に会います。",
+    "meaning": "Ngày mai tôi gặp bạn ở nhà ga."
+   }
+  ],
+  "朝ご飯|あさごはん": [
+   {
+    "sentence": "毎朝七時に朝ご飯を食べます。",
+    "meaning": "Mỗi sáng tôi ăn sáng lúc bảy giờ."
+   }
+  ],
+  "「お」酒|「お」さけ": [
+   {
+    "sentence": "わたしはお酒を飲みません。",
+    "meaning": "Tôi không uống rượu."
+   }
+  ],
+  "ビデオ|ビデオ": [
+   {
+    "sentence": "うちでビデオを見ます。",
+    "meaning": "Tôi xem video ở nhà."
+   }
+  ],
+  "お花見|おはなみ": [
+   {
+    "sentence": "日曜日にお花見をしました。",
+    "meaning": "Chủ nhật tôi đã đi ngắm hoa."
+   }
+  ],
+  "いいですね|いいですね": [
+   {
+    "sentence": "一緒に行きませんか。…いいですね。",
+    "meaning": "Đi cùng nhau không? … Được đấy nhỉ."
+   }
+  ],
+  "わかりました|わかりました": [
+   {
+    "sentence": "わかりました。あした来ます。",
+    "meaning": "Tôi hiểu rồi. Ngày mai tôi sẽ đến."
+   }
+  ],
+  "じゃ、また「あした」|じゃ、また「あした」": [
+   {
+    "sentence": "じゃ、またあした。",
+    "meaning": "Hẹn gặp lại ngày mai nhé."
+   }
+  ],
+  "大阪城公園|おおさかじょうこうえん": [
+   {
+    "sentence": "大阪城公園で花見をしました。",
+    "meaning": "Tôi đã ngắm hoa ở công viên lâu đài Osaka."
+   }
+  ],
+  "送ります|おくります": [
+   {
+    "sentence": "国の家族に手紙を送ります。",
+    "meaning": "Tôi gửi thư cho gia đình ở quê."
+   }
+  ],
+  "貰います|もらいます": [
+   {
+    "sentence": "父に時計をもらいました。",
+    "meaning": "Tôi đã nhận được đồng hồ từ bố."
+   }
+  ],
+  "貸します|かします": [
+   {
+    "sentence": "友達に本を貸しました。",
+    "meaning": "Tôi đã cho bạn mượn sách."
+   }
+  ],
+  "借ります|かります": [
+   {
+    "sentence": "図書館で本を借ります。",
+    "meaning": "Tôi mượn sách ở thư viện."
+   }
+  ],
+  "教えます|おしえます": [
+   {
+    "sentence": "先生が日本語を教えます。",
+    "meaning": "Thầy giáo dạy tiếng Nhật."
+   }
+  ],
+  "習います|ならいます": [
+   {
+    "sentence": "木村さんに英語を習います。",
+    "meaning": "Tôi học tiếng Anh với chị Kimura."
+   }
+  ],
+  "はし|はし": [
+   {
+    "sentence": "はしでご飯を食べます。",
+    "meaning": "Tôi ăn cơm bằng đũa."
+   }
+  ],
+  "ナイフ|ナイフ": [
+   {
+    "sentence": "ナイフでパンを切ります。",
+    "meaning": "Tôi cắt bánh mì bằng dao."
+   }
+  ],
+  "鋏|はさみ": [
+   {
+    "sentence": "鋏で紙を切ります。",
+    "meaning": "Tôi cắt giấy bằng kéo."
+   }
+  ],
+  "ファクス|ファクス": [
+   {
+    "sentence": "ファクスで地図を送ります。",
+    "meaning": "Tôi gửi bản đồ bằng fax."
+   }
+  ],
+  "ワープロ|ワープロ": [
+   {
+    "sentence": "ワープロで手紙を書きます。",
+    "meaning": "Tôi viết thư bằng máy đánh chữ."
+   }
+  ],
+  "パンチ|パンチ": [
+   {
+    "sentence": "パンチで紙に穴を開けます。",
+    "meaning": "Tôi đục lỗ giấy bằng cái đục lỗ."
+   }
+  ],
+  "ホッチキス|ホッチキス": [
+   {
+    "sentence": "ホッチキスを貸してください。",
+    "meaning": "Cho tôi mượn cái dập ghim."
+   }
+  ],
+  "セロテープ|セロテープ": [
+   {
+    "sentence": "セロテープで紙をはります。",
+    "meaning": "Tôi dán tờ giấy bằng băng dính."
+   }
+  ],
+  "けしゴム|けしゴム": [
+   {
+    "sentence": "けしゴムで字を消します。",
+    "meaning": "Tôi xoá chữ bằng cục tẩy."
+   }
+  ],
+  "ごめんください|ごめんください": [
+   {
+    "sentence": "ごめんください。だれかいますか。",
+    "meaning": "Xin lỗi, có ai ở nhà không ạ?"
+   }
+  ],
+  "いらっしゃい|いらっしゃい": [
+   {
+    "sentence": "いらっしゃい。どうぞ。",
+    "meaning": "Chào mừng anh/chị đến chơi. Mời vào."
+   }
+  ],
+  "どうぞおあがりください|どうぞおあがりください": [
+   {
+    "sentence": "どうぞおあがりください。",
+    "meaning": "Mời anh/chị vào nhà."
+   }
+  ],
+  "「~は」いかがですか。|「~は」いかがですか。": [
+   {
+    "sentence": "コーヒーはいかがですか。",
+    "meaning": "Anh/chị dùng cà phê nhé?"
+   }
+  ],
+  "いただきます|いただきます": [
+   {
+    "sentence": "いただきます。",
+    "meaning": "Xin mời mọi người, tôi ăn đây."
+   }
+  ],
+  "易しい|やさしい": [
+   {
+    "sentence": "日本語のテストは易しかったです。",
+    "meaning": "Bài kiểm tra tiếng Nhật dễ."
+   }
+  ],
+  "おもしろい|おもしろい": [
+   {
+    "sentence": "この映画はおもしろいです。",
+    "meaning": "Bộ phim này hay."
+   }
+  ],
+  "寮|りょう": [
+   {
+    "sentence": "わたしは大学の寮に住んでいます。",
+    "meaning": "Tôi sống ở ký túc xá của trường đại học."
+   }
+  ],
+  "どんな~|どんな~": [
+   {
+    "sentence": "京都はどんな町ですか。",
+    "meaning": "Kyoto là thành phố như thế nào?"
+   }
+  ],
+  "どれ|どれ": [
+   {
+    "sentence": "あなたのかばんはどれですか。",
+    "meaning": "Cặp của bạn là cái nào?"
+   }
+  ],
+  "そして|そして": [
+   {
+    "sentence": "朝ご飯を食べました。そして、会社へ行きました。",
+    "meaning": "Tôi ăn sáng. Rồi tôi đi làm."
+   }
+  ],
+  "~が、~|~が、~": [
+   {
+    "sentence": "日本の食べ物はおいしいですが、高いです。",
+    "meaning": "Đồ ăn Nhật ngon nhưng đắt."
+   }
+  ],
+  "そうですね|そうですね": [
+   {
+    "sentence": "そうですね。少し難しいです。",
+    "meaning": "Để tôi xem. Hơi khó một chút."
+   }
+  ],
+  "日本の生活に慣れましたか|にほんのせいかつになれましたか。": [
+   {
+    "sentence": "日本の生活に慣れましたか。",
+    "meaning": "Anh/chị đã quen với cuộc sống ở Nhật chưa?"
+   }
+  ],
+  "いいえ、けっこうです|いいえ、けっこうです": [
+   {
+    "sentence": "もう一杯いかがですか。…いいえ、けっこうです。",
+    "meaning": "Anh/chị dùng thêm một chén nữa nhé? … Không, đủ rồi ạ."
+   }
+  ],
+  "そろそろ失礼します|そろそろしつれいします": [
+   {
+    "sentence": "もう九時ですね。そろそろ失礼します。",
+    "meaning": "Đã chín giờ rồi nhỉ. Tôi xin phép về."
+   }
+  ],
+  "またいらっしゃってください|またいらっしゃってください": [
+   {
+    "sentence": "またいらっしゃってください。",
+    "meaning": "Lần sau anh/chị lại đến chơi nhé."
+   }
+  ],
+  "ダンス|ダンス": [
+   {
+    "sentence": "土曜日にダンスをします。",
+    "meaning": "Thứ bảy tôi đi nhảy."
+   }
+  ],
+  "クラシック|クラシック": [
+   {
+    "sentence": "わたしはクラシックが好きです。",
+    "meaning": "Tôi thích nhạc cổ điển."
+   }
+  ],
+  "ひらがな|ひらがな": [
+   {
+    "sentence": "ひらがなで名前を書いてください。",
+    "meaning": "Hãy viết tên bằng chữ Hiragana."
+   }
+  ],
+  "かたかな|かたかな": [
+   {
+    "sentence": "かたかなはひらがなより難しいです。",
+    "meaning": "Chữ Katakana khó hơn chữ Hiragana."
+   }
+  ],
+  "細かいお金|こまかいおかね": [
+   {
+    "sentence": "細かいお金がありません。",
+    "meaning": "Tôi không có tiền lẻ."
+   }
+  ],
+  "用事|ようじ": [
+   {
+    "sentence": "きょうはちょっと用事があります。",
+    "meaning": "Hôm nay tôi có chút việc bận."
+   }
+  ],
+  "ご主人|ごしゅじん": [
+   {
+    "sentence": "ご主人はお元気ですか。",
+    "meaning": "Chồng chị có khỏe không?"
+   }
+  ],
+  "だいたい|だいたい": [
+   {
+    "sentence": "日本語の新聞はだいたいわかります。",
+    "meaning": "Tôi hiểu đại khái báo tiếng Nhật."
+   }
+  ],
+  "いっしょにいかがですか|いっしょにいかがですか": [
+   {
+    "sentence": "あした映画を見ます。いっしょにいかがですか。",
+    "meaning": "Ngày mai tôi đi xem phim. Anh/chị đi cùng nhé?"
+   }
+  ],
+  "だめですか|だめですか": [
+   {
+    "sentence": "ここで写真を撮っては、だめですか。",
+    "meaning": "Chụp ảnh ở đây không được à?"
+   }
+  ],
+  "また今度お願いします|またこんどおねがいします": [
+   {
+    "sentence": "すみません、あしたは都合が悪いです。また今度お願いします。",
+    "meaning": "Xin lỗi, ngày mai tôi bận. Hẹn anh/chị lần sau vậy."
+   }
+  ],
+  "女の人|おんなのひと": [
+   {
+    "sentence": "あの女の人は先生です。",
+    "meaning": "Người phụ nữ kia là giáo viên."
+   }
+  ],
+  "フィルム|フィルム": [
+   {
+    "sentence": "カメラのフィルムを買いました。",
+    "meaning": "Tôi đã mua phim cho máy ảnh."
+   }
+  ],
+  "電池|でんち": [
+   {
+    "sentence": "時計の電池を換えました。",
+    "meaning": "Tôi đã thay pin đồng hồ."
+   }
+  ],
+  "棚|たな": [
+   {
+    "sentence": "本は棚の上にあります。",
+    "meaning": "Sách ở trên giá."
+   }
+  ],
+  "ポスト|ポスト": [
+   {
+    "sentence": "郵便局の前にポストがあります。",
+    "meaning": "Trước bưu điện có hòm thư."
+   }
+  ],
+  "~屋|~や": [
+   {
+    "sentence": "駅の前に本屋があります。",
+    "meaning": "Trước nhà ga có hiệu sách."
+   }
+  ],
+  "乗り場|のりば": [
+   {
+    "sentence": "タクシー乗り場はどこですか。",
+    "meaning": "Bến taxi ở đâu?"
+   }
+  ],
+  "県|けん": [
+   {
+    "sentence": "わたしは大阪府の隣の県に住んでいます。",
+    "meaning": "Tôi sống ở tỉnh bên cạnh Osaka."
+   }
+  ],
+  "うしろ|うしろ": [
+   {
+    "sentence": "ドアのうしろにだれかいます。",
+    "meaning": "Có ai đó ở sau cửa."
+   }
+  ],
+  "左|ひだり": [
+   {
+    "sentence": "銀行は郵便局の左にあります。",
+    "meaning": "Ngân hàng ở bên trái bưu điện."
+   }
+  ],
+  "いちばん~|いちばん~": [
+   {
+    "sentence": "ワインはいちばん上の棚にあります。",
+    "meaning": "Rượu vang ở trên giá cao nhất."
+   }
+  ],
+  "チリソース|チリソース": [
+   {
+    "sentence": "チリソースはありますか。",
+    "meaning": "Có tương ớt không?"
+   }
+  ],
+  "スパイス・コーナー|スパイス・コーナー": [
+   {
+    "sentence": "スパイス・コーナーはあちらです。",
+    "meaning": "Góc gia vị ở đằng kia."
+   }
+  ],
+  "1つ|ひとつ": [
+   {
+    "sentence": "りんごを一つください。",
+    "meaning": "Cho tôi một quả táo."
+   }
+  ],
+  "2つ|ふたつ": [
+   {
+    "sentence": "卵を二つ買いました。",
+    "meaning": "Tôi đã mua hai quả trứng."
+   }
+  ],
+  "3つ|みっつ": [
+   {
+    "sentence": "みかんを三つ食べました。",
+    "meaning": "Tôi đã ăn ba quả quýt."
+   }
+  ],
+  "4つ|よっつ": [
+   {
+    "sentence": "いすが四つあります。",
+    "meaning": "Có bốn cái ghế."
+   }
+  ],
+  "5つ|いつつ": [
+   {
+    "sentence": "コップを五つ持ってきてください。",
+    "meaning": "Hãy mang đến năm cái cốc."
+   }
+  ],
+  "6つ|むっつ": [
+   {
+    "sentence": "箱が六つあります。",
+    "meaning": "Có sáu cái hộp."
+   }
+  ],
+  "7つ|ななつ": [
+   {
+    "sentence": "ケーキを七つ注文しました。",
+    "meaning": "Tôi đã đặt bảy cái bánh ngọt."
+   }
+  ],
+  "8つ|やっつ": [
+   {
+    "sentence": "部屋にかばんが八つあります。",
+    "meaning": "Trong phòng có tám cái cặp."
+   }
+  ],
+  "9つ|ここのつ": [
+   {
+    "sentence": "りんごが九つあります。",
+    "meaning": "Có chín quả táo."
+   }
+  ],
+  "10|とお": [
+   {
+    "sentence": "みかんを十ください。",
+    "meaning": "Cho tôi mười quả quýt."
+   }
+  ],
+  "1人|ひとり": [
+   {
+    "sentence": "わたしは一人で住んでいます。",
+    "meaning": "Tôi sống một mình."
+   }
+  ],
+  "2人|ふたり": [
+   {
+    "sentence": "二人で映画を見に行きました。",
+    "meaning": "Hai người chúng tôi đã đi xem phim."
+   }
+  ],
+  "みかん|みかん": [
+   {
+    "sentence": "このみかんは甘いです。",
+    "meaning": "Quả quýt này ngọt."
+   }
+  ],
+  "はがき|はがき": [
+   {
+    "sentence": "はがきを五枚ください。",
+    "meaning": "Cho tôi năm tấm bưu thiếp."
+   }
+  ],
+  "封筒|ふうとう": [
+   {
+    "sentence": "封筒に切手をはります。",
+    "meaning": "Tôi dán tem lên phong bì."
+   }
+  ],
+  "速達|そくたつ": [
+   {
+    "sentence": "この手紙を速達でお願いします。",
+    "meaning": "Làm ơn gửi lá thư này theo đường chuyển phát nhanh."
+   }
+  ],
+  "書留|かきとめ": [
+   {
+    "sentence": "大切な書類は書留で送ります。",
+    "meaning": "Tôi gửi giấy tờ quan trọng theo đường bảo đảm."
+   }
+  ],
+  "航空便|エアメール(こうくうびん)": [
+   {
+    "sentence": "この荷物を航空便で送ります。",
+    "meaning": "Tôi gửi kiện hàng này bằng đường hàng không."
+   }
+  ],
+  "船便|ふなびん": [
+   {
+    "sentence": "船便は安いですが、時間がかかります。",
+    "meaning": "Gửi đường biển thì rẻ nhưng mất thời gian."
+   }
+  ],
+  "~ぐらい|~ぐらい": [
+   {
+    "sentence": "駅まで十分ぐらいかかります。",
+    "meaning": "Đến nhà ga mất khoảng mười phút."
+   }
+  ],
+  "どのぐらい|どのぐらい": [
+   {
+    "sentence": "日本にどのぐらいいますか。",
+    "meaning": "Anh/chị ở Nhật bao lâu rồi?"
+   }
+  ],
+  "~だけ|~だけ": [
+   {
+    "sentence": "休みは日曜日だけです。",
+    "meaning": "Chỉ có chủ nhật là ngày nghỉ."
+   }
+  ],
+  "いらっしゃいませ|いらっしゃいませ": [
+   {
+    "sentence": "いらっしゃいませ。何をさしあげましょうか。",
+    "meaning": "Xin chào quý khách. Quý khách cần gì ạ?"
+   }
+  ],
+  "お出かけですか|おでかけですか": [
+   {
+    "sentence": "お出かけですか。…ええ、ちょっと銀行まで。",
+    "meaning": "Anh/chị đi ra ngoài đấy à? … Vâng, tôi đi ngân hàng một chút."
+   }
+  ],
+  "ちょっと~まで|ちょっと~まで": [
+   {
+    "sentence": "ちょっとコンビニまで行ってきます。",
+    "meaning": "Tôi đi ra cửa hàng tiện lợi một chút."
+   }
+  ],
+  "簡単「な」|かんたん「な」": [
+   {
+    "sentence": "この料理は簡単です。",
+    "meaning": "Món ăn này đơn giản."
+   }
+  ],
+  "近い|ちかい": [
+   {
+    "sentence": "うちは駅から近いです。",
+    "meaning": "Nhà tôi gần nhà ga."
+   }
+  ],
+  "涼しい|すずしい": [
+   {
+    "sentence": "秋は涼しいです。",
+    "meaning": "Mùa thu thì mát mẻ."
+   }
+  ],
+  "辛い|からい": [
+   {
+    "sentence": "このカレーはとても辛いです。",
+    "meaning": "Món cà ri này rất cay."
+   }
+  ],
+  "秋|あき": [
+   {
+    "sentence": "わたしは秋が好きです。",
+    "meaning": "Tôi thích mùa thu."
+   }
+  ],
+  "「お」祭り|「お」まつり": [
+   {
+    "sentence": "夏にお祭りがあります。",
+    "meaning": "Vào mùa hè có lễ hội."
+   }
+  ],
+  "すき焼き|すきやき": [
+   {
+    "sentence": "冬はすき焼きを食べます。",
+    "meaning": "Mùa đông tôi ăn sukiyaki."
+   }
+  ],
+  "刺身|さしみ": [
+   {
+    "sentence": "刺身はおいしいですね。",
+    "meaning": "Sashimi ngon nhỉ."
+   }
+  ],
+  "「お」すし|「お」すし": [
+   {
+    "sentence": "お昼にすしを食べました。",
+    "meaning": "Buổi trưa tôi đã ăn sushi."
+   }
+  ],
+  "てんぷら|てんぷら": [
+   {
+    "sentence": "てんぷらが好きです。",
+    "meaning": "Tôi thích món tempura."
+   }
+  ],
+  "生け花|いけばな": [
+   {
+    "sentence": "毎週生け花を習っています。",
+    "meaning": "Tuần nào tôi cũng học cắm hoa."
+   }
+  ],
+  "紅葉|もみじ": [
+   {
+    "sentence": "秋の京都は紅葉がきれいです。",
+    "meaning": "Kyoto mùa thu có lá đỏ rất đẹp."
+   }
+  ],
+  "どちらも|どちらも": [
+   {
+    "sentence": "犬も猫もどちらも好きです。",
+    "meaning": "Chó và mèo tôi đều thích cả hai."
+   }
+  ],
+  "お帰りなさい|おかえりなさい": [
+   {
+    "sentence": "ただいま。…お帰りなさい。",
+    "meaning": "Tôi về rồi đây. … Anh/chị đã về đấy à."
+   }
+  ],
+  "すごいですね|すごいですね": [
+   {
+    "sentence": "一日で百キロ走りましたか。すごいですね。",
+    "meaning": "Anh chạy một trăm cây số trong một ngày à? Ghê quá nhỉ."
+   }
+  ],
+  "つかれました|つかれました": [
+   {
+    "sentence": "たくさん歩いて、つかれました。",
+    "meaning": "Đi bộ nhiều, tôi mệt rồi."
+   }
+  ],
+  "祇園祭|ぎおんまつり": [
+   {
+    "sentence": "七月に京都で祇園祭があります。",
+    "meaning": "Tháng bảy ở Kyoto có lễ hội Gion."
+   }
+  ],
+  "ホンコン|ホンコン": [
+   {
+    "sentence": "ホンコンで買い物をしました。",
+    "meaning": "Tôi đã mua sắm ở Hồng Kông."
+   }
+  ],
+  "遊びます|あそびます": [
+   {
+    "sentence": "子どもたちが公園で遊んでいます。",
+    "meaning": "Bọn trẻ đang chơi ở công viên."
+   }
+  ],
+  "迎えます|むかえます": [
+   {
+    "sentence": "空港へ友達を迎えに行きます。",
+    "meaning": "Tôi ra sân bay đón bạn."
+   }
+  ],
+  "疲れます|つかれます": [
+   {
+    "sentence": "仕事が多くて、疲れました。",
+    "meaning": "Nhiều việc nên tôi mệt rồi."
+   }
+  ],
+  "入ります喫茶店に入ります|はいりますきっさてんにはいります": [
+   {
+    "sentence": "喫茶店に入って、コーヒーを飲みました。",
+    "meaning": "Tôi vào quán giải khát và uống cà phê."
+   }
+  ],
+  "出ます喫茶店を出ます|でますきっさてんをでます": [
+   {
+    "sentence": "九時に喫茶店を出ました。",
+    "meaning": "Tôi ra khỏi quán giải khát lúc chín giờ."
+   }
+  ],
+  "買い物をします|かいものをします": [
+   {
+    "sentence": "デパートで買い物をします。",
+    "meaning": "Tôi mua sắm ở cửa hàng bách hóa."
+   }
+  ],
+  "食事します|しょくじします": [
+   {
+    "sentence": "友達とレストランで食事しました。",
+    "meaning": "Tôi đã ăn cơm với bạn ở nhà hàng."
+   }
+  ],
+  "寂しい|さびしい": [
+   {
+    "sentence": "一人で寂しいです。",
+    "meaning": "Ở một mình buồn quá."
+   }
+  ],
+  "広い|ひろい": [
+   {
+    "sentence": "この公園は広いです。",
+    "meaning": "Công viên này rộng."
+   }
+  ],
+  "市役所|しやくしょ": [
+   {
+    "sentence": "市役所で登録をします。",
+    "meaning": "Tôi làm thủ tục đăng ký ở văn phòng hành chính thành phố."
+   }
+  ],
+  "プール|プール": [
+   {
+    "sentence": "夏はプールで泳ぎます。",
+    "meaning": "Mùa hè tôi bơi ở bể bơi."
+   }
+  ],
+  "登録|とうろく": [
+   {
+    "sentence": "外国人の登録に行きます。",
+    "meaning": "Tôi đi làm đăng ký người nước ngoài."
+   }
+  ],
+  "~頃|~ごろ": [
+   {
+    "sentence": "九時ごろ家を出ます。",
+    "meaning": "Tôi ra khỏi nhà khoảng chín giờ."
+   }
+  ],
+  "お腹が一杯です|おなかがいっぱいです": [
+   {
+    "sentence": "もうお腹が一杯です。",
+    "meaning": "Tôi no lắm rồi."
+   }
+  ],
+  "喉が渇きました|のどがかわきました": [
+   {
+    "sentence": "喉が渇きました。水をください。",
+    "meaning": "Tôi khát rồi. Cho tôi nước."
+   }
+  ],
+  "そうしましょう|そうしましょう": [
+   {
+    "sentence": "じゃ、あした行きましょう。…そうしましょう。",
+    "meaning": "Vậy ngày mai đi nhé. … Nhất trí."
+   }
+  ],
+  "ご注文は?|ごちゅうもんは?": [
+   {
+    "sentence": "ご注文は？…てんぷら定食をお願いします。",
+    "meaning": "Anh/chị dùng gì ạ? … Cho tôi suất cơm tempura."
+   }
+  ],
+  "定食|ていしょく": [
+   {
+    "sentence": "お昼は定食を食べます。",
+    "meaning": "Buổi trưa tôi ăn cơm suất."
+   }
+  ],
+  "牛丼|ぎゅうどん": [
+   {
+    "sentence": "牛丼を二つください。",
+    "meaning": "Cho tôi hai bát cơm thịt bò."
+   }
+  ],
+  "「少々」お待ちください|「しょうしょう」おまちください": [
+   {
+    "sentence": "少々お待ちください。",
+    "meaning": "Xin vui lòng đợi một chút."
+   }
+  ],
+  "別々に|べつべつに": [
+   {
+    "sentence": "お会計は別々にお願いします。",
+    "meaning": "Làm ơn tính tiền riêng."
+   }
+  ],
+  "点けます|つけます": [
+   {
+    "sentence": "暗いですから、電気を点けましょう。",
+    "meaning": "Tối quá, bật điện lên nhé."
+   }
+  ],
+  "開けます|あけます": [
+   {
+    "sentence": "窓を開けてもいいですか。",
+    "meaning": "Tôi mở cửa sổ được không?"
+   }
+  ],
+  "閉めます|しめます": [
+   {
+    "sentence": "寒いですから、ドアを閉めてください。",
+    "meaning": "Lạnh quá, hãy đóng cửa lại."
+   }
+  ],
+  "急ぎます|いそぎます": [
+   {
+    "sentence": "時間がありませんから、急ぎましょう。",
+    "meaning": "Không còn thời gian, nhanh lên nào."
+   }
+  ],
+  "待ちます|まちます": [
+   {
+    "sentence": "駅の前で待っています。",
+    "meaning": "Tôi đang đợi ở trước nhà ga."
+   }
+  ],
+  "止めます|とめます": [
+   {
+    "sentence": "ここに車を止めないでください。",
+    "meaning": "Xin đừng đỗ xe ở đây."
+   }
+  ],
+  "曲がります|まがります": [
+   {
+    "sentence": "あの角を右へ曲がってください。",
+    "meaning": "Hãy rẽ phải ở góc phố kia."
+   }
+  ],
+  "呼びます|よびます": [
+   {
+    "sentence": "タクシーを呼んでください。",
+    "meaning": "Hãy gọi taxi giúp tôi."
+   }
+  ],
+  "エアコン|エアコン": [
+   {
+    "sentence": "暑いですから、エアコンを点けます。",
+    "meaning": "Vì nóng nên tôi bật điều hòa."
+   }
+  ],
+  "読み方|よみかた": [
+   {
+    "sentence": "この漢字の読み方を教えてください。",
+    "meaning": "Hãy chỉ cho tôi cách đọc chữ Hán này."
+   }
+  ],
+  "もう~|もう~": [
+   {
+    "sentence": "もう少しゆっくり話してください。",
+    "meaning": "Hãy nói chậm thêm một chút."
+   }
+  ],
+  "あれ?|あれ?": [
+   {
+    "sentence": "あれ？かぎがありません。",
+    "meaning": "Ô? Chìa khóa không có ở đây."
+   }
+  ],
+  "信号を右へ曲がってください|しんごうをみぎへまがってください": [
+   {
+    "sentence": "次の信号を右へ曲がってください。",
+    "meaning": "Hãy rẽ phải ở đèn tín hiệu tiếp theo."
+   }
+  ],
+  "まっすぐ|まっすぐ": [
+   {
+    "sentence": "この道をまっすぐ行ってください。",
+    "meaning": "Hãy đi thẳng con đường này."
+   }
+  ],
+  "これでおねがいします|これでおねがいします": [
+   {
+    "sentence": "千円ですね。これでおねがいします。",
+    "meaning": "Một nghìn yên phải không ạ. Gửi anh tiền này."
+   }
+  ],
+  "梅田|うめだ": [
+   {
+    "sentence": "梅田でデパートへ行きました。",
+    "meaning": "Tôi đã đi cửa hàng bách hóa ở Umeda."
+   }
+  ],
+  "立ちます|たちます": [
+   {
+    "sentence": "ここに立たないでください。",
+    "meaning": "Xin đừng đứng ở đây."
+   }
+  ],
+  "座ります|すわります": [
+   {
+    "sentence": "どうぞ、ここに座ってください。",
+    "meaning": "Mời anh/chị ngồi đây."
+   }
+  ],
+  "置きます|おきます": [
+   {
+    "sentence": "かばんは机の上に置いてください。",
+    "meaning": "Hãy để cặp lên trên bàn."
+   }
+  ],
+  "売ります|うります": [
+   {
+    "sentence": "あの店で野菜を売っています。",
+    "meaning": "Cửa hàng kia có bán rau."
+   }
+  ],
+  "住みます|すみます": [
+   {
+    "sentence": "わたしは東京に住んでいます。",
+    "meaning": "Tôi sống ở Tokyo."
+   }
+  ],
+  "研究します|けんきゅうします": [
+   {
+    "sentence": "大学で経済を研究しています。",
+    "meaning": "Tôi đang nghiên cứu kinh tế ở trường đại học."
+   }
+  ],
+  "資料|しりょう": [
+   {
+    "sentence": "会議の資料をコピーします。",
+    "meaning": "Tôi photo tài liệu cho cuộc họp."
+   }
+  ],
+  "カタログ|カタログ": [
+   {
+    "sentence": "新しい車のカタログを見ました。",
+    "meaning": "Tôi đã xem ca-ta-lô xe ô tô mới."
+   }
+  ],
+  "時刻表|じこくひょう": [
+   {
+    "sentence": "駅で時刻表を見ます。",
+    "meaning": "Tôi xem bảng giờ tàu ở nhà ga."
+   }
+  ],
+  "専門|せんもん": [
+   {
+    "sentence": "専門は何ですか。",
+    "meaning": "Chuyên môn của anh/chị là gì?"
+   }
+  ],
+  "床屋|とこや": [
+   {
+    "sentence": "床屋で髪を切りました。",
+    "meaning": "Tôi đã cắt tóc ở tiệm cắt tóc."
+   }
+  ],
+  "プレイガイド|プレイガイド": [
+   {
+    "sentence": "コンサートの切符はプレイガイドで買えます。",
+    "meaning": "Vé buổi hòa nhạc có thể mua ở quầy bán vé."
+   }
+  ],
+  "独身|どくしん": [
+   {
+    "sentence": "兄はまだ独身です。",
+    "meaning": "Anh trai tôi vẫn còn độc thân."
+   }
+  ],
+  "思い出します|おもいだします": [
+   {
+    "sentence": "この写真を見ると、子どものころを思い出します。",
+    "meaning": "Nhìn bức ảnh này tôi nhớ lại thời thơ ấu."
+   }
+  ],
+  "いらっしゃいます|いらっしゃいます": [
+   {
+    "sentence": "先生は研究室にいらっしゃいます。",
+    "meaning": "Thầy giáo đang ở trong phòng nghiên cứu."
+   }
+  ],
+  "日本橋|にほんばし": [
+   {
+    "sentence": "日本橋で電気製品を買いました。",
+    "meaning": "Tôi đã mua đồ điện ở Nipponbashi."
+   }
+  ],
+  "乗り換えます|のりかえます": [
+   {
+    "sentence": "大阪駅で電車を乗り換えます。",
+    "meaning": "Tôi đổi tàu ở ga Osaka."
+   }
+  ],
+  "大学に入ります|だいがくにはいります": [
+   {
+    "sentence": "弟は今年大学に入りました。",
+    "meaning": "Em trai tôi vào đại học năm nay."
+   }
+  ],
+  "出ます大学を出ます|でますだいがくをでます": [
+   {
+    "sentence": "兄は去年大学を出ました。",
+    "meaning": "Anh tôi tốt nghiệp đại học năm ngoái."
+   }
+  ],
+  "止めます|やめます": [
+   {
+    "sentence": "来月会社を止めます。",
+    "meaning": "Tháng sau tôi sẽ nghỉ việc ở công ty."
+   }
+  ],
+  "押します|おします": [
+   {
+    "sentence": "このボタンを押してください。",
+    "meaning": "Hãy bấm cái nút này."
+   }
+  ],
+  "頭がいい|あたまがいい": [
+   {
+    "sentence": "マリアさんは頭がいいです。",
+    "meaning": "Chị Maria rất thông minh."
+   }
+  ],
+  "「お」寺|「お」てら": [
+   {
+    "sentence": "京都にはお寺がたくさんあります。",
+    "meaning": "Ở Kyoto có rất nhiều chùa."
+   }
+  ],
+  "留学生|りゅうがくせい": [
+   {
+    "sentence": "この大学には留学生が多いです。",
+    "meaning": "Trường đại học này có nhiều du học sinh."
+   }
+  ],
+  "~番|~ばん": [
+   {
+    "sentence": "わたしの席は五番です。",
+    "meaning": "Chỗ ngồi của tôi là số năm."
+   }
+  ],
+  "どの~|どの~": [
+   {
+    "sentence": "どの人がミラーさんですか。",
+    "meaning": "Người nào là anh Miller?"
+   }
+  ],
+  "「いいえ。」まだまだです。|「いいえ。」まだまだです。": [
+   {
+    "sentence": "日本語が上手ですね。…いいえ、まだまだです。",
+    "meaning": "Anh giỏi tiếng Nhật nhỉ. … Không, tôi còn kém lắm."
+   }
+  ],
+  "金額|きんがく": [
+   {
+    "sentence": "金額を確認してください。",
+    "meaning": "Hãy kiểm tra số tiền."
+   }
+  ],
+  "確認|かくにん": [
+   {
+    "sentence": "名前と住所を確認します。",
+    "meaning": "Tôi xác nhận tên và địa chỉ."
+   }
+  ],
+  "お引き出しですか|おひきだしですか。": [
+   {
+    "sentence": "お引き出しですか。…はい、三万円お願いします。",
+    "meaning": "Anh/chị rút tiền ạ? … Vâng, cho tôi rút ba vạn yên."
+   }
+  ],
+  "キャッシュカード|キャッシュカード": [
+   {
+    "sentence": "キャッシュカードでお金を下ろします。",
+    "meaning": "Tôi rút tiền bằng thẻ ngân hàng."
+   }
+  ],
+  "暗証番号|あんしょうばんごう": [
+   {
+    "sentence": "暗証番号を押してください。",
+    "meaning": "Hãy bấm mã số bí mật."
+   }
+  ],
+  "フエ|フエ": [
+   {
+    "sentence": "フエはベトナムの古い町です。",
+    "meaning": "Huế là thành phố cổ của Việt Nam."
+   }
+  ],
+  "覚えます|おぼえます": [
+   {
+    "sentence": "この単語を覚えてください。",
+    "meaning": "Hãy nhớ từ này."
+   }
+  ],
+  "無くします|なくします": [
+   {
+    "sentence": "かぎを無くしました。",
+    "meaning": "Tôi đã đánh mất chìa khóa."
+   }
+  ],
+  "払います|はらいます": [
+   {
+    "sentence": "レジでお金を払います。",
+    "meaning": "Tôi trả tiền ở quầy thu ngân."
+   }
+  ],
+  "返します|かえします": [
+   {
+    "sentence": "図書館に本を返します。",
+    "meaning": "Tôi trả sách cho thư viện."
+   }
+  ],
+  "出かけます|でかけます": [
+   {
+    "sentence": "日曜日に家族と出かけます。",
+    "meaning": "Chủ nhật tôi đi ra ngoài với gia đình."
+   }
+  ],
+  "脱ぎます|ぬぎます": [
+   {
+    "sentence": "ここで靴を脱いでください。",
+    "meaning": "Hãy cởi giày ở đây."
+   }
+  ],
+  "持って行きます|もっていきます": [
+   {
+    "sentence": "あした傘を持って行きます。",
+    "meaning": "Ngày mai tôi sẽ mang ô theo."
+   }
+  ],
+  "持って来ます|もってきます": [
+   {
+    "sentence": "パーティーに飲み物を持って来てください。",
+    "meaning": "Hãy mang đồ uống đến bữa tiệc."
+   }
+  ],
+  "心配します|しんぱいします": [
+   {
+    "sentence": "母が病気で、心配しています。",
+    "meaning": "Mẹ tôi bị ốm nên tôi đang lo lắng."
+   }
+  ],
+  "出張します|しゅっちょうします": [
+   {
+    "sentence": "来週大阪へ出張します。",
+    "meaning": "Tuần sau tôi đi công tác Osaka."
+   }
+  ],
+  "大切「な」|たいせつ「な」": [
+   {
+    "sentence": "家族は大切です。",
+    "meaning": "Gia đình là điều quan trọng."
+   }
+  ],
+  "上着|うわぎ": [
+   {
+    "sentence": "寒いですから、上着を着てください。",
+    "meaning": "Trời lạnh, hãy mặc áo khoác vào."
+   }
+  ],
+  "~までに|~までに": [
+   {
+    "sentence": "金曜日までにレポートを出してください。",
+    "meaning": "Hãy nộp báo cáo trước thứ sáu."
+   }
+  ],
+  "ですから|ですから": [
+   {
+    "sentence": "あしたは試験です。ですから、きょうは勉強します。",
+    "meaning": "Ngày mai có bài thi. Vì vậy hôm nay tôi sẽ học."
+   }
+  ],
+  "お大事に|おだいじに": [
+   {
+    "sentence": "お大事に。",
+    "meaning": "Anh/chị nhớ giữ gìn sức khỏe nhé."
+   }
+  ],
+  "歌います|うたいます": [
+   {
+    "sentence": "カラオケで歌を歌います。",
+    "meaning": "Tôi hát ở quán karaoke."
+   }
+  ],
+  "集めます|あつめます": [
+   {
+    "sentence": "わたしは切手を集めています。",
+    "meaning": "Tôi đang sưu tầm tem."
+   }
+  ],
+  "捨てます|すてます": [
+   {
+    "sentence": "ごみはここに捨ててください。",
+    "meaning": "Hãy vứt rác ở đây."
+   }
+  ],
+  "換えます|かえます": [
+   {
+    "sentence": "ドルを円に換えます。",
+    "meaning": "Tôi đổi đô la sang yên."
+   }
+  ],
+  "運転します|うんてんします": [
+   {
+    "sentence": "車を運転することができます。",
+    "meaning": "Tôi có thể lái xe ô tô."
+   }
+  ],
+  "予約します|よやくします": [
+   {
+    "sentence": "レストランを予約しました。",
+    "meaning": "Tôi đã đặt bàn ở nhà hàng."
+   }
+  ],
+  "見学します|けんがくします": [
+   {
+    "sentence": "工場を見学しました。",
+    "meaning": "Tôi đã đi tham quan nhà máy."
+   }
+  ],
+  "~メートル|~メートル": [
+   {
+    "sentence": "富士山は三千七百七十六メートルです。",
+    "meaning": "Núi Phú Sĩ cao 3.776 mét."
+   }
+  ],
+  "国際~|こくさい~": [
+   {
+    "sentence": "国際電話をかけます。",
+    "meaning": "Tôi gọi điện thoại quốc tế."
+   }
+  ],
+  "日記|にっき": [
+   {
+    "sentence": "毎晩日記を書きます。",
+    "meaning": "Tối nào tôi cũng viết nhật ký."
+   }
+  ],
+  "「お」祈り|「お」いのり": [
+   {
+    "sentence": "ミラーさんは毎日お祈りをします。",
+    "meaning": "Anh Miller cầu nguyện mỗi ngày."
+   }
+  ],
+  "課長|かちょう": [
+   {
+    "sentence": "課長は今会議中です。",
+    "meaning": "Tổ trưởng đang họp."
+   }
+  ],
+  "へえ|へえ": [
+   {
+    "sentence": "へえ、そうですか。",
+    "meaning": "Ồ, thế à!"
+   }
+  ],
+  "それは面白いですね|それはおもしろいですね。": [
+   {
+    "sentence": "日本でスキーをしました。…それは面白いですね。",
+    "meaning": "Tôi đã trượt tuyết ở Nhật. … Hay thật nhỉ."
+   }
+  ],
+  "牧場|ぼくじょう": [
+   {
+    "sentence": "北海道の牧場で牛を見ました。",
+    "meaning": "Tôi đã xem bò ở trang trại tại Hokkaido."
+   }
+  ],
+  "是非|ぜひ": [
+   {
+    "sentence": "是非一度京都へ行きたいです。",
+    "meaning": "Nhất định tôi muốn đi Kyoto một lần."
+   }
+  ],
+  "ビートルズ|ビートルズ": [
+   {
+    "sentence": "ビートルズの歌が好きです。",
+    "meaning": "Tôi thích các bài hát của Beatles."
+   }
+  ],
+  "掃除します|そうじします": [
+   {
+    "sentence": "毎朝部屋を掃除します。",
+    "meaning": "Mỗi sáng tôi dọn phòng."
+   }
+  ],
+  "洗濯します|せんたくします": [
+   {
+    "sentence": "日曜日に洗濯します。",
+    "meaning": "Chủ nhật tôi giặt quần áo."
+   }
+  ],
+  "練習します|れんしゅうします": [
+   {
+    "sentence": "毎日ピアノを練習します。",
+    "meaning": "Ngày nào tôi cũng luyện đàn piano."
+   }
+  ],
+  "調子がいい|ちょうしがいい": [
+   {
+    "sentence": "最近、体の調子がいいです。",
+    "meaning": "Gần đây sức khỏe tôi tốt."
+   }
+  ],
+  "調子が悪い|ちょうしがわるい": [
+   {
+    "sentence": "パソコンの調子が悪いです。",
+    "meaning": "Máy tính đang trục trặc."
+   }
+  ],
+  "相撲|すもう": [
+   {
+    "sentence": "テレビで相撲を見ます。",
+    "meaning": "Tôi xem sumo trên tivi."
+   }
+  ],
+  "パチンコ|パチンコ": [
+   {
+    "sentence": "父はときどきパチンコをします。",
+    "meaning": "Thỉnh thoảng bố tôi chơi pachinko."
+   }
+  ],
+  "おかげさまで。|おかげさまで。": [
+   {
+    "sentence": "お元気ですか。…はい、おかげさまで。",
+    "meaning": "Anh/chị có khỏe không? … Vâng, nhờ trời tôi khỏe."
+   }
+  ],
+  "無理「な」|むり「な」": [
+   {
+    "sentence": "一日で全部覚えるのは無理です。",
+    "meaning": "Nhớ hết trong một ngày là quá sức."
+   }
+  ],
+  "体にいい|からだにいい": [
+   {
+    "sentence": "野菜は体にいいです。",
+    "meaning": "Rau tốt cho sức khỏe."
+   }
+  ],
+  "調べます|しらべます": [
+   {
+    "sentence": "辞書で言葉の意味を調べます。",
+    "meaning": "Tôi tra nghĩa của từ trong từ điển."
+   }
+  ],
+  "直します|なおします": [
+   {
+    "sentence": "作文の間違いを直してください。",
+    "meaning": "Hãy sửa lỗi sai trong bài văn."
+   }
+  ],
+  "修理します|しゅうりします": [
+   {
+    "sentence": "自転車を修理します。",
+    "meaning": "Tôi sửa xe đạp."
+   }
+  ],
+  "~君|~くん": [
+   {
+    "sentence": "田中君、ちょっと来てください。",
+    "meaning": "Cậu Tanaka, lại đây một chút."
+   }
+  ],
+  "うん|うん": [
+   {
+    "sentence": "あした来る？…うん、行くよ。",
+    "meaning": "Mai cậu đến không? … Ừ, tớ đến."
+   }
+  ],
+  "サラリーマン|サラリーマン": [
+   {
+    "sentence": "父はサラリーマンです。",
+    "meaning": "Bố tôi là nhân viên công ty."
+   }
+  ],
+  "ビザ|ビザ": [
+   {
+    "sentence": "ビザの手続きをします。",
+    "meaning": "Tôi làm thủ tục visa."
+   }
+  ],
+  "あっち|あっち": [
+   {
+    "sentence": "トイレはあっちだよ。",
+    "meaning": "Nhà vệ sinh ở đằng kia đấy."
+   }
+  ],
+  "この間|このあいだ": [
+   {
+    "sentence": "この間はありがとうございました。",
+    "meaning": "Cảm ơn anh/chị về hôm nọ."
+   }
+  ],
+  "~けど|~けど": [
+   {
+    "sentence": "行きたいけど、時間がない。",
+    "meaning": "Muốn đi nhưng không có thời gian."
+   }
+  ],
+  "国へ帰るの?|くにへかえるの?": [
+   {
+    "sentence": "夏休みは国へ帰るの？",
+    "meaning": "Nghỉ hè cậu có về nước không?"
+   }
+  ],
+  "どうするの?|どうするの?": [
+   {
+    "sentence": "卒業したら、どうするの？",
+    "meaning": "Tốt nghiệp xong cậu tính làm gì?"
+   }
+  ],
+  "どうしようかな。|どうしようかな。": [
+   {
+    "sentence": "あしたの休み、どうしようかな。",
+    "meaning": "Ngày nghỉ mai làm gì đây nhỉ."
+   }
+  ],
+  "よかったら|よかったら": [
+   {
+    "sentence": "よかったら、一緒に行きませんか。",
+    "meaning": "Nếu anh/chị thích thì đi cùng nhé?"
+   }
+  ],
+  "足ります|たります": [
+   {
+    "sentence": "お金が足りません。",
+    "meaning": "Không đủ tiền."
+   }
+  ],
+  "勝ちます|かちます": [
+   {
+    "sentence": "きのうの試合はうちのチームが勝ちました。",
+    "meaning": "Trận đấu hôm qua đội tôi đã thắng."
+   }
+  ],
+  "負けます|まけます": [
+   {
+    "sentence": "テニスの試合で負けました。",
+    "meaning": "Tôi đã thua trận quần vợt."
+   }
+  ],
+  "役に立ちます|やくにたちます": [
+   {
+    "sentence": "この本は勉強に役に立ちます。",
+    "meaning": "Quyển sách này giúp ích cho việc học."
+   }
+  ],
+  "無駄「な」|むだ「な」": [
+   {
+    "sentence": "時間を無駄にしないでください。",
+    "meaning": "Đừng lãng phí thời gian."
+   }
+  ],
+  "不便「な」|ふべん「な」": [
+   {
+    "sentence": "この町は交通が不便です。",
+    "meaning": "Thành phố này đi lại bất tiện."
+   }
+  ],
+  "アルバイト|アルバイト": [
+   {
+    "sentence": "夜、レストランでアルバイトをしています。",
+    "meaning": "Buổi tối tôi làm thêm ở nhà hàng."
+   }
+  ],
+  "「お」話|「お」はなし": [
+   {
+    "sentence": "先生のお話はおもしろかったです。",
+    "meaning": "Bài nói chuyện của thầy rất thú vị."
+   }
+  ],
+  "むだ|むだ": [
+   {
+    "sentence": "お金をむだに使わないでください。",
+    "meaning": "Đừng tiêu tiền lãng phí."
+   }
+  ],
+  "ラッシュ|ラッシュ": [
+   {
+    "sentence": "朝のラッシュは大変です。",
+    "meaning": "Giờ cao điểm buổi sáng rất vất vả."
+   }
+  ],
+  "~について|~について": [
+   {
+    "sentence": "日本の文化について話します。",
+    "meaning": "Tôi nói về văn hóa Nhật Bản."
+   }
+  ],
+  "仕方がありません|しかたがありません": [
+   {
+    "sentence": "雨ですね。仕方がありません。",
+    "meaning": "Trời mưa nhỉ. Đành chịu thôi."
+   }
+  ],
+  "しばらくですね。|しばらくですね。": [
+   {
+    "sentence": "しばらくですね。お元気ですか。",
+    "meaning": "Lâu không gặp nhỉ. Anh/chị có khỏe không?"
+   }
+  ],
+  "~でも飲みませんか。|~でものみませんか。": [
+   {
+    "sentence": "コーヒーでも飲みませんか。",
+    "meaning": "Anh/chị uống cà phê hay gì đó không?"
+   }
+  ],
+  "見ないと。。。|みないと。。。": [
+   {
+    "sentence": "あしたテストだから、教科書を見ないと。",
+    "meaning": "Mai có bài kiểm tra nên tôi phải xem sách giáo khoa."
+   }
+  ],
+  "着ます|きます": [
+   {
+    "sentence": "きょうは白いシャツを着ます。",
+    "meaning": "Hôm nay tôi mặc áo sơ mi trắng."
+   }
+  ],
+  "生まれます|うまれます": [
+   {
+    "sentence": "わたしは一九九八年に生まれました。",
+    "meaning": "Tôi sinh năm 1998."
+   }
+  ],
+  "うーん|うーん": [
+   {
+    "sentence": "うーん、ちょっと難しいですね。",
+    "meaning": "Ừ… hơi khó nhỉ."
+   }
+  ],
+  "ダイニングキッチン|ダイニングキッチン": [
+   {
+    "sentence": "新しいアパートはダイニングキッチンが広いです。",
+    "meaning": "Căn hộ mới có bếp kèm phòng ăn rộng."
+   }
+  ],
+  "和室|わしつ": [
+   {
+    "sentence": "和室で寝ます。",
+    "meaning": "Tôi ngủ ở phòng kiểu Nhật."
+   }
+  ],
+  "押入れ|おしいれ": [
+   {
+    "sentence": "布団は押入れに入れてください。",
+    "meaning": "Hãy cất chăn đệm vào tủ âm tường."
+   }
+  ],
+  "布団|ふとん": [
+   {
+    "sentence": "和室に布団を敷きます。",
+    "meaning": "Tôi trải đệm trong phòng kiểu Nhật."
+   }
+  ],
+  "万里の長城|ばんりのちょうじょう": [
+   {
+    "sentence": "いつか万里の長城へ行きたいです。",
+    "meaning": "Một ngày nào đó tôi muốn đi Vạn Lý Trường Thành."
+   }
+  ],
+  "余暇開発センター|よかかいはつセンター": [
+   {
+    "sentence": "余暇開発センターの調査を読みました。",
+    "meaning": "Tôi đã đọc khảo sát của Trung tâm phát triển hoạt động giải trí."
+   }
+  ],
+  "レジャー白書|レジャーはくしょ": [
+   {
+    "sentence": "レジャー白書で日本人の休みについて調べました。",
+    "meaning": "Tôi tìm hiểu về ngày nghỉ của người Nhật trong Sách trắng về giải trí."
+   }
+  ],
+  "聞きます「先生に~」|ききます「せんせいに~」": [
+   {
+    "sentence": "わからない言葉は先生に聞きます。",
+    "meaning": "Từ nào không hiểu tôi hỏi giáo viên."
+   }
+  ],
+  "回します|まわします": [
+   {
+    "sentence": "このつまみを右に回してください。",
+    "meaning": "Hãy vặn núm này sang phải."
+   }
+  ],
+  "引きます|ひきます": [
+   {
+    "sentence": "ドアを引いて開けてください。",
+    "meaning": "Hãy kéo cửa để mở."
+   }
+  ],
+  "変えます|かえます": [
+   {
+    "sentence": "部屋の電気を変えました。",
+    "meaning": "Tôi đã thay đèn trong phòng."
+   }
+  ],
+  "触ります|さわります": [
+   {
+    "sentence": "絵に触らないでください。",
+    "meaning": "Xin đừng sờ vào bức tranh."
+   }
+  ],
+  "出ます「お釣りが~」|でます「おつりが~」": [
+   {
+    "sentence": "ボタンを押すと、お釣りが出ます。",
+    "meaning": "Bấm nút thì tiền thừa sẽ ra."
+   }
+  ],
+  "引っ越しします|ひっこしします": [
+   {
+    "sentence": "来月、引っ越しします。",
+    "meaning": "Tháng sau tôi chuyển nhà."
+   }
+  ],
+  "電気屋|でんきや": [
+   {
+    "sentence": "電気屋でテレビを買いました。",
+    "meaning": "Tôi đã mua tivi ở cửa hàng đồ điện."
+   }
+  ],
+  "サイズ|サイズ": [
+   {
+    "sentence": "もう少し大きいサイズはありますか。",
+    "meaning": "Có cỡ lớn hơn một chút không?"
+   }
+  ],
+  "つまみ|つまみ": [
+   {
+    "sentence": "このつまみで音を大きくします。",
+    "meaning": "Tôi chỉnh âm thanh to lên bằng núm vặn này."
+   }
+  ],
+  "駐車場|ちゅうしゃじょう": [
+   {
+    "sentence": "駐車場はビルの地下にあります。",
+    "meaning": "Bãi đỗ xe ở tầng hầm của tòa nhà."
+   }
+  ],
+  "~目|~め": [
+   {
+    "sentence": "二つ目の角を左へ曲がってください。",
+    "meaning": "Hãy rẽ trái ở góc phố thứ hai."
+   }
+  ],
+  "「お」正月|「お」しょうがつ": [
+   {
+    "sentence": "お正月に家族と神社へ行きます。",
+    "meaning": "Ngày Tết tôi đi đền với gia đình."
+   }
+  ],
+  "ごちそうさま「でした」|ごちそうさま「でした」": [
+   {
+    "sentence": "ごちそうさまでした。とてもおいしかったです。",
+    "meaning": "Cảm ơn anh/chị đã đãi bữa ăn. Rất ngon ạ."
+   }
+  ],
+  "外国人登録証|がいこくじんとうろくしょう": [
+   {
+    "sentence": "外国人登録証を見せてください。",
+    "meaning": "Hãy cho xem thẻ đăng ký người nước ngoài."
+   }
+  ],
+  "聖徳太子|しょうとくたいし": [
+   {
+    "sentence": "聖徳太子は法隆寺を建てました。",
+    "meaning": "Thái tử Shotoku đã xây chùa Horyu-ji."
+   }
+  ],
+  "法隆寺|ほうりゅうじ": [
+   {
+    "sentence": "奈良で法隆寺を見ました。",
+    "meaning": "Tôi đã xem chùa Horyu-ji ở Nara."
+   }
+  ],
+  "元気茶|げんきちゃ": [
+   {
+    "sentence": "元気茶を毎日飲んでいます。",
+    "meaning": "Ngày nào tôi cũng uống trà Genki."
+   }
+  ],
+  "連れて行きます|つれていきます": [
+   {
+    "sentence": "子どもを公園へ連れて行きます。",
+    "meaning": "Tôi dẫn con đi công viên."
+   }
+  ],
+  "連れて来ます|つれてきます": [
+   {
+    "sentence": "あした友達をうちへ連れて来ます。",
+    "meaning": "Ngày mai tôi dẫn bạn về nhà."
+   }
+  ],
+  "送ります「人を~」|おくります「ひとを~」": [
+   {
+    "sentence": "駅まで友達を送ります。",
+    "meaning": "Tôi tiễn bạn ra nhà ga."
+   }
+  ],
+  "紹介します|しょうかいします": [
+   {
+    "sentence": "友達に家族を紹介しました。",
+    "meaning": "Tôi đã giới thiệu gia đình với bạn."
+   }
+  ],
+  "案内します|あんないします": [
+   {
+    "sentence": "京都を案内します。",
+    "meaning": "Tôi sẽ dẫn anh/chị đi tham quan Kyoto."
+   }
+  ],
+  "説明します|せつめいします": [
+   {
+    "sentence": "先生が文法を説明します。",
+    "meaning": "Thầy giáo giải thích ngữ pháp."
+   }
+  ],
+  "入れます「コーヒー入れます」|いれます「コーヒーを~」": [
+   {
+    "sentence": "コーヒーを入れましょうか。",
+    "meaning": "Tôi pha cà phê cho anh/chị nhé?"
+   }
+  ],
+  "おじいさん|おじいさん": [
+   {
+    "sentence": "おじいさんは八十歳です。",
+    "meaning": "Ông tôi tám mươi tuổi."
+   }
+  ],
+  "おばあさん。おばあちゃん|おばあさん。おばあちゃん": [
+   {
+    "sentence": "おばあさんは田舎に住んでいます。",
+    "meaning": "Bà tôi sống ở quê."
+   }
+  ],
+  "「お」菓子|「お」かし": [
+   {
+    "sentence": "お菓子を買ってきました。",
+    "meaning": "Tôi đã mua bánh kẹo về."
+   }
+  ],
+  "「お」弁当|「お」べんとう": [
+   {
+    "sentence": "お昼はお弁当を食べます。",
+    "meaning": "Buổi trưa tôi ăn cơm hộp."
+   }
+  ],
+  "母の日|ははのひ": [
+   {
+    "sentence": "母の日に花をあげました。",
+    "meaning": "Vào Ngày của Mẹ tôi đã tặng hoa."
+   }
+  ],
+  "留学します|りゅうがくします": [
+   {
+    "sentence": "来年、日本へ留学します。",
+    "meaning": "Năm sau tôi sẽ đi du học Nhật Bản."
+   }
+  ],
+  "大使館|たいしかん": [
+   {
+    "sentence": "大使館でビザをもらいました。",
+    "meaning": "Tôi đã nhận visa ở đại sứ quán."
+   }
+  ],
+  "グループ|グループ": [
+   {
+    "sentence": "グループで旅行します。",
+    "meaning": "Chúng tôi đi du lịch theo nhóm."
+   }
+  ],
+  "億|おく": [
+   {
+    "sentence": "日本の人口は一億人以上です。",
+    "meaning": "Dân số Nhật Bản trên một trăm triệu người."
+   }
+  ],
+  "転勤|てんきん": [
+   {
+    "sentence": "父は来月大阪へ転勤します。",
+    "meaning": "Tháng sau bố tôi chuyển công tác đến Osaka."
+   }
+  ],
+  "こと|こと": [
+   {
+    "sentence": "わたしの趣味は本を読むことです。",
+    "meaning": "Sở thích của tôi là đọc sách."
+   }
+  ],
+  "一杯飲みましょう|いっぱいのみましょう": [
+   {
+    "sentence": "仕事の後で一杯飲みましょう。",
+    "meaning": "Tan làm chúng ta cùng uống một chén nhé."
+   }
+  ],
+  "「いろいろ」お世話になりました|「いろいろ」おせわになりました。": [
+   {
+    "sentence": "いろいろお世話になりました。",
+    "meaning": "Cảm ơn anh/chị đã giúp đỡ tôi nhiều."
+   }
+  ],
+  "頑張ります|がんばります": [
+   {
+    "sentence": "試験まで頑張ります。",
+    "meaning": "Tôi sẽ cố gắng đến kỳ thi."
+   }
+  ],
+  "どうぞお元気で|どうぞおげんきで": [
+   {
+    "sentence": "お国へ帰っても、どうぞお元気で。",
+    "meaning": "Về nước rồi, chúc anh/chị mạnh khỏe nhé."
+   }
+  ],
+  "どうぞよろしく|どうぞよろしく(おねがいします)": [
+   {
+    "sentence": "初めまして。どうぞよろしくお願いします。",
+    "meaning": "Rất hân hạnh được gặp anh/chị. Mong được anh/chị giúp đỡ."
+   }
+  ],
+  "あげます|あげます": [
+   {
+    "sentence": "友達に花をあげました。",
+    "meaning": "Tôi đã tặng hoa cho bạn."
+   }
+  ],
+  "かけます|かけます(電話を~)": [
+   {
+    "sentence": "毎晩家族に電話をかけます。",
+    "meaning": "Tối nào tôi cũng gọi điện cho gia đình."
+   }
+  ],
+  "にぎやか|にぎやか[な]": [
+   {
+    "sentence": "この町はにぎやかです。",
+    "meaning": "Thành phố này náo nhiệt."
+   }
+  ],
+  "すてき|すてき[な]": [
+   {
+    "sentence": "すてきなかばんですね。",
+    "meaning": "Cái cặp đẹp quá nhỉ."
+   }
+  ],
+  "もう一杯いかがですか|[~、]もういっぱいいかがですか": [
+   {
+    "sentence": "お茶、もう一杯いかがですか。",
+    "meaning": "Anh/chị dùng thêm một chén trà nữa nhé?"
+   }
+  ],
+  "もう~です|もう~です[ね]": [
+   {
+    "sentence": "もう十二時ですね。",
+    "meaning": "Đã mười hai giờ rồi nhỉ."
+   }
+  ],
+  "わかります|わかります": [
+   {
+    "sentence": "日本語が少しわかります。",
+    "meaning": "Tôi hiểu một chút tiếng Nhật."
+   }
+  ],
+  "ちょっと....|[~は]ちょっと....": [
+   {
+    "sentence": "あしたはちょっと…。",
+    "meaning": "Ngày mai thì có lẽ không được…"
+   }
+  ],
+  "~や~|~や~[など]": [
+   {
+    "sentence": "机の上に本やノートなどがあります。",
+    "meaning": "Trên bàn có sách, vở, v.v."
+   }
+  ],
+  "かかります|かかります": [
+   {
+    "sentence": "東京まで二時間かかります。",
+    "meaning": "Đến Tokyo mất hai tiếng."
+   }
+  ],
+  "カレー|カレー[ライス]": [
+   {
+    "sentence": "昼ご飯にカレーライスを食べました。",
+    "meaning": "Bữa trưa tôi đã ăn cơm cà ri."
+   }
+  ],
+  "いい天気ですね|いい[お]てんきですね": [
+   {
+    "sentence": "いい天気ですね。散歩しましょう。",
+    "meaning": "Trời đẹp nhỉ. Đi dạo đi."
+   }
+  ],
+  "コピーします|コピーします": [
+   {
+    "sentence": "この資料を十枚コピーしてください。",
+    "meaning": "Hãy photo tài liệu này mười bản."
+   }
+  ],
+  "乗ります|のりますでんしゃにのります": [
+   {
+    "sentence": "毎朝八時に電車に乗ります。",
+    "meaning": "Mỗi sáng tôi lên tàu lúc tám giờ."
+   }
+  ],
+  "登ります|のぼります(やまに~)": [
+   {
+    "sentence": "夏に富士山に登りました。",
+    "meaning": "Mùa hè tôi đã leo núi Phú Sĩ."
+   }
+  ],
+  "なります|なります": [
+   {
+    "sentence": "春になると、暖かくなります。",
+    "meaning": "Đến mùa xuân trời trở nên ấm áp."
+   }
+  ],
+  "履きます|はきます(くつを~)": [
+   {
+    "sentence": "ここで靴を履いてください。",
+    "meaning": "Hãy đi giày ở đây."
+   }
+  ],
+  "被ります|かぶります(ぼうしを~)": [
+   {
+    "sentence": "暑いですから、帽子を被ってください。",
+    "meaning": "Trời nóng, hãy đội mũ vào."
+   }
+  ],
+  "掛けます|かけます(めがねを~)": [
+   {
+    "sentence": "本を読むとき、眼鏡を掛けます。",
+    "meaning": "Khi đọc sách tôi đeo kính."
+   }
+  ],
+  "動きます|うごきます「とけいが~」": [
+   {
+    "sentence": "この時計は動きません。",
+    "meaning": "Cái đồng hồ này không chạy."
+   }
+  ],
+  "渡ります|わたります(はしを~)": [
+   {
+    "sentence": "この橋を渡ってください。",
+    "meaning": "Hãy đi qua cây cầu này."
+   }
+  ],
+  "気をつけます。|きをつけます(くるまに~)": [
+   {
+    "sentence": "車に気をつけてください。",
+    "meaning": "Hãy cẩn thận với ô tô."
+   }
+  ],
+  "くれます|くれます": [
+   {
+    "sentence": "友達がわたしに本をくれました。",
+    "meaning": "Bạn đã tặng tôi quyển sách."
+   }
+  ],
+  "店員|てんいん": [
+   {
+    "sentence": "店員に値段を聞きました。",
+    "meaning": "Tôi đã hỏi giá nhân viên cửa hàng."
+   }
+  ],
+  "改札|かいさつ": [
+   {
+    "sentence": "改札の前で待っています。",
+    "meaning": "Tôi đang đợi ở trước cửa soát vé."
+   }
+  ],
+  "乗り換え|のりかえ": [
+   {
+    "sentence": "次の駅で乗り換えです。",
+    "meaning": "Ga tiếp theo phải chuyển tàu."
+   }
+  ],
+  "往復|おうふく": [
+   {
+    "sentence": "往復の切符を買いました。",
+    "meaning": "Tôi đã mua vé khứ hồi."
+   }
+  ],
+  "コンビニ|コンビニ": [
+   {
+    "sentence": "コンビニでお弁当を買います。",
+    "meaning": "Tôi mua cơm hộp ở cửa hàng tiện lợi."
+   }
+  ],
+  "航空便|こうくうびん": [
+   {
+    "sentence": "国へ航空便で手紙を送りました。",
+    "meaning": "Tôi đã gửi thư về nước bằng đường hàng không."
+   }
+  ],
+  "運動靴|うんどうぐつ": [
+   {
+    "sentence": "運動靴を履いて、走ります。",
+    "meaning": "Tôi đi giày thể thao rồi chạy."
+   }
+  ],
+  "履く|はく": [
+   {
+    "sentence": "毎日ジーンズを履きます。",
+    "meaning": "Ngày nào tôi cũng mặc quần bò."
+   }
+  ],
+  "不在票|ふざいひょう": [
+   {
+    "sentence": "ポストに不在票が入っていました。",
+    "meaning": "Trong hòm thư có phiếu báo vắng nhà."
+   }
+  ],
+  "再配達|さいはいたつ": [
+   {
+    "sentence": "荷物の再配達をお願いしました。",
+    "meaning": "Tôi đã yêu cầu giao lại bưu kiện."
+   }
+  ],
+  "手数料|てすうりょう": [
+   {
+    "sentence": "土曜日は手数料がかかります。",
+    "meaning": "Thứ bảy thì mất phí giao dịch."
+   }
+  ],
+  "通帳|つうちょう": [
+   {
+    "sentence": "通帳を見せてください。",
+    "meaning": "Cho tôi xem sổ tài khoản."
+   }
+  ],
+  "押す|おす": [
+   {
+    "sentence": "赤いボタンを押してください。",
+    "meaning": "Hãy bấm nút màu đỏ."
+   }
+  ],
+  "燃えるごみ|もえるごみ": [
+   {
+    "sentence": "燃えるごみは月曜日に出してください。",
+    "meaning": "Rác cháy được hãy bỏ ra vào thứ hai."
+   }
+  ],
+  "燃えないごみ|もえないごみ": [
+   {
+    "sentence": "燃えないごみは水曜日です。",
+    "meaning": "Rác không cháy được bỏ vào thứ tư."
+   }
+  ],
+  "粗大ごみ|そだいごみ": [
+   {
+    "sentence": "粗大ごみは電話で申し込みます。",
+    "meaning": "Rác cỡ lớn thì đăng ký bằng điện thoại."
+   }
+  ],
+  "コピー機|コピーき": [
+   {
+    "sentence": "コピー機の使い方を教えてください。",
+    "meaning": "Hãy chỉ cho tôi cách dùng máy photocopy."
+   }
+  ],
+  "~段目|~だんめ": [
+   {
+    "sentence": "塩は上から二段目にあります。",
+    "meaning": "Muối ở ngăn thứ hai từ trên xuống."
+   }
+  ],
+  "~人|~にん": [
+   {
+    "sentence": "クラスに学生が二十人います。",
+    "meaning": "Lớp có hai mươi sinh viên."
+   }
+  ],
+  "~台|~だい": [
+   {
+    "sentence": "駐車場に車が三台あります。",
+    "meaning": "Trong bãi đỗ có ba chiếc ô tô."
+   }
+  ],
+  "~枚|~まい": [
+   {
+    "sentence": "切手を五枚ください。",
+    "meaning": "Cho tôi năm con tem."
+   }
+  ],
+  "~回|~かい": [
+   {
+    "sentence": "一週間に二回プールへ行きます。",
+    "meaning": "Một tuần tôi đi bể bơi hai lần."
+   }
+  ],
+  "~時間|~じかん": [
+   {
+    "sentence": "毎日二時間勉強します。",
+    "meaning": "Ngày nào tôi cũng học hai tiếng."
+   }
+  ],
+  "~週間|~しゅうかん": [
+   {
+    "sentence": "三週間日本を旅行しました。",
+    "meaning": "Tôi đã du lịch Nhật ba tuần."
+   }
+  ],
+  "~か月|~かげつ": [
+   {
+    "sentence": "六か月日本語を勉強しました。",
+    "meaning": "Tôi đã học tiếng Nhật sáu tháng."
+   }
+  ],
+  "~年|~ねん": [
+   {
+    "sentence": "日本に二年住んでいます。",
+    "meaning": "Tôi đã sống ở Nhật hai năm."
+   }
+  ],
+  "行っていらっしゃい|いっていらっしゃい": [
+   {
+    "sentence": "行ってきます。…行っていらっしゃい。",
+    "meaning": "Tôi đi đây. … Anh/chị đi nhé."
+   }
+  ],
+  "行ってまいります|いってまいります": [
+   {
+    "sentence": "では、行ってまいります。",
+    "meaning": "Vậy tôi đi đây ạ."
+   }
+  ],
+  "弟さん|おとうとさん": [
+   {
+    "sentence": "弟さんはおいくつですか。",
+    "meaning": "Em trai anh/chị mấy tuổi?"
+   }
+  ],
+  "妹さん|いもうとさん": [
+   {
+    "sentence": "妹さんは学生ですか。",
+    "meaning": "Em gái anh/chị là sinh viên à?"
+   }
+  ],
+  "おじいちゃん|おじいちゃん": [
+   {
+    "sentence": "おじいちゃん、一緒に遊ぼう。",
+    "meaning": "Ông ơi, chơi với cháu đi."
+   }
+  ],
+  "どなた|どなた": [
+   {
+    "sentence": "あの方はどなたですか。",
+    "meaning": "Vị kia là ai vậy?"
+   }
+  ],
+  "やります|やります": [
+   {
+    "sentence": "毎朝犬にえさをやります。",
+    "meaning": "Mỗi sáng tôi cho chó ăn."
+   }
+  ],
+  "参加します|さんかします[パーティーに~]": [
+   {
+    "sentence": "来週のパーティーに参加します。",
+    "meaning": "Tuần sau tôi sẽ tham dự bữa tiệc."
+   }
+  ],
+  "申し込みます|もうしこみます": [
+   {
+    "sentence": "スピーチ大会に申し込みました。",
+    "meaning": "Tôi đã đăng ký cuộc thi hùng biện."
+   }
+  ],
+  "都合がいい|つごうがいい": [
+   {
+    "sentence": "あしたの午後は都合がいいです。",
+    "meaning": "Chiều mai tôi rảnh."
+   }
+  ],
+  "都合が悪い|つごうがわるい": [
+   {
+    "sentence": "すみません、土曜日は都合が悪いです。",
+    "meaning": "Xin lỗi, thứ bảy tôi bận."
+   }
+  ],
+  "気分がいい|きぶんがいい": [
+   {
+    "sentence": "よく寝たので、気分がいいです。",
+    "meaning": "Ngủ ngon nên tôi thấy khỏe khoắn."
+   }
+  ],
+  "気分が悪い|きぶんがわるい": [
+   {
+    "sentence": "バスに乗ると、気分が悪くなります。",
+    "meaning": "Đi xe buýt là tôi thấy khó chịu."
+   }
+  ],
+  "新聞社|しんぶんしゃ": [
+   {
+    "sentence": "姉は新聞社で働いています。",
+    "meaning": "Chị tôi làm việc ở tòa soạn báo."
+   }
+  ],
+  "柔道|じゅうどう": [
+   {
+    "sentence": "弟は柔道を習っています。",
+    "meaning": "Em trai tôi đang học judo."
+   }
+  ],
+  "ボランティア|ボランティア": [
+   {
+    "sentence": "週末はボランティアをしています。",
+    "meaning": "Cuối tuần tôi làm tình nguyện viên."
+   }
+  ],
+  "~弁|~べん": [
+   {
+    "sentence": "田中さんは大阪弁で話します。",
+    "meaning": "Anh Tanaka nói giọng Osaka."
+   }
+  ],
+  "ずいぶん|ずいぶん": [
+   {
+    "sentence": "ずいぶん日本語が上手になりましたね。",
+    "meaning": "Tiếng Nhật của anh/chị giỏi lên khá nhiều rồi nhỉ."
+   }
+  ],
+  "直接|ちょくせつ": [
+   {
+    "sentence": "先生に直接聞いてください。",
+    "meaning": "Hãy hỏi trực tiếp giáo viên."
+   }
+  ],
+  "だれでも|だれでも": [
+   {
+    "sentence": "この料理はだれでも作れます。",
+    "meaning": "Món ăn này ai cũng nấu được."
+   }
+  ],
+  "こどもの日|こどものひ": [
+   {
+    "sentence": "五月五日はこどもの日です。",
+    "meaning": "Ngày năm tháng năm là Ngày trẻ em."
+   }
+  ],
+  "片付きます|[にもつが~]かたづきます": [
+   {
+    "sentence": "引っ越しの荷物がやっと片付きました。",
+    "meaning": "Đồ đạc chuyển nhà cuối cùng cũng đã gọn gàng."
+   }
+  ],
+  "ごみ|ごみ": [
+   {
+    "sentence": "ごみを捨ててください。",
+    "meaning": "Hãy vứt rác đi."
+   }
+  ],
+  "燃えます|もえます": [
+   {
+    "sentence": "紙は燃えますが、缶は燃えません。",
+    "meaning": "Giấy thì cháy được nhưng lon thì không."
+   }
+  ],
+  "月・水・金|げっ・すい・きん": [
+   {
+    "sentence": "燃えるごみは月・水・金に出します。",
+    "meaning": "Rác cháy được bỏ ra vào thứ hai, thứ tư, thứ sáu."
+   }
+  ],
+  "置き場|おきば": [
+   {
+    "sentence": "自転車置き場はどこですか。",
+    "meaning": "Chỗ để xe đạp ở đâu?"
+   }
+  ],
+  "缶|かん": [
+   {
+    "sentence": "缶は月曜日に捨てます。",
+    "meaning": "Lon thì vứt vào thứ hai."
+   }
+  ],
+  "湯|「お」ゆ": [
+   {
+    "sentence": "お湯を沸かしてください。",
+    "meaning": "Hãy đun nước nóng."
+   }
+  ],
+  "~会社|~がいしゃ": [
+   {
+    "sentence": "兄は自動車会社で働いています。",
+    "meaning": "Anh tôi làm việc ở công ty ô tô."
+   }
+  ],
+  "困ったなあ|こまったなあ。": [
+   {
+    "sentence": "財布を忘れました。困ったなあ。",
+    "meaning": "Tôi quên ví rồi. Làm thế nào đây!"
+   }
+  ],
+  "電子メール|でんしメール": [
+   {
+    "sentence": "電子メールで連絡します。",
+    "meaning": "Tôi liên lạc bằng thư điện tử."
+   }
+  ],
+  "宇宙船|うちゅうせん": [
+   {
+    "sentence": "いつか宇宙船に乗りたいです。",
+    "meaning": "Một ngày nào đó tôi muốn đi tàu vũ trụ."
+   }
+  ],
+  "飼います|かいます": [
+   {
+    "sentence": "わたしは猫を飼っています。",
+    "meaning": "Tôi nuôi một con mèo."
+   }
+  ],
+  "建てます|たてます": [
+   {
+    "sentence": "いつか大きい家を建てたいです。",
+    "meaning": "Một ngày nào đó tôi muốn xây một ngôi nhà lớn."
+   }
+  ],
+  "ペット|ペット": [
+   {
+    "sentence": "このマンションでペットを飼ってはいけません。",
+    "meaning": "Không được nuôi thú cưng trong chung cư này."
+   }
+  ],
+  "花火|はなび": [
+   {
+    "sentence": "夏に花火を見に行きます。",
+    "meaning": "Mùa hè tôi đi xem pháo hoa."
+   }
+  ],
+  "昼間|ひるま": [
+   {
+    "sentence": "昼間は家にだれもいません。",
+    "meaning": "Ban ngày ở nhà không có ai."
+   }
+  ],
+  "自動販売機|じどうはんばいき": [
+   {
+    "sentence": "自動販売機でジュースを買います。",
+    "meaning": "Tôi mua nước hoa quả ở máy bán hàng tự động."
+   }
+  ],
+  "通信販売|つうしんはんばい": [
+   {
+    "sentence": "通信販売で服を買いました。",
+    "meaning": "Tôi đã mua quần áo qua hình thức mua hàng từ xa."
+   }
+  ],
+  "クリーニング|クリーニング": [
+   {
+    "sentence": "スーツをクリーニングに出します。",
+    "meaning": "Tôi mang bộ com-lê đi giặt ủi."
+   }
+  ],
+  "マンション|マンション": [
+   {
+    "sentence": "新しいマンションに住んでいます。",
+    "meaning": "Tôi sống ở một căn hộ chung cư mới."
+   }
+  ],
+  "~教室|~きょうしつ": [
+   {
+    "sentence": "料理教室に通っています。",
+    "meaning": "Tôi đang đi học lớp nấu ăn."
+   }
+  ],
+  "パーティールーム|パーティールーム": [
+   {
+    "sentence": "マンションのパーティールームを使いました。",
+    "meaning": "Tôi đã dùng phòng tiệc của chung cư."
+   }
+  ],
+  "ほかの|ほかの": [
+   {
+    "sentence": "ほかの色はありますか。",
+    "meaning": "Có màu khác không?"
+   }
+  ],
+  "関西空港|かんさいくうこう": [
+   {
+    "sentence": "関西空港から飛行機に乗ります。",
+    "meaning": "Tôi đi máy bay từ sân bay Kansai."
+   }
+  ],
+  "秋葉原|あきはばら": [
+   {
+    "sentence": "秋葉原でパソコンを買いました。",
+    "meaning": "Tôi đã mua máy tính ở Akihabara."
+   }
+  ],
+  "伊豆|いず": [
+   {
+    "sentence": "週末、伊豆へ旅行に行きます。",
+    "meaning": "Cuối tuần tôi đi du lịch Izu."
+   }
+  ],
+  "日曜大工|にちようだいく": [
+   {
+    "sentence": "父の趣味は日曜大工です。",
+    "meaning": "Sở thích của bố tôi là làm mộc ngày chủ nhật."
+   }
+  ],
+  "すばらしい|すばらしい": [
+   {
+    "sentence": "山の上からの景色はすばらしいです。",
+    "meaning": "Phong cảnh từ trên núi thật tuyệt vời."
+   }
+  ],
+  "不思議|ふしぎ「な」": [
+   {
+    "sentence": "不思議な夢を見ました。",
+    "meaning": "Tôi đã mơ một giấc mơ kỳ lạ."
+   }
+  ],
+  "例えば|たとえば": [
+   {
+    "sentence": "日本料理、例えばすしやてんぷらが好きです。",
+    "meaning": "Tôi thích món Nhật, ví dụ như sushi và tempura."
+   }
+  ],
+  "付けます|つけます": [
+   {
+    "sentence": "自転車にかごを付けました。",
+    "meaning": "Tôi đã gắn thêm giỏ vào xe đạp."
+   }
+  ],
+  "ドラえもん|ドラえもん": [
+   {
+    "sentence": "ドラえもんは子どもに人気があります。",
+    "meaning": "Doraemon được trẻ em yêu thích."
+   }
+  ],
+  "売れます|[パンが~]うれます": [
+   {
+    "sentence": "この店のパンはよく売れます。",
+    "meaning": "Bánh mì của cửa hàng này bán rất chạy."
+   }
+  ],
+  "踊ります|おどります": [
+   {
+    "sentence": "お祭りでみんなと踊りました。",
+    "meaning": "Tôi đã nhảy cùng mọi người ở lễ hội."
+   }
+  ],
+  "かみます|かみます": [
+   {
+    "sentence": "よくかんで食べてください。",
+    "meaning": "Hãy nhai kỹ khi ăn."
+   }
+  ],
+  "通います|[だいがくに~]かよいます": [
+   {
+    "sentence": "毎日バスで大学に通っています。",
+    "meaning": "Ngày nào tôi cũng đi học đại học bằng xe buýt."
+   }
+  ],
+  "メモします|メモします": [
+   {
+    "sentence": "大切なことはメモしてください。",
+    "meaning": "Những điều quan trọng hãy ghi chép lại."
+   }
+  ],
+  "まじめ|まじめ[な]": [
+   {
+    "sentence": "彼はまじめな学生です。",
+    "meaning": "Anh ấy là một sinh viên nghiêm túc."
+   }
+  ],
+  "偉い|えらい": [
+   {
+    "sentence": "毎日勉強して、偉いですね。",
+    "meaning": "Ngày nào cũng học, giỏi quá nhỉ."
+   }
+  ],
+  "ちょうどいい|ちょうどいい": [
+   {
+    "sentence": "このくつはサイズがちょうどいいです。",
+    "meaning": "Đôi giày này cỡ vừa đúng."
+   }
+  ],
+  "人気があります|[がくせいに]にんきがあります": [
+   {
+    "sentence": "このゲームは学生に人気があります。",
+    "meaning": "Trò chơi này được sinh viên ưa thích."
+   }
+  ],
+  "品物|しなもの": [
+   {
+    "sentence": "この店は品物が多いです。",
+    "meaning": "Cửa hàng này có nhiều mặt hàng."
+   }
+  ],
+  "ボーナス|ボーナス": [
+   {
+    "sentence": "ボーナスで新しいカメラを買います。",
+    "meaning": "Tôi mua máy ảnh mới bằng tiền thưởng."
+   }
+  ],
+  "ドラマ|ドラマ": [
+   {
+    "sentence": "毎晩テレビでドラマを見ます。",
+    "meaning": "Tối nào tôi cũng xem phim truyền hình."
+   }
+  ],
+  "管理人|かんりにん": [
+   {
+    "sentence": "管理人に鍵を返しました。",
+    "meaning": "Tôi đã trả chìa khóa cho người quản lý."
+   }
+  ],
+  "息子さん|むすこさん": [
+   {
+    "sentence": "息子さんはおいくつですか。",
+    "meaning": "Con trai anh/chị mấy tuổi?"
+   }
+  ],
+  "娘さん|むすめさん": [
+   {
+    "sentence": "娘さんは大学生ですか。",
+    "meaning": "Con gái anh/chị là sinh viên à?"
+   }
+  ],
+  "お願いがあるんですが。|[ちょっと]おねがいがあるんですが。": [
+   {
+    "sentence": "すみません、ちょっとお願いがあるんですが。",
+    "meaning": "Xin lỗi, tôi có chút việc muốn nhờ anh/chị."
+   }
+  ],
+  "ホームステイ|ホームステイ": [
+   {
+    "sentence": "夏休みに日本でホームステイをしました。",
+    "meaning": "Kỳ nghỉ hè tôi đã ở homestay tại Nhật."
+   }
+  ],
+  "おしゃべりします|おしゃべりします": [
+   {
+    "sentence": "友達と喫茶店でおしゃべりしました。",
+    "meaning": "Tôi đã tán chuyện với bạn ở quán cà phê."
+   }
+  ],
+  "土|ど": [
+   {
+    "sentence": "土日は休みです。",
+    "meaning": "Thứ bảy và chủ nhật là ngày nghỉ."
+   }
+  ],
+  "体育館|たいいくかん": [
+   {
+    "sentence": "体育館でバスケットボールをします。",
+    "meaning": "Tôi chơi bóng rổ ở nhà thi đấu."
+   }
+  ],
+  "閉まります|[ドアが~]しまります": [
+   {
+    "sentence": "風でドアが閉まりました。",
+    "meaning": "Cửa bị gió đóng lại."
+   }
+  ],
+  "つきます|[でんきが~]つきます": [
+   {
+    "sentence": "部屋の電気がついています。",
+    "meaning": "Đèn trong phòng đang bật."
+   }
+  ],
+  "消えます|[でんきが~]きえます": [
+   {
+    "sentence": "急に電気が消えました。",
+    "meaning": "Đèn đột nhiên tắt."
+   }
+  ],
+  "込みます|[みちが~]こみます": [
+   {
+    "sentence": "朝は道が込んでいます。",
+    "meaning": "Buổi sáng đường đông."
+   }
+  ],
+  "すきます|[みちが~]すきます": [
+   {
+    "sentence": "夜は道がすいています。",
+    "meaning": "Buổi tối đường vắng."
+   }
+  ],
+  "壊れます|[いすが~]こわれます": [
+   {
+    "sentence": "このいすは壊れています。",
+    "meaning": "Cái ghế này bị hỏng."
+   }
+  ],
+  "割れます|[コップが~]われます": [
+   {
+    "sentence": "コップが割れました。",
+    "meaning": "Cái cốc bị vỡ."
+   }
+  ],
+  "破れます|[かみが~]やぶれます": [
+   {
+    "sentence": "袋が破れています。",
+    "meaning": "Cái túi bị rách."
+   }
+  ],
+  "汚れます|[ふくが~]よごれます": [
+   {
+    "sentence": "シャツが汚れています。",
+    "meaning": "Áo sơ mi bị bẩn."
+   }
+  ],
+  "付きます|[ポケットが~]つきます": [
+   {
+    "sentence": "このかばんにはポケットが付いています。",
+    "meaning": "Cái cặp này có gắn túi."
+   }
+  ],
+  "外れます|[ボタンが~]はずれます": [
+   {
+    "sentence": "シャツのボタンが外れています。",
+    "meaning": "Cúc áo sơ mi bị bung."
+   }
+  ],
+  "まちがえます|まちがえます": [
+   {
+    "sentence": "電車をまちがえました。",
+    "meaning": "Tôi đã lên nhầm tàu."
+   }
+  ],
+  "落とします|おとします": [
+   {
+    "sentence": "財布を落としました。",
+    "meaning": "Tôi đánh rơi ví rồi."
+   }
+  ],
+  "掛かります|[かぎが~]かかります": [
+   {
+    "sentence": "ドアにかぎが掛かっています。",
+    "meaning": "Cửa đang khóa."
+   }
+  ],
+  "ちゃわん|[お]ちゃわん": [
+   {
+    "sentence": "このちゃわんは日本の物です。",
+    "meaning": "Cái bát này là đồ của Nhật."
+   }
+  ],
+  "コップ|コップ": [
+   {
+    "sentence": "コップに水を入れてください。",
+    "meaning": "Hãy rót nước vào cốc."
+   }
+  ],
+  "袋|ふくろ": [
+   {
+    "sentence": "袋に入れましょうか。",
+    "meaning": "Tôi cho vào túi nhé?"
+   }
+  ],
+  "枝|えだ": [
+   {
+    "sentence": "風で木の枝が折れました。",
+    "meaning": "Cành cây bị gió làm gãy."
+   }
+  ],
+  "駅員|えきいん": [
+   {
+    "sentence": "駅員に道を聞きました。",
+    "meaning": "Tôi đã hỏi đường nhân viên nhà ga."
+   }
+  ],
+  "~辺|~へん": [
+   {
+    "sentence": "この辺に郵便局はありますか。",
+    "meaning": "Quanh đây có bưu điện không?"
+   }
+  ],
+  "このぐらい|このぐらい": [
+   {
+    "sentence": "このぐらいの大きさの箱がほしいです。",
+    "meaning": "Tôi muốn một cái hộp to cỡ chừng này."
+   }
+  ],
+  "お先にどうぞ。|おさきにどうぞ。": [
+   {
+    "sentence": "お先にどうぞ。",
+    "meaning": "Xin mời anh/chị đi trước."
+   }
+  ],
+  "よかった|[ああ、]よかった。": [
+   {
+    "sentence": "財布がありました。ああ、よかった。",
+    "meaning": "Có ví rồi. Ôi, may quá."
+   }
+  ],
+  "今の電車|いまのでんしゃ": [
+   {
+    "sentence": "今の電車に傘を忘れました。",
+    "meaning": "Tôi để quên ô trên đoàn tàu vừa rồi."
+   }
+  ],
+  "忘れ物|わすれもの": [
+   {
+    "sentence": "忘れ物をしないでください。",
+    "meaning": "Đừng để quên đồ."
+   }
+  ],
+  "~側|~がわ": [
+   {
+    "sentence": "駅の向こう側に公園があります。",
+    "meaning": "Phía bên kia nhà ga có công viên."
+   }
+  ],
+  "覚えていません。|おぼえていません": [
+   {
+    "sentence": "どこに置いたか覚えていません。",
+    "meaning": "Tôi không nhớ đã để ở đâu."
+   }
+  ],
+  "網棚|あみだな": [
+   {
+    "sentence": "かばんを網棚に置きました。",
+    "meaning": "Tôi đã để cặp lên giá hành lý."
+   }
+  ],
+  "四ツ谷|よつや": [
+   {
+    "sentence": "四ツ谷駅で乗り換えます。",
+    "meaning": "Tôi chuyển tàu ở ga Yotsuya."
+   }
+  ],
+  "地震|じしん": [
+   {
+    "sentence": "きのうの夜、地震がありました。",
+    "meaning": "Tối qua có động đất."
+   }
+  ],
+  "針|はり": [
+   {
+    "sentence": "時計の針が三時を指しています。",
+    "meaning": "Kim đồng hồ chỉ ba giờ."
+   }
+  ],
+  "指します|さします": [
+   {
+    "sentence": "先生は地図の駅を指しました。",
+    "meaning": "Thầy giáo chỉ vào nhà ga trên bản đồ."
+   }
+  ],
+  "三宮|さんのみや": [
+   {
+    "sentence": "三宮で買い物をしました。",
+    "meaning": "Tôi đã mua sắm ở Sannomiya."
+   }
+  ],
+  "はります|はります": [
+   {
+    "sentence": "壁にポスターがはってあります。",
+    "meaning": "Trên tường có dán áp phích."
+   }
+  ],
+  "掛けます|かけます": [
+   {
+    "sentence": "壁にカレンダーを掛けます。",
+    "meaning": "Tôi treo lịch lên tường."
+   }
+  ],
+  "飾ります|かざります": [
+   {
+    "sentence": "玄関に花を飾りました。",
+    "meaning": "Tôi đã trang trí hoa ở lối vào."
+   }
+  ],
+  "並べます|ならべます": [
+   {
+    "sentence": "机の上に本を並べます。",
+    "meaning": "Tôi xếp sách thành hàng trên bàn."
+   }
+  ],
+  "植えます|うえます": [
+   {
+    "sentence": "庭に木を植えました。",
+    "meaning": "Tôi đã trồng cây trong vườn."
+   }
+  ],
+  "戻します|もどします": [
+   {
+    "sentence": "使った物は元の所に戻してください。",
+    "meaning": "Đồ đã dùng hãy để lại chỗ cũ."
+   }
+  ],
+  "まとめます|まとめます": [
+   {
+    "sentence": "会議の資料をまとめます。",
+    "meaning": "Tôi tổng hợp tài liệu cho cuộc họp."
+   }
+  ],
+  "片づけます|かたづけます": [
+   {
+    "sentence": "部屋を片づけてください。",
+    "meaning": "Hãy dọn dẹp phòng."
+   }
+  ],
+  "しまいます|しまいます": [
+   {
+    "sentence": "はさみを引き出しにしまいました。",
+    "meaning": "Tôi đã cất kéo vào ngăn kéo."
+   }
+  ],
+  "決めます|きめます": [
+   {
+    "sentence": "旅行の日を決めました。",
+    "meaning": "Tôi đã quyết định ngày đi du lịch."
+   }
+  ],
+  "相談します|そうだんします": [
+   {
+    "sentence": "将来のことを先生に相談します。",
+    "meaning": "Tôi bàn với thầy về chuyện tương lai."
+   }
+  ],
+  "予習します|よしゅうします": [
+   {
+    "sentence": "あしたの授業の予習をします。",
+    "meaning": "Tôi chuẩn bị bài cho buổi học ngày mai."
+   }
+  ],
+  "復習します|ふくしゅうします": [
+   {
+    "sentence": "毎晩きょう習ったことを復習します。",
+    "meaning": "Tối nào tôi cũng ôn lại những gì đã học trong ngày."
+   }
+  ],
+  "そのままにします|そのままにします": [
+   {
+    "sentence": "窓はそのままにしてください。",
+    "meaning": "Hãy để nguyên cửa sổ như thế."
+   }
+  ],
+  "お子さん|おこさん": [
+   {
+    "sentence": "お子さんは何人いますか。",
+    "meaning": "Anh/chị có mấy con?"
+   }
+  ],
+  "案内書|あんないしょ": [
+   {
+    "sentence": "大学の案内書をもらいました。",
+    "meaning": "Tôi đã nhận tài liệu hướng dẫn của trường đại học."
+   }
+  ],
+  "カレンダー|カレンダー": [
+   {
+    "sentence": "カレンダーに予定を書きます。",
+    "meaning": "Tôi ghi lịch hẹn lên tờ lịch."
+   }
+  ],
+  "ポスター|ポスター": [
+   {
+    "sentence": "駅にコンサートのポスターがはってあります。",
+    "meaning": "Ở nhà ga có dán áp phích buổi hòa nhạc."
+   }
+  ],
+  "ごみ箱|ごみばこ": [
+   {
+    "sentence": "ごみはごみ箱に捨ててください。",
+    "meaning": "Hãy vứt rác vào thùng rác."
+   }
+  ],
+  "玄関|げんかん": [
+   {
+    "sentence": "玄関で靴を脱ぎます。",
+    "meaning": "Tôi cởi giày ở lối vào."
+   }
+  ],
+  "廊下|ろうか": [
+   {
+    "sentence": "廊下を走らないでください。",
+    "meaning": "Đừng chạy ngoài hành lang."
+   }
+  ],
+  "交番|こうばん": [
+   {
+    "sentence": "交番で道を聞きました。",
+    "meaning": "Tôi đã hỏi đường ở bốt cảnh sát."
+   }
+  ],
+  "元の所|もとのところ": [
+   {
+    "sentence": "使ったら、元の所に置いてください。",
+    "meaning": "Dùng xong hãy để lại chỗ ban đầu."
+   }
+  ],
+  "隅|すみ": [
+   {
+    "sentence": "部屋の隅にテレビがあります。",
+    "meaning": "Ở góc phòng có cái tivi."
+   }
+  ],
+  "予定表|よていひょう": [
+   {
+    "sentence": "予定表を見て、会議の日を決めます。",
+    "meaning": "Tôi xem lịch rồi quyết định ngày họp."
+   }
+  ],
+  "ご苦労さま。|ごくろうさま": [
+   {
+    "sentence": "ご苦労さま。少し休んでください。",
+    "meaning": "Anh/chị vất vả rồi. Nghỉ một chút đi."
+   }
+  ],
+  "希望|きぼう": [
+   {
+    "sentence": "将来の希望は先生になることです。",
+    "meaning": "Nguyện vọng tương lai của tôi là trở thành giáo viên."
+   }
+  ],
+  "なにかご希望がありますか。|なにかごきぼうがありますか": [
+   {
+    "sentence": "なにかご希望がありますか。",
+    "meaning": "Anh/chị có nguyện vọng gì không?"
+   }
+  ],
+  "ミュージカル|ミュージカル": [
+   {
+    "sentence": "ニューヨークでミュージカルを見ました。",
+    "meaning": "Tôi đã xem ca kịch ở New York."
+   }
+  ],
+  "それはいいですね|それはいいですね。": [
+   {
+    "sentence": "来月、北海道へ行きます。…それはいいですね。",
+    "meaning": "Tháng sau tôi đi Hokkaido. … Hay quá nhỉ."
+   }
+  ],
+  "ブロードウェイ|ブロードウェイ": [
+   {
+    "sentence": "ブロードウェイでミュージカルを見たいです。",
+    "meaning": "Tôi muốn xem ca kịch ở Broadway."
+   }
+  ],
+  "丸い|まるい": [
+   {
+    "sentence": "丸いテーブルを買いました。",
+    "meaning": "Tôi đã mua cái bàn tròn."
+   }
+  ],
+  "うれしい|うれしい": [
+   {
+    "sentence": "友達から手紙が来て、うれしかったです。",
+    "meaning": "Nhận được thư của bạn, tôi rất vui."
+   }
+  ],
+  "目が覚めます|めがさめます": [
+   {
+    "sentence": "毎朝六時に目が覚めます。",
+    "meaning": "Mỗi sáng tôi tỉnh giấc lúc sáu giờ."
+   }
+  ],
+  "始まります|[しきが~]はじまります": [
+   {
+    "sentence": "式は十時に始まります。",
+    "meaning": "Buổi lễ bắt đầu lúc mười giờ."
+   }
+  ],
+  "続けます|つづけます": [
+   {
+    "sentence": "日本語の勉強を続けます。",
+    "meaning": "Tôi sẽ tiếp tục học tiếng Nhật."
+   }
+  ],
+  "見つけます|みつけます": [
+   {
+    "sentence": "なくした財布を見つけました。",
+    "meaning": "Tôi đã tìm thấy cái ví bị mất."
+   }
+  ],
+  "入学します|[だいがくに~]にゅうがくします": [
+   {
+    "sentence": "来年の四月に大学に入学します。",
+    "meaning": "Tháng tư năm sau tôi nhập học đại học."
+   }
+  ],
+  "出席します|[かいぎに~]しゅっせきします": [
+   {
+    "sentence": "あしたの会議に出席します。",
+    "meaning": "Tôi sẽ tham dự cuộc họp ngày mai."
+   }
+  ],
+  "休憩します|きゅうけいします": [
+   {
+    "sentence": "十分休憩しましょう。",
+    "meaning": "Chúng ta nghỉ giải lao mười phút nhé."
+   }
+  ],
+  "連休|れんきゅう": [
+   {
+    "sentence": "五月の連休に旅行します。",
+    "meaning": "Tôi đi du lịch vào kỳ nghỉ dài tháng năm."
+   }
+  ],
+  "作文|さくぶん": [
+   {
+    "sentence": "日本語で作文を書きました。",
+    "meaning": "Tôi đã viết bài văn bằng tiếng Nhật."
+   }
+  ],
+  "展覧会|てんらんかい": [
+   {
+    "sentence": "美術館で絵の展覧会を見ました。",
+    "meaning": "Tôi đã xem triển lãm tranh ở bảo tàng mỹ thuật."
+   }
+  ],
+  "本社|ほんしゃ": [
+   {
+    "sentence": "会社の本社は東京にあります。",
+    "meaning": "Trụ sở chính của công ty ở Tokyo."
+   }
+  ],
+  "支店|してん": [
+   {
+    "sentence": "大阪の支店で働いています。",
+    "meaning": "Tôi làm việc ở chi nhánh Osaka."
+   }
+  ],
+  "大学院|だいがくいん": [
+   {
+    "sentence": "大学院で経済を勉強したいです。",
+    "meaning": "Tôi muốn học kinh tế ở bậc cao học."
+   }
+  ],
+  "温泉|おんせん": [
+   {
+    "sentence": "冬休みに温泉へ行きました。",
+    "meaning": "Kỳ nghỉ đông tôi đã đi suối nước nóng."
+   }
+  ],
+  "お客|おきゃく[さん]": [
+   {
+    "sentence": "店にお客さんがたくさん来ました。",
+    "meaning": "Có nhiều khách đến cửa hàng."
+   }
+  ],
+  "~の方|~のほう": [
+   {
+    "sentence": "駅の方へ歩きます。",
+    "meaning": "Tôi đi bộ về phía nhà ga."
+   }
+  ],
+  "ピカソ|ピカソ": [
+   {
+    "sentence": "ピカソの絵を見たことがあります。",
+    "meaning": "Tôi đã từng xem tranh của Picasso."
+   }
+  ],
+  "上野公園|うえのこうえん": [
+   {
+    "sentence": "上野公園で花見をしました。",
+    "meaning": "Tôi đã ngắm hoa ở công viên Ueno."
+   }
+  ],
+  "残ります|のこります": [
+   {
+    "sentence": "きょうは会社に残って仕事をします。",
+    "meaning": "Hôm nay tôi ở lại công ty làm việc."
+   }
+  ],
+  "映画館|えいがかん": [
+   {
+    "sentence": "映画館で映画を見ます。",
+    "meaning": "Tôi xem phim ở rạp chiếu phim."
+   }
+  ],
+  "閉じます|とじます": [
+   {
+    "sentence": "目を閉じてください。",
+    "meaning": "Hãy nhắm mắt lại."
+   }
+  ],
+  "集まります|あつまります": [
+   {
+    "sentence": "九時に駅の前に集まってください。",
+    "meaning": "Hãy tập trung trước nhà ga lúc chín giờ."
+   }
+  ],
+  "自然|しぜん": [
+   {
+    "sentence": "田舎は自然が多いです。",
+    "meaning": "Ở quê có nhiều thiên nhiên."
+   }
+  ],
+  "すばらしさ|すばらしさ": [
+   {
+    "sentence": "旅行で自然のすばらしさを知りました。",
+    "meaning": "Qua chuyến du lịch tôi biết được sự tuyệt vời của thiên nhiên."
+   }
+  ],
+  "気がつきます|きがつきます": [
+   {
+    "sentence": "まちがいに気がつきました。",
+    "meaning": "Tôi đã nhận ra lỗi sai."
+   }
+  ],
+  "運動します|うんどうします": [
+   {
+    "sentence": "健康のために毎日運動します。",
+    "meaning": "Vì sức khỏe tôi vận động mỗi ngày."
+   }
+  ],
+  "成功します|せいこうします": [
+   {
+    "sentence": "実験が成功しました。",
+    "meaning": "Thí nghiệm đã thành công."
+   }
+  ],
+  "失敗します|[しけんに~]しっぱいします": [
+   {
+    "sentence": "試験に失敗しました。",
+    "meaning": "Tôi đã thi trượt."
+   }
+  ],
+  "合格します|[しけんに~]ごうかくします": [
+   {
+    "sentence": "試験に合格しました。",
+    "meaning": "Tôi đã thi đỗ."
+   }
+  ],
+  "やみます|[あめが~]やみます": [
+   {
+    "sentence": "雨がやみました。",
+    "meaning": "Mưa đã tạnh."
+   }
+  ],
+  "晴れます|はれます": [
+   {
+    "sentence": "あしたは晴れるでしょう。",
+    "meaning": "Ngày mai chắc trời sẽ nắng."
+   }
+  ],
+  "曇ります|くもります": [
+   {
+    "sentence": "午後から曇ります。",
+    "meaning": "Từ chiều trời sẽ có mây."
+   }
+  ],
+  "吹きます|[かぜが~]ふきます": [
+   {
+    "sentence": "強い風が吹いています。",
+    "meaning": "Gió đang thổi mạnh."
+   }
+  ],
+  "なおります|[こしょうが~]なおります": [
+   {
+    "sentence": "パソコンの故障がなおりました。",
+    "meaning": "Chỗ hỏng của máy tính đã được sửa."
+   }
+  ],
+  "続きます|[ねつが~]つづきます": [
+   {
+    "sentence": "熱が三日続いています。",
+    "meaning": "Tôi bị sốt ba ngày liền."
+   }
+  ],
+  "ひきます|[かぜを~]ひきます": [
+   {
+    "sentence": "かぜをひいて、学校を休みました。",
+    "meaning": "Tôi bị cảm nên nghỉ học."
+   }
+  ],
+  "冷やします|ひやします": [
+   {
+    "sentence": "ビールを冷やしておきます。",
+    "meaning": "Tôi để sẵn bia cho lạnh."
+   }
+  ],
+  "うるさい|うるさい": [
+   {
+    "sentence": "隣の部屋がうるさいです。",
+    "meaning": "Phòng bên cạnh ồn ào."
+   }
+  ],
+  "やけど|やけど": [
+   {
+    "sentence": "料理をしているとき、やけどをしました。",
+    "meaning": "Tôi bị bỏng khi đang nấu ăn."
+   }
+  ],
+  "けが|けが": [
+   {
+    "sentence": "サッカーをして、けがをしました。",
+    "meaning": "Tôi bị thương khi đá bóng."
+   }
+  ],
+  "せき|せき": [
+   {
+    "sentence": "きのうからせきが出ます。",
+    "meaning": "Từ hôm qua tôi bị ho."
+   }
+  ],
+  "インフルエンザ|インフルエンザ": [
+   {
+    "sentence": "インフルエンザで学校を休みました。",
+    "meaning": "Tôi nghỉ học vì bị cúm."
+   }
+  ],
+  "たいよう|たいよう": [
+   {
+    "sentence": "たいようは東から出ます。",
+    "meaning": "Mặt trời mọc ở phía đông."
+   }
+  ],
+  "北|きた": [
+   {
+    "sentence": "北の窓から山が見えます。",
+    "meaning": "Từ cửa sổ phía bắc có thể nhìn thấy núi."
+   }
+  ],
+  "南|みなみ": [
+   {
+    "sentence": "南の国へ行きたいです。",
+    "meaning": "Tôi muốn đi đến một đất nước phương nam."
+   }
+  ],
+  "エンジン|エンジン": [
+   {
+    "sentence": "車のエンジンの音が変です。",
+    "meaning": "Tiếng động cơ ô tô nghe lạ."
+   }
+  ],
+  "まえ|まえ": [
+   {
+    "sentence": "ご飯を食べるまえに、手を洗います。",
+    "meaning": "Trước khi ăn cơm tôi rửa tay."
+   }
+  ],
+  "こんなに|こんなに": [
+   {
+    "sentence": "こんなにおいしいケーキは初めてです。",
+    "meaning": "Lần đầu tôi được ăn cái bánh ngon như thế này."
+   }
+  ],
+  "あんなに|あんなに": [
+   {
+    "sentence": "あんなに勉強したのに、試験に落ちました。",
+    "meaning": "Học nhiều như thế mà vẫn thi trượt."
+   }
+  ],
+  "もしかしたら|もしかしたら": [
+   {
+    "sentence": "もしかしたら、あしたは雨かもしれません。",
+    "meaning": "Biết đâu ngày mai trời mưa."
+   }
+  ],
+  "それはいけませんね|それはいけませんね。": [
+   {
+    "sentence": "頭が痛いんです。…それはいけませんね。",
+    "meaning": "Tôi bị đau đầu. … Thế thì không tốt rồi."
+   }
+  ],
+  "胃|い": [
+   {
+    "sentence": "胃の調子が悪いです。",
+    "meaning": "Dạ dày tôi đang không tốt."
+   }
+  ],
+  "ストレス|ストレス": [
+   {
+    "sentence": "仕事でストレスがたまっています。",
+    "meaning": "Tôi bị căng thẳng vì công việc."
+   }
+  ],
+  "無理をします|むりをします": [
+   {
+    "sentence": "無理をしないでください。",
+    "meaning": "Đừng làm quá sức."
+   }
+  ],
+  "ゆっくりします|ゆっくりします": [
+   {
+    "sentence": "週末は家でゆっくりします。",
+    "meaning": "Cuối tuần tôi nghỉ ngơi ở nhà."
+   }
+  ],
+  "星占い|ほしうらない": [
+   {
+    "sentence": "雑誌で星占いを読みました。",
+    "meaning": "Tôi đã đọc bói sao trên tạp chí."
+   }
+  ],
+  "牡牛座|おうしざ": [
+   {
+    "sentence": "わたしは牡牛座です。",
+    "meaning": "Tôi thuộc cung Kim Ngưu."
+   }
+  ],
+  "困ります|こまります": [
+   {
+    "sentence": "漢字が読めなくて、困っています。",
+    "meaning": "Tôi không đọc được chữ Hán nên đang gặp khó khăn."
+   }
+  ],
+  "当たります|あたります": [
+   {
+    "sentence": "宝くじが当たりました。",
+    "meaning": "Tôi đã trúng xổ số."
+   }
+  ],
+  "恋人|こいびと": [
+   {
+    "sentence": "恋人と映画を見に行きます。",
+    "meaning": "Tôi đi xem phim với người yêu."
+   }
+  ],
+  "逃げます|にげます": [
+   {
+    "sentence": "犬が逃げてしまいました。",
+    "meaning": "Con chó đã chạy mất."
+   }
+  ],
+  "騒ぎます|さわぎます": [
+   {
+    "sentence": "教室で騒がないでください。",
+    "meaning": "Đừng làm ồn trong lớp."
+   }
+  ],
+  "あきらめます|あきらめます": [
+   {
+    "sentence": "最後まであきらめないでください。",
+    "meaning": "Đừng bỏ cuộc cho đến phút cuối."
+   }
+  ],
+  "投げます|なげます": [
+   {
+    "sentence": "ボールを投げてください。",
+    "meaning": "Hãy ném quả bóng."
+   }
+  ],
+  "守ります|まもります": [
+   {
+    "sentence": "約束を守ってください。",
+    "meaning": "Hãy giữ lời hứa."
+   }
+  ],
+  "下げます|さげます": [
+   {
+    "sentence": "エアコンの温度を下げます。",
+    "meaning": "Tôi giảm nhiệt độ điều hòa."
+   }
+  ],
+  "伝えます|つたえます": [
+   {
+    "sentence": "田中さんにこのことを伝えてください。",
+    "meaning": "Hãy truyền đạt việc này cho anh Tanaka."
+   }
+  ],
+  "注意します|[くるまに~]ちゅういします": [
+   {
+    "sentence": "車に注意してください。",
+    "meaning": "Hãy chú ý ô tô."
+   }
+  ],
+  "外します|[せきを~]はずします": [
+   {
+    "sentence": "課長は今、席を外しています。",
+    "meaning": "Tổ trưởng hiện không có ở chỗ ngồi."
+   }
+  ],
+  "ファイト|ファイト": [
+   {
+    "sentence": "ファイト！最後まで頑張って！",
+    "meaning": "Cố lên! Cố gắng đến cùng nhé!"
+   }
+  ],
+  "洗濯機|せんたくき": [
+   {
+    "sentence": "洗濯機が壊れました。",
+    "meaning": "Máy giặt bị hỏng rồi."
+   }
+  ],
+  "~機|~き": [
+   {
+    "sentence": "この部屋にはコピー機があります。",
+    "meaning": "Phòng này có máy photocopy."
+   }
+  ],
+  "規則|きそく": [
+   {
+    "sentence": "会社の規則を守ってください。",
+    "meaning": "Hãy tuân thủ quy tắc của công ty."
+   }
+  ],
+  "使用禁止|しようきんし": [
+   {
+    "sentence": "このエレベーターは使用禁止です。",
+    "meaning": "Thang máy này bị cấm sử dụng."
+   }
+  ],
+  "立入禁止|たちいりきんし": [
+   {
+    "sentence": "ここは立入禁止です。",
+    "meaning": "Ở đây cấm vào."
+   }
+  ],
+  "入口|いりぐち": [
+   {
+    "sentence": "入口はあちらです。",
+    "meaning": "Cửa vào ở đằng kia."
+   }
+  ],
+  "出口|でぐち": [
+   {
+    "sentence": "出口はどこですか。",
+    "meaning": "Cửa ra ở đâu?"
+   }
+  ],
+  "非常口|ひじょうぐち": [
+   {
+    "sentence": "地震のときは非常口から出てください。",
+    "meaning": "Khi có động đất hãy ra bằng cửa thoát hiểm."
+   }
+  ],
+  "本日休業|ほんじつきゅうぎょう": [
+   {
+    "sentence": "あの店は本日休業です。",
+    "meaning": "Cửa hàng kia hôm nay nghỉ."
+   }
+  ],
+  "営業中|えいぎょうちゅう": [
+   {
+    "sentence": "あの店は今、営業中です。",
+    "meaning": "Cửa hàng kia đang mở cửa."
+   }
+  ],
+  "使用中|しようちゅう": [
+   {
+    "sentence": "トイレは使用中です。",
+    "meaning": "Nhà vệ sinh đang có người dùng."
+   }
+  ],
+  "~中|~ちゅう": [
+   {
+    "sentence": "課長は今、会議中です。",
+    "meaning": "Tổ trưởng đang họp."
+   }
+  ],
+  "駐車違反|ちゅうしゃいはん": [
+   {
+    "sentence": "駐車違反で罰金を払いました。",
+    "meaning": "Tôi đã nộp phạt vì đỗ xe trái phép."
+   }
+  ],
+  "そりゃあ|そりゃあ": [
+   {
+    "sentence": "そりゃあ、大変だね。",
+    "meaning": "Thế thì vất vả nhỉ."
+   }
+  ],
+  "~以内|~いない": [
+   {
+    "sentence": "三十分以内に来てください。",
+    "meaning": "Hãy đến trong vòng ba mươi phút."
+   }
+  ],
+  "罰金|ばっきん": [
+   {
+    "sentence": "罰金は一万円です。",
+    "meaning": "Tiền phạt là một vạn yên."
+   }
+  ],
+  "電報|でんぽう": [
+   {
+    "sentence": "結婚式に電報を送ります。",
+    "meaning": "Tôi gửi điện chúc mừng đến lễ cưới."
+   }
+  ],
+  "急用|きゅうよう": [
+   {
+    "sentence": "急用ができて、行けなくなりました。",
+    "meaning": "Có việc gấp nên tôi không đi được."
+   }
+  ],
+  "打ちます|うちます": [
+   {
+    "sentence": "友達に電報を打ちました。",
+    "meaning": "Tôi đã đánh điện cho bạn."
+   }
+  ],
+  "電報代|でんぽうだい": [
+   {
+    "sentence": "電報代はいくらですか。",
+    "meaning": "Tiền cước điện báo là bao nhiêu?"
+   }
+  ],
+  "短く|みじかく": [
+   {
+    "sentence": "電報は短く書きます。",
+    "meaning": "Điện báo thì viết ngắn gọn."
+   }
+  ],
+  "キトク|キトク": [
+   {
+    "sentence": "「チチ　キトク」という電報が来ました。",
+    "meaning": "Có bức điện báo \"Bố đang nguy kịch\"."
+   }
+  ],
+  "重い病気|おもいびょうき": [
+   {
+    "sentence": "祖父は重い病気で入院しています。",
+    "meaning": "Ông tôi đang nằm viện vì bệnh nặng."
+   }
+  ],
+  "留守番|るすばん": [
+   {
+    "sentence": "母が出かけたので、留守番をしています。",
+    "meaning": "Mẹ đi vắng nên tôi đang trông nhà."
+   }
+  ],
+  "祝い|「お」いわい": [
+   {
+    "sentence": "友達に結婚のお祝いを送りました。",
+    "meaning": "Tôi đã gửi quà mừng đám cưới cho bạn."
+   }
+  ],
+  "利用します|りようします": [
+   {
+    "sentence": "図書館をよく利用します。",
+    "meaning": "Tôi thường sử dụng thư viện."
+   }
+  ],
+  "組み立てます|くみたてます": [
+   {
+    "sentence": "本棚を組み立てました。",
+    "meaning": "Tôi đã lắp ráp giá sách."
+   }
+  ],
+  "折ります|おります": [
+   {
+    "sentence": "紙を半分に折ってください。",
+    "meaning": "Hãy gấp tờ giấy làm đôi."
+   }
+  ],
+  "気がつきます|[わすれものに~]きがつきます": [
+   {
+    "sentence": "電車を降りてから、忘れ物に気がつきました。",
+    "meaning": "Xuống tàu rồi tôi mới nhận ra đồ bỏ quên."
+   }
+  ],
+  "つけます|[しょうゆを~]つけます": [
+   {
+    "sentence": "すしにしょうゆをつけて食べます。",
+    "meaning": "Tôi chấm xì dầu khi ăn sushi."
+   }
+  ],
+  "質問します|しつもんします": [
+   {
+    "sentence": "わからないことは先生に質問してください。",
+    "meaning": "Điều gì không hiểu hãy hỏi giáo viên."
+   }
+  ],
+  "細い|ほそい": [
+   {
+    "sentence": "この道は細いです。",
+    "meaning": "Con đường này hẹp."
+   }
+  ],
+  "太い|ふとい": [
+   {
+    "sentence": "太いペンで書いてください。",
+    "meaning": "Hãy viết bằng bút nét to."
+   }
+  ],
+  "盆踊り|ぼんおどり": [
+   {
+    "sentence": "夏祭りで盆踊りを踊りました。",
+    "meaning": "Tôi đã múa bon odori ở lễ hội mùa hè."
+   }
+  ],
+  "スポーツクラブ|スポーツクラブ": [
+   {
+    "sentence": "スポーツクラブで泳ぎます。",
+    "meaning": "Tôi bơi ở câu lạc bộ thể thao."
+   }
+  ],
+  "シートベルト|シートベルト": [
+   {
+    "sentence": "シートベルトを締めてください。",
+    "meaning": "Hãy thắt dây an toàn."
+   }
+  ],
+  "説明書|せつめいしょ": [
+   {
+    "sentence": "説明書をよく読んでください。",
+    "meaning": "Hãy đọc kỹ sách hướng dẫn."
+   }
+  ],
+  "図|ず": [
+   {
+    "sentence": "この図を見てください。",
+    "meaning": "Hãy nhìn hình vẽ này."
+   }
+  ],
+  "線|せん": [
+   {
+    "sentence": "線の上に名前を書いてください。",
+    "meaning": "Hãy viết tên lên trên đường kẻ."
+   }
+  ],
+  "矢印|やじるし": [
+   {
+    "sentence": "矢印の方へ進んでください。",
+    "meaning": "Hãy đi theo hướng mũi tên."
+   }
+  ],
+  "紺|こん": [
+   {
+    "sentence": "紺のスーツを買いました。",
+    "meaning": "Tôi đã mua bộ com-lê màu xanh lam."
+   }
+  ],
+  "しょうゆ|しょうゆ": [
+   {
+    "sentence": "しょうゆを取ってください。",
+    "meaning": "Đưa giúp tôi lọ xì dầu."
+   }
+  ],
+  "茶道|さどう": [
+   {
+    "sentence": "日本で茶道を習いました。",
+    "meaning": "Tôi đã học trà đạo ở Nhật."
+   }
+  ],
+  "お茶をたてます|おちゃをたてます": [
+   {
+    "sentence": "茶道の先生がお茶をたてました。",
+    "meaning": "Cô giáo trà đạo đã pha trà."
+   }
+  ],
+  "載せます|のせます": [
+   {
+    "sentence": "棚の上に箱を載せます。",
+    "meaning": "Tôi đặt cái hộp lên trên giá."
+   }
+  ],
+  "これでいいですか|これでいいですか。": [
+   {
+    "sentence": "これでいいですか。…はい、けっこうです。",
+    "meaning": "Thế này có được không? … Vâng, được rồi."
+   }
+  ],
+  "苦い|にがい": [
+   {
+    "sentence": "この薬は苦いです。",
+    "meaning": "Thuốc này đắng."
+   }
+  ],
+  "親子どんぶり|おやこどんぶり": [
+   {
+    "sentence": "お昼に親子どんぶりを食べました。",
+    "meaning": "Bữa trưa tôi đã ăn oyako-don."
+   }
+  ],
+  "材料|ざいりょう": [
+   {
+    "sentence": "カレーの材料を買いに行きます。",
+    "meaning": "Tôi đi mua nguyên liệu làm cà ri."
+   }
+  ],
+  "鳥肉|とりにく": [
+   {
+    "sentence": "鳥肉を小さく切ります。",
+    "meaning": "Tôi thái nhỏ thịt gà."
+   }
+  ],
+  "~グラム|~グラム": [
+   {
+    "sentence": "砂糖を二百グラム入れてください。",
+    "meaning": "Hãy cho hai trăm gam đường."
+   }
+  ],
+  "たまねぎ|たまねぎ": [
+   {
+    "sentence": "たまねぎを薄く切ります。",
+    "meaning": "Tôi thái mỏng hành tây."
+   }
+  ],
+  "4分の1|よんぶんのいち": [
+   {
+    "sentence": "ケーキを4分の1食べました。",
+    "meaning": "Tôi đã ăn một phần tư cái bánh."
+   }
+  ],
+  "調味料|ちょうみりょう": [
+   {
+    "sentence": "調味料を入れて、よく混ぜます。",
+    "meaning": "Cho gia vị vào rồi trộn đều."
+   }
+  ],
+  "なべ|なべ": [
+   {
+    "sentence": "なべに水を入れてください。",
+    "meaning": "Hãy cho nước vào nồi."
+   }
+  ],
+  "火にかけます|ひにかけます": [
+   {
+    "sentence": "なべを火にかけます。",
+    "meaning": "Tôi đặt nồi lên bếp đun."
+   }
+  ],
+  "煮ます|にます": [
+   {
+    "sentence": "野菜を十分ぐらい煮ます。",
+    "meaning": "Tôi nấu rau khoảng mười phút."
+   }
+  ],
+  "煮えます|にえます": [
+   {
+    "sentence": "じゃがいもが煮えました。",
+    "meaning": "Khoai tây đã chín."
+   }
+  ],
+  "どんぶり|どんぶり": [
+   {
+    "sentence": "ご飯をどんぶりに入れます。",
+    "meaning": "Tôi cho cơm vào bát tô."
+   }
+  ],
+  "咲きます|[はなが~]さきます": [
+   {
+    "sentence": "春になると、桜が咲きます。",
+    "meaning": "Đến mùa xuân hoa anh đào nở."
+   }
+  ],
+  "変わります|[いろが~]かわります": [
+   {
+    "sentence": "秋になると、葉の色が変わります。",
+    "meaning": "Đến mùa thu màu lá thay đổi."
+   }
+  ],
+  "付けます|[まるを~]つけます": [
+   {
+    "sentence": "正しい答えに丸を付けてください。",
+    "meaning": "Hãy khoanh tròn câu trả lời đúng."
+   }
+  ],
+  "拾います|ひろいます": [
+   {
+    "sentence": "道で財布を拾いました。",
+    "meaning": "Tôi đã nhặt được ví trên đường."
+   }
+  ],
+  "かかります|[でんわが~]かかります": [
+   {
+    "sentence": "夜遅く電話がかかってきました。",
+    "meaning": "Đêm khuya có điện thoại gọi đến."
+   }
+  ],
+  "近所|きんじょ": [
+   {
+    "sentence": "近所にスーパーがあります。",
+    "meaning": "Gần nhà có siêu thị."
+   }
+  ],
+  "屋上|おくじょう": [
+   {
+    "sentence": "デパートの屋上で遊びました。",
+    "meaning": "Tôi đã chơi trên sân thượng cửa hàng bách hóa."
+   }
+  ],
+  "ハイキング|ハイキング": [
+   {
+    "sentence": "日曜日にハイキングに行きます。",
+    "meaning": "Chủ nhật tôi đi bộ đường núi."
+   }
+  ],
+  "丸|まる": [
+   {
+    "sentence": "紙に丸をかいてください。",
+    "meaning": "Hãy vẽ một vòng tròn lên giấy."
+   }
+  ],
+  "操作|そうさ": [
+   {
+    "sentence": "この機械の操作は簡単です。",
+    "meaning": "Thao tác máy này đơn giản."
+   }
+  ],
+  "設備|せつび": [
+   {
+    "sentence": "このホテルは設備がいいです。",
+    "meaning": "Khách sạn này có thiết bị tốt."
+   }
+  ],
+  "ひも|ひも": [
+   {
+    "sentence": "ひもで箱をしばります。",
+    "meaning": "Tôi buộc cái hộp bằng dây."
+   }
+  ],
+  "ふた|ふた": [
+   {
+    "sentence": "なべにふたをしてください。",
+    "meaning": "Hãy đậy nắp nồi lại."
+   }
+  ],
+  "葉|は": [
+   {
+    "sentence": "木の葉が赤くなりました。",
+    "meaning": "Lá cây đã chuyển sang màu đỏ."
+   }
+  ],
+  "これで終わります。|これでおわります。": [
+   {
+    "sentence": "では、きょうの授業はこれで終わります。",
+    "meaning": "Vậy buổi học hôm nay kết thúc ở đây."
+   }
+  ],
+  "箱根|はこね": [
+   {
+    "sentence": "週末、箱根の温泉へ行きました。",
+    "meaning": "Cuối tuần tôi đã đi suối nước nóng ở Hakone."
+   }
+  ],
+  "日光|にっこう": [
+   {
+    "sentence": "日光のお寺を見に行きたいです。",
+    "meaning": "Tôi muốn đi xem chùa ở Nikko."
+   }
+  ],
+  "白馬|しろうま": [
+   {
+    "sentence": "冬は白馬でスキーをします。",
+    "meaning": "Mùa đông tôi trượt tuyết ở Hakuba."
+   }
+  ],
+  "アフリカ|アフリカ": [
+   {
+    "sentence": "いつかアフリカへ行ってみたいです。",
+    "meaning": "Một ngày nào đó tôi muốn thử đi châu Phi."
+   }
+  ],
+  "それなら|それなら": [
+   {
+    "sentence": "雨ですか。それなら、うちで映画を見ましょう。",
+    "meaning": "Trời mưa à? Vậy thì xem phim ở nhà đi."
+   }
+  ],
+  "夜行バス|やこうバス": [
+   {
+    "sentence": "夜行バスで東京へ行きます。",
+    "meaning": "Tôi đi Tokyo bằng xe buýt đêm."
+   }
+  ],
+  "旅行社|りょこうしゃ": [
+   {
+    "sentence": "旅行社で切符を予約しました。",
+    "meaning": "Tôi đã đặt vé ở công ty du lịch."
+   }
+  ],
+  "詳しい|くわしい": [
+   {
+    "sentence": "詳しいことはこの紙を見てください。",
+    "meaning": "Chi tiết xin xem tờ giấy này."
+   }
+  ],
+  "スキー場|スキーじょう": [
+   {
+    "sentence": "このスキー場は雪がいいです。",
+    "meaning": "Bãi trượt tuyết này có tuyết tốt."
+   }
+  ],
+  "草津|くさつ": [
+   {
+    "sentence": "草津は温泉で有名です。",
+    "meaning": "Kusatsu nổi tiếng với suối nước nóng."
+   }
+  ],
+  "志賀高原|しがこうげん": [
+   {
+    "sentence": "志賀高原でスキーをしました。",
+    "meaning": "Tôi đã trượt tuyết ở cao nguyên Shiga."
+   }
+  ],
+  "交わります|まじわります": [
+   {
+    "sentence": "朱に交われば赤くなる。",
+    "meaning": "Gần mực thì đen, gần đèn thì sáng."
+   }
+  ],
+  "ことわざ|ことわざ": [
+   {
+    "sentence": "このことわざの意味を知っていますか。",
+    "meaning": "Bạn có biết ý nghĩa của câu tục ngữ này không?"
+   }
+  ],
+  "仲よくします|なかよくします": [
+   {
+    "sentence": "クラスのみんなと仲よくしてください。",
+    "meaning": "Hãy chơi thân với mọi người trong lớp."
+   }
+  ],
+  "届きます|[にもつが~]とどきます": [
+   {
+    "sentence": "国から荷物が届きました。",
+    "meaning": "Hành lý từ quê đã được gửi đến."
+   }
+  ],
+  "打ちます|[ワープロを~]うちます": [
+   {
+    "sentence": "パソコンでレポートを打ちます。",
+    "meaning": "Tôi đánh báo cáo bằng máy tính."
+   }
+  ],
+  "貯金します|ちょきんします": [
+   {
+    "sentence": "毎月三万円ずつ貯金しています。",
+    "meaning": "Mỗi tháng tôi tiết kiệm ba vạn yên."
+   }
+  ],
+  "やせます|やせます": [
+   {
+    "sentence": "運動して、やせました。",
+    "meaning": "Tôi tập thể dục nên đã gầy đi."
+   }
+  ],
+  "慣れます|[しゅうかんに~]なれます": [
+   {
+    "sentence": "日本の習慣に慣れました。",
+    "meaning": "Tôi đã quen với tập quán của Nhật."
+   }
+  ],
+  "硬い|かたい": [
+   {
+    "sentence": "このパンは硬いです。",
+    "meaning": "Cái bánh mì này cứng."
+   }
+  ],
+  "軟らかい|やわらかい": [
+   {
+    "sentence": "このパンは軟らかくておいしいです。",
+    "meaning": "Bánh mì này mềm và ngon."
+   }
+  ],
+  "電子~|でんし~": [
+   {
+    "sentence": "電子辞書で言葉を調べます。",
+    "meaning": "Tôi tra từ bằng từ điển điện tử."
+   }
+  ],
+  "携帯~|けいたい~": [
+   {
+    "sentence": "携帯電話を忘れました。",
+    "meaning": "Tôi quên điện thoại di động rồi."
+   }
+  ],
+  "毎週|まいしゅう": [
+   {
+    "sentence": "毎週日曜日にテニスをします。",
+    "meaning": "Chủ nhật hằng tuần tôi chơi quần vợt."
+   }
+  ],
+  "このごろ|このごろ": [
+   {
+    "sentence": "このごろ寒くなりましたね。",
+    "meaning": "Dạo này trời lạnh lên nhỉ."
+   }
+  ],
+  "ずつ|~ずつ": [
+   {
+    "sentence": "毎日漢字を五つずつ覚えます。",
+    "meaning": "Mỗi ngày tôi nhớ từng năm chữ Hán."
+   }
+  ],
+  "そのほうが|そのほうが~": [
+   {
+    "sentence": "電車で行ったら、そのほうが早いですよ。",
+    "meaning": "Nếu đi tàu điện thì như thế nhanh hơn đấy."
+   }
+  ],
+  "お客様|おきゃくさま": [
+   {
+    "sentence": "お客様、こちらへどうぞ。",
+    "meaning": "Thưa quý khách, mời đi lối này."
+   }
+  ],
+  "特別|とくべつ「な」": [
+   {
+    "sentence": "きょうは特別な日です。",
+    "meaning": "Hôm nay là một ngày đặc biệt."
+   }
+  ],
+  "していらっしゃいます|していらっしゃいます": [
+   {
+    "sentence": "先生は何をしていらっしゃいますか。",
+    "meaning": "Thầy đang làm gì ạ?"
+   }
+  ],
+  "~とか、~とか|~とか、~とか": [
+   {
+    "sentence": "休みの日は掃除とか洗濯とかをします。",
+    "meaning": "Ngày nghỉ tôi dọn dẹp, giặt giũ, v.v."
+   }
+  ],
+  "チャレンジします|チャレンジします": [
+   {
+    "sentence": "新しい仕事にチャレンジします。",
+    "meaning": "Tôi thử sức với công việc mới."
+   }
+  ],
+  "乗り物|のりもの": [
+   {
+    "sentence": "いちばん好きな乗り物は電車です。",
+    "meaning": "Phương tiện tôi thích nhất là tàu điện."
+   }
+  ],
+  "~世紀|~せいき": [
+   {
+    "sentence": "二十一世紀はコンピューターの時代です。",
+    "meaning": "Thế kỷ 21 là thời đại của máy tính."
+   }
+  ],
+  "汽車|きしゃ": [
+   {
+    "sentence": "昔は汽車で旅行しました。",
+    "meaning": "Ngày xưa người ta đi du lịch bằng tàu hỏa hơi nước."
+   }
+  ],
+  "汽船|きせん": [
+   {
+    "sentence": "汽船で海を渡りました。",
+    "meaning": "Tôi đã vượt biển bằng tàu hơi nước."
+   }
+  ],
+  "大勢の~|おおぜいの~": [
+   {
+    "sentence": "公園に大勢の人が集まっています。",
+    "meaning": "Rất nhiều người đang tập trung ở công viên."
+   }
+  ],
+  "運びます|はこびます": [
+   {
+    "sentence": "トラックで荷物を運びます。",
+    "meaning": "Tôi chở hàng bằng xe tải."
+   }
+  ],
+  "ライト兄弟|ライトきょうだい": [
+   {
+    "sentence": "ライト兄弟は飛行機を発明しました。",
+    "meaning": "Anh em nhà Wright đã phát minh ra máy bay."
+   }
+  ],
+  "褒めます|ほめます": [
+   {
+    "sentence": "先生に作文を褒められました。",
+    "meaning": "Tôi được thầy khen bài văn."
+   }
+  ],
+  "しかります|しかります": [
+   {
+    "sentence": "遅刻して、先生にしかられました。",
+    "meaning": "Tôi đến muộn nên bị thầy mắng."
+   }
+  ],
+  "誘います|さそいます": [
+   {
+    "sentence": "友達を映画に誘いました。",
+    "meaning": "Tôi đã rủ bạn đi xem phim."
+   }
+  ],
+  "招待します|しょうたいします": [
+   {
+    "sentence": "友達を結婚式に招待しました。",
+    "meaning": "Tôi đã mời bạn đến dự lễ cưới."
+   }
+  ],
+  "頼みます|たのみます": [
+   {
+    "sentence": "友達に引っ越しの手伝いを頼みました。",
+    "meaning": "Tôi đã nhờ bạn giúp chuyển nhà."
+   }
+  ],
+  "注意します|ちゅういします": [
+   {
+    "sentence": "先生に字が汚いと注意されました。",
+    "meaning": "Tôi bị thầy nhắc là chữ xấu."
+   }
+  ],
+  "とります|とります": [
+   {
+    "sentence": "電車でかばんをとられました。",
+    "meaning": "Tôi bị lấy cắp cặp trên tàu."
+   }
+  ],
+  "踏みます|ふみます": [
+   {
+    "sentence": "電車で足を踏まれました。",
+    "meaning": "Tôi bị giẫm vào chân trên tàu."
+   }
+  ],
+  "壊します|こわします": [
+   {
+    "sentence": "弟がわたしのおもちゃを壊しました。",
+    "meaning": "Em trai đã làm hỏng đồ chơi của tôi."
+   }
+  ],
+  "汚します|よごします": [
+   {
+    "sentence": "服を汚さないでください。",
+    "meaning": "Đừng làm bẩn quần áo."
+   }
+  ],
+  "行います|おこないます": [
+   {
+    "sentence": "来週、入学式が行われます。",
+    "meaning": "Tuần sau sẽ tổ chức lễ nhập học."
+   }
+  ],
+  "輸出します|ゆしゅつします": [
+   {
+    "sentence": "日本は車を輸出しています。",
+    "meaning": "Nhật Bản xuất khẩu ô tô."
+   }
+  ],
+  "輸入します|ゆにゅうします": [
+   {
+    "sentence": "日本は石油を輸入しています。",
+    "meaning": "Nhật Bản nhập khẩu dầu mỏ."
+   }
+  ],
+  "翻訳します|ほんやくします": [
+   {
+    "sentence": "この本は英語に翻訳されました。",
+    "meaning": "Quyển sách này đã được dịch sang tiếng Anh."
+   }
+  ],
+  "発明します|はつめいします": [
+   {
+    "sentence": "電話はベルが発明しました。",
+    "meaning": "Điện thoại do Bell phát minh."
+   }
+  ],
+  "設計します|せっけいします": [
+   {
+    "sentence": "この建物は有名な人が設計しました。",
+    "meaning": "Tòa nhà này do một người nổi tiếng thiết kế."
+   }
+  ],
+  "米|こめ": [
+   {
+    "sentence": "米から酒を作ります。",
+    "meaning": "Rượu sake được làm từ gạo."
+   }
+  ],
+  "麦|むぎ": [
+   {
+    "sentence": "ビールは麦から作られます。",
+    "meaning": "Bia được làm từ lúa mạch."
+   }
+  ],
+  "原料|げんりょう": [
+   {
+    "sentence": "この料理の原料は大豆です。",
+    "meaning": "Nguyên liệu của món này là đậu nành."
+   }
+  ],
+  "~中|~じゅう": [
+   {
+    "sentence": "この歌は世界中で歌われています。",
+    "meaning": "Bài hát này được hát trên khắp thế giới."
+   }
+  ],
+  "よかったですね|よかったですね。": [
+   {
+    "sentence": "試験に合格しました。…よかったですね。",
+    "meaning": "Tôi thi đỗ rồi. … May quá nhỉ."
+   }
+  ],
+  "ドミニカ|ドミニカ": [
+   {
+    "sentence": "ドミニカから来た学生と友達になりました。",
+    "meaning": "Tôi đã kết bạn với một sinh viên đến từ Dominica."
+   }
+  ],
+  "源氏物語|げんじものがたり": [
+   {
+    "sentence": "源氏物語は千年前に書かれました。",
+    "meaning": "Truyện Genji được viết cách đây một nghìn năm."
+   }
+  ],
+  "埋め立てます|うめたてます": [
+   {
+    "sentence": "関西空港は海を埋め立てて造られました。",
+    "meaning": "Sân bay Kansai được xây bằng cách lấp biển."
+   }
+  ],
+  "技術|ぎじゅつ": [
+   {
+    "sentence": "日本の技術はすばらしいです。",
+    "meaning": "Kỹ thuật của Nhật thật tuyệt vời."
+   }
+  ],
+  "土地|とち": [
+   {
+    "sentence": "東京は土地が高いです。",
+    "meaning": "Đất ở Tokyo đắt."
+   }
+  ],
+  "アクセス|アクセス": [
+   {
+    "sentence": "このホテルは駅からのアクセスがいいです。",
+    "meaning": "Khách sạn này đi từ nhà ga đến rất thuận tiện."
+   }
+  ],
+  "豪華|ごうか「な」": [
+   {
+    "sentence": "豪華なホテルに泊まりました。",
+    "meaning": "Tôi đã ở một khách sạn sang trọng."
+   }
+  ],
+  "彫刻|ちょうこく": [
+   {
+    "sentence": "この寺には古い彫刻があります。",
+    "meaning": "Ngôi chùa này có tác phẩm điêu khắc cổ."
+   }
+  ],
+  "眠ります|ねむります": [
+   {
+    "sentence": "赤ちゃんがよく眠っています。",
+    "meaning": "Em bé đang ngủ say."
+   }
+  ],
+  "彫ります|ほります": [
+   {
+    "sentence": "木に名前を彫りました。",
+    "meaning": "Tôi đã khắc tên lên cây."
+   }
+  ],
+  "ねずみ|ねずみ": [
+   {
+    "sentence": "台所にねずみがいます。",
+    "meaning": "Trong bếp có chuột."
+   }
+  ],
+  "一匹もいません。|いっぴきもいません。": [
+   {
+    "sentence": "この家には猫が一匹もいません。",
+    "meaning": "Nhà này không có con mèo nào cả."
+   }
+  ],
+  "眠り猫|ねむりねこ": [
+   {
+    "sentence": "日光の東照宮で眠り猫を見ました。",
+    "meaning": "Tôi đã xem tượng mèo ngủ ở đền Toshogu, Nikko."
+   }
+  ],
+  "育てます|そだてます": [
+   {
+    "sentence": "庭で野菜を育てています。",
+    "meaning": "Tôi đang trồng rau trong vườn."
+   }
+  ],
+  "入院します|にゅういんします": [
+   {
+    "sentence": "父はきのう入院しました。",
+    "meaning": "Hôm qua bố tôi đã nhập viện."
+   }
+  ],
+  "退院します|たいいんします": [
+   {
+    "sentence": "来週退院できます。",
+    "meaning": "Tuần sau tôi có thể xuất viện."
+   }
+  ],
+  "掛けます|[かぎを~]かけます": [
+   {
+    "sentence": "出かけるときは、かぎを掛けてください。",
+    "meaning": "Khi ra ngoài hãy khóa cửa."
+   }
+  ],
+  "気持ちがいい|きもちがいい": [
+   {
+    "sentence": "温泉に入って、気持ちがいいです。",
+    "meaning": "Tắm suối nước nóng thật dễ chịu."
+   }
+  ],
+  "気持ちが悪い|きもちがわるい": [
+   {
+    "sentence": "船に乗って、気持ちが悪くなりました。",
+    "meaning": "Đi tàu thủy tôi thấy khó chịu."
+   }
+  ],
+  "大きな~|おおきな~": [
+   {
+    "sentence": "大きな木の下で休みました。",
+    "meaning": "Tôi đã nghỉ dưới gốc cây to."
+   }
+  ],
+  "小さな~|ちいさな~": [
+   {
+    "sentence": "小さな村に住んでいます。",
+    "meaning": "Tôi sống ở một ngôi làng nhỏ."
+   }
+  ],
+  "小学校|しょうがっこう": [
+   {
+    "sentence": "弟は小学校の三年生です。",
+    "meaning": "Em trai tôi học lớp ba tiểu học."
+   }
+  ],
+  "中学校|ちゅうがっこう": [
+   {
+    "sentence": "妹は中学校に通っています。",
+    "meaning": "Em gái tôi đang học trung học cơ sở."
+   }
+  ],
+  "うそ|うそ": [
+   {
+    "sentence": "うそをついてはいけません。",
+    "meaning": "Không được nói dối."
+   }
+  ],
+  "電源|でんげん": [
+   {
+    "sentence": "帰るとき、パソコンの電源を切ってください。",
+    "meaning": "Khi về hãy tắt nguồn máy tính."
+   }
+  ],
+  "~製|~せい": [
+   {
+    "sentence": "これはドイツ製の時計です。",
+    "meaning": "Đây là đồng hồ sản xuất tại Đức."
+   }
+  ],
+  "いけない|[あ、]いけない。": [
+   {
+    "sentence": "あ、いけない。宿題を忘れた。",
+    "meaning": "Ôi, hỏng rồi. Quên bài tập mất."
+   }
+  ],
+  "お先に。|おさきに[しつれいします]": [
+   {
+    "sentence": "お先に失礼します。",
+    "meaning": "Tôi xin phép về trước."
+   }
+  ],
+  "原爆ドーム|げんばくドーム": [
+   {
+    "sentence": "広島で原爆ドームを見ました。",
+    "meaning": "Tôi đã xem Nhà vòm bom nguyên tử ở Hiroshima."
+   }
+  ],
+  "回覧|かいらん": [
+   {
+    "sentence": "回覧を読んだら、隣の家に回してください。",
+    "meaning": "Đọc xong bản thông báo hãy chuyển sang nhà bên cạnh."
+   }
+  ],
+  "研究室|けんきゅうしつ": [
+   {
+    "sentence": "先生の研究室を訪ねました。",
+    "meaning": "Tôi đã đến thăm phòng nghiên cứu của thầy."
+   }
+  ],
+  "きちんと|きちんと": [
+   {
+    "sentence": "毎日きちんと薬を飲んでください。",
+    "meaning": "Hãy uống thuốc đều đặn hằng ngày."
+   }
+  ],
+  "せいりします|せいりします": [
+   {
+    "sentence": "机の上の書類をせいりします。",
+    "meaning": "Tôi sắp xếp giấy tờ trên bàn."
+   }
+  ],
+  "~冊|~さつ": [
+   {
+    "sentence": "図書館で本を三冊借りました。",
+    "meaning": "Tôi đã mượn ba quyển sách ở thư viện."
+   }
+  ],
+  "はんこ|はんこ": [
+   {
+    "sentence": "ここにはんこを押してください。",
+    "meaning": "Hãy đóng dấu vào đây."
+   }
+  ],
+  "押します|[はんこを~]おします": [
+   {
+    "sentence": "書類にはんこを押しました。",
+    "meaning": "Tôi đã đóng dấu vào giấy tờ."
+   }
+  ],
+  "双子|ふたご": [
+   {
+    "sentence": "あの二人は双子です。",
+    "meaning": "Hai người kia là cặp sinh đôi."
+   }
+  ],
+  "姉妹|しまい": [
+   {
+    "sentence": "わたしは三人姉妹の長女です。",
+    "meaning": "Tôi là chị cả trong ba chị em gái."
+   }
+  ],
+  "おとなしい|おとなしい": [
+   {
+    "sentence": "この犬はおとなしいです。",
+    "meaning": "Con chó này rất hiền."
+   }
+  ],
+  "世話をします|せわをします": [
+   {
+    "sentence": "妹が犬の世話をしています。",
+    "meaning": "Em gái tôi đang chăm sóc con chó."
+   }
+  ],
+  "時間がたちます|じかんがたちます": [
+   {
+    "sentence": "楽しい時間はすぐたちます。",
+    "meaning": "Thời gian vui vẻ trôi qua thật nhanh."
+   }
+  ],
+  "~点|~てん": [
+   {
+    "sentence": "テストで八十点を取りました。",
+    "meaning": "Tôi đã được tám mươi điểm trong bài kiểm tra."
+   }
+  ],
+  "けんかします|けんかします": [
+   {
+    "sentence": "兄弟でけんかしないでください。",
+    "meaning": "Anh em đừng cãi nhau."
+   }
+  ],
+  "焼けます|[うちが~]やけます": [
+   {
+    "sentence": "火事で家が焼けました。",
+    "meaning": "Ngôi nhà đã bị cháy vì hỏa hoạn."
+   }
+  ],
+  "焼けます|[パンが~]やけます": [
+   {
+    "sentence": "パンがおいしそうに焼けました。",
+    "meaning": "Bánh mì đã nướng xong trông rất ngon."
+   }
+  ],
+  "焼けます|[にくが~]やけます": [
+   {
+    "sentence": "肉が焼けたら、食べましょう。",
+    "meaning": "Thịt nướng chín rồi thì ăn nhé."
+   }
+  ],
+  "通ります|[みちを~]とおります": [
+   {
+    "sentence": "この道は車がたくさん通ります。",
+    "meaning": "Con đường này có nhiều xe qua lại."
+   }
+  ],
+  "死にます|しにます": [
+   {
+    "sentence": "飼っていた金魚が死にました。",
+    "meaning": "Con cá vàng tôi nuôi đã chết."
+   }
+  ],
+  "びっくりします|びっくりします": [
+   {
+    "sentence": "大きい音にびっくりしました。",
+    "meaning": "Tôi giật mình vì tiếng động lớn."
+   }
+  ],
+  "がっかりします|がっかりします": [
+   {
+    "sentence": "試合に負けて、がっかりしました。",
+    "meaning": "Thua trận đấu, tôi thất vọng."
+   }
+  ],
+  "安心します|あんしんします": [
+   {
+    "sentence": "子どもが無事に帰って来て、安心しました。",
+    "meaning": "Con về nhà an toàn nên tôi yên tâm."
+   }
+  ],
+  "遅刻します|ちこくします": [
+   {
+    "sentence": "寝坊して、会社に遅刻しました。",
+    "meaning": "Tôi ngủ quên nên đi làm muộn."
+   }
+  ],
+  "早退します|そうたいします": [
+   {
+    "sentence": "熱があったので、学校を早退しました。",
+    "meaning": "Vì bị sốt nên tôi về sớm khỏi trường."
+   }
+  ],
+  "離婚します|りこんします": [
+   {
+    "sentence": "あの二人は去年離婚しました。",
+    "meaning": "Hai người đó đã ly hôn năm ngoái."
+   }
+  ],
+  "見合い|[お]みあい": [
+   {
+    "sentence": "姉はお見合いで結婚しました。",
+    "meaning": "Chị tôi kết hôn qua mai mối."
+   }
+  ],
+  "電話代|でんわだい": [
+   {
+    "sentence": "今月は電話代が高かったです。",
+    "meaning": "Tháng này tiền điện thoại cao."
+   }
+  ],
+  "~代|~だい": [
+   {
+    "sentence": "部屋代は毎月五万円です。",
+    "meaning": "Tiền phòng mỗi tháng năm vạn yên."
+   }
+  ],
+  "フロント|フロント": [
+   {
+    "sentence": "かぎはフロントに預けてください。",
+    "meaning": "Hãy gửi chìa khóa ở quầy lễ tân."
+   }
+  ],
+  "~号室|~ごうしつ": [
+   {
+    "sentence": "わたしの部屋は三〇五号室です。",
+    "meaning": "Phòng của tôi là phòng số 305."
+   }
+  ],
+  "せっけん|せっけん": [
+   {
+    "sentence": "せっけんで手を洗います。",
+    "meaning": "Tôi rửa tay bằng xà phòng."
+   }
+  ],
+  "お疲れ様でした。|おつかれさまでした。": [
+   {
+    "sentence": "お疲れ様でした。また明日。",
+    "meaning": "Anh/chị vất vả rồi. Hẹn mai gặp lại."
+   }
+  ],
+  "伺います。|うかがいます。": [
+   {
+    "sentence": "あした三時に伺います。",
+    "meaning": "Ba giờ chiều mai tôi xin đến thăm."
+   }
+  ],
+  "ぶつかります|ぶつかります": [
+   {
+    "sentence": "自転車が車にぶつかりました。",
+    "meaning": "Xe đạp đã va vào ô tô."
+   }
+  ],
+  "並びます|ならびます": [
+   {
+    "sentence": "バスを待つ人が並んでいます。",
+    "meaning": "Những người đợi xe buýt đang xếp hàng."
+   }
+  ],
+  "洋服|ようふく": [
+   {
+    "sentence": "デパートで洋服を買いました。",
+    "meaning": "Tôi đã mua quần áo ở cửa hàng bách hóa."
+   }
+  ],
+  "西洋化します|せいようかします": [
+   {
+    "sentence": "日本の生活はずいぶん西洋化しました。",
+    "meaning": "Cuộc sống ở Nhật đã Tây hóa khá nhiều."
+   }
+  ],
+  "合います|あいます": [
+   {
+    "sentence": "この服はあなたによく合います。",
+    "meaning": "Bộ quần áo này rất hợp với bạn."
+   }
+  ],
+  "成人式|せいじんしき": [
+   {
+    "sentence": "一月に成人式があります。",
+    "meaning": "Tháng một có lễ trưởng thành."
+   }
+  ],
+  "数えます|かぞえます": [
+   {
+    "sentence": "お金を数えてください。",
+    "meaning": "Hãy đếm tiền."
+   }
+  ],
+  "合います|[サイズが~]あいます": [
+   {
+    "sentence": "サイズが合わないので、取り替えてください。",
+    "meaning": "Cỡ không vừa nên hãy đổi cho tôi."
+   }
+  ],
+  "酔います|よいます": [
+   {
+    "sentence": "お酒を飲みすぎて、酔ってしまいました。",
+    "meaning": "Uống quá nhiều rượu nên tôi say mất rồi."
+   }
+  ],
+  "新年会|しんねんかい": [
+   {
+    "sentence": "会社の新年会に出ました。",
+    "meaning": "Tôi đã dự tiệc tân niên của công ty."
+   }
+  ],
+  "二次会|にじかい": [
+   {
+    "sentence": "新年会の後で二次会に行きました。",
+    "meaning": "Sau tiệc tân niên chúng tôi đi tăng hai."
+   }
+  ],
+  "大会|たいかい": [
+   {
+    "sentence": "スピーチ大会で一位になりました。",
+    "meaning": "Tôi đã đạt giải nhất cuộc thi hùng biện."
+   }
+  ],
+  "コンテスト|コンテスト": [
+   {
+    "sentence": "写真のコンテストに出ます。",
+    "meaning": "Tôi tham gia cuộc thi ảnh."
+   }
+  ],
+  "ほんとう|ほんとう": [
+   {
+    "sentence": "その話はほんとうですか。",
+    "meaning": "Chuyện đó có thật không?"
+   }
+  ],
+  "まちがい|まちがい": [
+   {
+    "sentence": "作文のまちがいを直してください。",
+    "meaning": "Hãy sửa lỗi sai trong bài văn."
+   }
+  ],
+  "重さ|おもさ": [
+   {
+    "sentence": "荷物の重さを量ります。",
+    "meaning": "Tôi cân trọng lượng hành lý."
+   }
+  ],
+  "便|[一]びん": [
+   {
+    "sentence": "十時の便で大阪へ行きます。",
+    "meaning": "Tôi đi Osaka bằng chuyến bay lúc mười giờ."
+   }
+  ],
+  "~号|~ごう": [
+   {
+    "sentence": "台風十号が来ています。",
+    "meaning": "Cơn bão số mười đang đến."
+   }
+  ],
+  "~個|~こ": [
+   {
+    "sentence": "りんごを三個ください。",
+    "meaning": "Cho tôi ba quả táo."
+   }
+  ],
+  "~本|~ほん(~ぽん、~ぼん)": [
+   {
+    "sentence": "鉛筆を二本ください。",
+    "meaning": "Cho tôi hai cây bút chì."
+   }
+  ],
+  "~杯|~はい(~ぱい、~ばい)": [
+   {
+    "sentence": "コーヒーを一杯飲みます。",
+    "meaning": "Tôi uống một cốc cà phê."
+   }
+  ],
+  "~キロ|~キロ": [
+   {
+    "sentence": "毎日五キロ走ります。",
+    "meaning": "Ngày nào tôi cũng chạy năm cây số."
+   }
+  ],
+  "~センチ|~センチ": [
+   {
+    "sentence": "この机は百二十センチです。",
+    "meaning": "Cái bàn này dài một trăm hai mươi phân."
+   }
+  ],
+  "~ミリ|~ミリ": [
+   {
+    "sentence": "雨が五十ミリ降りました。",
+    "meaning": "Mưa năm mươi mi-li-mét."
+   }
+  ],
+  "~以上|~いじょう": [
+   {
+    "sentence": "十八歳以上の人が入れます。",
+    "meaning": "Người từ mười tám tuổi trở lên mới được vào."
+   }
+  ],
+  "~以下|~いか": [
+   {
+    "sentence": "三歳以下の子どもは無料です。",
+    "meaning": "Trẻ em từ ba tuổi trở xuống được miễn phí."
+   }
+  ],
+  "雪祭り|ゆきまつり": [
+   {
+    "sentence": "二月に札幌の雪祭りに行きました。",
+    "meaning": "Tháng hai tôi đã đi lễ hội tuyết Sapporo."
+   }
+  ],
+  "どうでしょうか|どうでしょうか。": [
+   {
+    "sentence": "このデザインはどうでしょうか。",
+    "meaning": "Thiết kế này thế nào ạ?"
+   }
+  ],
+  "オートバイ|オートバイ": [
+   {
+    "sentence": "オートバイで会社に通っています。",
+    "meaning": "Tôi đi làm bằng xe máy."
+   }
+  ],
+  "爆弾|ばくだん": [
+   {
+    "sentence": "映画で爆弾のシーンがありました。",
+    "meaning": "Trong phim có cảnh bom nổ."
+   }
+  ],
+  "積みます|つみます": [
+   {
+    "sentence": "トラックに荷物を積みます。",
+    "meaning": "Tôi xếp hàng lên xe tải."
+   }
+  ],
+  "動かします|うごかします": [
+   {
+    "sentence": "この機械はどうやって動かしますか。",
+    "meaning": "Máy này vận hành thế nào?"
+   }
+  ],
+  "手に入れます|てにいれます": [
+   {
+    "sentence": "やっとチケットを手に入れました。",
+    "meaning": "Cuối cùng tôi cũng có được vé."
+   }
+  ],
+  "うわさします|うわさします": [
+   {
+    "sentence": "みんながあの人のことをうわさしています。",
+    "meaning": "Mọi người đang đồn đại về người đó."
+   }
+  ],
+  "くださいます|くださいます": [
+   {
+    "sentence": "先生が辞書をくださいました。",
+    "meaning": "Thầy giáo đã cho tôi cuốn từ điển."
+   }
+  ],
+  "取り替えます|とりかえます": [
+   {
+    "sentence": "電池を新しいのに取り替えました。",
+    "meaning": "Tôi đã thay pin mới."
+   }
+  ],
+  "親切にします|しんせつにします": [
+   {
+    "sentence": "ホストファミリーが親切にしてくれました。",
+    "meaning": "Gia đình bản xứ đã đối xử rất tốt với tôi."
+   }
+  ],
+  "お祝い|おいわい": [
+   {
+    "sentence": "友達の誕生日のお祝いをしました。",
+    "meaning": "Tôi đã chúc mừng sinh nhật bạn."
+   }
+  ],
+  "お年玉|おとしだま": [
+   {
+    "sentence": "お正月に子どもたちにお年玉をあげます。",
+    "meaning": "Ngày Tết tôi lì xì cho bọn trẻ."
+   }
+  ],
+  "えさ|えさ": [
+   {
+    "sentence": "毎朝金魚にえさをやります。",
+    "meaning": "Mỗi sáng tôi cho cá vàng ăn."
+   }
+  ],
+  "えはがき|えはがき": [
+   {
+    "sentence": "旅行先から、えはがきを送りました。",
+    "meaning": "Tôi đã gửi bưu ảnh từ nơi du lịch."
+   }
+  ],
+  "えほん|えほん": [
+   {
+    "sentence": "寝る前に子どもにえほんを読みます。",
+    "meaning": "Trước khi ngủ tôi đọc truyện tranh cho con."
+   }
+  ],
+  "ドライバー|ドライバー": [
+   {
+    "sentence": "ドライバーでねじを締めます。",
+    "meaning": "Tôi vặn ốc bằng tua-vít."
+   }
+  ],
+  "おじ|おじ": [
+   {
+    "sentence": "おじは東京で働いています。",
+    "meaning": "Chú tôi làm việc ở Tokyo."
+   }
+  ],
+  "おじさん|おじさん": [
+   {
+    "sentence": "隣のおじさんはとても親切です。",
+    "meaning": "Chú hàng xóm rất tốt bụng."
+   }
+  ],
+  "おば|おば": [
+   {
+    "sentence": "おばは料理が上手です。",
+    "meaning": "Cô tôi nấu ăn giỏi."
+   }
+  ],
+  "おととし|おととし": [
+   {
+    "sentence": "おととし日本へ来ました。",
+    "meaning": "Năm kia tôi đến Nhật."
+   }
+  ],
+  "はあ|はあ": [
+   {
+    "sentence": "はあ、そうですか。",
+    "meaning": "À, thế à."
+   }
+  ],
+  "預かります|あずかります": [
+   {
+    "sentence": "旅行の間、犬を預かってください。",
+    "meaning": "Trong lúc tôi đi du lịch, hãy giữ hộ con chó."
+   }
+  ],
+  "助かります|たすかります": [
+   {
+    "sentence": "手伝ってくれて、助かりました。",
+    "meaning": "Anh/chị giúp tôi, may quá."
+   }
+  ],
+  "昔話|むかしばなし": [
+   {
+    "sentence": "おばあさんが昔話をしてくれました。",
+    "meaning": "Bà đã kể chuyện cổ tích cho tôi nghe."
+   }
+  ],
+  "いじめます|いじめます": [
+   {
+    "sentence": "弱い人をいじめてはいけません。",
+    "meaning": "Không được bắt nạt người yếu."
+   }
+  ],
+  "かめ|かめ": [
+   {
+    "sentence": "浦島太郎はかめを助けました。",
+    "meaning": "Urashima Taro đã cứu con rùa."
+   }
+  ],
+  "助けます|たすけます": [
+   {
+    "sentence": "困っている人を助けます。",
+    "meaning": "Tôi giúp đỡ người gặp khó khăn."
+   }
+  ],
+  "城|「お」しろ": [
+   {
+    "sentence": "大阪にはりっぱなお城があります。",
+    "meaning": "Ở Osaka có một tòa lâu đài nguy nga."
+   }
+  ],
+  "陸|りく": [
+   {
+    "sentence": "船から陸が見えました。",
+    "meaning": "Từ trên tàu đã nhìn thấy đất liền."
+   }
+  ],
+  "真っ白|まっしろ「な」": [
+   {
+    "sentence": "雪で山が真っ白になりました。",
+    "meaning": "Ngọn núi trắng xóa vì tuyết."
+   }
+  ],
+  "包みます|つつみます": [
+   {
+    "sentence": "プレゼントをきれいな紙で包みます。",
+    "meaning": "Tôi gói quà bằng giấy đẹp."
+   }
+  ],
+  "沸かします|わかします": [
+   {
+    "sentence": "お茶を入れるので、お湯を沸かします。",
+    "meaning": "Tôi đun nước sôi để pha trà."
+   }
+  ],
+  "混ぜます|まぜます": [
+   {
+    "sentence": "卵と砂糖をよく混ぜてください。",
+    "meaning": "Hãy trộn đều trứng và đường."
+   }
+  ],
+  "計算します|けいさんします": [
+   {
+    "sentence": "電卓で計算します。",
+    "meaning": "Tôi tính toán bằng máy tính bỏ túi."
+   }
+  ],
+  "薄い|うすい": [
+   {
+    "sentence": "このスープは味が薄いです。",
+    "meaning": "Món súp này vị nhạt."
+   }
+  ],
+  "文化|ぶんか": [
+   {
+    "sentence": "日本の文化を勉強しています。",
+    "meaning": "Tôi đang học văn hóa Nhật Bản."
+   }
+  ],
+  "論文|ろんぶん": [
+   {
+    "sentence": "大学で論文を書いています。",
+    "meaning": "Tôi đang viết luận văn ở trường đại học."
+   }
+  ],
+  "ミキサー|ミキサー": [
+   {
+    "sentence": "ミキサーでジュースを作ります。",
+    "meaning": "Tôi làm nước ép bằng máy xay."
+   }
+  ],
+  "やかん|やかん": [
+   {
+    "sentence": "やかんでお湯を沸かします。",
+    "meaning": "Tôi đun nước bằng ấm."
+   }
+  ],
+  "栓抜き|せんぬき": [
+   {
+    "sentence": "栓抜きはどこですか。",
+    "meaning": "Cái mở nắp chai ở đâu?"
+   }
+  ],
+  "缶切り|かんきり": [
+   {
+    "sentence": "缶切りで缶を開けます。",
+    "meaning": "Tôi mở hộp bằng cái mở đồ hộp."
+   }
+  ],
+  "缶詰|かんづめ": [
+   {
+    "sentence": "非常用に缶詰を買っておきます。",
+    "meaning": "Tôi mua sẵn đồ hộp để dùng khi khẩn cấp."
+   }
+  ],
+  "ふろしき|ふろしき": [
+   {
+    "sentence": "ふろしきで箱を包みます。",
+    "meaning": "Tôi gói cái hộp bằng khăn furoshiki."
+   }
+  ],
+  "そろばん|そろばん": [
+   {
+    "sentence": "小学生のとき、そろばんを習いました。",
+    "meaning": "Hồi tiểu học tôi đã học bàn tính."
+   }
+  ],
+  "体温計|たいおんけい": [
+   {
+    "sentence": "体温計で熱を測ります。",
+    "meaning": "Tôi đo nhiệt độ bằng nhiệt kế."
+   }
+  ],
+  "ピラミッド|ピラミッド": [
+   {
+    "sentence": "エジプトでピラミッドを見ました。",
+    "meaning": "Tôi đã xem kim tự tháp ở Ai Cập."
+   }
+  ],
+  "データ|データ": [
+   {
+    "sentence": "パソコンにデータを入れます。",
+    "meaning": "Tôi nhập dữ liệu vào máy tính."
+   }
+  ],
+  "国連|こくれん": [
+   {
+    "sentence": "国連で働きたいです。",
+    "meaning": "Tôi muốn làm việc ở Liên Hợp Quốc."
+   }
+  ],
+  "ポーランド|ポーランド": [
+   {
+    "sentence": "ポーランドから来た友達がいます。",
+    "meaning": "Tôi có một người bạn đến từ Ba Lan."
+   }
+  ],
+  "セット|セット": [
+   {
+    "sentence": "コーヒーカップを五つセットで買いました。",
+    "meaning": "Tôi đã mua bộ năm cái tách cà phê."
+   }
+  ],
+  "カップラーメン|カップラーメン": [
+   {
+    "sentence": "昼ご飯はカップラーメンを食べました。",
+    "meaning": "Bữa trưa tôi đã ăn mì cốc."
+   }
+  ],
+  "インスタントラーメン|インスタントラーメン": [
+   {
+    "sentence": "インスタントラーメンはすぐできます。",
+    "meaning": "Mì ăn liền làm xong ngay."
+   }
+  ],
+  "食品|しょくひん": [
+   {
+    "sentence": "この食品は体にいいです。",
+    "meaning": "Thực phẩm này tốt cho sức khỏe."
+   }
+  ],
+  "調査|ちょうさ": [
+   {
+    "sentence": "若い人の生活について調査をしました。",
+    "meaning": "Chúng tôi đã điều tra về cuộc sống của giới trẻ."
+   }
+  ],
+  "~の代わりに|~のかわりに": [
+   {
+    "sentence": "父の代わりにわたしが会議に出ました。",
+    "meaning": "Tôi đã đi họp thay bố."
+   }
+  ],
+  "どこでても|どこでても": [
+   {
+    "sentence": "コンビニはどこでもあります。",
+    "meaning": "Cửa hàng tiện lợi ở đâu cũng có."
+   }
+  ],
+  "増えます|[ゆしゅつが~]ふえます": [
+   {
+    "sentence": "最近、外国人の観光客が増えました。",
+    "meaning": "Gần đây khách du lịch nước ngoài đã tăng lên."
+   }
+  ],
+  "減ります|[ゆしゅつが~]へります": [
+   {
+    "sentence": "この町の人口が減っています。",
+    "meaning": "Dân số thị trấn này đang giảm."
+   }
+  ],
+  "下がります|[ねだんが~]さがります": [
+   {
+    "sentence": "野菜の値段が下がりました。",
+    "meaning": "Giá rau đã giảm."
+   }
+  ],
+  "切れます|[ひもが~]きれます": [
+   {
+    "sentence": "ひもが切れました。",
+    "meaning": "Sợi dây bị đứt rồi."
+   }
+  ],
+  "とれます|[ボタンが~]とれます": [
+   {
+    "sentence": "シャツのボタンがとれました。",
+    "meaning": "Cúc áo sơ mi bị tuột."
+   }
+  ],
+  "落ちます|[にもつが~]おちます": [
+   {
+    "sentence": "棚から荷物が落ちました。",
+    "meaning": "Hành lý rơi từ trên giá xuống."
+   }
+  ],
+  "なくなります|[ガソリンが~]なくなります": [
+   {
+    "sentence": "ガソリンがなくなりました。",
+    "meaning": "Hết xăng rồi."
+   }
+  ],
+  "丈夫|じょうぶ[な]": [
+   {
+    "sentence": "このかばんは丈夫です。",
+    "meaning": "Cái cặp này rất bền."
+   }
+  ],
+  "まずい|まずい": [
+   {
+    "sentence": "この店の料理はまずいです。",
+    "meaning": "Đồ ăn ở quán này dở."
+   }
+  ],
+  "ガソリン|ガソリン": [
+   {
+    "sentence": "ガソリンを入れてください。",
+    "meaning": "Hãy đổ xăng."
+   }
+  ],
+  "冷房|れいぼう": [
+   {
+    "sentence": "冷房が効いていて、涼しいです。",
+    "meaning": "Điều hòa chạy nên mát mẻ."
+   }
+  ],
+  "いまにも|いまにも": [
+   {
+    "sentence": "いまにも雨が降りそうです。",
+    "meaning": "Trời sắp mưa đến nơi."
+   }
+  ],
+  "わあ|わあ": [
+   {
+    "sentence": "わあ、きれいな花ですね。",
+    "meaning": "Ôi, hoa đẹp quá nhỉ."
+   }
+  ],
+  "適当|てきとう「な」": [
+   {
+    "sentence": "適当な大きさに切ってください。",
+    "meaning": "Hãy cắt với độ lớn vừa phải."
+   }
+  ],
+  "ぴったり|ぴったり": [
+   {
+    "sentence": "この靴はわたしの足にぴったりです。",
+    "meaning": "Đôi giày này vừa khít với chân tôi."
+   }
+  ],
+  "そのうえ|そのうえ": [
+   {
+    "sentence": "この部屋は広いです。そのうえ、家賃も安いです。",
+    "meaning": "Căn phòng này rộng. Thêm vào đó, tiền thuê cũng rẻ."
+   }
+  ],
+  "といいます|~といいます": [
+   {
+    "sentence": "わたしはミラーといいます。",
+    "meaning": "Tôi tên là Miller."
+   }
+  ],
+  "ばら|ばら": [
+   {
+    "sentence": "庭にばらが咲いています。",
+    "meaning": "Hoa hồng đang nở trong vườn."
+   }
+  ],
+  "泣きます|なきます": [
+   {
+    "sentence": "映画を見て、泣きました。",
+    "meaning": "Xem phim xong tôi đã khóc."
+   }
+  ],
+  "笑います|わらいます": [
+   {
+    "sentence": "みんな楽しそうに笑っています。",
+    "meaning": "Mọi người đang cười rất vui vẻ."
+   }
+  ],
+  "乾きます|かわきます": [
+   {
+    "sentence": "洗濯物が乾きました。",
+    "meaning": "Quần áo phơi đã khô."
+   }
+  ],
+  "ぬれます|ぬれます": [
+   {
+    "sentence": "雨で服がぬれました。",
+    "meaning": "Quần áo bị ướt vì mưa."
+   }
+  ],
+  "滑ります|すべります": [
+   {
+    "sentence": "雪の道で滑りました。",
+    "meaning": "Tôi bị trượt trên đường tuyết."
+   }
+  ],
+  "調節します|ちょうせつします": [
+   {
+    "sentence": "エアコンで部屋の温度を調節します。",
+    "meaning": "Tôi điều chỉnh nhiệt độ phòng bằng điều hòa."
+   }
+  ],
+  "丁寧|ていねい[な]": [
+   {
+    "sentence": "先生は丁寧に説明してくれました。",
+    "meaning": "Thầy đã giải thích cho tôi rất cẩn thận."
+   }
+  ],
+  "洋食|ようしょく": [
+   {
+    "sentence": "和食より洋食が好きです。",
+    "meaning": "Tôi thích món Âu hơn món Nhật."
+   }
+  ],
+  "おかず|おかず": [
+   {
+    "sentence": "きょうの晩ご飯のおかずは魚です。",
+    "meaning": "Món ăn kèm bữa tối nay là cá."
+   }
+  ],
+  "量|りょう": [
+   {
+    "sentence": "この店は料理の量が多いです。",
+    "meaning": "Quán này đồ ăn nhiều."
+   }
+  ],
+  "~倍|~ばい": [
+   {
+    "sentence": "東京の人口は大阪の二倍です。",
+    "meaning": "Dân số Tokyo gấp hai lần Osaka."
+   }
+  ],
+  "シングル|シングル": [
+   {
+    "sentence": "シングルの部屋を予約しました。",
+    "meaning": "Tôi đã đặt phòng đơn."
+   }
+  ],
+  "ツイン|ツイン": [
+   {
+    "sentence": "ツインの部屋はありますか。",
+    "meaning": "Có phòng đôi không?"
+   }
+  ],
+  "たんす|たんす": [
+   {
+    "sentence": "服はたんすに入れてください。",
+    "meaning": "Hãy cho quần áo vào tủ."
+   }
+  ],
+  "どうなさいますか|どうなさいますか。": [
+   {
+    "sentence": "きょうはどうなさいますか。…カットをお願いします。",
+    "meaning": "Hôm nay anh/chị muốn làm gì ạ? … Cho tôi cắt tóc."
+   }
+  ],
+  "シャンプー|シャンプー": [
+   {
+    "sentence": "カットとシャンプーをお願いします。",
+    "meaning": "Cho tôi cắt và gội đầu."
+   }
+  ],
+  "どういうふうになさいますか|どういうふうになさいますか。": [
+   {
+    "sentence": "どういうふうになさいますか。",
+    "meaning": "Anh/chị muốn cắt kiểu nào ạ?"
+   }
+  ],
+  "ショート|ショート": [
+   {
+    "sentence": "髪をショートにしました。",
+    "meaning": "Tôi đã cắt tóc ngắn."
+   }
+  ],
+  "みたいにしてください|~みたいにしてください。": [
+   {
+    "sentence": "この写真みたいにしてください。",
+    "meaning": "Hãy cắt giống như bức ảnh này."
+   }
+  ],
+  "これでよろしいでしょうか|これでよろしいでしょうか。": [
+   {
+    "sentence": "これでよろしいでしょうか。",
+    "meaning": "Thế này đã được chưa ạ?"
+   }
+  ],
+  "お疲れ様でした。|「どうも」おつかれさまでした。": [
+   {
+    "sentence": "どうもお疲れ様でした。",
+    "meaning": "Cảm ơn anh/chị, anh/chị vất vả rồi."
+   }
+  ],
+  "嫌がります|いやがります": [
+   {
+    "sentence": "子どもが歯医者に行くのを嫌がります。",
+    "meaning": "Con tôi không chịu đi nha sĩ."
+   }
+  ],
+  "順序|じゅんじょ": [
+   {
+    "sentence": "順序を間違えないでください。",
+    "meaning": "Đừng làm sai thứ tự."
+   }
+  ],
+  "別れます|わかれます": [
+   {
+    "sentence": "駅で友達と別れました。",
+    "meaning": "Tôi đã chia tay bạn ở nhà ga."
+   }
+  ],
+  "縁起が悪い|えんぎがわるい": [
+   {
+    "sentence": "日本では四は縁起が悪い数字です。",
+    "meaning": "Ở Nhật số bốn là con số không may."
+   }
+  ],
+  "謝ります|あやまります": [
+   {
+    "sentence": "遅れて、友達に謝りました。",
+    "meaning": "Đến muộn nên tôi đã xin lỗi bạn."
+   }
+  ],
+  "遭います|[じこに~]あいます": [
+   {
+    "sentence": "きのう交通事故に遭いました。",
+    "meaning": "Hôm qua tôi gặp tai nạn giao thông."
+   }
+  ],
+  "用意します|よういします": [
+   {
+    "sentence": "パーティーの料理を用意します。",
+    "meaning": "Tôi chuẩn bị đồ ăn cho bữa tiệc."
+   }
+  ],
+  "キャンセルします|キャンセルします": [
+   {
+    "sentence": "ホテルの予約をキャンセルしました。",
+    "meaning": "Tôi đã hủy đặt phòng khách sạn."
+   }
+  ],
+  "うまくいきます|うまくいきます": [
+   {
+    "sentence": "仕事がうまくいきました。",
+    "meaning": "Công việc đã diễn ra thuận lợi."
+   }
+  ],
+  "保証書|ほしょうしょ": [
+   {
+    "sentence": "保証書があれば、無料で修理できます。",
+    "meaning": "Nếu có giấy bảo hành thì được sửa miễn phí."
+   }
+  ],
+  "領収書|りょうしゅうしょ": [
+   {
+    "sentence": "領収書をお願いします。",
+    "meaning": "Cho tôi hóa đơn."
+   }
+  ],
+  "贈り物|おくりもの": [
+   {
+    "sentence": "母に誕生日の贈り物をしました。",
+    "meaning": "Tôi đã tặng quà sinh nhật cho mẹ."
+   }
+  ],
+  "まちがい電話|まちがいでんわ": [
+   {
+    "sentence": "夜中にまちがい電話がかかってきました。",
+    "meaning": "Nửa đêm có cuộc điện thoại gọi nhầm."
+   }
+  ],
+  "レバー|レバー": [
+   {
+    "sentence": "このレバーを引くと、水が出ます。",
+    "meaning": "Kéo cần gạt này thì nước chảy ra."
+   }
+  ],
+  "札|[ーえん]さつ": [
+   {
+    "sentence": "千円札しかありません。",
+    "meaning": "Tôi chỉ có tờ một nghìn yên."
+   }
+  ],
+  "楽しみにしています|たのしみにしています": [
+   {
+    "sentence": "来週の旅行を楽しみにしています。",
+    "meaning": "Tôi đang mong chờ chuyến du lịch tuần sau."
+   }
+  ],
+  "以上です。|いじょうです。": [
+   {
+    "sentence": "わたしの報告は以上です。",
+    "meaning": "Báo cáo của tôi xin hết."
+   }
+  ],
+  "係員|かかりいん": [
+   {
+    "sentence": "わからないことは係員に聞いてください。",
+    "meaning": "Điều gì không biết hãy hỏi nhân viên."
+   }
+  ],
+  "コース|コース": [
+   {
+    "sentence": "マラソンのコースは四十二キロです。",
+    "meaning": "Đường chạy marathon dài bốn mươi hai cây số."
+   }
+  ],
+  "スタート|スタート": [
+   {
+    "sentence": "マラソンは九時にスタートします。",
+    "meaning": "Cuộc chạy marathon xuất phát lúc chín giờ."
+   }
+  ],
+  "~位|~い": [
+   {
+    "sentence": "マラソン大会で三位になりました。",
+    "meaning": "Tôi đạt giải ba cuộc thi marathon."
+   }
+  ],
+  "優勝します|ゆうしょうします": [
+   {
+    "sentence": "わたしたちのチームが優勝しました。",
+    "meaning": "Đội chúng tôi đã vô địch."
+   }
+  ],
+  "鳴ります|なります": [
+   {
+    "sentence": "六時に目覚まし時計が鳴ります。",
+    "meaning": "Đồng hồ báo thức reo lúc sáu giờ."
+   }
+  ],
+  "セットします|セットします": [
+   {
+    "sentence": "目覚まし時計を六時にセットしました。",
+    "meaning": "Tôi đã đặt đồng hồ báo thức lúc sáu giờ."
+   }
+  ],
+  "それでも|それでも": [
+   {
+    "sentence": "雨が降っています。それでも、試合はあります。",
+    "meaning": "Trời đang mưa. Dù vậy trận đấu vẫn diễn ra."
+   }
+  ],
+  "焼きます|やきます": [
+   {
+    "sentence": "魚を焼いて食べます。",
+    "meaning": "Tôi nướng cá để ăn."
+   }
+  ],
+  "渡します|わたします": [
+   {
+    "sentence": "この書類を課長に渡してください。",
+    "meaning": "Hãy đưa giấy tờ này cho tổ trưởng."
+   }
+  ],
+  "帰って来ます|かえってきます": [
+   {
+    "sentence": "父は七時ごろ帰って来ます。",
+    "meaning": "Bố tôi về nhà khoảng bảy giờ."
+   }
+  ],
+  "宅配便|たくはいびん": [
+   {
+    "sentence": "宅配便で荷物を送りました。",
+    "meaning": "Tôi đã gửi hàng bằng dịch vụ chuyển phát tận nhà."
+   }
+  ],
+  "パンフレット|パンフレット": [
+   {
+    "sentence": "旅行のパンフレットをもらいました。",
+    "meaning": "Tôi đã lấy tờ rơi du lịch."
+   }
+  ],
+  "ステレオ|ステレオ": [
+   {
+    "sentence": "新しいステレオで音楽を聞きます。",
+    "meaning": "Tôi nghe nhạc bằng dàn stereo mới."
+   }
+  ],
+  "今いいでしょうか。|いまいいでしょうか。": [
+   {
+    "sentence": "すみません、今いいでしょうか。",
+    "meaning": "Xin lỗi, bây giờ tôi làm phiền anh/chị một chút được không?"
+   }
+  ],
+  "ガスサービスセンター|ガスサービスセンター": [
+   {
+    "sentence": "ガスサービスセンターに電話しました。",
+    "meaning": "Tôi đã gọi cho trung tâm dịch vụ ga."
+   }
+  ],
+  "ガスレンジ|ガスレンジ": [
+   {
+    "sentence": "ガスレンジの火がつきません。",
+    "meaning": "Bếp ga không bật lửa được."
+   }
+  ],
+  "具合|ぐあい": [
+   {
+    "sentence": "体の具合はどうですか。",
+    "meaning": "Sức khỏe của anh/chị thế nào?"
+   }
+  ],
+  "どちら様でしょうか。|どちらさまでしょうか": [
+   {
+    "sentence": "失礼ですが、どちら様でしょうか。",
+    "meaning": "Xin lỗi, ai đấy ạ?"
+   }
+  ],
+  "向かいます|むかいます": [
+   {
+    "sentence": "今、そちらに向かっています。",
+    "meaning": "Bây giờ tôi đang trên đường đến chỗ anh/chị."
+   }
+  ],
+  "お待たせしました|おまたせしました": [
+   {
+    "sentence": "お待たせしました。どうぞ。",
+    "meaning": "Xin lỗi đã để anh/chị đợi. Mời anh/chị."
+   }
+  ],
+  "宝庫|ほうこ": [
+   {
+    "sentence": "この図書館は情報の宝庫です。",
+    "meaning": "Thư viện này là kho báu thông tin."
+   }
+  ],
+  "手に入ります|てにはいります「じょうほう」": [
+   {
+    "sentence": "インターネットでいろいろな情報が手に入ります。",
+    "meaning": "Có thể thu thập nhiều thông tin trên internet."
+   }
+  ],
+  "キーワード|キーワード": [
+   {
+    "sentence": "キーワードを入れて検索します。",
+    "meaning": "Tôi nhập từ khóa để tìm kiếm."
+   }
+  ],
+  "一部分|いちぶぶん": [
+   {
+    "sentence": "これは問題の一部分です。",
+    "meaning": "Đây là một phần của vấn đề."
+   }
+  ],
+  "入力します|にゅうりょくします": [
+   {
+    "sentence": "名前とメールアドレスを入力してください。",
+    "meaning": "Hãy nhập tên và địa chỉ email."
+   }
+  ],
+  "秒|びょう": [
+   {
+    "sentence": "百メートルを十二秒で走りました。",
+    "meaning": "Tôi đã chạy một trăm mét trong mười hai giây."
+   }
+  ],
+  "でます|でます「ほんが~」": [
+   {
+    "sentence": "先生の新しい本が出ました。",
+    "meaning": "Sách mới của thầy đã được xuất bản."
+   }
+  ],
+  "集まります|[ひとが~]あつまります": [
+   {
+    "sentence": "駅の前に人が集まっています。",
+    "meaning": "Mọi người đang tập trung trước nhà ga."
+   }
+  ],
+  "別れます|[ひとが~]わかれます": [
+   {
+    "sentence": "二つのグループに別れてください。",
+    "meaning": "Hãy chia thành hai nhóm."
+   }
+  ],
+  "長生きします|ながいきします": [
+   {
+    "sentence": "祖母は九十五歳まで長生きしました。",
+    "meaning": "Bà tôi đã sống thọ đến chín mươi lăm tuổi."
+   }
+  ],
+  "さします|[かさを~]さします": [
+   {
+    "sentence": "雨なので、傘をさして歩きます。",
+    "meaning": "Vì trời mưa nên tôi che ô đi bộ."
+   }
+  ],
+  "ひどい|ひどい": [
+   {
+    "sentence": "ひどい雨ですね。",
+    "meaning": "Mưa to quá nhỉ."
+   }
+  ],
+  "天気予報|てんきよほう": [
+   {
+    "sentence": "天気予報によると、あしたは雪です。",
+    "meaning": "Theo dự báo thời tiết, ngày mai có tuyết."
+   }
+  ],
+  "実験|じっけん": [
+   {
+    "sentence": "理科の授業で実験をしました。",
+    "meaning": "Trong giờ khoa học chúng tôi đã làm thí nghiệm."
+   }
+  ],
+  "科学|かがく": [
+   {
+    "sentence": "科学が好きです。",
+    "meaning": "Tôi thích khoa học."
+   }
+  ],
+  "医学|いがく": [
+   {
+    "sentence": "大学で医学を勉強しています。",
+    "meaning": "Tôi đang học y ở trường đại học."
+   }
+  ],
+  "文学|ぶんがく": [
+   {
+    "sentence": "日本の文学に興味があります。",
+    "meaning": "Tôi quan tâm đến văn học Nhật Bản."
+   }
+  ],
+  "イラン|イラン": [
+   {
+    "sentence": "イランから来た留学生と話しました。",
+    "meaning": "Tôi đã nói chuyện với du học sinh đến từ Iran."
+   }
+  ],
+  "カリフォルニア|カリフォルニア": [
+   {
+    "sentence": "カリフォルニアは天気がいいです。",
+    "meaning": "California có thời tiết đẹp."
+   }
+  ],
+  "婚約します|こんやくします": [
+   {
+    "sentence": "姉は先月婚約しました。",
+    "meaning": "Chị tôi đã đính hôn tháng trước."
+   }
+  ],
+  "届けます|とどけます": [
+   {
+    "sentence": "この荷物を田中さんに届けてください。",
+    "meaning": "Hãy chuyển kiện hàng này đến anh Tanaka."
+   }
+  ],
+  "塾|じゅく": [
+   {
+    "sentence": "息子は毎晩塾に通っています。",
+    "meaning": "Con trai tôi tối nào cũng đi học thêm."
+   }
+  ],
+  "スケジュール|スケジュール": [
+   {
+    "sentence": "来週のスケジュールを確認します。",
+    "meaning": "Tôi kiểm tra lịch làm việc tuần sau."
+   }
+  ],
+  "入管|にゅうかん": [
+   {
+    "sentence": "入管でビザの手続きをしました。",
+    "meaning": "Tôi đã làm thủ tục visa ở Cục quản lý nhập cảnh."
+   }
+  ],
+  "再入国ビザ|さいにゅうこくビザ": [
+   {
+    "sentence": "国へ帰る前に、再入国ビザを取ります。",
+    "meaning": "Trước khi về nước tôi xin visa tái nhập cảnh."
+   }
+  ],
+  "~間|~かん": [
+   {
+    "sentence": "夏休みに三日間旅行しました。",
+    "meaning": "Kỳ nghỉ hè tôi đã đi du lịch trong ba ngày."
+   }
+  ],
+  "いいことですね|いいことですね。": [
+   {
+    "sentence": "毎朝走っています。…いいことですね。",
+    "meaning": "Sáng nào tôi cũng chạy bộ. … Hay nhỉ."
+   }
+  ],
+  "お忙しいですか。|おいそがしいですか": [
+   {
+    "sentence": "今、お忙しいですか。",
+    "meaning": "Bây giờ anh/chị có bận không?"
+   }
+  ],
+  "それまでに|それまでに": [
+   {
+    "sentence": "会議は三時からです。それまでに資料を読んでください。",
+    "meaning": "Cuộc họp từ ba giờ. Trước đó hãy đọc tài liệu."
+   }
+  ],
+  "かまいません|かまいません": [
+   {
+    "sentence": "ここに座ってもいいですか。…ええ、かまいません。",
+    "meaning": "Tôi ngồi đây được không? … Vâng, không sao."
+   }
+  ],
+  "楽しみます|たのしみます": [
+   {
+    "sentence": "休みの日は旅行を楽しみます。",
+    "meaning": "Ngày nghỉ tôi tận hưởng du lịch."
+   }
+  ],
+  "もともと|もともと": [
+   {
+    "sentence": "この家はもともと祖父の家でした。",
+    "meaning": "Ngôi nhà này vốn dĩ là nhà của ông tôi."
+   }
+  ],
+  "代わりをします|かわりをします": [
+   {
+    "sentence": "病気の同僚の代わりをしました。",
+    "meaning": "Tôi đã làm thay đồng nghiệp bị ốm."
+   }
+  ],
+  "競走します|きょうそうします": [
+   {
+    "sentence": "弟と駅まで競走しました。",
+    "meaning": "Tôi đã chạy đua với em trai đến nhà ga."
+   }
+  ],
+  "とらえます|とらえます": [
+   {
+    "sentence": "この写真は日本の美しさをよくとらえています。",
+    "meaning": "Bức ảnh này nắm bắt rất tốt vẻ đẹp của Nhật Bản."
+   }
+  ],
+  "勤めます|[かいしゃに~]つとめます": [
+   {
+    "sentence": "兄は銀行に勤めています。",
+    "meaning": "Anh tôi làm việc ở ngân hàng."
+   }
+  ],
+  "掛けます|[いすに~]かけます": [
+   {
+    "sentence": "どうぞ、いすにお掛けください。",
+    "meaning": "Xin mời ngồi ghế."
+   }
+  ],
+  "過ごします|すごします": [
+   {
+    "sentence": "夏休みは国で過ごしました。",
+    "meaning": "Kỳ nghỉ hè tôi đã ở quê."
+   }
+  ],
+  "寄ります|[ぎんこうに~]よります": [
+   {
+    "sentence": "帰りに銀行に寄ります。",
+    "meaning": "Trên đường về tôi ghé ngân hàng."
+   }
+  ],
+  "おっしゃいます|おっしゃいます": [
+   {
+    "sentence": "先生がそうおっしゃいました。",
+    "meaning": "Thầy giáo đã nói như vậy."
+   }
+  ],
+  "なさいます|なさいます": [
+   {
+    "sentence": "週末は何をなさいますか。",
+    "meaning": "Cuối tuần anh/chị định làm gì ạ?"
+   }
+  ],
+  "ご覧になります|ごらんになります": [
+   {
+    "sentence": "この写真をご覧になりましたか。",
+    "meaning": "Anh/chị đã xem bức ảnh này chưa ạ?"
+   }
+  ],
+  "ご存じです|ごぞんじです": [
+   {
+    "sentence": "田中先生をご存じですか。",
+    "meaning": "Anh/chị có biết thầy Tanaka không ạ?"
+   }
+  ],
+  "あいさつ|あいさつ": [
+   {
+    "sentence": "朝、近所の人にあいさつをします。",
+    "meaning": "Buổi sáng tôi chào hỏi hàng xóm."
+   }
+  ],
+  "灰皿|はいざら": [
+   {
+    "sentence": "灰皿はありますか。",
+    "meaning": "Có gạt tàn không?"
+   }
+  ],
+  "旅館|りょかん": [
+   {
+    "sentence": "京都の旅館に泊まりました。",
+    "meaning": "Tôi đã ở khách sạn kiểu Nhật tại Kyoto."
+   }
+  ],
+  "会場|かいじょう": [
+   {
+    "sentence": "コンサートの会場はどこですか。",
+    "meaning": "Địa điểm tổ chức buổi hòa nhạc ở đâu?"
+   }
+  ],
+  "バス停|バスてい": [
+   {
+    "sentence": "バス停でバスを待っています。",
+    "meaning": "Tôi đang đợi xe buýt ở bến xe buýt."
+   }
+  ],
+  "~様|~さま": [
+   {
+    "sentence": "山田様、どうぞこちらへ。",
+    "meaning": "Thưa ông Yamada, mời đi lối này."
+   }
+  ],
+  "ちっとも|ちっとも": [
+   {
+    "sentence": "この本はちっともおもしろくないです。",
+    "meaning": "Quyển sách này chẳng thú vị chút nào."
+   }
+  ],
+  "遠慮なく|えんりょなく": [
+   {
+    "sentence": "遠慮なく食べてください。",
+    "meaning": "Anh/chị cứ ăn tự nhiên, đừng ngại."
+   }
+  ],
+  "~年~組|~ねん~くみ": [
+   {
+    "sentence": "わたしは三年二組です。",
+    "meaning": "Tôi học lớp hai năm thứ ba."
+   }
+  ],
+  "よろしくお伝えください。|よろしくおつたえください": [
+   {
+    "sentence": "ご家族によろしくお伝えください。",
+    "meaning": "Cho tôi gửi lời hỏi thăm đến gia đình anh/chị."
+   }
+  ],
+  "失礼いたします。|しつれいいたします": [
+   {
+    "sentence": "それでは、失礼いたします。",
+    "meaning": "Vậy tôi xin phép ạ."
+   }
+  ],
+  "ひまわり小学校|ひまわりしょうがっこう": [
+   {
+    "sentence": "ひまわり小学校で日本語を教えています。",
+    "meaning": "Tôi đang dạy tiếng Nhật ở trường tiểu học Himawari."
+   }
+  ],
+  "講師|こうし": [
+   {
+    "sentence": "兄は大学の講師です。",
+    "meaning": "Anh tôi là giảng viên đại học."
+   }
+  ],
+  "多くの~|おおくの~": [
+   {
+    "sentence": "多くの人がこの歌を知っています。",
+    "meaning": "Nhiều người biết bài hát này."
+   }
+  ],
+  "受賞します|じゅしょうします": [
+   {
+    "sentence": "彼は映画祭で賞を受賞しました。",
+    "meaning": "Anh ấy đã nhận giải thưởng tại liên hoan phim."
+   }
+  ],
+  "世界的に|せかいてきに": [
+   {
+    "sentence": "この作家は世界的に有名です。",
+    "meaning": "Nhà văn này nổi tiếng tầm cỡ thế giới."
+   }
+  ],
+  "長男|ちょうなん": [
+   {
+    "sentence": "田中さんは長男です。",
+    "meaning": "Anh Tanaka là con trai trưởng."
+   }
+  ],
+  "障害|しょうがい": [
+   {
+    "sentence": "障害のある人を手伝います。",
+    "meaning": "Tôi giúp đỡ người khuyết tật."
+   }
+  ],
+  "作曲|さっきょく": [
+   {
+    "sentence": "彼は映画の音楽を作曲しています。",
+    "meaning": "Anh ấy đang sáng tác nhạc cho phim."
+   }
+  ],
+  "それでは|それでは": [
+   {
+    "sentence": "それでは、授業を始めます。",
+    "meaning": "Bây giờ chúng ta bắt đầu buổi học."
+   }
+  ],
+  "大江健三郎|おおえけんざぶろう": [
+   {
+    "sentence": "大江健三郎はノーベル文学賞をもらいました。",
+    "meaning": "Oe Kenzaburo đã nhận giải Nobel văn học."
+   }
+  ],
+  "東京大学|とうきょうだいがく": [
+   {
+    "sentence": "兄は東京大学で勉強しています。",
+    "meaning": "Anh tôi đang học ở Đại học Tokyo."
+   }
+  ],
+  "ノーベル文学賞|ノーベルぶんがくしょう": [
+   {
+    "sentence": "ノーベル文学賞をもらった日本人は何人いますか。",
+    "meaning": "Có bao nhiêu người Nhật đã nhận giải Nobel văn học?"
+   }
+  ],
+  "料金|りょうきん": [
+   {
+    "sentence": "バスの料金はいくらですか。",
+    "meaning": "Giá vé xe buýt là bao nhiêu?"
+   }
+  ],
+  "咳|せき": [
+   {
+    "sentence": "咳が止まりません。",
+    "meaning": "Tôi ho mãi không dứt."
+   }
+  ],
+  "食後|しょくご": [
+   {
+    "sentence": "この薬は食後に飲んでください。",
+    "meaning": "Hãy uống thuốc này sau bữa ăn."
+   }
+  ],
+  "保険証|ほけんしょう": [
+   {
+    "sentence": "病院に保険証を持って行きます。",
+    "meaning": "Tôi mang thẻ bảo hiểm y tế đến bệnh viện."
+   }
+  ],
+  "問診票|もんしんひょう": [
+   {
+    "sentence": "問診票に記入してください。",
+    "meaning": "Hãy điền vào phiếu khai bệnh."
+   }
+  ],
+  "在留カード|ざいりゅうカード": [
+   {
+    "sentence": "在留カードを見せてください。",
+    "meaning": "Hãy cho xem thẻ cư trú."
+   }
+  ],
+  "印鑑|いんかん": [
+   {
+    "sentence": "銀行で口座を作るとき、印鑑が要ります。",
+    "meaning": "Khi mở tài khoản ngân hàng cần con dấu cá nhân."
+   }
+  ],
+  "用紙|ようし": [
+   {
+    "sentence": "この用紙に名前を書いてください。",
+    "meaning": "Hãy viết tên vào mẫu giấy này."
+   }
+  ],
+  "記入|きにゅう": [
+   {
+    "sentence": "住所と電話番号を記入してください。",
+    "meaning": "Hãy điền địa chỉ và số điện thoại."
+   }
+  ],
+  "店長|てんちょう": [
+   {
+    "sentence": "店長に休みの相談をしました。",
+    "meaning": "Tôi đã trao đổi với quản lý cửa hàng về việc nghỉ."
+   }
+  ],
+  "並べる|ならべる": [
+   {
+    "sentence": "商品を棚に並べる仕事です。",
+    "meaning": "Đây là công việc xếp hàng hóa lên kệ."
+   }
+  ],
+  "お辞儀|おじぎ": [
+   {
+    "sentence": "日本人はよくお辞儀をします。",
+    "meaning": "Người Nhật thường cúi chào."
+   }
+  ],
+  "招待状|しょうたいじょう": [
+   {
+    "sentence": "結婚式の招待状が届きました。",
+    "meaning": "Thiệp mời đám cưới đã được gửi đến."
+   }
+  ],
+  "会釈|えしゃく": [
+   {
+    "sentence": "廊下で先輩に会釈しました。",
+    "meaning": "Tôi gật đầu chào tiền bối ở hành lang."
+   }
+  ],
+  "ご愁傷様です|ごしゅうしょうさまです": [
+   {
+    "sentence": "このたびはご愁傷様です。",
+    "meaning": "Lần này xin thành thật chia buồn."
+   }
+  ],
+  "同期|どうき": [
+   {
+    "sentence": "田中さんはわたしの同期です。",
+    "meaning": "Anh Tanaka vào công ty cùng đợt với tôi."
+   }
+  ],
+  "のし袋|のしぶくろ": [
+   {
+    "sentence": "のし袋にお祝いのお金を入れます。",
+    "meaning": "Tôi cho tiền mừng vào phong bì."
+   }
+  ],
+  "電気料金|でんきりょうきん": [
+   {
+    "sentence": "今月は電気料金が高かったです。",
+    "meaning": "Tháng này tiền điện cao."
+   }
+  ],
+  "日用品|にちようひん": [
+   {
+    "sentence": "スーパーで日用品を買います。",
+    "meaning": "Tôi mua đồ dùng hằng ngày ở siêu thị."
+   }
+  ],
+  "お金を下ろす|おかねをおろす": [
+   {
+    "sentence": "コンビニのATMでお金を下ろします。",
+    "meaning": "Tôi rút tiền ở máy ATM trong cửa hàng tiện lợi."
+   }
+  ],
+  "冷凍食品|れいとうしょくひん": [
+   {
+    "sentence": "冷凍食品は便利です。",
+    "meaning": "Thực phẩm đông lạnh rất tiện lợi."
+   }
+  ],
+  "本日|ほんじつ": [
+   {
+    "sentence": "本日の営業は終了しました。",
+    "meaning": "Hôm nay cửa hàng đã đóng cửa."
+   }
+  ],
+  "証明写真|しょうめいしゃしん": [
+   {
+    "sentence": "パスポートの証明写真を撮りました。",
+    "meaning": "Tôi đã chụp ảnh thẻ làm hộ chiếu."
+   }
+  ],
+  "何名様|なんめいさま": [
+   {
+    "sentence": "いらっしゃいませ。何名様ですか。",
+    "meaning": "Xin chào quý khách. Quý khách đi mấy người ạ?"
+   }
+  ],
+  "おすすめ|おすすめ": [
+   {
+    "sentence": "この店のおすすめは何ですか。",
+    "meaning": "Món được giới thiệu của quán này là gì?"
+   }
+  ],
+  "連絡先|れんらくさき": [
+   {
+    "sentence": "ここに連絡先を書いてください。",
+    "meaning": "Hãy ghi thông tin liên lạc vào đây."
+   }
+  ],
+  "ドリンクバー|ドリンクバー": [
+   {
+    "sentence": "ドリンクバーを二つお願いします。",
+    "meaning": "Cho tôi hai suất nước uống tự chọn."
+   }
+  ],
+  "会員証|かいいんしょう": [
+   {
+    "sentence": "会員証をお持ちですか。",
+    "meaning": "Quý khách có thẻ hội viên không ạ?"
+   }
+  ],
+  "機種変更|きしゅへんこう": [
+   {
+    "sentence": "携帯電話の機種変更をしました。",
+    "meaning": "Tôi đã đổi máy điện thoại di động."
+   }
+  ],
+  "新規|しんき": [
+   {
+    "sentence": "新規で携帯電話を契約します。",
+    "meaning": "Tôi đăng ký mới hợp đồng điện thoại di động."
+   }
+  ],
+  "機種|きしゅ": [
+   {
+    "sentence": "この機種は軽くて使いやすいです。",
+    "meaning": "Mẫu máy này nhẹ và dễ dùng."
+   }
+  ],
+  "今日中|きょうじゅう": [
+   {
+    "sentence": "このレポートは今日中に出してください。",
+    "meaning": "Hãy nộp báo cáo này trong hôm nay."
+   }
+  ],
+  "料金プラン|りょうきんプラン": [
+   {
+    "sentence": "安い料金プランに変えました。",
+    "meaning": "Tôi đã đổi sang gói cước rẻ."
+   }
+  ],
+  "大豆|だいず": [
+   {
+    "sentence": "とうふは大豆から作ります。",
+    "meaning": "Đậu phụ được làm từ đậu nành."
+   }
+  ],
+  "バーベキュー|バーベキュー": [
+   {
+    "sentence": "週末、河原でバーベキューをします。",
+    "meaning": "Cuối tuần chúng tôi nướng thịt ngoài bờ sông."
+   }
+  ],
+  "食パン|しょくパン": [
+   {
+    "sentence": "朝ご飯に食パンを食べます。",
+    "meaning": "Bữa sáng tôi ăn bánh mì gối."
+   }
+  ],
+  "チラシ|チラシ": [
+   {
+    "sentence": "スーパーのチラシを見て、買い物をします。",
+    "meaning": "Tôi xem tờ quảng cáo của siêu thị rồi đi mua sắm."
+   }
+  ],
+  "原材料名|げんざいりょうめい": [
+   {
+    "sentence": "原材料名を見てから買います。",
+    "meaning": "Tôi xem tên nguyên liệu rồi mới mua."
+   }
+  ],
+  "国産|こくさん": [
+   {
+    "sentence": "この野菜は国産です。",
+    "meaning": "Rau này là hàng trong nước."
+   }
+  ],
+  "町内会|ちょうないかい": [
+   {
+    "sentence": "町内会の集まりに出ました。",
+    "meaning": "Tôi đã dự buổi họp tổ dân phố."
+   }
+  ],
+  "会費|かいひ": [
+   {
+    "sentence": "町内会の会費を払います。",
+    "meaning": "Tôi đóng hội phí tổ dân phố."
+   }
+  ],
+  "ごみ置き場|ごみおきば": [
+   {
+    "sentence": "ごみはごみ置き場に出してください。",
+    "meaning": "Hãy bỏ rác ở chỗ đổ rác."
+   }
+  ],
+  "回覧板|かいらんばん": [
+   {
+    "sentence": "回覧板を隣の家に回します。",
+    "meaning": "Tôi chuyển bảng thông báo sang nhà bên cạnh."
+   }
+  ],
+  "掃除|そうじ": [
+   {
+    "sentence": "週末に部屋の掃除をします。",
+    "meaning": "Cuối tuần tôi dọn dẹp phòng."
+   }
+  ],
+  "防災訓練|ぼうさいくんれん": [
+   {
+    "sentence": "来月、町で防災訓練があります。",
+    "meaning": "Tháng sau thành phố có diễn tập phòng chống thiên tai."
+   }
+  ],
+  "当番|とうばん": [
+   {
+    "sentence": "今週はわたしが掃除当番です。",
+    "meaning": "Tuần này đến phiên tôi trực dọn dẹp."
+   }
+  ],
+  "軍手|ぐんて": [
+   {
+    "sentence": "掃除のときは軍手をしてください。",
+    "meaning": "Khi dọn dẹp hãy đeo găng tay vải."
+   }
+  ],
+  "夏祭り|なつまつり": [
+   {
+    "sentence": "近所の夏祭りに行きました。",
+    "meaning": "Tôi đã đi lễ hội mùa hè ở gần nhà."
+   }
+  ],
+  "お好み焼き|おこのみやき": [
+   {
+    "sentence": "大阪でお好み焼きを食べました。",
+    "meaning": "Tôi đã ăn okonomiyaki ở Osaka."
+   }
+  ],
+  "金魚すくい|きんぎょすくい": [
+   {
+    "sentence": "お祭りで金魚すくいをしました。",
+    "meaning": "Tôi đã chơi vớt cá vàng ở lễ hội."
+   }
+  ],
+  "子ども会|こどもかい": [
+   {
+    "sentence": "子ども会でクリスマス会をします。",
+    "meaning": "Hội phụ huynh tổ chức tiệc Giáng sinh cho trẻ em."
+   }
+  ],
+  "初診|しょしん": [
+   {
+    "sentence": "初診の方はこの紙に記入してください。",
+    "meaning": "Người khám lần đầu hãy điền vào tờ giấy này."
+   }
+  ],
+  "診察室|しんさつしつ": [
+   {
+    "sentence": "名前を呼ばれたら、診察室に入ってください。",
+    "meaning": "Khi được gọi tên hãy vào phòng khám."
+   }
+  ],
+  "診察券|しんさつけん": [
+   {
+    "sentence": "診察券を受付に出してください。",
+    "meaning": "Hãy nộp thẻ khám bệnh ở quầy tiếp đón."
+   }
+  ],
+  "足首|あしくび": [
+   {
+    "sentence": "転んで足首をけがしました。",
+    "meaning": "Tôi ngã và bị thương ở cổ chân."
+   }
+  ],
+  "処方箋|しょほうせん": [
+   {
+    "sentence": "処方箋を薬局に持って行きます。",
+    "meaning": "Tôi mang đơn thuốc đến hiệu thuốc."
+   }
+  ],
+  "腫れる|はれる": [
+   {
+    "sentence": "虫に刺されて、手が腫れました。",
+    "meaning": "Bị côn trùng đốt nên tay tôi sưng lên."
+   }
+  ],
+  "薬局|やっきょく": [
+   {
+    "sentence": "駅の前の薬局で薬を買いました。",
+    "meaning": "Tôi đã mua thuốc ở hiệu thuốc trước nhà ga."
+   }
+  ],
+  "熱を測る|ねつをはかる": [
+   {
+    "sentence": "毎朝熱を測ってください。",
+    "meaning": "Mỗi sáng hãy đo nhiệt độ."
+   }
+  ],
+  "次回|じかい": [
+   {
+    "sentence": "次回は来週の月曜日に来てください。",
+    "meaning": "Lần sau hãy đến vào thứ hai tuần tới."
+   }
+  ],
+  "救急|きゅうきゅう": [
+   {
+    "sentence": "けがをしたら、救急車を呼びます。",
+    "meaning": "Nếu bị thương thì gọi xe cấp cứu."
+   }
+  ],
+  "消防|しょうぼう": [
+   {
+    "sentence": "火事のときは消防に電話してください。",
+    "meaning": "Khi có hỏa hoạn hãy gọi cứu hỏa."
+   }
+  ],
+  "はねる|はねる": [
+   {
+    "sentence": "犬が車にはねられました。",
+    "meaning": "Con chó bị ô tô đâm."
+   }
+  ],
+  "住民登録|じゅうみんとうろく": [
+   {
+    "sentence": "引っ越したら、住民登録をします。",
+    "meaning": "Chuyển nhà xong thì làm đăng ký cư trú."
+   }
+  ],
+  "給与明細|きゅうよめいさい": [
+   {
+    "sentence": "給与明細をよく確認してください。",
+    "meaning": "Hãy kiểm tra kỹ phiếu lương."
+   }
+  ],
+  "健康保険|けんこうほけん": [
+   {
+    "sentence": "会社の健康保険に入りました。",
+    "meaning": "Tôi đã tham gia bảo hiểm y tế của công ty."
+   }
+  ],
+  "住民|じゅうみん": [
+   {
+    "sentence": "この町の住民は親切です。",
+    "meaning": "Cư dân thành phố này rất thân thiện."
+   }
+  ],
+  "所得税|しょとくぜい": [
+   {
+    "sentence": "給料から所得税が引かれます。",
+    "meaning": "Thuế thu nhập bị trừ vào lương."
+   }
+  ],
+  "住民税|じゅうみんぜい": [
+   {
+    "sentence": "住民税は六月から払います。",
+    "meaning": "Thuế cư trú đóng từ tháng sáu."
+   }
+  ],
+  "市内|しない": [
+   {
+    "sentence": "市内のバスは二百円です。",
+    "meaning": "Xe buýt trong thành phố giá hai trăm yên."
+   }
+  ],
+  "貸し出しカード|かしだしカード": [
+   {
+    "sentence": "図書館で貸し出しカードを作りました。",
+    "meaning": "Tôi đã làm thẻ mượn sách ở thư viện."
+   }
+  ],
+  "西暦|せいれき": [
+   {
+    "sentence": "生年月日を西暦で書いてください。",
+    "meaning": "Hãy ghi ngày tháng năm sinh theo dương lịch."
+   }
+  ],
+  "利用案内|りようあんない": [
+   {
+    "sentence": "図書館の利用案内を読みました。",
+    "meaning": "Tôi đã đọc hướng dẫn sử dụng thư viện."
+   }
+  ],
+  "館内|かんない": [
+   {
+    "sentence": "館内では静かにしてください。",
+    "meaning": "Trong thư viện hãy giữ trật tự."
+   }
+  ],
+  "年賀状|ねんがじょう": [
+   {
+    "sentence": "お正月に年賀状が届きました。",
+    "meaning": "Ngày Tết thiệp chúc mừng năm mới đã được gửi đến."
+   }
+  ],
+  "郵便番号|ゆうびんばんごう": [
+   {
+    "sentence": "住所と郵便番号を書いてください。",
+    "meaning": "Hãy ghi địa chỉ và mã bưu điện."
+   }
+  ],
+  "書き方|かきかた": [
+   {
+    "sentence": "年賀状の書き方を教えてください。",
+    "meaning": "Hãy chỉ cho tôi cách viết thiệp năm mới."
+   }
+  ],
+  "あけましておめでとうございます|あけましておめでとうございます": [
+   {
+    "sentence": "あけましておめでとうございます。今年もよろしくお願いします。",
+    "meaning": "Chúc mừng năm mới. Năm nay cũng mong được anh/chị giúp đỡ."
+   }
+  ],
+  "二行|にぎょう": [
+   {
+    "sentence": "住所は二行で書いてもいいです。",
+    "meaning": "Địa chỉ có thể viết thành hai dòng."
+   }
+  ],
+  "元旦|がんたん": [
+   {
+    "sentence": "元旦に家族で神社へ行きました。",
+    "meaning": "Ngày mùng một Tết cả nhà tôi đi đền."
+   }
+  ],
+  "入力|にゅうりょく": [
+   {
+    "sentence": "パスワードを入力してください。",
+    "meaning": "Hãy nhập mật khẩu."
+   }
+  ],
+  "定期券|ていきけん": [
+   {
+    "sentence": "定期券で電車に乗ります。",
+    "meaning": "Tôi đi tàu bằng vé tháng."
+   }
+  ],
+  "受信|じゅしん": [
+   {
+    "sentence": "メールを受信しました。",
+    "meaning": "Tôi đã nhận được email."
+   }
+  ],
+  "利用区間|りようくかん": [
+   {
+    "sentence": "定期券の利用区間を確認してください。",
+    "meaning": "Hãy kiểm tra chặng sử dụng của vé tháng."
+   }
+  ],
+  "指差呼称|しさこしょう": [
+   {
+    "sentence": "工場では指差呼称をして安全を確認します。",
+    "meaning": "Ở nhà máy, chúng tôi chỉ tay hô to để xác nhận an toàn."
+   }
+  ],
+  "スプレー缶|スプレーかん": [
+   {
+    "sentence": "スプレー缶は穴を開けてから捨ててください。",
+    "meaning": "Hãy đục lỗ bình xịt rồi mới vứt."
+   }
+  ],
+  "定例|ていれい": [
+   {
+    "sentence": "毎週月曜日に定例の会議があります。",
+    "meaning": "Thứ hai hằng tuần có cuộc họp định kỳ."
+   }
+  ],
+  "換気|かんき": [
+   {
+    "sentence": "ときどき窓を開けて、換気をしてください。",
+    "meaning": "Thỉnh thoảng hãy mở cửa sổ để thông gió."
+   }
+  ],
+  "危険予知|きけんよち": [
+   {
+    "sentence": "作業の前に危険予知をします。",
+    "meaning": "Trước khi làm việc chúng tôi dự đoán các nguy hiểm."
+   }
+  ],
+  "火気厳禁|かきげんきん": [
+   {
+    "sentence": "ここは火気厳禁です。",
+    "meaning": "Ở đây nghiêm cấm lửa."
+   }
+  ],
+  "一酸化炭素|いっさんかたんそ": [
+   {
+    "sentence": "一酸化炭素は目に見えません。",
+    "meaning": "Khí CO không nhìn thấy được bằng mắt."
+   }
+  ],
+  "前方|ぜんぽう": [
+   {
+    "sentence": "前方に注意して運転してください。",
+    "meaning": "Hãy chú ý phía trước khi lái xe."
+   }
+  ],
+  "中毒|ちゅうどく": [
+   {
+    "sentence": "一酸化炭素中毒に気をつけてください。",
+    "meaning": "Hãy cẩn thận với ngộ độc khí CO."
+   }
+  ],
+  "歩道橋|ほどうきょう": [
+   {
+    "sentence": "歩道橋を渡って、駅へ行きます。",
+    "meaning": "Tôi đi qua cầu vượt để đến nhà ga."
+   }
+  ],
+  "看護師|かんごし": [
+   {
+    "sentence": "姉は病院の看護師です。",
+    "meaning": "Chị tôi là y tá ở bệnh viện."
+   }
+  ],
+  "踏み外す|ふみはずす": [
+   {
+    "sentence": "階段を踏み外して、けがをしました。",
+    "meaning": "Tôi trượt chân ở cầu thang và bị thương."
+   }
+  ],
+  "捻挫|ねんざ": [
+   {
+    "sentence": "テニスをして、足を捻挫しました。",
+    "meaning": "Tôi bị bong gân chân khi chơi quần vợt."
+   }
+  ],
+  "自動ドア|じどうドア": [
+   {
+    "sentence": "入口は自動ドアです。",
+    "meaning": "Lối vào là cửa tự động."
+   }
+  ],
+  "労災|ろうさい": [
+   {
+    "sentence": "仕事中のけがは労災になります。",
+    "meaning": "Bị thương trong lúc làm việc được tính là tai nạn lao động."
+   }
+  ],
+  "時給|じきゅう": [
+   {
+    "sentence": "このアルバイトは時給千二百円です。",
+    "meaning": "Việc làm thêm này lương một nghìn hai trăm yên một giờ."
+   }
+  ],
+  "仕分け|しわけ": [
+   {
+    "sentence": "倉庫で荷物の仕分けをしています。",
+    "meaning": "Tôi đang làm việc phân loại hàng ở kho."
+   }
+  ],
+  "清掃|せいそう": [
+   {
+    "sentence": "毎朝、事務所の清掃をします。",
+    "meaning": "Mỗi sáng tôi dọn vệ sinh văn phòng."
+   }
+  ],
+  "交通費|こうつうひ": [
+   {
+    "sentence": "交通費は会社が払います。",
+    "meaning": "Công ty trả phí đi lại."
+   }
+  ],
+  "在留資格|ざいりゅうしかく": [
+   {
+    "sentence": "在留資格を確認します。",
+    "meaning": "Chúng tôi kiểm tra tư cách lưu trú."
+   }
+  ],
+  "契約書|けいやくしょ": [
+   {
+    "sentence": "契約書にサインしてください。",
+    "meaning": "Hãy ký vào hợp đồng."
+   }
+  ],
+  "定住者|ていじゅうしゃ": [
+   {
+    "sentence": "彼は定住者の在留資格を持っています。",
+    "meaning": "Anh ấy có tư cách lưu trú định trú."
+   }
+  ],
+  "履歴書|りれきしょ": [
+   {
+    "sentence": "履歴書を書いて、会社に送りました。",
+    "meaning": "Tôi đã viết sơ yếu lý lịch và gửi đến công ty."
+   }
+  ],
+  "週休|しゅうきゅう": [
+   {
+    "sentence": "この会社は週休二日です。",
+    "meaning": "Công ty này mỗi tuần nghỉ hai ngày."
+   }
+  ],
+  "経歴|けいれき": [
+   {
+    "sentence": "面接で今までの経歴を話しました。",
+    "meaning": "Trong buổi phỏng vấn tôi đã kể về quá trình làm việc của mình."
+   }
+  ],
+  "正社員|せいしゃいん": [
+   {
+    "sentence": "来年から正社員になります。",
+    "meaning": "Từ năm sau tôi sẽ trở thành nhân viên chính thức."
+   }
+  ],
+  "試用期間|しようきかん": [
+   {
+    "sentence": "試用期間は三か月です。",
+    "meaning": "Thời gian thử việc là ba tháng."
+   }
+  ],
+  "資材課|しざいか": [
+   {
+    "sentence": "資材課に部品を注文しました。",
+    "meaning": "Tôi đã đặt linh kiện ở phòng vật tư."
+   }
+  ],
+  "うどん屋|うどんや": [
+   {
+    "sentence": "駅の前のうどん屋で昼ご飯を食べます。",
+    "meaning": "Tôi ăn trưa ở quán udon trước nhà ga."
+   }
+  ],
+  "総務課|そうむか": [
+   {
+    "sentence": "休みの申請は総務課に出してください。",
+    "meaning": "Đơn xin nghỉ hãy nộp cho phòng tổng vụ."
+   }
+  ],
+  "工事中|こうじちゅう": [
+   {
+    "sentence": "この道は工事中です。",
+    "meaning": "Con đường này đang thi công."
+   }
+  ],
+  "入社|にゅうしゃ": [
+   {
+    "sentence": "四月に入社しました。",
+    "meaning": "Tôi vào công ty vào tháng tư."
+   }
+  ],
+  "集計|しゅうけい": [
+   {
+    "sentence": "アンケートの結果を集計します。",
+    "meaning": "Tôi tổng hợp kết quả phiếu khảo sát."
+   }
+  ],
+  "取引先|とりひきさき": [
+   {
+    "sentence": "取引先に電話をかけます。",
+    "meaning": "Tôi gọi điện cho đối tác."
+   }
+  ],
+  "会議中|かいぎちゅう": [
+   {
+    "sentence": "部長は今、会議中です。",
+    "meaning": "Trưởng phòng đang họp."
+   }
+  ],
+  "保育園|ほいくえん": [
+   {
+    "sentence": "毎朝子どもを保育園に送ります。",
+    "meaning": "Mỗi sáng tôi đưa con đến nhà trẻ."
+   }
+  ],
+  "熱を出す|ねつをだす": [
+   {
+    "sentence": "子どもが熱を出したので、会社を休みます。",
+    "meaning": "Con tôi bị sốt nên tôi nghỉ làm."
+   }
+  ],
+  "有給|ゆうきゅう": [
+   {
+    "sentence": "来週、有給を取ります。",
+    "meaning": "Tuần sau tôi nghỉ phép có lương."
+   }
+  ],
+  "早退|そうたい": [
+   {
+    "sentence": "体調が悪いので、早退してもいいですか。",
+    "meaning": "Tôi không khỏe, tôi về sớm được không ạ?"
+   }
+  ],
+  "診ます|みます": [
+   {
+    "sentence": "お医者さんに診てもらいました。",
+    "meaning": "Tôi đã được bác sĩ khám."
+   }
+  ],
+  "探します|さがします": [
+   {
+    "sentence": "新しいアパートを探しています。",
+    "meaning": "Tôi đang tìm căn hộ mới."
+   }
+  ],
+  "捜します|さがします": [
+   {
+    "sentence": "なくしたかぎを捜しています。",
+    "meaning": "Tôi đang tìm chiếc chìa khóa bị mất."
+   }
+  ],
+  "治ります|[びょうきが~]なおります": [
+   {
+    "sentence": "かぜが治りました。",
+    "meaning": "Tôi đã khỏi cảm."
+   }
+  ],
+  "直ります|なおります": [
+   {
+    "sentence": "パソコンが直りました。",
+    "meaning": "Máy tính đã được sửa xong."
+   }
+  ],
+  "~分|~ぶん": [
+   {
+    "sentence": "三人分の料理を作ります。",
+    "meaning": "Tôi nấu đồ ăn cho ba người."
+   }
+  ],
+  "~という本|~というほん": [
+   {
+    "sentence": "「雪国」という本を読みました。",
+    "meaning": "Tôi đã đọc quyển sách có tên là \"Xứ tuyết\"."
+   }
+  ],
+  "5年生|ごねんせい": [
+   {
+    "sentence": "息子は小学校の5年生です。",
+    "meaning": "Con trai tôi học lớp năm tiểu học."
+   }
+  ],
+  "測ります|はかります": [
+   {
+    "sentence": "体温を測ります。",
+    "meaning": "Tôi đo thân nhiệt."
+   }
+  ],
+  "量ります|はかります": [
+   {
+    "sentence": "荷物の重さを量ってください。",
+    "meaning": "Hãy cân trọng lượng hành lý."
+   }
+  ],
+  "降ろします|おろします": [
+   {
+    "sentence": "駅の前で子どもを車から降ろしました。",
+    "meaning": "Tôi đã cho con xuống xe ở trước nhà ga."
+   }
+  ],
+  "下ろします|おろします": [
+   {
+    "sentence": "銀行でお金を下ろしました。",
+    "meaning": "Tôi đã rút tiền ở ngân hàng."
+   }
+  ],
+  "お知らせ|おしらせ": [
+   {
+    "sentence": "学校からお知らせが来ました。",
+    "meaning": "Có thông báo từ trường gửi đến."
+   }
+  ],
+  "引き出し|ひきだし": [
+   {
+    "sentence": "はさみは机の引き出しにあります。",
+    "meaning": "Cái kéo ở trong ngăn kéo bàn."
+   }
+  ],
+  "キー|キー": [
+   {
+    "sentence": "車のキーをなくしました。",
+    "meaning": "Tôi đã làm mất chìa khóa xe."
+   }
+  ],
+  "ソース|ソース": [
+   {
+    "sentence": "とんかつにソースをかけます。",
+    "meaning": "Tôi rưới nước xốt lên món tonkatsu."
+   }
+  ],
+  "長さ|ながさ": [
+   {
+    "sentence": "この川の長さは百キロです。",
+    "meaning": "Chiều dài con sông này là một trăm cây số."
+   }
+  ],
+  "お姫様|おひめさま": [
+   {
+    "sentence": "むかし、お城にお姫様がいました。",
+    "meaning": "Ngày xưa, trong lâu đài có một nàng công chúa."
+   }
+  ],
+  "ローン|ローン": [
+   {
+    "sentence": "ローンで車を買いました。",
+    "meaning": "Tôi đã mua ô tô trả góp."
+   }
+  ],
+  "センス|センス": [
+   {
+    "sentence": "姉は服のセンスがあります。",
+    "meaning": "Chị tôi có gu ăn mặc."
+   }
+  ],
+  "キャンプ|キャンプ": [
+   {
+    "sentence": "夏休みに山でキャンプをしました。",
+    "meaning": "Kỳ nghỉ hè chúng tôi đã cắm trại trên núi."
+   }
+  ],
+  "たった今|たったいま": [
+   {
+    "sentence": "田中さんはたった今帰りました。",
+    "meaning": "Anh Tanaka vừa mới về."
+   }
+  ],
+  "ノート|ノート": [
+   {
+    "sentence": "ノートに漢字を書きます。",
+    "meaning": "Tôi viết chữ Hán vào vở."
+   }
+  ],
+  "カード|カード": [
+   {
+    "sentence": "カードで払ってもいいですか。",
+    "meaning": "Tôi trả bằng thẻ được không?"
+   }
+  ],
+  "お茶|おちゃ": [
+   {
+    "sentence": "お茶を一杯ください。",
+    "meaning": "Cho tôi một chén trà."
+   }
+  ],
+  "お土産|おみやげ": [
+   {
+    "sentence": "京都でお土産を買いました。",
+    "meaning": "Tôi đã mua quà lưu niệm ở Kyoto."
+   }
+  ],
+  "お元気ですか|おげんきですか": [
+   {
+    "sentence": "お久しぶりです。お元気ですか。",
+    "meaning": "Lâu rồi không gặp. Anh/chị có khỏe không?"
+   }
+  ],
+  "結婚します|けっこんします": [
+   {
+    "sentence": "姉は来月結婚します。",
+    "meaning": "Tháng sau chị tôi kết hôn."
+   }
+  ],
+  "お風呂|おふろ": [
+   {
+    "sentence": "毎晩お風呂に入ります。",
+    "meaning": "Tối nào tôi cũng tắm bồn."
+   }
+  ],
+  "スーツ|スーツ": [
+   {
+    "sentence": "会社へスーツを着て行きます。",
+    "meaning": "Tôi mặc com-lê đi làm."
+   }
+  ],
+  "美味しい|おいしい": [
+   {
+    "sentence": "この店のラーメンは美味しいです。",
+    "meaning": "Mì ramen của quán này ngon."
+   }
+  ],
+  "お兄さん|おにいさん": [
+   {
+    "sentence": "お兄さんはどこで働いていますか。",
+    "meaning": "Anh trai của bạn làm việc ở đâu?"
+   }
+  ],
+  "お姉さん|おねえさん": [
+   {
+    "sentence": "お姉さんは何歳ですか。",
+    "meaning": "Chị gái của bạn bao nhiêu tuổi?"
+   }
+  ]
+ }
+}

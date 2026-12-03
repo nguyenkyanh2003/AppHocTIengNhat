@@ -1,0 +1,65 @@
+{
+  "title": "Đề luyện tập JLPT N2 – Số 1",
+  "description": "Đề soạn riêng cho ứng dụng theo cấu trúc JLPT N2: Chữ – Từ vựng, Ngữ pháp, Đọc hiểu. Chưa có phần Nghe. Từ được hỏi nằm trong 【 】.",
+  "level": "N2",
+  "time_limit": 45,
+  "sections": {
+    "moji_goi": [
+      { "mondai": 1, "question_text": "環境問題について【議論】した。", "choices": ["ぎろう", "ぎろん", "きろん", "ぎりん"], "correct_answer": 1, "explanation": "議論 (ぎろん): thảo luận, tranh luận." },
+      { "mondai": 1, "question_text": "新しい制度が【導入】された。", "choices": ["どうにゅう", "どうにゅ", "とうにゅう", "どうりゅう"], "correct_answer": 0, "explanation": "導入 (どうにゅう): đưa vào áp dụng." },
+      { "mondai": 1, "question_text": "彼の話には【矛盾】がある。", "choices": ["もじゅん", "むしゅん", "ぼうじゅん", "むじゅん"], "correct_answer": 3, "explanation": "矛盾 (むじゅん): mâu thuẫn." },
+      { "mondai": 1, "question_text": "地震で家が【揺れた】。", "choices": ["ふれた", "ゆれた", "ぬれた", "よれた"], "correct_answer": 1, "explanation": "揺れる (ゆれる): rung, lắc." },
+      { "mondai": 1, "question_text": "資源を【節約】する。", "choices": ["せいやく", "せっやく", "せつやく", "せつあく"], "correct_answer": 2, "explanation": "節約 (せつやく): tiết kiệm." },
+      { "mondai": 2, "question_text": "書類に【しょめい】する。", "choices": ["暑名", "署名", "緒名", "署命"], "correct_answer": 1, "explanation": "しょめい = 署名 (ký tên)." },
+      { "mondai": 2, "question_text": "予算を【けずる】ことになった。", "choices": ["消る", "割る", "剤る", "削る"], "correct_answer": 3, "explanation": "けずる = 削る (cắt giảm, gọt)." },
+      { "mondai": 2, "question_text": "【ゆうしゅう】な人材を集める。", "choices": ["優秀", "優季", "憂秀", "優透"], "correct_answer": 0, "explanation": "ゆうしゅう = 優秀 (ưu tú)." },
+      { "mondai": 2, "question_text": "会議の日程を【ちょうせい】する。", "choices": ["調正", "超整", "調整", "朝整"], "correct_answer": 2, "explanation": "ちょうせい = 調整 (điều chỉnh, sắp xếp)." },
+      { "mondai": 3, "question_text": "彼は失敗しても（　）ずに、何度も挑戦した。", "choices": ["あわて", "あきらめ", "くずれ", "さわが"], "correct_answer": 1, "explanation": "あきらめずに: không bỏ cuộc." },
+      { "mondai": 3, "question_text": "台風の（　）で、電車が止まっている。", "choices": ["影響", "印象", "反響", "効果"], "correct_answer": 0, "explanation": "台風の影響で: do ảnh hưởng của bão." },
+      { "mondai": 3, "question_text": "店の前に長い行列が（　）いる。", "choices": ["並んで", "建って", "できて", "つながって"], "correct_answer": 2, "explanation": "行列ができる: hình thành hàng dài." },
+      { "mondai": 3, "question_text": "新しい仕事にもだいぶ（　）きた。", "choices": ["覚えて", "教わって", "学んで", "慣れて"], "correct_answer": 3, "explanation": "〜に慣れる: quen với. Các từ còn lại không đi với trợ từ に như vậy." },
+      { "mondai": 4, "question_text": "彼はとても慎重な人だ。（Từ có nghĩa gần nhất với 慎重な）", "choices": ["明るい", "注意深い", "気が短い", "わがままな"], "correct_answer": 1, "explanation": "慎重 (thận trọng) = 注意深い." },
+      { "mondai": 4, "question_text": "会議は延期になった。（Câu có nghĩa gần nhất）", "choices": ["中止された", "早く始まった", "後の日に変更された", "場所が変わった"], "correct_answer": 2, "explanation": "延期 (hoãn) = dời sang ngày sau." },
+      { "mondai": 4, "question_text": "その案には賛成しかねる。（Câu có nghĩa gần nhất）", "choices": ["賛成できない", "賛成したい", "賛成するしかない", "賛成してもいい"], "correct_answer": 0, "explanation": "Vます + かねる: khó mà làm được (= không thể)." }
+    ],
+    "bunpou": [
+      { "mondai": 1, "question_text": "彼の努力（　）、プロジェクトは成功した。", "choices": ["のせいで", "にしては", "のおかげで", "に反して"], "correct_answer": 2, "explanation": "〜のおかげで: nhờ có (kết quả tốt)." },
+      { "mondai": 1, "question_text": "一度約束した（　）、最後まで責任を持つべきだ。", "choices": ["以上", "ものの", "ところで", "とたん"], "correct_answer": 0, "explanation": "〜以上（は）: một khi đã ... thì phải ..." },
+      { "mondai": 1, "question_text": "この仕事は経験（　）、だれでも応募できる。", "choices": ["に沿って", "を問わず", "にわたって", "をめぐって"], "correct_answer": 1, "explanation": "〜を問わず: không kể, bất kể." },
+      { "mondai": 1, "question_text": "雨が降る（　）、試合は予定どおり行います。", "choices": ["ばかりに", "からには", "かどうかにかかわらず", "うえで"], "correct_answer": 2, "explanation": "〜かどうかにかかわらず: dù có ... hay không." },
+      { "mondai": 1, "question_text": "お忙しい（　）、わざわざ来てくださってありがとうございます。", "choices": ["ところで", "ところを", "ところに", "ところへ"], "correct_answer": 1, "explanation": "〜ところを: trong lúc (bận) mà vẫn ... — cách nói cảm ơn lịch sự." },
+      { "mondai": 1, "question_text": "この問題は、専門家（　）簡単には解けない。", "choices": ["だけに", "ばかりか", "ことか", "でさえ"], "correct_answer": 3, "explanation": "〜でさえ: ngay cả." },
+      { "mondai": 1, "question_text": "大学を卒業して（　）、一度も国に帰っていない。", "choices": ["からというもの", "からして", "からには", "からこそ"], "correct_answer": 0, "explanation": "Vて + からというもの: kể từ khi ... (thay đổi kéo dài)." },
+      { "mondai": 1, "question_text": "あの店は値段が高い（　）、サービスがよくない。", "choices": ["だけあって", "わりに", "からこそ", "ことだから"], "correct_answer": 1, "explanation": "〜わりに: so với ... thì (không tương xứng)." },
+      { "mondai": 1, "question_text": "このレポートは、今週中に出さない（　）。", "choices": ["ものではない", "わけにはいかない", "どころではない", "ことはない"], "correct_answer": 1, "explanation": "Vない + わけにはいかない: không thể không (bắt buộc phải nộp)." },
+      { "mondai": 2, "question_text": "この町は ＿＿ ＿＿ ★ ＿＿、多くの観光客が訪れる。（Chọn từ đặt vào chỗ ★）", "choices": ["こともあって", "美しい", "有名な", "海が"], "correct_answer": 2, "explanation": "Câu đúng: この町は 美しい 海が 有名な こともあって、多くの観光客が訪れる。Vị trí ★ là 有名な." },
+      { "mondai": 2, "question_text": "＿＿ ＿＿ ★ ＿＿、思ったより簡単だった。（Chọn từ đặt vào chỗ ★）", "choices": ["ところ", "実際に", "やって", "みた"], "correct_answer": 3, "explanation": "Câu đúng: 実際に やって みた ところ、思ったより簡単だった。Vị trí ★ là みた." },
+      { "mondai": 2, "question_text": "このかばんは ＿＿ ＿＿ ★ ＿＿ 便利だ。（Chọn từ đặt vào chỗ ★）", "choices": ["うえに", "たくさん", "入るので", "軽い"], "correct_answer": 1, "explanation": "Câu đúng: このかばんは 軽い うえに たくさん 入るので 便利だ。Vị trí ★ là たくさん." }
+    ],
+    "dokkai": [
+      {
+        "mondai": 10,
+        "group_content": "（以下は、ある会社の社内文書である。）\n\n在宅勤務制度の利用について\n来月から、全社員を対象に在宅勤務制度を導入します。利用できるのは週2日までです。利用する場合は、前の週の金曜日までに、上司の許可を得たうえで、勤務予定表を人事部に提出してください。なお、入社1年未満の社員は、当面の間、利用の対象外とします。\n人事部",
+        "questions": [
+          { "question_text": "この文書の内容と合っているものはどれか。", "choices": ["在宅勤務をする前の週の金曜日までに、上司の許可を得て予定表を人事部に出す。", "全社員が週2日以上、在宅勤務をしなければならない。", "入社1年未満の社員も、上司が許可すれば利用できる。", "在宅勤務の予定表は、上司に提出すればよい。"], "correct_answer": 0, "explanation": "前の週の金曜日までに、上司の許可を得たうえで、勤務予定表を人事部に提出." }
+        ]
+      },
+      {
+        "mondai": 11,
+        "group_content": "「失敗してもいいから、やってみなさい」。子どものころ、父によくこう言われた。当時の私は、その言葉の意味がよくわからなかった。失敗すれば恥ずかしいし、叱られることもある。だから、できるだけ失敗しないように、自信のあることしかやらない子どもだった。\nしかし、社会に出てから、その言葉の意味が少しずつわかるようになった。新しい仕事を任されたとき、私は失敗を恐れて、先輩のやり方をそのまままねした。結果は悪くなかったが、何も身につかなかった。一方、同期の田中さんは、自分のやり方で何度も失敗しながら、最後には誰よりもその仕事に詳しくなっていた。\n失敗は、うまくいかない方法を一つ知ることだ。それは、成功に近づくための大切な一歩なのだと、今は思う。",
+        "questions": [
+          { "question_text": "子どものころの筆者は、どんな子どもだったか。", "choices": ["失敗しても気にしない子ども", "失敗を恐れて、自信のあることしかしない子ども", "父の言葉に従って、何でも挑戦する子ども", "よく失敗して、父に叱られる子ども"], "correct_answer": 1, "explanation": "できるだけ失敗しないように、自信のあることしかやらない子どもだった." },
+          { "question_text": "筆者の考えに最も近いものはどれか。", "choices": ["失敗しないためには、先輩のやり方をまねするのがよい。", "失敗すると恥ずかしいので、自信のあることだけをするべきだ。", "仕事では、結果がよければ方法は何でもよい。", "失敗することは、成功に近づくために必要な経験である。"], "correct_answer": 3, "explanation": "それは、成功に近づくための大切な一歩なのだと、今は思う." }
+        ]
+      },
+      {
+        "mondai": 13,
+        "group_content": "みなと市　市民ホール　利用料金（1回3時間）\n・大ホール：平日 30,000円／土日祝 45,000円\n・会議室A（30人まで）：平日 6,000円／土日祝 9,000円\n・会議室B（10人まで）：平日 3,000円／土日祝 4,500円\n※ 市内在住・在勤の方が代表者の場合、料金は2割引になります。\n※ 予約は利用日の3か月前から受け付けます。",
+        "questions": [
+          { "question_text": "市内に住む山本さんが代表者になり、土曜日に20人で3時間の会議を開きたい。料金はいくらか。", "choices": ["9,000円", "3,600円", "7,200円", "4,500円"], "correct_answer": 2, "explanation": "20 người → phải dùng 会議室A (B tối đa 10 người). Thứ Bảy 9,000円, giảm 20% cho người sống trong thành phố → 7,200円." }
+        ]
+      }
+    ],
+    "choukai": []
+  }
+}

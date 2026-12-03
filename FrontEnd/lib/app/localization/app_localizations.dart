@@ -45,7 +45,7 @@ class AppLocalizations {
       'level_progress': 'Tiến độ',
       'lessons_unit': 'bài',
       'level_finished': 'Bạn đã học hết bài',
-      'browse_lessons': 'Xem các bài học',
+      'view_roadmap': 'Xem lộ trình',
       'study_corner': 'Góc học tập',
       'home_goal_title': 'Mục tiêu hôm nay',
       'home_goal_left': 'Còn {n} XP nữa',
@@ -276,7 +276,7 @@ class AppLocalizations {
       'level_progress': 'Progress',
       'lessons_unit': 'lessons',
       'level_finished': 'You have finished every lesson in',
-      'browse_lessons': 'Browse lessons',
+      'view_roadmap': 'View roadmap',
       'study_corner': 'Study corner',
       'home_goal_title': "Today's goal",
       'home_goal_left': '{n} XP to go',
@@ -507,7 +507,7 @@ class AppLocalizations {
       'level_progress': '進度',
       'lessons_unit': 'レッスン',
       'level_finished': 'すべて完了しました：',
-      'browse_lessons': 'レッスン一覧',
+      'view_roadmap': 'ロードマップを見る',
       'study_corner': '学習コーナー',
       'home_goal_title': '今日の目標',
       'home_goal_left': 'あと {n} XP',
@@ -747,7 +747,7 @@ class AppLocalizations {
   String get levelProgress => translate('level_progress');
   String get lessonsUnit => translate('lessons_unit');
   String get levelFinished => translate('level_finished');
-  String get browseLessons => translate('browse_lessons');
+  String get viewRoadmap => translate('view_roadmap');
   String get studyCorner => translate('study_corner');
   String get homeGoalTitle => translate('home_goal_title');
   String homeGoalLeft(int xp) => translate('home_goal_left').replaceAll('{n}', '$xp');

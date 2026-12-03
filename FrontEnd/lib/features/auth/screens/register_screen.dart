@@ -7,13 +7,16 @@ import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../lessons/models/lesson_level.dart';
 import '../models/email_format.dart';
+import '../widgets/auth_header.dart';
+import '../widgets/level_choice_field.dart';
 import '../models/password_policy.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/password_form_field.dart';
 
 /// Đăng ký tài khoản. Số điện thoại, địa chỉ… điền sau ở trang hồ sơ: API đăng
-/// ký chỉ nhận tên đăng nhập, họ tên, email và mật khẩu.
+/// ký chỉ nhận tên đăng nhập, họ tên, email, mật khẩu và trình độ.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -28,6 +31,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+
+  /// Trình độ JLPT gửi kèm lúc đăng ký; N5 là mức bắt đầu.
+  String _level = kJlptLevels.first;
   bool _isLoading = false;
 
   @override
@@ -50,6 +56,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _fullNameController.text,
       _emailController.text,
       _passwordController.text,
+      level: _level,
     );
     if (!mounted) return;
     setState(() => _isLoading = false);
@@ -79,13 +86,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: AppSpacing.xxl),
-                  Icon(Icons.person_add, size: 80, color: context.colors.primary),
-                  gap,
-                  Text(
-                    'Tạo tài khoản mới',
-                    style: Theme.of(context).textTheme.headlineSmall,
-                    textAlign: TextAlign.center,
+                  const SizedBox(height: AppSpacing.xl),
+                  const AuthHeader(
+                    title: 'Tạo tài khoản mới',
+                    subtitle: 'Vài câu thôi, rồi bắt đầu học được ngay.',
                   ),
                   const SizedBox(height: AppSpacing.xxl),
                   TextFormField(
@@ -148,10 +152,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       return null;
                     },
                   ),
+                  gap,
+                  LevelChoiceField(
+                    value: _level,
+                    onChanged: (level) => setState(() => _level = level),
+                  ),
                   const SizedBox(height: AppSpacing.xl),
-                  ElevatedButton(
+                  FilledButton(
                     onPressed: _isLoading ? null : _handleRegister,
-                    style: ElevatedButton.styleFrom(
+                    style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
                     ),
                     child: _isLoading

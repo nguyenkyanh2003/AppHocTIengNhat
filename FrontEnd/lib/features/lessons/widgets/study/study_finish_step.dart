@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../core/state/view_state.dart';
+import '../../../../shared/widgets/count_up_text.dart';
+import '../../../../shared/widgets/yuzu_mascot.dart';
 import '../../models/lesson_progress.dart';
 import '../lesson_action_button.dart';
 
@@ -11,6 +13,10 @@ import '../lesson_action_button.dart';
 ///
 /// Chỉ ăn mừng sau khi server đã lưu xong; lưu lỗi thì nói rõ và cho thử lại,
 /// không hiện "Chúc mừng" cho một bài chưa được ghi nhận.
+///
+/// Đây là đỉnh của phiên học, và quy tắc đỉnh–cuối nói đây là thứ người học
+/// nhớ lại. Nên Yuzu có mặt, và số XP chạy từ 0 lên — một chuyển động duy nhất,
+/// không phải một màn ăn mừng ồn ào.
 class StudyFinishStep extends StatelessWidget {
   const StudyFinishStep({
     super.key,
@@ -58,7 +64,10 @@ class StudyFinishStep extends StatelessWidget {
       ViewData() => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Icon(Icons.emoji_events, size: 88, color: AppColors.xp),
+            const Center(
+              child: YuzuMascot(
+                  size: 132, semanticLabel: 'Mèo Yuzu chúc mừng bạn'),
+            ),
             AppGap.md,
             Text(
               'Hoàn thành bài học!',
@@ -71,7 +80,8 @@ class StudyFinishStep extends StatelessWidget {
               spacing: AppSpacing.md,
               runSpacing: AppSpacing.md,
               children: [
-                if (xpEarned != null) _Stat(value: '+$xpEarned', label: 'XP', color: AppColors.xp),
+                if (xpEarned != null)
+                  _Stat(value: '+$xpEarned', count: xpEarned, label: 'XP', color: AppColors.xp),
                 if (totalWords > 0) _Stat(value: '$learnedWords/$totalWords', label: 'từ đã nhớ', color: AppColors.success),
                 if (totalKanji > 0)
                   _Stat(value: '$learnedKanji/$totalKanji', label: 'chữ Hán đã nhớ', color: AppColors.kanji),
@@ -100,11 +110,19 @@ class StudyFinishStep extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label, required this.color});
+  const _Stat(
+      {required this.value,
+      required this.label,
+      required this.color,
+      this.count});
 
   final String value;
   final String label;
   final Color color;
+
+  /// Có giá trị thì số chạy từ 0 lên; chỉ khối XP dùng, để đỉnh có đúng một
+  /// thứ chuyển động.
+  final int? count;
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +136,19 @@ class _Stat extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text(value, style: AppTypography.heroDisplay(size: AppTypography.headline, color: context.colors.textPrimary)),
+          if (count case final count?)
+            CountUpText(
+              value: count,
+              prefix: '+',
+              style: AppTypography.heroDisplay(
+                  size: AppTypography.headline,
+                  color: context.colors.textPrimary),
+            )
+          else
+            Text(value,
+                style: AppTypography.heroDisplay(
+                    size: AppTypography.headline,
+                    color: context.colors.textPrimary)),
           Text(label, style: Theme.of(context).textTheme.labelLarge),
         ],
       ),

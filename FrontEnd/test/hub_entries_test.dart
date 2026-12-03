@@ -8,6 +8,7 @@ import 'package:apphoctiengnnhat/app/router/app_router.dart';
 import 'package:apphoctiengnnhat/app/shell/app_navigation.dart';
 import 'package:apphoctiengnnhat/app/shell/hub_screen.dart';
 import 'package:apphoctiengnnhat/features/auth/providers/auth_provider.dart';
+import 'package:apphoctiengnnhat/shared/widgets/hub_tile.dart';
 
 /// Gom route theo đường dẫn đầy đủ, kể cả route con.
 Map<String, GoRoute> _routes(List<RouteBase> routes, [String parent = '']) {
@@ -132,6 +133,108 @@ void main() {
     expect(unmatched, isEmpty,
         reason: 'Mở các màn này thì thanh dưới tô sáng nhầm Trang chủ');
   });
+
+  testWidgets('mỗi hub có nhiều nhất một mục đề cử và không nhóm nào quá bốn mục',
+      (tester) async {
+    final context = await _navContext(tester);
+
+    final tooMany = <String>[];
+    final ungrouped = <String>[];
+    for (final destination in AppNavigation.destinations(context)) {
+      if (!destination.isHub) continue;
+
+      expect(destination.entries.where((e) => e.featured).length,
+          lessThanOrEqualTo(1),
+          reason: '${destination.label}: mọi thứ nổi bật thì không gì nổi bật');
+
+      for (final group in destination.groups.entries) {
+        if (group.key == null) {
+          ungrouped.addAll(group.value.map((e) => '${destination.label}/${e.label}'));
+        }
+        if (group.value.length > 4) {
+          tooMany.add('${destination.label} › ${group.key} (${group.value.length} mục)');
+        }
+      }
+    }
+
+    expect(tooMany, isEmpty,
+        reason: 'Quá bốn mục một nhóm thì người học phải đọc hết mới tìm ra mục mình cần');
+    expect(ungrouped, isEmpty,
+        reason: 'Mục không có nhóm rơi vào một lưới không tiêu đề ở đầu trang');
+  });
+
+  testWidgets('không hub nào có hai nhãn mà nhãn này là phần đầu của nhãn kia',
+      (tester) async {
+    final context = await _navContext(tester);
+
+    final confusable = <String>[];
+    for (final destination in AppNavigation.destinations(context)) {
+      final labels = destination.entries.map((e) => e.label.toLowerCase()).toList();
+      for (final label in labels) {
+        for (final other in labels) {
+          if (label != other && other.startsWith(label)) {
+            confusable.add('${destination.label}: "$label" vs "$other"');
+          }
+        }
+      }
+    }
+
+    // "Thông báo" và "Cài đặt thông báo" từng đứng cạnh nhau ở hub Tài khoản.
+    expect(confusable, isEmpty,
+        reason: 'Hai nhãn lệch nhau vài chữ ở cùng một cấp thì người học bấm sai');
+  });
+
+  testWidgets('trang hub dựng thẻ đề cử trước, rồi từng nhóm có tiêu đề', (tester) async {
+    // Bề rộng đủ cho lưới nhiều cột, để so được thẻ đề cử với một ô thường.
+    tester.view.physicalSize = const Size(900, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final router = GoRouter(initialLocation: '/study', routes: [
+      GoRoute(path: '/study', builder: (context, state) => const HubScreen(destinationPath: '/study')),
+    ]);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(_hubApp(router));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kho nội dung'), findsOneWidget);
+    expect(find.text('Luyện tập'), findsOneWidget);
+    expect(find.text('Đọc và tra'), findsOneWidget);
+
+    // Lối đi chính nằm trên mọi tiêu đề nhóm.
+    expect(
+      tester.getRect(find.text('Lộ trình')).top,
+      lessThan(tester.getRect(find.text('Kho nội dung')).top),
+    );
+    // ...và là thẻ rộng cả hàng, không phải một ô cùng cỡ với các ô khác.
+    expect(
+      tester.getSize(find.byType(HubFeatureTile)).width,
+      greaterThan(tester.getSize(find.byType(HubTile).first).width),
+    );
+
+    expect(tester.takeException(), isNull);
+  });
+}
+
+/// Một `BuildContext` có localization, đủ để đọc `AppNavigation.destinations`.
+Future<BuildContext> _navContext(WidgetTester tester) async {
+  late BuildContext context;
+  await tester.pumpWidget(MaterialApp(
+    localizationsDelegates: const [
+      AppLocalizations.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    supportedLocales: const [Locale('vi', 'VN')],
+    locale: const Locale('vi', 'VN'),
+    home: Builder(builder: (ctx) {
+      context = ctx;
+      return const SizedBox.shrink();
+    }),
+  ));
+  await tester.pump();
+  return context;
 }
 
 /// Router tối thiểu: trang hub Tài khoản và một trang con.

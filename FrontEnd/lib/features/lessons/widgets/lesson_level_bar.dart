@@ -14,6 +14,7 @@ class LessonLevelBar extends StatelessWidget {
     required this.selectedLevel,
     required this.userLevel,
     required this.onChanged,
+    this.includeAllLevels = true,
   });
 
   /// Cấp đang lọc; `null` là mọi trình độ.
@@ -24,11 +25,15 @@ class LessonLevelBar extends StatelessWidget {
 
   final ValueChanged<String?> onChanged;
 
+  /// Có nút "Mọi trình độ" hay không. Màn lộ trình tắt nó: một lộ trình luôn
+  /// thuộc về một trình độ, gộp hết các cấp vào một con đường thì vô nghĩa.
+  final bool includeAllLevels;
+
   static const allLevelsLabel = 'Mọi trình độ';
 
   @override
   Widget build(BuildContext context) {
-    final options = <String?>[null, ...kLessonLevels];
+    final options = <String?>[if (includeAllLevels) null, ...kLessonLevels];
 
     return SizedBox(
       height: 48,

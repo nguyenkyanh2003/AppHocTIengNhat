@@ -36,6 +36,7 @@ void main() {
         '/progress',
         '/account',
         '/admin',
+        '/roadmap',
         '/lessons',
         '/lessons/:id',
         '/lessons/:id/study',

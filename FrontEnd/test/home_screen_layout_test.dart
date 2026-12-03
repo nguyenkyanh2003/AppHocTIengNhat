@@ -89,6 +89,7 @@ Widget _app({required ThemeData theme, HomeService? service, int unread = 0}) {
     routes: [
       GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
       GoRoute(path: '/lessons/:id', builder: (context, state) => Text('bài ${state.pathParameters['id']}')),
+      GoRoute(path: '/roadmap', builder: (context, state) => const Text('màn lộ trình')),
     ],
   );
 
@@ -191,6 +192,43 @@ void main() {
       expect(tops[6].dx, closeTo(tops[2].dx, 1), reason: 'Sổ tay thẳng cột với Kanji');
       // Không còn dòng mô tả dưới tên mục.
       expect(find.text('Học từ vựng và ngữ pháp'), findsNothing);
+    }, _backend);
+  });
+
+  testWidgets('Góc học tập: ô "Bài học" mở lộ trình, không mở danh sách bài', (tester) async {
+    await http.runWithClient(() async {
+      final error = await _pumpAt(tester, const Size(390, 1600), AppTheme.lightTheme);
+      expect(error, isNull, reason: '$error');
+
+      // Từ Trang chủ, "Bài học" nghĩa là "mình đang ở đâu, học gì tiếp".
+      await tester.tap(find.bySemanticsLabel('Bài học').last);
+      await tester.pumpAndSettle();
+      expect(find.text('màn lộ trình'), findsOneWidget);
+    }, _backend);
+  });
+
+  testWidgets('học xong cả trình độ thì nút trên thẻ bài học mở lộ trình', (tester) async {
+    await http.runWithClient(() async {
+      final service = _FakeHomeService(
+        next: pickNextLesson(
+          level: 'N5',
+          lessons: [_lesson(id: 'l1', order: 1), _lesson(id: 'l2', order: 2)],
+          progress: [
+            LessonProgressSummary(lessonId: 'l1', isCompleted: true, lastStudiedAt: DateTime(2026, 9, 26)),
+            LessonProgressSummary(lessonId: 'l2', isCompleted: true, lastStudiedAt: DateTime(2026, 9, 27)),
+          ],
+        ),
+      );
+      final error = await _pumpAt(tester, const Size(390, 1600), AppTheme.lightTheme, service: service);
+      expect(error, isNull, reason: '$error');
+      await tester.element(find.byType(HomeScreen)).read<HomeProvider>().load(userLevel: 'N5');
+      await tester.pump(const Duration(milliseconds: 50));
+
+      // Không còn bài nào để "tiếp tục": lộ trình cho thấy cả trình độ đã xong
+      // và có hàng chọn cấp kế tiếp.
+      await tester.tap(find.text('Xem lộ trình →'));
+      await tester.pumpAndSettle();
+      expect(find.text('màn lộ trình'), findsOneWidget);
     }, _backend);
   });
 

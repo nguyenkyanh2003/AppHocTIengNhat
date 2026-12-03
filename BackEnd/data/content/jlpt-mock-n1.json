@@ -1,0 +1,65 @@
+{
+  "title": "Đề luyện tập JLPT N1 – Số 1",
+  "description": "Đề soạn riêng cho ứng dụng theo cấu trúc JLPT N1: Chữ – Từ vựng, Ngữ pháp, Đọc hiểu. Chưa có phần Nghe. Từ được hỏi nằm trong 【 】.",
+  "level": "N1",
+  "time_limit": 50,
+  "sections": {
+    "moji_goi": [
+      { "mondai": 1, "question_text": "事態の【収拾】を図る。", "choices": ["しゅうじゅう", "しゅうしゅう", "しゅしゅう", "しゅうしょう"], "correct_answer": 1, "explanation": "収拾 (しゅうしゅう): dàn xếp, ổn định tình hình." },
+      { "mondai": 1, "question_text": "彼の発言は【物議】をかもした。", "choices": ["ぶつぎ", "ものぎ", "もつぎ", "ぶつき"], "correct_answer": 0, "explanation": "物議をかもす (ぶつぎ): gây tranh cãi." },
+      { "mondai": 1, "question_text": "交渉が【円滑】に進む。", "choices": ["えんこつ", "えんがつ", "えんかち", "えんかつ"], "correct_answer": 3, "explanation": "円滑 (えんかつ): trôi chảy, suôn sẻ." },
+      { "mondai": 1, "question_text": "予算の【均衡】を保つ。", "choices": ["きんごう", "ぎんこう", "きんこう", "きんけい"], "correct_answer": 2, "explanation": "均衡 (きんこう): cân bằng." },
+      { "mondai": 1, "question_text": "彼は【潔く】負けを認めた。", "choices": ["こころよく", "いさぎよく", "いさましく", "きよく"], "correct_answer": 1, "explanation": "潔い (いさぎよい): dứt khoát, quân tử." },
+      { "mondai": 2, "question_text": "彼は周囲の反対を（　）、計画を実行に移した。", "choices": ["打ち切って", "押し切って", "踏み切って", "割り切って"], "correct_answer": 1, "explanation": "反対を押し切る: bất chấp sự phản đối." },
+      { "mondai": 2, "question_text": "新製品は消費者の間で（　）を博し、増産が決まった。", "choices": ["好調", "好評", "順調", "好意"], "correct_answer": 1, "explanation": "Cụm cố định: 好評を博す (được đón nhận nồng nhiệt)." },
+      { "mondai": 2, "question_text": "長年の研究が（　）、ついに新薬が完成した。", "choices": ["根を下ろし", "芽を出し", "実を結び", "花を咲かせ"], "correct_answer": 2, "explanation": "実を結ぶ: đơm hoa kết trái, nỗ lực có kết quả." },
+      { "mondai": 2, "question_text": "彼の（　）な返事に、周りの人は困惑した。", "choices": ["明瞭", "謙虚", "誠実", "曖昧"], "correct_answer": 3, "explanation": "曖昧 (mơ hồ) khiến người xung quanh bối rối." },
+      { "mondai": 2, "question_text": "その件については、（　）検討した上でお返事します。", "choices": ["慎重に", "軽率に", "安易に", "無造作に"], "correct_answer": 0, "explanation": "慎重に検討する: xem xét thận trọng." },
+      { "mondai": 3, "question_text": "彼の話はいつも大げさだ。（Câu có nghĩa gần nhất）", "choices": ["退屈だ", "誇張が多い", "論理的だ", "簡潔だ"], "correct_answer": 1, "explanation": "大げさ (phóng đại) = 誇張が多い." },
+      { "mondai": 3, "question_text": "会議はおおむね予定通りに進んだ。（Từ có nghĩa gần nhất với おおむね）", "choices": ["まったく", "予想以上に", "ようやく", "だいたい"], "correct_answer": 3, "explanation": "おおむね = だいたい (nhìn chung, đại khái)." },
+      { "mondai": 3, "question_text": "彼女は物事に動じない。（Câu có nghĩa gần nhất）", "choices": ["すぐ怒る", "よく迷う", "落ち着いている", "興味がない"], "correct_answer": 2, "explanation": "動じない (không nao núng) = 落ち着いている." },
+      { "mondai": 4, "question_text": "手際（Chọn câu dùng từ đúng nhất）", "choices": ["この店は手際が広くて、客が多い。", "彼は手際に旅行に出かけた。", "彼女は手際よく料理を作り、客をもてなした。", "手際の天気予報によると、明日は雨だ。"], "correct_answer": 2, "explanation": "手際よく: khéo léo, nhanh gọn (cách xử lý công việc)." },
+      { "mondai": 4, "question_text": "ひたむき（Chọn câu dùng từ đúng nhất）", "choices": ["彼はひたむきに練習を続け、ついに優勝した。", "ひたむきな天気が続いている。", "この部屋はひたむきで広い。", "彼の説明はひたむきでわかりにくい。"], "correct_answer": 0, "explanation": "ひたむき: một lòng một dạ, miệt mài." },
+      { "mondai": 4, "question_text": "目処（Chọn câu dùng từ đúng nhất）", "choices": ["目処に会うのは久しぶりだ。", "彼は目処が高く、遠くまでよく見える。", "この料理は目処がよくておいしい。", "工事は、来月には完成の目処が立った。"], "correct_answer": 3, "explanation": "目処が立つ: có triển vọng, thấy được đích." }
+    ],
+    "bunpou": [
+      { "mondai": 1, "question_text": "優勝できたのは、チーム全員の協力（　）だ。", "choices": ["ならでは", "あってのこと", "ともなると", "にひきかえ"], "correct_answer": 1, "explanation": "N + あってのこと: chỉ có được nhờ N." },
+      { "mondai": 1, "question_text": "この店の料理は、地元の食材を使った、この町（　）の味だ。", "choices": ["ならでは", "ずくめ", "まみれ", "いかん"], "correct_answer": 0, "explanation": "N + ならでは: chỉ N mới có." },
+      { "mondai": 1, "question_text": "締め切りが迫っている。今はのんびり休んでいる（　）。", "choices": ["わけがない", "ものではない", "場合ではない", "ことはない"], "correct_answer": 2, "explanation": "〜ている場合ではない: không phải lúc để ..." },
+      { "mondai": 1, "question_text": "一流のホテル（　）、サービスが行き届いている。", "choices": ["にしては", "とはいえ", "ものの", "だけあって"], "correct_answer": 3, "explanation": "〜だけあって: đúng là ... có khác." },
+      { "mondai": 1, "question_text": "彼は会議が始まる（　）、反対意見を述べた。", "choices": ["や否や", "ものなら", "とあれば", "ながらも"], "correct_answer": 0, "explanation": "Vる + や否や: vừa ... thì ngay lập tức." },
+      { "mondai": 1, "question_text": "子ども（　）、そんなことも分からないのか。", "choices": ["ながら", "じゃあるまいし", "ゆえに", "とあって"], "correct_answer": 1, "explanation": "〜じゃあるまいし: có phải là ... đâu mà." },
+      { "mondai": 1, "question_text": "失敗を恐れていては、何も始まらない。あとは挑戦（　）だ。", "choices": ["ばかり", "までもない", "しまつ", "あるのみ"], "correct_answer": 3, "explanation": "N + あるのみ: chỉ còn cách ... mà thôi." },
+      { "mondai": 1, "question_text": "この病気は、早期に発見（　）、完全に治すことができる。", "choices": ["したところで", "しさえすれば", "するまでもなく", "したが最後"], "correct_answer": 1, "explanation": "〜さえすれば: chỉ cần ... là." },
+      { "mondai": 1, "question_text": "彼の作品は、国内（　）海外でも高く評価されている。", "choices": ["をよそに", "のみならず", "にもまして", "いかんで"], "correct_answer": 1, "explanation": "〜のみならず: không chỉ ... mà còn." },
+      { "mondai": 2, "question_text": "彼は ＿＿ ＿＿ ★ ＿＿、一度も弱音を吐かなかった。（Chọn từ đặt vào chỗ ★）", "choices": ["状況に", "ながらも", "置かれ", "苦しい"], "correct_answer": 2, "explanation": "Câu đúng: 彼は 苦しい 状況に 置かれ ながらも、一度も弱音を吐かなかった。Vị trí ★ là 置かれ." },
+      { "mondai": 2, "question_text": "この計画は ＿＿ ★ ＿＿ ＿＿、実現は難しいだろう。（Chọn từ đặt vào chỗ ★）", "choices": ["住民の", "協力", "地域", "なしには"], "correct_answer": 0, "explanation": "Câu đúng: この計画は 地域 住民の 協力 なしには、実現は難しいだろう。Vị trí ★ là 住民の." },
+      { "mondai": 2, "question_text": "＿＿ ＿＿ ★ ＿＿、彼は一言も口をきかなかった。（Chọn từ đặt vào chỗ ★）", "choices": ["終わるまで", "から", "会議が", "始まって"], "correct_answer": 1, "explanation": "Câu đúng: 会議が 始まって から 終わるまで、彼は一言も口をきかなかった。Vị trí ★ là から." }
+    ],
+    "dokkai": [
+      {
+        "mondai": 8,
+        "group_content": "人は、情報が多ければ多いほど、よい判断ができると考えがちだ。しかし、選択肢が増えすぎると、かえって選べなくなることがある。ある実験では、ジャムを24種類並べた売り場よりも、6種類だけ並べた売り場のほうが、実際に買う人の割合がはるかに高かったという。比べるべきものが多すぎると、人は判断そのものを先送りしてしまうのだ。情報や選択肢を「減らす」ことも、判断を助ける一つの工夫なのである。",
+        "questions": [
+          { "question_text": "筆者の考えに合うものはどれか。", "choices": ["情報は多ければ多いほど、よい判断ができる。", "選択肢を減らすことで、判断しやすくなることがある。", "売り場には、できるだけ多くの商品を並べるべきだ。", "人は選択肢が少ないと、判断を先送りしてしまう。"], "correct_answer": 1, "explanation": "情報や選択肢を「減らす」ことも、判断を助ける一つの工夫なのである." }
+        ]
+      },
+      {
+        "mondai": 9,
+        "group_content": "「便利になる」とは、何かを「しなくてもよくなる」ことである。洗濯機が登場して、私たちは手で洗濯をしなくてもよくなった。地図アプリのおかげで、道を覚えなくてもよくなった。こうして生まれた時間や労力を、私たちはほかのことに使えるようになった。\nだが、しなくてもよくなったことは、やがて「できなくなる」ことでもある。地図アプリに頼りきっている人は、スマートフォンの電池が切れたとたん、自分がどこにいるのかさえわからなくなる。便利さと引き換えに、私たちは何かの能力を少しずつ手放しているのだ。\nもちろん、だからといって便利さを拒む必要はない。大切なのは、自分が何を手放したのかを自覚しておくことだ。それさえ分かっていれば、必要なときに取り戻すこともできるだろう。",
+        "questions": [
+          { "question_text": "「しなくてもよくなったことは、やがて『できなくなる』ことでもある」の例として、本文で挙げられているのはどれか。", "choices": ["地図アプリに頼っていると、電池が切れたときに自分の居場所がわからなくなること", "洗濯機が壊れると、洗濯ができなくなること", "時間が余って、何をすればいいかわからなくなること", "スマートフォンを使いすぎて、目が悪くなること"], "correct_answer": 0, "explanation": "地図アプリに頼りきっている人は、スマートフォンの電池が切れたとたん、自分がどこにいるのかさえわからなくなる." },
+          { "question_text": "「それさえ分かっていれば」の「それ」とは何を指すか。", "choices": ["便利さを拒むこと", "生まれた時間や労力の使い方", "必要なときに能力を取り戻す方法", "自分が便利さと引き換えに何を手放したのかということ"], "correct_answer": 3, "explanation": "Câu trước: 大切なのは、自分が何を手放したのかを自覚しておくことだ." }
+        ]
+      },
+      {
+        "mondai": 13,
+        "group_content": "あおば市　国際交流ボランティア募集\n活動内容：\n① 日本語教室の補助（毎週土曜日 10:00〜12:00）\n② 外国人住民向け相談窓口の通訳（毎月第2・第4日曜日 13:00〜16:00）\n③ 国際交流イベントの運営（5月と11月の日曜日、年2回）\n応募条件：18歳以上。②は、日本語と外国語1つ以上で会話ができる方。\n※ 複数の活動に申し込むことができます。\n※ 交通費として、1回につき500円を支給します。",
+        "questions": [
+          { "question_text": "あおば市に住む大学生のリンさん（20歳）は、中国語と日本語が話せる。土曜日は毎週アルバイトがあるが、日曜日は空いている。リンさんが申し込める活動はどれか。", "choices": ["①だけ", "②と③", "②だけ", "①と②と③"], "correct_answer": 1, "explanation": "Thứ Bảy bận nên không tham gia ① được. ② (Chủ nhật, cần nói được tiếng Nhật + 1 ngoại ngữ) và ③ (Chủ nhật) đều phù hợp." }
+        ]
+      }
+    ],
+    "choukai": []
+  }
+}

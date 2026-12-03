@@ -20,7 +20,9 @@ class StudyCorner extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final items = [
-      _Item(l10n.menuLesson, '/lessons', StudyCornerTone.lesson, '本'),
+      // Lộ trình chứ không phải danh sách bài: từ Trang chủ, "Bài học" nghĩa là
+      // "mình đang ở đâu, học gì tiếp", còn tra bài theo chủ đề nằm ở hub Học.
+      _Item(l10n.menuLesson, '/roadmap', StudyCornerTone.lesson, '本'),
       _Item(l10n.menuVocabulary, '/vocabulary', StudyCornerTone.vocabulary, 'あ'),
       _Item(l10n.menuKanji, '/kanji', StudyCornerTone.kanji, '漢'),
       _Item(l10n.menuExercise, '/exercise', StudyCornerTone.exercise, '練'),

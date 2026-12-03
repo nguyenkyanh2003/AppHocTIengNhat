@@ -44,18 +44,36 @@ void main() {
     provider = KanjiProvider(service: service);
   });
 
-  test('tải danh sách qua ViewState; chọn cấp độ tải lại từ trang đầu', () async {
+  const water = KanjiRadical(number: 85, character: '水', name: 'Thủy', meaning: 'nước', variant: '氵', count: 5);
+
+  test('mở màn là lưới bộ thủ của cấp đang chọn; đổi cấp thì tải lại lưới', () async {
     await provider.loadKanjis();
     await provider.filterByLevel('N4');
 
-    expect(service.calls, ['list 1 *', 'list 1 N4']);
-    expect(provider.kanjis.valueOrNull?.single.id, 'p1');
+    expect(provider.showsRadicalGrid, isTrue);
+    expect(service.calls, ['radicals *', 'radicals N4']);
+    expect(provider.radicals.valueOrNull?.single.name, 'Thủy');
     expect(provider.selectedLevel, 'N4');
   });
 
-  test('tải thêm nối trang sau vào danh sách đang có', () async {
+  test('chọn bộ thì tải chữ của bộ; đổi cấp vẫn giữ bộ; đóng thì về lưới', () async {
+    await provider.filterByLevel('N4');
+    await provider.selectRadical(water);
+
+    expect(provider.showsRadicalGrid, isFalse);
+    expect(service.calls.last, 'list 1 N4 bộ 85');
+    expect(provider.kanjis.valueOrNull?.single.id, 'p1');
+
+    await provider.filterByLevel('N5');
+    expect(service.calls.last, 'list 1 N5 bộ 85');
+
+    await provider.selectRadical(null);
+    expect(service.calls.last, 'radicals N5');
+  });
+
+  test('chữ của một bộ tải thêm khi cuộn', () async {
     service.totalPages = 2;
-    await provider.loadKanjis();
+    await provider.selectRadical(water);
 
     await provider.loadMore();
 
@@ -63,45 +81,27 @@ void main() {
     expect(provider.hasMore, isFalse);
   });
 
-  test('tìm trong cấp độ đang chọn, không có trang sau; xoá từ khoá thì về danh sách', () async {
+  test('tìm trong cấp độ đang chọn, không có trang sau; xoá từ khoá thì về lưới bộ', () async {
     await provider.filterByLevel('N5');
     await provider.search('  学 ');
 
+    expect(provider.showsRadicalGrid, isFalse);
     expect(service.calls.last, 'search 学 N5');
     expect((provider.searchQuery, provider.hasMore), ('学', false));
     expect(provider.kanjis.valueOrNull?.single.id, 's1');
 
     await provider.search('');
-    expect(service.calls.last, 'list 1 N5');
-  });
-
-  test('theo bộ thủ: lưới bộ của cấp đang chọn → chọn bộ thì tải chữ của bộ → đóng thì về lưới', () async {
-    await provider.filterByLevel('N4');
-    await provider.setMode(KanjiBrowseMode.radicals);
-
     expect(provider.showsRadicalGrid, isTrue);
-    expect(service.calls.last, 'radicals N4');
-    expect(provider.radicals.valueOrNull?.single.name, 'Thủy');
-
-    await provider.selectRadical(provider.radicals.valueOrNull!.single);
-    expect(provider.showsRadicalGrid, isFalse);
-    expect(service.calls.last, 'list 1 N4 bộ 85');
-
-    await provider.filterByLevel('N5');
-    expect(service.calls.last, 'list 1 N5 bộ 85', reason: 'đổi cấp vẫn giữ bộ đang xem');
-
-    await provider.selectRadical(null);
     expect(service.calls.last, 'radicals N5');
-
-    await provider.setMode(KanjiBrowseMode.list);
-    expect(service.calls.last, 'list 1 N5', reason: 'về danh sách thì bỏ lọc bộ');
   });
 
   test('lỗi API hiện thành ViewFailure đọc được', () async {
     service.failure = ApiException('Mất kết nối');
 
     await provider.loadKanjis();
+    expect(provider.radicals.errorOrNull, 'Mất kết nối');
 
+    await provider.selectRadical(water);
     expect(provider.kanjis.errorOrNull, 'Mất kết nối');
   });
 
@@ -112,6 +112,7 @@ void main() {
     provider.clear();
 
     expect(provider.kanjis, isA<ViewIdle<List<Kanji>>>());
-    expect((provider.selectedLevel, provider.searchQuery), (null, ''));
+    expect(provider.radicals, isA<ViewIdle<List<KanjiRadical>>>());
+    expect((provider.selectedLevel, provider.searchQuery, provider.selectedRadical), (null, '', null));
   });
 }

@@ -1,0 +1,926 @@
+[
+ {
+  "title": "の (sở hữu)",
+  "structure": "Danh từ 1 + の + Danh từ 2",
+  "meaning": "Của; N2 thuộc về / liên quan đến N1",
+  "usage": "Nối hai danh từ: N1 bổ nghĩa cho N2 (sở hữu, thuộc tính, xuất xứ).",
+  "level": "N5",
+  "difficulty": 1,
+  "examples": [
+   {
+    "sentence": "これはわたしの本です。",
+    "meaning": "Đây là sách của tôi."
+   },
+   {
+    "sentence": "日本語の先生はやさしいです。",
+    "meaning": "Thầy giáo tiếng Nhật hiền."
+   },
+   {
+    "sentence": "これは日本の車です。",
+    "meaning": "Đây là ô tô của Nhật."
+   }
+  ]
+ },
+ {
+  "title": "も",
+  "structure": "Danh từ + も",
+  "meaning": "Cũng",
+  "usage": "Thay cho は/が/を khi muốn nói 'cũng như vậy'.",
+  "level": "N5",
+  "difficulty": 1,
+  "examples": [
+   {
+    "sentence": "わたしも学生です。",
+    "meaning": "Tôi cũng là sinh viên."
+   },
+   {
+    "sentence": "コーヒーも飲みます。",
+    "meaning": "Tôi cũng uống cà phê."
+   },
+   {
+    "sentence": "きのうもきょうも雨でした。",
+    "meaning": "Hôm qua và hôm nay đều mưa."
+   }
+  ]
+ },
+ {
+  "title": "と (và / cùng với)",
+  "structure": "N1 + と + N2 ／ Người + と + V",
+  "meaning": "Và; cùng với (ai)",
+  "usage": "Liệt kê đầy đủ các danh từ, hoặc chỉ người cùng làm hành động.",
+  "level": "N5",
+  "difficulty": 1,
+  "examples": [
+   {
+    "sentence": "パンと卵を買いました。",
+    "meaning": "Tôi đã mua bánh mì và trứng."
+   },
+   {
+    "sentence": "友達と映画を見ました。",
+    "meaning": "Tôi đã xem phim cùng bạn."
+   },
+   {
+    "sentence": "父と母は東京にいます。",
+    "meaning": "Bố và mẹ tôi ở Tokyo."
+   }
+  ]
+ },
+ {
+  "title": "や〜など",
+  "structure": "N1 + や + N2 + など",
+  "meaning": "Nào là... nào là..., v.v.",
+  "usage": "Liệt kê vài ví dụ tiêu biểu, ngụ ý còn những thứ khác.",
+  "level": "N5",
+  "difficulty": 2,
+  "examples": [
+   {
+    "sentence": "机の上に本やノートなどがあります。",
+    "meaning": "Trên bàn có sách, vở, v.v."
+   },
+   {
+    "sentence": "りんごやみかんを買いました。",
+    "meaning": "Tôi đã mua táo, quýt…"
+   },
+   {
+    "sentence": "京都や奈良などへ行きました。",
+    "meaning": "Tôi đã đi Kyoto, Nara, v.v."
+   }
+  ]
+ },
+ {
+  "title": "へ (hướng đi)",
+  "structure": "Địa điểm + へ + 行きます／来ます／帰ります",
+  "meaning": "Đến, về phía",
+  "usage": "Chỉ hướng di chuyển; đọc là 'e'. Thường thay được bằng に.",
+  "level": "N5",
+  "difficulty": 1,
+  "examples": [
+   {
+    "sentence": "あした京都へ行きます。",
+    "meaning": "Ngày mai tôi đi Kyoto."
+   },
+   {
+    "sentence": "何時にうちへ帰りますか。",
+    "meaning": "Mấy giờ bạn về nhà?"
+   },
+   {
+    "sentence": "去年日本へ来ました。",
+    "meaning": "Năm ngoái tôi đã đến Nhật."
+   }
+  ]
+ },
+ {
+  "title": "から〜まで",
+  "structure": "N1 + から + N2 + まで",
+  "meaning": "Từ... đến...",
+  "usage": "Chỉ điểm bắt đầu và kết thúc về thời gian hoặc nơi chốn.",
+  "level": "N5",
+  "difficulty": 1,
+  "examples": [
+   {
+    "sentence": "銀行は九時から三時までです。",
+    "meaning": "Ngân hàng mở từ chín giờ đến ba giờ."
+   },
+   {
+    "sentence": "東京から大阪まで新幹線で行きます。",
+    "meaning": "Tôi đi từ Tokyo đến Osaka bằng tàu Shinkansen."
+   },
+   {
+    "sentence": "月曜日から金曜日まで働きます。",
+    "meaning": "Tôi làm việc từ thứ hai đến thứ sáu."
+   }
+  ]
+ },
+ {
+  "title": "か (câu hỏi)",
+  "structure": "Câu + か",
+  "meaning": "Không? (trợ từ nghi vấn)",
+  "usage": "Đặt cuối câu để tạo câu hỏi; lên giọng ở cuối.",
+  "level": "N5",
+  "difficulty": 1,
+  "examples": [
+   {
+    "sentence": "あなたは学生ですか。",
+    "meaning": "Bạn là sinh viên phải không?"
+   },
+   {
+    "sentence": "これは何ですか。",
+    "meaning": "Đây là cái gì?"
+   },
+   {
+    "sentence": "コーヒーを飲みますか。",
+    "meaning": "Bạn có uống cà phê không?"
+   }
+  ]
+ },
+ {
+  "title": "ね / よ",
+  "structure": "Câu + ね ／ Câu + よ",
+  "meaning": "Nhỉ (tìm đồng tình) / đấy (báo thông tin mới)",
+  "usage": "ね: người nói mong người nghe đồng ý. よ: người nói cho biết điều người nghe chưa biết.",
+  "level": "N5",
+  "difficulty": 1,
+  "examples": [
+   {
+    "sentence": "きょうは暑いですね。",
+    "meaning": "Hôm nay nóng nhỉ."
+   },
+   {
+    "sentence": "この本はおもしろいですよ。",
+    "meaning": "Quyển sách này hay đấy."
+   },
+   {
+    "sentence": "あしたは休みですよね。",
+    "meaning": "Ngày mai là ngày nghỉ, phải không nhỉ?"
+   }
+  ]
+ },
+ {
+  "title": "これ / それ / あれ",
+  "structure": "これ／それ／あれ + は + N + です",
+  "meaning": "Cái này / cái đó / cái kia",
+  "usage": "Đại từ chỉ vật: gần người nói / gần người nghe / xa cả hai.",
+  "level": "N5",
+  "difficulty": 1,
+  "examples": [
+   {
+    "sentence": "これは辞書です。",
+    "meaning": "Đây là cuốn từ điển."
+   },
+   {
+    "sentence": "それはわたしのかさです。",
+    "meaning": "Đó là cái ô của tôi."
+   },
+   {
+    "sentence": "あれは何ですか。",
+    "meaning": "Kia là cái gì?"
+   }
+  ]
+ },
+ {
+  "title": "この / その / あの",
+  "structure": "この／その／あの + Danh từ",
+  "meaning": "... này / ... đó / ... kia",
+  "usage": "Luôn đi kèm danh từ phía sau, khác với これ/それ/あれ đứng một mình.",
+  "level": "N5",
+  "difficulty": 1,
+  "examples": [
+   {
+    "sentence": "この本はわたしのです。",
+    "meaning": "Quyển sách này là của tôi."
+   },
+   {
+    "sentence": "その時計はいくらですか。",
+    "meaning": "Cái đồng hồ đó bao nhiêu tiền?"
+   },
+   {
+    "sentence": "あの人はだれですか。",
+    "meaning": "Người kia là ai?"
+   }
+  ]
+ },
+ {
+  "title": "ここ / そこ / あそこ",
+  "structure": "ここ／そこ／あそこ + は + N + です",
+  "meaning": "Chỗ này / chỗ đó / chỗ kia",
+  "usage": "Đại từ chỉ nơi chốn. Cách nói lịch sự: こちら／そちら／あちら.",
+  "level": "N5",
+  "difficulty": 1,
+  "examples": [
+   {
+    "sentence": "ここは食堂です。",
+    "meaning": "Đây là nhà ăn."
+   },
+   {
+    "sentence": "トイレはあそこです。",
+    "meaning": "Nhà vệ sinh ở đằng kia."
+   },
+   {
+    "sentence": "受付はそこです。",
+    "meaning": "Quầy lễ tân ở chỗ đó."
+   }
+  ]
+ },
+ {
+  "title": "Tính từ đuôi い",
+  "structure": "Aい + です ／ Aい + N ／ Aくないです",
+  "meaning": "Tính từ đuôi い (cao, rẻ, vui...)",
+  "usage": "Đứng trước danh từ giữ nguyên い; phủ định đổi い thành くない.",
+  "level": "N5",
+  "difficulty": 1,
+  "examples": [
+   {
+    "sentence": "この映画はおもしろいです。",
+    "meaning": "Bộ phim này hay."
+   },
+   {
+    "sentence": "高い山に登りました。",
+    "meaning": "Tôi đã leo một ngọn núi cao."
+   },
+   {
+    "sentence": "きょうは寒くないです。",
+    "meaning": "Hôm nay không lạnh."
+   }
+  ]
+ },
+ {
+  "title": "Tính từ đuôi な",
+  "structure": "Aな + です ／ Aな + N ／ Aじゃありません",
+  "meaning": "Tính từ đuôi な (đẹp, yên tĩnh, nổi tiếng...)",
+  "usage": "Đứng trước danh từ thêm な; phủ định là じゃありません / ではありません.",
+  "level": "N5",
+  "difficulty": 1,
+  "examples": [
+   {
+    "sentence": "この町は静かです。",
+    "meaning": "Thị trấn này yên tĩnh."
+   },
+   {
+    "sentence": "京都は有名な町です。",
+    "meaning": "Kyoto là thành phố nổi tiếng."
+   },
+   {
+    "sentence": "この部屋はきれいじゃありません。",
+    "meaning": "Căn phòng này không sạch."
+   }
+  ]
+ },
+ {
+  "title": "Quá khứ của tính từ và danh từ",
+  "structure": "Aい→かったです ／ Aな・N→でした ／ Aい→くなかったです ／ Aな・N→じゃありませんでした",
+  "meaning": "Đã (tính chất, trạng thái trong quá khứ)",
+  "usage": "Chia tính từ và danh từ ở thì quá khứ khẳng định và phủ định.",
+  "level": "N5",
+  "difficulty": 2,
+  "examples": [
+   {
+    "sentence": "きのうは暑かったです。",
+    "meaning": "Hôm qua trời nóng."
+   },
+   {
+    "sentence": "テストは簡単でした。",
+    "meaning": "Bài kiểm tra đã dễ."
+   },
+   {
+    "sentence": "旅行は楽しくなかったです。",
+    "meaning": "Chuyến du lịch không vui."
+   }
+  ]
+ },
+ {
+  "title": "あります / います",
+  "structure": "N + が + あります（đồ vật）／ います（người, động vật）",
+  "meaning": "Có (tồn tại)",
+  "usage": "あります cho vật vô tri, cây cối; います cho người, động vật.",
+  "level": "N5",
+  "difficulty": 1,
+  "examples": [
+   {
+    "sentence": "机の上に本があります。",
+    "meaning": "Trên bàn có quyển sách."
+   },
+   {
+    "sentence": "公園に子どもがいます。",
+    "meaning": "Trong công viên có trẻ con."
+   },
+   {
+    "sentence": "あした会議があります。",
+    "meaning": "Ngày mai có cuộc họp."
+   }
+  ]
+ },
+ {
+  "title": "N1 は N2 に あります / います",
+  "structure": "N1 + は + Địa điểm + に + あります／います",
+  "meaning": "N1 ở (địa điểm)",
+  "usage": "Nói vị trí của người hoặc vật đã được nhắc tới.",
+  "level": "N5",
+  "difficulty": 1,
+  "examples": [
+   {
+    "sentence": "ミラーさんは事務所にいます。",
+    "meaning": "Anh Miller ở văn phòng."
+   },
+   {
+    "sentence": "郵便局は駅の前にあります。",
+    "meaning": "Bưu điện ở trước nhà ga."
+   },
+   {
+    "sentence": "かぎはかばんの中にあります。",
+    "meaning": "Chìa khóa ở trong cặp."
+   }
+  ]
+ },
+ {
+  "title": "〜ませんか",
+  "structure": "V（ます）→ ませんか",
+  "meaning": "Anh/chị có... cùng không?",
+  "usage": "Lời mời lịch sự, để người nghe tự quyết định.",
+  "level": "N5",
+  "difficulty": 1,
+  "examples": [
+   {
+    "sentence": "一緒に映画を見ませんか。",
+    "meaning": "Cùng đi xem phim không?"
+   },
+   {
+    "sentence": "お茶を飲みませんか。",
+    "meaning": "Anh/chị uống trà không?"
+   },
+   {
+    "sentence": "日曜日に京都へ行きませんか。",
+    "meaning": "Chủ nhật cùng đi Kyoto không?"
+   }
+  ]
+ },
+ {
+  "title": "〜ましょう / 〜ましょうか",
+  "structure": "V（ます）→ ましょう ／ ましょうか",
+  "meaning": "Cùng... nào / Tôi... giúp nhé?",
+  "usage": "ましょう: rủ hoặc đồng ý cùng làm. ましょうか: đề nghị giúp hoặc hỏi ý kiến.",
+  "level": "N5",
+  "difficulty": 1,
+  "examples": [
+   {
+    "sentence": "ちょっと休みましょう。",
+    "meaning": "Nghỉ một chút đi."
+   },
+   {
+    "sentence": "荷物を持ちましょうか。",
+    "meaning": "Tôi cầm hành lý giúp nhé?"
+   },
+   {
+    "sentence": "どこで会いましょうか。",
+    "meaning": "Chúng ta gặp nhau ở đâu nhỉ?"
+   }
+  ]
+ },
+ {
+  "title": "〜が好きです / 上手です / わかります",
+  "structure": "N + が + 好きです／嫌いです／上手です／下手です／わかります",
+  "meaning": "Thích / ghét / giỏi / kém / hiểu",
+  "usage": "Đối tượng của cảm xúc, năng lực, sự hiểu biết đánh dấu bằng が, không dùng を.",
+  "level": "N5",
+  "difficulty": 1,
+  "examples": [
+   {
+    "sentence": "わたしは音楽が好きです。",
+    "meaning": "Tôi thích âm nhạc."
+   },
+   {
+    "sentence": "マリアさんは料理が上手です。",
+    "meaning": "Chị Maria nấu ăn giỏi."
+   },
+   {
+    "sentence": "日本語が少しわかります。",
+    "meaning": "Tôi hiểu một chút tiếng Nhật."
+   }
+  ]
+ },
+ {
+  "title": "〜から (lý do)",
+  "structure": "Câu 1 + から、Câu 2",
+  "meaning": "Vì... nên...",
+  "usage": "Câu 1 nêu lý do, câu 2 nêu kết quả, ý kiến hoặc yêu cầu.",
+  "level": "N5",
+  "difficulty": 2,
+  "examples": [
+   {
+    "sentence": "時間がありませんから、タクシーで行きます。",
+    "meaning": "Vì không có thời gian nên tôi đi taxi."
+   },
+   {
+    "sentence": "暑いですから、窓を開けてください。",
+    "meaning": "Trời nóng nên hãy mở cửa sổ."
+   },
+   {
+    "sentence": "どうして休みましたか。…頭が痛かったですから。",
+    "meaning": "Tại sao bạn nghỉ? … Vì tôi bị đau đầu."
+   }
+  ]
+ },
+ {
+  "title": "〜て、〜 (nối hành động)",
+  "structure": "V1て、V2て、V3",
+  "meaning": "Làm... rồi làm...",
+  "usage": "Nối các hành động theo thứ tự thời gian; thì của cả câu do động từ cuối quyết định.",
+  "level": "N5",
+  "difficulty": 2,
+  "examples": [
+   {
+    "sentence": "朝起きて、顔を洗って、朝ご飯を食べます。",
+    "meaning": "Sáng dậy, rửa mặt rồi ăn sáng."
+   },
+   {
+    "sentence": "デパートへ行って、靴を買いました。",
+    "meaning": "Tôi đến cửa hàng bách hóa và mua giày."
+   },
+   {
+    "sentence": "うちへ帰って、休みます。",
+    "meaning": "Tôi về nhà rồi nghỉ ngơi."
+   }
+  ]
+ },
+ {
+  "title": "〜てから",
+  "structure": "V1て + から、V2",
+  "meaning": "Sau khi làm V1 thì làm V2",
+  "usage": "Nhấn mạnh V1 phải xong trước rồi mới đến V2.",
+  "level": "N5",
+  "difficulty": 2,
+  "examples": [
+   {
+    "sentence": "手を洗ってから、ご飯を食べます。",
+    "meaning": "Rửa tay xong rồi mới ăn cơm."
+   },
+   {
+    "sentence": "仕事が終わってから、買い物に行きます。",
+    "meaning": "Xong việc rồi tôi đi mua sắm."
+   },
+   {
+    "sentence": "日本へ来てから、日本語を勉強しました。",
+    "meaning": "Sau khi đến Nhật tôi mới học tiếng Nhật."
+   }
+  ]
+ },
+ {
+  "title": "〜てもいいです",
+  "structure": "Vて + もいいです(か)",
+  "meaning": "Được phép làm...; làm... có được không?",
+  "usage": "Cho phép hoặc xin phép.",
+  "level": "N5",
+  "difficulty": 2,
+  "examples": [
+   {
+    "sentence": "写真を撮ってもいいですか。",
+    "meaning": "Tôi chụp ảnh được không?"
+   },
+   {
+    "sentence": "ここに座ってもいいです。",
+    "meaning": "Bạn có thể ngồi ở đây."
+   },
+   {
+    "sentence": "窓を開けてもいいですか。",
+    "meaning": "Tôi mở cửa sổ được không?"
+   }
+  ]
+ },
+ {
+  "title": "〜てはいけません",
+  "structure": "Vて + はいけません",
+  "meaning": "Không được làm...",
+  "usage": "Cấm đoán; thường dùng cho quy tắc hoặc người trên nói với người dưới.",
+  "level": "N5",
+  "difficulty": 2,
+  "examples": [
+   {
+    "sentence": "ここでたばこを吸ってはいけません。",
+    "meaning": "Không được hút thuốc ở đây."
+   },
+   {
+    "sentence": "美術館で写真を撮ってはいけません。",
+    "meaning": "Không được chụp ảnh trong bảo tàng mỹ thuật."
+   },
+   {
+    "sentence": "廊下を走ってはいけません。",
+    "meaning": "Không được chạy ngoài hành lang."
+   }
+  ]
+ },
+ {
+  "title": "〜なければなりません",
+  "structure": "Vない → なければなりません",
+  "meaning": "Phải làm...",
+  "usage": "Nghĩa vụ, việc bắt buộc. Văn nói: なきゃ／なくちゃ.",
+  "level": "N5",
+  "difficulty": 3,
+  "examples": [
+   {
+    "sentence": "薬を飲まなければなりません。",
+    "meaning": "Tôi phải uống thuốc."
+   },
+   {
+    "sentence": "あしたまでにレポートを出さなければなりません。",
+    "meaning": "Tôi phải nộp báo cáo trước ngày mai."
+   },
+   {
+    "sentence": "毎日漢字を練習しなければなりません。",
+    "meaning": "Ngày nào cũng phải luyện chữ Hán."
+   }
+  ]
+ },
+ {
+  "title": "〜なくてもいいです",
+  "structure": "Vない → なくてもいいです",
+  "meaning": "Không cần làm... cũng được",
+  "usage": "Nói việc gì đó không bắt buộc.",
+  "level": "N5",
+  "difficulty": 3,
+  "examples": [
+   {
+    "sentence": "あしたは来なくてもいいです。",
+    "meaning": "Ngày mai không cần đến cũng được."
+   },
+   {
+    "sentence": "靴を脱がなくてもいいです。",
+    "meaning": "Không cần cởi giày cũng được."
+   },
+   {
+    "sentence": "急がなくてもいいですよ。",
+    "meaning": "Không cần vội đâu."
+   }
+  ]
+ },
+ {
+  "title": "〜たことがあります",
+  "structure": "Vた + ことがあります",
+  "meaning": "Đã từng làm...",
+  "usage": "Nói về kinh nghiệm trong quá khứ.",
+  "level": "N5",
+  "difficulty": 2,
+  "examples": [
+   {
+    "sentence": "富士山に登ったことがあります。",
+    "meaning": "Tôi đã từng leo núi Phú Sĩ."
+   },
+   {
+    "sentence": "すしを食べたことがありますか。",
+    "meaning": "Bạn đã từng ăn sushi chưa?"
+   },
+   {
+    "sentence": "一度も日本へ行ったことがありません。",
+    "meaning": "Tôi chưa từng đến Nhật lần nào."
+   }
+  ]
+ },
+ {
+  "title": "〜たり〜たりします",
+  "structure": "V1たり、V2たり + します",
+  "meaning": "Lúc thì..., lúc thì...; nào là..., nào là...",
+  "usage": "Liệt kê vài hành động tiêu biểu, không theo thứ tự.",
+  "level": "N5",
+  "difficulty": 2,
+  "examples": [
+   {
+    "sentence": "日曜日はテニスをしたり、映画を見たりします。",
+    "meaning": "Chủ nhật tôi chơi quần vợt, xem phim…"
+   },
+   {
+    "sentence": "休みの日は掃除したり、洗濯したりします。",
+    "meaning": "Ngày nghỉ tôi dọn dẹp, giặt giũ…"
+   },
+   {
+    "sentence": "京都でお寺を見たり、写真を撮ったりしました。",
+    "meaning": "Ở Kyoto tôi đã xem chùa, chụp ảnh…"
+   }
+  ]
+ },
+ {
+  "title": "〜ほうがいいです",
+  "structure": "Vた + ほうがいいです ／ Vない + ほうがいいです",
+  "meaning": "Nên / không nên làm...",
+  "usage": "Đưa ra lời khuyên.",
+  "level": "N5",
+  "difficulty": 2,
+  "examples": [
+   {
+    "sentence": "毎日運動したほうがいいです。",
+    "meaning": "Bạn nên tập thể dục mỗi ngày."
+   },
+   {
+    "sentence": "きょうはお風呂に入らないほうがいいです。",
+    "meaning": "Hôm nay bạn không nên tắm bồn."
+   },
+   {
+    "sentence": "早く寝たほうがいいですよ。",
+    "meaning": "Bạn nên đi ngủ sớm đi."
+   }
+  ]
+ },
+ {
+  "title": "〜より〜のほうが",
+  "structure": "N1 は N2 より Adj ／ N1 と N2 と どちらが Adj ですか ／ N1 のほうが Adj です",
+  "meaning": "N1 ... hơn N2",
+  "usage": "So sánh hai đối tượng.",
+  "level": "N5",
+  "difficulty": 2,
+  "examples": [
+   {
+    "sentence": "東京は大阪より大きいです。",
+    "meaning": "Tokyo lớn hơn Osaka."
+   },
+   {
+    "sentence": "コーヒーと紅茶とどちらが好きですか。",
+    "meaning": "Bạn thích cà phê hay hồng trà hơn?"
+   },
+   {
+    "sentence": "紅茶のほうが好きです。",
+    "meaning": "Tôi thích hồng trà hơn."
+   }
+  ]
+ },
+ {
+  "title": "〜の中で〜がいちばん",
+  "structure": "N（phạm vi）の中で + 何／どこ／だれ + がいちばん + Adj ですか",
+  "meaning": "Trong..., cái gì ... nhất?",
+  "usage": "So sánh nhất trong một phạm vi.",
+  "level": "N5",
+  "difficulty": 2,
+  "examples": [
+   {
+    "sentence": "日本料理の中で何がいちばんおいしいですか。",
+    "meaning": "Trong các món Nhật, món nào ngon nhất?"
+   },
+   {
+    "sentence": "一年でいつがいちばん寒いですか。",
+    "meaning": "Trong một năm, lúc nào lạnh nhất?"
+   },
+   {
+    "sentence": "家族の中で父がいちばん背が高いです。",
+    "meaning": "Trong gia đình, bố tôi cao nhất."
+   }
+  ]
+ },
+ {
+  "title": "Vます + に行きます (mục đích)",
+  "structure": "Vます（bỏ ます）／ N + に + 行きます／来ます／帰ります",
+  "meaning": "Đi/đến/về để làm...",
+  "usage": "Chỉ mục đích của việc di chuyển.",
+  "level": "N5",
+  "difficulty": 2,
+  "examples": [
+   {
+    "sentence": "デパートへ靴を買いに行きます。",
+    "meaning": "Tôi đi cửa hàng bách hóa để mua giày."
+   },
+   {
+    "sentence": "日本へ日本語の勉強に来ました。",
+    "meaning": "Tôi đến Nhật để học tiếng Nhật."
+   },
+   {
+    "sentence": "昼ご飯を食べにうちへ帰ります。",
+    "meaning": "Tôi về nhà để ăn trưa."
+   }
+  ]
+ },
+ {
+  "title": "〜がほしいです",
+  "structure": "N + がほしいです",
+  "meaning": "Muốn có...",
+  "usage": "Mong muốn sở hữu một vật của người nói; không dùng trực tiếp cho người thứ ba.",
+  "level": "N5",
+  "difficulty": 1,
+  "examples": [
+   {
+    "sentence": "新しいパソコンがほしいです。",
+    "meaning": "Tôi muốn có máy tính mới."
+   },
+   {
+    "sentence": "今、何がいちばんほしいですか。",
+    "meaning": "Bây giờ bạn muốn có gì nhất?"
+   },
+   {
+    "sentence": "友達がほしいです。",
+    "meaning": "Tôi muốn có bạn bè."
+   }
+  ]
+ },
+ {
+  "title": "もう〜ました / まだ〜ていません",
+  "structure": "もう + Vました ／ まだ + Vていません",
+  "meaning": "Đã... rồi / vẫn chưa...",
+  "usage": "Hỏi và trả lời về việc đã hoàn thành hay chưa.",
+  "level": "N5",
+  "difficulty": 2,
+  "examples": [
+   {
+    "sentence": "もう昼ご飯を食べましたか。",
+    "meaning": "Bạn đã ăn trưa chưa?"
+   },
+   {
+    "sentence": "はい、もう食べました。",
+    "meaning": "Vâng, tôi ăn rồi."
+   },
+   {
+    "sentence": "いいえ、まだ食べていません。",
+    "meaning": "Chưa, tôi vẫn chưa ăn."
+   }
+  ]
+ },
+ {
+  "title": "〜前に",
+  "structure": "V辞書形 ／ Nの ／ Thời gian + 前に",
+  "meaning": "Trước khi...",
+  "usage": "Hành động trước một hành động hay thời điểm khác. Động từ trước 前に luôn ở thể từ điển.",
+  "level": "N5",
+  "difficulty": 2,
+  "examples": [
+   {
+    "sentence": "寝る前に、歯を磨きます。",
+    "meaning": "Trước khi ngủ tôi đánh răng."
+   },
+   {
+    "sentence": "食事の前に、手を洗います。",
+    "meaning": "Trước bữa ăn tôi rửa tay."
+   },
+   {
+    "sentence": "三年前に日本へ来ました。",
+    "meaning": "Tôi đến Nhật ba năm trước."
+   }
+  ]
+ },
+ {
+  "title": "〜た後で",
+  "structure": "Vた ／ Nの + 後で",
+  "meaning": "Sau khi...",
+  "usage": "Hành động xảy ra sau một hành động khác.",
+  "level": "N5",
+  "difficulty": 2,
+  "examples": [
+   {
+    "sentence": "仕事が終わった後で、飲みに行きます。",
+    "meaning": "Sau khi xong việc tôi đi uống."
+   },
+   {
+    "sentence": "食事の後で、散歩します。",
+    "meaning": "Sau bữa ăn tôi đi dạo."
+   },
+   {
+    "sentence": "説明を聞いた後で、質問してください。",
+    "meaning": "Nghe giải thích xong hãy đặt câu hỏi."
+   }
+  ]
+ },
+ {
+  "title": "〜くなります / 〜になります",
+  "structure": "Aい→くなります ／ Aな・N→になります",
+  "meaning": "Trở nên...",
+  "usage": "Diễn tả sự thay đổi trạng thái.",
+  "level": "N5",
+  "difficulty": 2,
+  "examples": [
+   {
+    "sentence": "寒くなりましたね。",
+    "meaning": "Trời trở lạnh rồi nhỉ."
+   },
+   {
+    "sentence": "部屋がきれいになりました。",
+    "meaning": "Căn phòng đã sạch sẽ rồi."
+   },
+   {
+    "sentence": "来年二十歳になります。",
+    "meaning": "Năm sau tôi tròn hai mươi tuổi."
+   }
+  ]
+ },
+ {
+  "title": "〜とき",
+  "structure": "V（thể thường）／ Aい ／ Aな ／ Nの + とき",
+  "meaning": "Khi...",
+  "usage": "Chỉ thời điểm một sự việc xảy ra.",
+  "level": "N5",
+  "difficulty": 2,
+  "examples": [
+   {
+    "sentence": "道がわからないとき、交番で聞きます。",
+    "meaning": "Khi không biết đường tôi hỏi ở bốt cảnh sát."
+   },
+   {
+    "sentence": "子どものとき、よく川で泳ぎました。",
+    "meaning": "Hồi nhỏ tôi hay bơi ở sông."
+   },
+   {
+    "sentence": "暇なとき、本を読みます。",
+    "meaning": "Khi rảnh tôi đọc sách."
+   }
+  ]
+ },
+ {
+  "title": "〜でしょう",
+  "structure": "V／A／N（thể thường; Aな・N bỏ だ）+ でしょう",
+  "meaning": "Có lẽ, chắc là...",
+  "usage": "Phỏng đoán; cũng dùng để hỏi xác nhận nhẹ nhàng (でしょう？).",
+  "level": "N5",
+  "difficulty": 2,
+  "examples": [
+   {
+    "sentence": "あしたは雨が降るでしょう。",
+    "meaning": "Ngày mai chắc trời sẽ mưa."
+   },
+   {
+    "sentence": "この問題は難しいでしょう。",
+    "meaning": "Câu hỏi này chắc là khó."
+   },
+   {
+    "sentence": "パーティーに行くでしょう？",
+    "meaning": "Bạn sẽ đi dự tiệc chứ nhỉ?"
+   }
+  ]
+ },
+ {
+  "title": "〜と思います",
+  "structure": "Câu (thể thường) + と思います",
+  "meaning": "Tôi nghĩ là...",
+  "usage": "Nêu suy đoán hoặc ý kiến của người nói.",
+  "level": "N5",
+  "difficulty": 2,
+  "examples": [
+   {
+    "sentence": "あしたは雪が降ると思います。",
+    "meaning": "Tôi nghĩ ngày mai tuyết sẽ rơi."
+   },
+   {
+    "sentence": "日本の物価は高いと思います。",
+    "meaning": "Tôi nghĩ vật giá ở Nhật đắt."
+   },
+   {
+    "sentence": "ミラーさんはもう帰ったと思います。",
+    "meaning": "Tôi nghĩ anh Miller đã về rồi."
+   }
+  ]
+ },
+ {
+  "title": "〜と言いました",
+  "structure": "「Lời nói」／ Câu (thể thường) + と言いました",
+  "meaning": "(Ai đó) đã nói rằng...",
+  "usage": "Trích dẫn trực tiếp trong ngoặc 「」 hoặc gián tiếp ở thể thường.",
+  "level": "N5",
+  "difficulty": 2,
+  "examples": [
+   {
+    "sentence": "寝る前に「おやすみなさい」と言います。",
+    "meaning": "Trước khi ngủ ta nói \"Chúc ngủ ngon\"."
+   },
+   {
+    "sentence": "先生はあした試験があると言いました。",
+    "meaning": "Thầy giáo nói ngày mai có bài thi."
+   },
+   {
+    "sentence": "田中さんは来週休むと言いました。",
+    "meaning": "Anh Tanaka nói tuần sau sẽ nghỉ."
+   }
+  ]
+ },
+ {
+  "title": "Số đếm + Trợ số từ",
+  "structure": "N + を + Số lượng + V ／ Thời gian + に + Số lần",
+  "meaning": "Cách đếm: 〜つ, 〜人, 〜枚, 〜台, 〜回...",
+  "usage": "Số lượng đứng ngay trước động từ, không cần trợ từ.",
+  "level": "N5",
+  "difficulty": 1,
+  "examples": [
+   {
+    "sentence": "りんごを三つ買いました。",
+    "meaning": "Tôi đã mua ba quả táo."
+   },
+   {
+    "sentence": "一週間に二回プールへ行きます。",
+    "meaning": "Một tuần tôi đi bể bơi hai lần."
+   },
+   {
+    "sentence": "切手を五枚ください。",
+    "meaning": "Cho tôi năm con tem."
+   }
+  ]
+ }
+]

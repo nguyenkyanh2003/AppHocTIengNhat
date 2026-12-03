@@ -12,6 +12,7 @@ import '../features/jlpt/providers/jlpt_exam_provider.dart';
 import '../features/jlpt/providers/jlpt_practice_provider.dart';
 import '../features/jlpt/providers/jlpt_provider.dart';
 import '../features/kanji/providers/kanji_provider.dart';
+import '../features/lessons/providers/course_path_provider.dart';
 import '../features/lessons/providers/lesson_progress_provider.dart';
 import '../features/lessons/providers/lesson_provider.dart';
 import './localization/locale_provider.dart';
@@ -47,6 +48,7 @@ List<SingleChildWidget> createAppProviders({ThemeMode initialThemeMode = ThemeMo
       ChangeNotifierProvider(create: (_) => HomeProvider()),
       ChangeNotifierProvider(create: (_) => LessonProvider()),
       ChangeNotifierProvider(create: (_) => LessonProgressProvider()),
+      ChangeNotifierProvider(create: (_) => CoursePathProvider()),
       ChangeNotifierProvider(create: (_) => VocabularyProvider()),
       ChangeNotifierProvider(create: (_) => VocabularySetProvider()),
       ChangeNotifierProvider(create: (_) => KanjiProvider()),

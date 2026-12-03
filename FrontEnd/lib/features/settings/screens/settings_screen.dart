@@ -60,6 +60,13 @@ class SettingsScreen extends StatelessWidget {
           children: [
             SettingsSectionHeader(title: l10n.accountInfo),
             SettingsUserInfoTile(user: user),
+            // Đổi mật khẩu là một cài đặt tài khoản, nên nó ở đây chứ không
+            // phải một ô ngang hàng với "Hồ sơ" trên trang hub Tài khoản.
+            SettingsMenuTile(
+              icon: Icons.lock_outline,
+              title: 'Đổi mật khẩu',
+              onTap: () => context.push('/change-password'),
+            ),
             SettingsSectionHeader(title: l10n.notifications),
             SettingsMenuTile(
               icon: Icons.local_fire_department_outlined,

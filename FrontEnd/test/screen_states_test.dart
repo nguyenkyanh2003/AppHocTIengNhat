@@ -35,6 +35,7 @@ import 'package:apphoctiengnnhat/features/jlpt/screens/jlpt_practice_screen.dart
 import 'package:apphoctiengnnhat/features/kanji/screens/kanji_detail_screen.dart';
 import 'package:apphoctiengnnhat/features/kanji/screens/kanji_writing_screen.dart';
 import 'package:apphoctiengnnhat/features/kanji/screens/kanji_list_screen.dart';
+import 'package:apphoctiengnnhat/features/lessons/screens/course_path_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/lesson_detail_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/lesson_list_screen.dart';
 import 'package:apphoctiengnnhat/features/news/screens/news_detail_screen.dart';
@@ -63,6 +64,7 @@ const _id = '507f1f77bcf86cd799439011';
 /// Mọi màn tải dữ liệu từ server. Thêm màn mới vào đây để nó được kiểm cả ba
 /// trạng thái; màn thuần biểu mẫu thì không thuộc danh sách này.
 final Map<String, Widget Function()> _lists = {
+  'lộ trình': () => const CoursePathScreen(),
   'bài học': () => const LessonListScreen(),
   'từ vựng': () => const VocabularyMainScreen(),
   'kanji': () => const KanjiListScreen(),

@@ -1,0 +1,65 @@
+{
+  "title": "Đề luyện tập JLPT N4 – Số 1",
+  "description": "Đề soạn riêng cho ứng dụng theo cấu trúc JLPT N4: Chữ – Từ vựng, Ngữ pháp, Đọc hiểu. Chưa có phần Nghe. Từ được hỏi nằm trong 【 】.",
+  "level": "N4",
+  "time_limit": 35,
+  "sections": {
+    "moji_goi": [
+      { "mondai": 1, "question_text": "毎日【運動】をしています。", "choices": ["うんとう", "うごう", "うんど", "うんどう"], "correct_answer": 3, "explanation": "運動 (うんどう): vận động, tập thể dục." },
+      { "mondai": 1, "question_text": "【空港】までバスで行きます。", "choices": ["くうこう", "くこう", "そらこう", "くうごう"], "correct_answer": 0, "explanation": "空港 (くうこう): sân bay." },
+      { "mondai": 1, "question_text": "この料理は【味】がうすいです。", "choices": ["におい", "いろ", "あじ", "かたち"], "correct_answer": 2, "explanation": "味 (あじ): vị. 味がうすい: vị nhạt." },
+      { "mondai": 1, "question_text": "【急】に雨がふってきました。", "choices": ["きょう", "きゅ", "いそ", "きゅう"], "correct_answer": 3, "explanation": "急に (きゅうに): đột nhiên." },
+      { "mondai": 1, "question_text": "【世界】でいちばん高い山はどこですか。", "choices": ["せかい", "せいかい", "せっかい", "よのかい"], "correct_answer": 0, "explanation": "世界 (せかい): thế giới." },
+      { "mondai": 2, "question_text": "友だちをパーティーに【しょうたい】しました。", "choices": ["紹介", "招持", "招待", "紹待"], "correct_answer": 2, "explanation": "しょうたい = 招待 (mời). 紹介 là しょうかい (giới thiệu)." },
+      { "mondai": 2, "question_text": "この川はとても【ふかい】です。", "choices": ["深い", "浅い", "探い", "洋い"], "correct_answer": 0, "explanation": "ふかい = 深い (sâu). 浅い là あさい (nông)." },
+      { "mondai": 2, "question_text": "【ねっしん】にべんきょうしています。", "choices": ["熱心", "熟心", "勢心", "熱必"], "correct_answer": 0, "explanation": "ねっしん = 熱心 (nhiệt tình, chăm chỉ)." },
+      { "mondai": 2, "question_text": "パソコンが【こしょう】してしまいました。", "choices": ["古障", "故章", "固障", "故障"], "correct_answer": 3, "explanation": "こしょう = 故障 (hỏng hóc)." },
+      { "mondai": 3, "question_text": "電車がおくれて、会社に（　）しました。", "choices": ["ちこく", "けっせき", "しっぱい", "よやく"], "correct_answer": 0, "explanation": "ちこく (遅刻): đến muộn." },
+      { "mondai": 3, "question_text": "雨がふっているので、かさを（　）出かけます。", "choices": ["かぶって", "はいて", "もって", "きて"], "correct_answer": 2, "explanation": "かさをもって: mang ô. かぶる dùng cho mũ, はく cho giày/quần, きる cho áo." },
+      { "mondai": 3, "question_text": "この本はとても（　）ので、子どもでも読めます。", "choices": ["ふくざつな", "たいせつな", "かんたんな", "ていねいな"], "correct_answer": 2, "explanation": "かんたんな (đơn giản) nên trẻ con cũng đọc được." },
+      { "mondai": 3, "question_text": "しけんの前の日は（　）ねむれませんでした。", "choices": ["あんしんして", "さんせいして", "せいこうして", "きんちょうして"], "correct_answer": 3, "explanation": "きんちょうする: căng thẳng, hồi hộp nên không ngủ được." },
+      { "mondai": 4, "question_text": "このみせはいつもすいています。（Câu có nghĩa gần nhất）", "choices": ["このみせはいつも人が多いです。", "このみせはいつも人が少ないです。", "このみせはいつもねだんが安いです。", "このみせはいつもうるさいです。"], "correct_answer": 1, "explanation": "すいている (vắng) = 人が少ない." },
+      { "mondai": 4, "question_text": "あしたまでにこのしごとをしなければなりません。（Câu có nghĩa gần nhất）", "choices": ["しごとをしてもいいです。", "しごとをしないといけません。", "しごとをしなくてもいいです。", "しごとをしたことがあります。"], "correct_answer": 1, "explanation": "〜なければなりません = 〜ないといけません (phải làm)." },
+      { "mondai": 4, "question_text": "母にしかられました。（Câu có nghĩa gần nhất）", "choices": ["母はわたしに「ありがとう」と言いました。", "母はわたしをほめました。", "母はわたしにおこりました。", "母はわたしをてつだいました。"], "correct_answer": 2, "explanation": "しかられる (bị mắng) = mẹ đã giận/mắng tôi (おこる)." }
+    ],
+    "bunpou": [
+      { "mondai": 1, "question_text": "雨がふり（　）なので、かさをもって行きましょう。", "choices": ["よう", "そう", "らしい", "はず"], "correct_answer": 1, "explanation": "Vます(bỏ ます) + そう: trông có vẻ sắp (mưa). ふりそうなので." },
+      { "mondai": 1, "question_text": "日本語が話せる（　）なりました。", "choices": ["ように", "ために", "ことに", "ほどに"], "correct_answer": 0, "explanation": "V khả năng + ようになる: đã trở nên có thể." },
+      { "mondai": 1, "question_text": "先生に作文を（　）もらいました。", "choices": ["なおす", "なおして", "なおした", "なおさない"], "correct_answer": 1, "explanation": "Vて + もらう: được ai đó làm cho." },
+      { "mondai": 1, "question_text": "このボタンを（　）、きっぷが出ます。", "choices": ["おしても", "おすのに", "おすと", "おしたり"], "correct_answer": 2, "explanation": "Vる + と: hễ ... thì (kết quả tất yếu)." },
+      { "mondai": 1, "question_text": "まどがあいていますね。だれかがあけた（　）。", "choices": ["ばかりです", "ところです", "つもりです", "かもしれません"], "correct_answer": 3, "explanation": "〜かもしれません: có lẽ (phỏng đoán)." },
+      { "mondai": 1, "question_text": "楽しみにしていたケーキを弟に（　）。", "choices": ["食べさせました", "食べられました", "食べてあげました", "食べてもらいました"], "correct_answer": 1, "explanation": "Bị động chịu thiệt: cái bánh mình mong được ăn lại bị em trai ăn mất." },
+      { "mondai": 1, "question_text": "この漢字の読み方を教えて（　）か。", "choices": ["さしあげません", "いただけません", "まいりません", "いたしません"], "correct_answer": 1, "explanation": "Vて + いただけませんか: nhờ vả lịch sự." },
+      { "mondai": 1, "question_text": "電気をつけた（　）出かけてしまいました。", "choices": ["ながら", "あいだ", "まま", "うちに"], "correct_answer": 2, "explanation": "Vた + まま: để nguyên trạng thái (để đèn sáng mà đi)." },
+      { "mondai": 1, "question_text": "社長はもうお帰りに（　）。", "choices": ["いたしました", "なりました", "まいりました", "しました"], "correct_answer": 1, "explanation": "Tôn kính ngữ: お + Vます + になる." },
+      { "mondai": 2, "question_text": "わたしは ＿＿ ＿＿ ★ ＿＿ があります。（Chọn từ đặt vào chỗ ★）", "choices": ["のぼった", "こと", "一度", "富士山に"], "correct_answer": 0, "explanation": "Câu đúng: わたしは 一度 富士山に のぼった こと があります。Vị trí ★ là のぼった." },
+      { "mondai": 2, "question_text": "この本は ＿＿ ＿＿ ★ ＿＿ やさしいです。（Chọn từ đặt vào chỗ ★）", "choices": ["ずっと", "わたしが", "より", "思った"], "correct_answer": 2, "explanation": "Câu đúng: この本は わたしが 思った より ずっと やさしいです。Vị trí ★ là より." },
+      { "mondai": 2, "question_text": "＿＿ ＿＿ ★ ＿＿ 試合は中止になります。（Chọn từ đặt vào chỗ ★）", "choices": ["ふったら", "雨が", "もし", "あしたの"], "correct_answer": 0, "explanation": "Câu đúng: もし 雨が ふったら あしたの 試合は中止になります。Vị trí ★ là ふったら." }
+    ],
+    "dokkai": [
+      {
+        "mondai": 4,
+        "group_content": "（グエンさんから山田さんへのメールです。）\n\n山田さん\n来週の日本語の勉強会ですが、教室が使えなくなったので、場所を図書館の2階の会議室に変えます。時間は同じで、水曜日の午後3時からです。辞書を持ってきてください。\nグエン",
+        "questions": [
+          { "question_text": "勉強会について、正しいものはどれですか。", "choices": ["時間も場所も変わります。", "場所だけ変わります。", "時間だけ変わります。", "勉強会は中止になりました。"], "correct_answer": 1, "explanation": "場所を図書館の2階の会議室に変えます。時間は同じ → chỉ đổi địa điểm." }
+        ]
+      },
+      {
+        "mondai": 5,
+        "group_content": "わたしの趣味は料理です。日本に来たばかりのころは、日本のスーパーで売っている野菜の名前がわからなくて、こまりました。国の料理を作りたくても、同じ野菜が見つからなかったからです。\nそこで、となりの部屋の佐藤さんに相談しました。佐藤さんは週末に、わたしを近くの市場へ連れて行ってくれました。市場には外国の野菜もたくさんあって、とてもうれしかったです。\n今は日本の野菜を使って、国の料理を作ることもあります。先月は佐藤さんを部屋によんで、いっしょに食べました。",
+        "questions": [
+          { "question_text": "「わたし」は日本に来たころ、どうしてこまりましたか。", "choices": ["料理の作り方がわからなかったから", "国の料理に使う野菜が見つからなかったから", "スーパーが遠かったから", "野菜が高かったから"], "correct_answer": 1, "explanation": "国の料理を作りたくても、同じ野菜が見つからなかったからです." },
+          { "question_text": "この文章の内容と合っているものはどれですか。", "choices": ["佐藤さんは市場で働いている。", "「わたし」は佐藤さんに料理を習った。", "市場には日本の野菜しかなかった。", "「わたし」は今、日本の野菜で国の料理を作ることもある。"], "correct_answer": 3, "explanation": "今は日本の野菜を使って、国の料理を作ることもあります." }
+        ]
+      },
+      {
+        "mondai": 6,
+        "group_content": "みどり日本語教室　クラス案内\n・はじめてクラス　月・水　18:00〜19:30　1か月 3,000円\n・会話クラス　火・木　19:00〜20:30　1か月 4,000円\n・漢字クラス　土　10:00〜12:00　1か月 2,500円\n※ 2つ以上のクラスに入る人は、合計から1,000円安くなります。\n※ 申し込みは教室の受付で。",
+        "questions": [
+          { "question_text": "アリさんは平日、18時まで仕事があります。土曜日の漢字クラスと、平日の夜のクラスに1つ入りたいです。1か月いくらはらいますか。", "choices": ["4,500円", "6,500円", "5,500円", "7,500円"], "correct_answer": 2, "explanation": "Làm đến 18:00 nên không kịp lớp 18:00, chỉ học được 会話クラス (19:00): 4,000 + 2,500 = 6,500, giảm 1,000 → 5,500円." }
+        ]
+      }
+    ],
+    "choukai": []
+  }
+}

@@ -6,25 +6,6 @@ import '../../../app/theme/app_typography.dart';
 import '../models/kanji_radical.dart';
 import '../providers/kanji_provider.dart';
 
-/// Chuyển giữa "Theo cấp độ" và "Theo bộ thủ".
-class KanjiBrowseToggle extends StatelessWidget {
-  const KanjiBrowseToggle({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final provider = context.watch<KanjiProvider>();
-    return SegmentedButton<KanjiBrowseMode>(
-      showSelectedIcon: false,
-      segments: const [
-        ButtonSegment(value: KanjiBrowseMode.list, icon: Icon(Icons.format_list_bulleted_rounded), label: Text('Theo cấp độ')),
-        ButtonSegment(value: KanjiBrowseMode.radicals, icon: Icon(Icons.grid_view_rounded), label: Text('Theo bộ thủ')),
-      ],
-      selected: {provider.mode},
-      onSelectionChanged: (selection) => provider.setMode(selection.first),
-    );
-  }
-}
-
 /// Lưới bộ thủ của cấp đang chọn, bộ nhiều chữ trước: học bộ "năng suất"
 /// trước thì nhận ra được nhiều chữ nhất. Chạm một bộ để xem các chữ của bộ.
 class KanjiRadicalGrid extends StatelessWidget {

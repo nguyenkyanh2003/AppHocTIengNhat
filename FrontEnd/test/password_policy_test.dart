@@ -73,12 +73,12 @@ void main() {
 
     await tester.enterText(_field('Mật khẩu'), '1234567');
     await tester.enterText(_field('Xác nhận mật khẩu'), '1234567');
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Đăng ký'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Đăng ký'));
     await tester.pumpAndSettle();
     expect(find.text(_tooShort), findsOneWidget);
 
     await tester.enterText(_field('Mật khẩu'), '12345678');
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Đăng ký'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Đăng ký'));
     // Đợi hiệu ứng mờ dần của dòng lỗi cũ chạy xong.
     await tester.pumpAndSettle();
     expect(find.text(_tooShort), findsNothing);
@@ -138,8 +138,8 @@ void main() {
       await tester.enterText(_field('Email'), 'moi@example.com');
       await tester.enterText(_field('Mật khẩu'), 'mat-khau-dai');
       await tester.enterText(_field('Xác nhận mật khẩu'), 'mat-khau-dai');
-      await tester.ensureVisible(find.widgetWithText(ElevatedButton, 'Đăng ký'));
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Đăng ký'));
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Đăng ký'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Đăng ký'));
       await tester.pumpAndSettle();
     }
 

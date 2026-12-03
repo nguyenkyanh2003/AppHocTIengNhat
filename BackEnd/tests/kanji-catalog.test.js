@@ -1,7 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildKanjiDocument, jlptLevelsOf, missingFields, parseKanjidic, pickExamples, planCatalog } from '../scripts/kanji-catalog.js';
+import {
+  buildKanjiDocument,
+  jlptLevelsOf,
+  missingFields,
+  parseKanjidic,
+  pickExamples,
+  planCatalog,
+  withStoredLevels,
+} from '../scripts/kanji-catalog.js';
 
 // Rút gọn từ mục thật của 学 và 語 trong KANJIDIC2.
 const KANJIDIC = `<kanjidic2>
@@ -102,4 +110,20 @@ test('kế hoạch: chữ mới xếp theo cấp rồi độ phổ biến, chữ
   assert.equal(updates[0].id, 'k1');
   assert.equal(updates[0].set.radical, 149);
   assert.equal(updates[0].set.hanviet, undefined);
+});
+
+test('chữ có trong kho mà danh sách JLPT bỏ sót vẫn được điền, theo cấp đang lưu', () => {
+  const levels = withStoredLevels(
+    new Map([['日', 'N5']]),
+    [
+      { character: '日', level: 'N4' },
+      { character: '分', level: 'N5' },
+      { character: '鬱', level: 'N1' },
+    ],
+    ['N5', 'N4'],
+  );
+  assert.deepEqual([...levels], [
+    ['日', 'N5'],
+    ['分', 'N5'],
+  ]);
 });

@@ -15,6 +15,8 @@ class AppNavEntry {
     required this.color,
     this.subtitle,
     this.trailing,
+    this.group,
+    this.featured = false,
   });
 
   final String path;
@@ -22,6 +24,19 @@ class AppNavEntry {
   final String? subtitle;
   final IconData icon;
   final Color color;
+
+  /// Tiêu đề nhóm chứa mục này trên trang hub.
+  ///
+  /// Mười ô phẳng cùng cỡ buộc người học phải đọc hết mới tìm ra mục mình cần;
+  /// giới hạn bộ nhớ làm việc là bốn mục một nhóm. `null` nghĩa là mục không
+  /// thuộc nhóm nào (ví dụ [featured]).
+  final String? group;
+
+  /// Lối đi chính của nhóm — dựng thành một thẻ rộng cả hàng ở đầu trang.
+  ///
+  /// Mỗi hub có **nhiều nhất một** mục như vậy: nếu mọi thứ đều nổi bật thì
+  /// không gì nổi bật.
+  final bool featured;
 
   /// Phần hiển thị động bên phải ô (ví dụ badge số thẻ đến hạn). Chỉ là hàm
   /// dựng widget — số liệu nằm ở provider, không nằm trong metadata này.
@@ -63,6 +78,27 @@ class AppDestination {
   final WidgetBuilder? footer;
 
   bool get isHub => entries.isNotEmpty;
+
+  /// Mục chính của hub, hoặc `null` nếu hub không đề cử mục nào.
+  AppNavEntry? get featured {
+    for (final entry in entries) {
+      if (entry.featured) return entry;
+    }
+    return null;
+  }
+
+  /// Các mục không phải [featured], gom theo [AppNavEntry.group] và giữ đúng
+  /// thứ tự khai báo của cả nhóm lẫn mục trong nhóm.
+  ///
+  /// Khoá `null` là nhóm không tên, dựng trước mọi nhóm có tiêu đề.
+  Map<String?, List<AppNavEntry>> get groups {
+    final grouped = <String?, List<AppNavEntry>>{};
+    for (final entry in entries) {
+      if (entry.featured) continue;
+      grouped.putIfAbsent(entry.group, () => []).add(entry);
+    }
+    return grouped;
+  }
 }
 
 /// Nguồn sự thật duy nhất của điều hướng chính.
@@ -86,12 +122,23 @@ abstract final class AppNavigation {
         selectedIcon: Icons.school,
         relatedPaths: const ['/exercise-history', '/jlpt-practice'],
         entries: const [
+          // Lộ trình là con đường, danh sách bài là chỗ tra. Hai việc khác
+          // nhau, nên hai mục — nhưng chỉ con đường được đề cử.
+          AppNavEntry(
+            path: '/roadmap',
+            label: 'Lộ trình',
+            subtitle: 'Bài nào đã xong, bài nào học tiếp',
+            icon: Icons.route_outlined,
+            color: AppColors.lesson,
+            featured: true,
+          ),
           AppNavEntry(
             path: '/lessons',
             label: 'Bài học',
-            subtitle: 'Học theo lộ trình',
+            subtitle: 'Danh sách đầy đủ, tìm theo chủ đề',
             icon: Icons.menu_book,
             color: AppColors.lesson,
+            group: 'Kho nội dung',
           ),
           AppNavEntry(
             path: '/vocabulary',
@@ -99,6 +146,7 @@ abstract final class AppNavigation {
             subtitle: 'Tra cứu và bộ thẻ',
             icon: Icons.spellcheck,
             color: AppColors.vocabulary,
+            group: 'Kho nội dung',
           ),
           AppNavEntry(
             path: '/kanji',
@@ -106,6 +154,7 @@ abstract final class AppNavigation {
             subtitle: 'Chữ Hán theo cấp độ',
             icon: Icons.draw_outlined,
             color: AppColors.kanji,
+            group: 'Kho nội dung',
           ),
           AppNavEntry(
             path: '/grammar',
@@ -113,6 +162,7 @@ abstract final class AppNavigation {
             subtitle: 'Mẫu câu và cách dùng',
             icon: Icons.rule,
             color: AppColors.grammar,
+            group: 'Kho nội dung',
           ),
           AppNavEntry(
             path: '/exercise',
@@ -120,6 +170,7 @@ abstract final class AppNavigation {
             subtitle: 'Luyện tập theo chủ đề',
             icon: Icons.quiz_outlined,
             color: AppColors.exercise,
+            group: 'Luyện tập',
           ),
           AppNavEntry(
             path: '/jlpt',
@@ -127,6 +178,7 @@ abstract final class AppNavigation {
             subtitle: 'Đề thi thử',
             icon: Icons.workspace_premium_outlined,
             color: AppColors.jlpt,
+            group: 'Luyện tập',
           ),
           AppNavEntry(
             path: '/news',
@@ -134,6 +186,7 @@ abstract final class AppNavigation {
             subtitle: 'Đọc hiểu tiếng Nhật',
             icon: Icons.newspaper,
             color: AppColors.news,
+            group: 'Đọc và tra',
           ),
           AppNavEntry(
             path: '/search',
@@ -141,6 +194,7 @@ abstract final class AppNavigation {
             subtitle: 'Tra toàn bộ nội dung',
             icon: Icons.search,
             color: AppColors.info,
+            group: 'Đọc và tra',
           ),
         ],
       ),
@@ -154,10 +208,11 @@ abstract final class AppNavigation {
           AppNavEntry(
             path: '/srs',
             label: 'Ôn tập hôm nay',
-            subtitle: 'Từ vựng và Kanji đến hạn ôn',
+            subtitle: 'Từ vựng và Kanji đến hạn ôn theo lịch',
             icon: Icons.event_repeat,
             color: AppColors.primary,
             trailing: SrsDueBadge.builder,
+            featured: true,
           ),
           AppNavEntry(
             path: '/flashcards',
@@ -165,20 +220,7 @@ abstract final class AppNavigation {
             subtitle: 'Bộ thẻ tự tạo',
             icon: Icons.style,
             color: AppColors.vocabulary,
-          ),
-          AppNavEntry(
-            path: '/streak',
-            label: 'Chuỗi học',
-            subtitle: 'Giữ nhịp mỗi ngày',
-            icon: Icons.local_fire_department,
-            color: AppColors.warning,
-          ),
-          AppNavEntry(
-            path: '/achievements',
-            label: 'Thành tích',
-            subtitle: 'Huy hiệu đã đạt',
-            icon: Icons.emoji_events,
-            color: AppColors.secondary,
+            group: 'Tự ôn',
           ),
           AppNavEntry(
             path: '/notebook',
@@ -186,6 +228,23 @@ abstract final class AppNavigation {
             subtitle: 'Ghi chú của bạn',
             icon: Icons.book_outlined,
             color: AppColors.notebook,
+            group: 'Tự ôn',
+          ),
+          AppNavEntry(
+            path: '/streak',
+            label: 'Chuỗi học',
+            subtitle: 'Giữ nhịp mỗi ngày',
+            icon: Icons.local_fire_department,
+            color: AppColors.warning,
+            group: 'Động lực',
+          ),
+          AppNavEntry(
+            path: '/achievements',
+            label: 'Thành tích',
+            subtitle: 'Huy hiệu đã đạt',
+            icon: Icons.emoji_events,
+            color: AppColors.secondary,
+            group: 'Động lực',
           ),
           AppNavEntry(
             path: '/study-groups',
@@ -193,6 +252,7 @@ abstract final class AppNavigation {
             subtitle: 'Học cùng bạn bè',
             icon: Icons.groups_outlined,
             color: AppColors.group,
+            group: 'Động lực',
           ),
         ],
       ),
@@ -209,6 +269,12 @@ abstract final class AppNavigation {
         icon: Icons.person_outline,
         selectedIcon: Icons.person,
         footer: (_) => const LogoutTile(),
+        // `/change-password` và `/notification-settings` không còn là ô ở đây:
+        // chúng là cài đặt, nên nằm trong màn Cài đặt. Riêng "Cài đặt thông báo"
+        // từng đứng ngay cạnh "Thông báo" — hai nhãn lệch nhau một chữ ở cùng
+        // một cấp là cách chắc chắn nhất để người học bấm sai. Vẫn giữ ở đây để
+        // thanh điều hướng tô sáng đúng mục Tài khoản khi đang mở hai màn đó.
+        relatedPaths: const ['/change-password', '/notification-settings'],
         entries: const [
           AppNavEntry(
             path: '/profile',
@@ -216,27 +282,23 @@ abstract final class AppNavigation {
             subtitle: 'Thông tin cá nhân',
             icon: Icons.badge_outlined,
             color: AppColors.primary,
+            group: 'Tài khoản',
           ),
           AppNavEntry(
             path: '/settings',
             label: 'Cài đặt',
-            subtitle: 'Ngôn ngữ, giao diện',
+            subtitle: 'Ngôn ngữ, giao diện, thông báo, mật khẩu',
             icon: Icons.settings_outlined,
             color: AppColors.neutral,
+            group: 'Tài khoản',
           ),
           AppNavEntry(
             path: '/notifications',
             label: 'Thông báo',
-            subtitle: 'Tin nhắn và nhắc nhở',
+            subtitle: 'Tin nhắn và nhắc nhở đã nhận',
             icon: Icons.notifications_outlined,
             color: AppColors.info,
-          ),
-          AppNavEntry(
-            path: '/notification-settings',
-            label: 'Cài đặt thông báo',
-            subtitle: 'Chọn loại nhắc nhở',
-            icon: Icons.notifications_active_outlined,
-            color: AppColors.info,
+            group: 'Tài khoản',
           ),
           AppNavEntry(
             path: '/offline-mode',
@@ -244,6 +306,7 @@ abstract final class AppNavigation {
             subtitle: 'Dữ liệu đã tải sẵn',
             icon: Icons.cloud_off_outlined,
             color: AppColors.neutral,
+            group: 'Dữ liệu học',
           ),
           AppNavEntry(
             path: '/export',
@@ -251,6 +314,7 @@ abstract final class AppNavigation {
             subtitle: 'Tải bản sao dữ liệu học',
             icon: Icons.download_outlined,
             color: AppColors.accent,
+            group: 'Dữ liệu học',
           ),
           AppNavEntry(
             path: '/payment',
@@ -258,6 +322,7 @@ abstract final class AppNavigation {
             subtitle: 'Gói học và thanh toán',
             icon: Icons.workspace_premium,
             color: AppColors.secondary,
+            group: 'Hỗ trợ',
           ),
           AppNavEntry(
             path: '/report',
@@ -265,6 +330,7 @@ abstract final class AppNavigation {
             subtitle: 'Gửi phản hồi nội dung',
             icon: Icons.flag_outlined,
             color: AppColors.error,
+            group: 'Hỗ trợ',
           ),
           AppNavEntry(
             path: '/help',
@@ -272,13 +338,7 @@ abstract final class AppNavigation {
             subtitle: 'Câu hỏi thường gặp',
             icon: Icons.help_outline,
             color: AppColors.neutral,
-          ),
-          AppNavEntry(
-            path: '/change-password',
-            label: 'Đổi mật khẩu',
-            subtitle: 'Bảo mật tài khoản',
-            icon: Icons.lock_outline,
-            color: AppColors.neutral,
+            group: 'Hỗ trợ',
           ),
         ],
       ),
@@ -295,34 +355,7 @@ abstract final class AppNavigation {
             subtitle: 'Số liệu tổng quan',
             icon: Icons.dashboard_outlined,
             color: AppColors.primary,
-          ),
-          AppNavEntry(
-            path: '/admin/users',
-            label: 'Người dùng',
-            subtitle: 'Tài khoản và phân quyền',
-            icon: Icons.people_outline,
-            color: AppColors.info,
-          ),
-          AppNavEntry(
-            path: '/admin/content',
-            label: 'Nội dung',
-            subtitle: 'Bài học, từ vựng, kanji',
-            icon: Icons.library_books_outlined,
-            color: AppColors.lesson,
-          ),
-          AppNavEntry(
-            path: '/admin/reports',
-            label: 'Báo cáo',
-            subtitle: 'Phản hồi từ người học',
-            icon: Icons.flag_outlined,
-            color: AppColors.error,
-          ),
-          AppNavEntry(
-            path: '/admin/achievements',
-            label: 'Thành tích',
-            subtitle: 'Huy hiệu và điều kiện',
-            icon: Icons.emoji_events_outlined,
-            color: AppColors.secondary,
+            group: 'Tổng quan',
           ),
           AppNavEntry(
             path: '/admin/analytics',
@@ -330,6 +363,31 @@ abstract final class AppNavigation {
             subtitle: 'Hoạt động hệ thống',
             icon: Icons.analytics_outlined,
             color: AppColors.progress,
+            group: 'Tổng quan',
+          ),
+          AppNavEntry(
+            path: '/admin/content',
+            label: 'Nội dung',
+            subtitle: 'Bài học, từ vựng, kanji',
+            icon: Icons.library_books_outlined,
+            color: AppColors.lesson,
+            group: 'Nội dung',
+          ),
+          AppNavEntry(
+            path: '/admin/achievements',
+            label: 'Thành tích',
+            subtitle: 'Huy hiệu và điều kiện',
+            icon: Icons.emoji_events_outlined,
+            color: AppColors.secondary,
+            group: 'Nội dung',
+          ),
+          AppNavEntry(
+            path: '/admin/users',
+            label: 'Người dùng',
+            subtitle: 'Tài khoản và phân quyền',
+            icon: Icons.people_outline,
+            color: AppColors.info,
+            group: 'Người dùng',
           ),
           AppNavEntry(
             path: '/admin/transactions',
@@ -337,6 +395,15 @@ abstract final class AppNavigation {
             subtitle: 'Lịch sử thanh toán',
             icon: Icons.receipt_long_outlined,
             color: AppColors.accent,
+            group: 'Người dùng',
+          ),
+          AppNavEntry(
+            path: '/admin/reports',
+            label: 'Báo cáo',
+            subtitle: 'Phản hồi từ người học',
+            icon: Icons.flag_outlined,
+            color: AppColors.error,
+            group: 'Phản hồi',
           ),
         ],
       ),

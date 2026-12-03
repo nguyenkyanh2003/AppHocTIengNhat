@@ -22,15 +22,17 @@ class _FakeService extends KanjiService {
   }
 
   @override
+  Future<List<Kanji>> search(String keyword, {String? level}) async =>
+      [Kanji.fromJson({'_id': 'k2', 'character': '漁', 'hanviet': 'Ngư', 'meaning_en': 'fishing', 'level': 'N1'})];
+
+  @override
   Future<List<KanjiRadical>> radicals({String? level}) async => const [
         KanjiRadical(number: 85, character: '水', name: 'Thủy', meaning: 'nước', variant: '氵', count: 5),
         KanjiRadical(number: 75, character: '木', name: 'Mộc', meaning: 'cây gỗ', count: 3),
       ];
 }
 
-void main() {
-  testWidgets('học theo bộ thủ: lưới bộ → chữ của một bộ kèm mẹo nhớ → đóng về lưới', (tester) async {
-    await tester.pumpWidget(ChangeNotifierProvider(
+Widget _app() => ChangeNotifierProvider(
       create: (_) => KanjiProvider(service: _FakeService()),
       child: MaterialApp(
         theme: AppTheme.lightTheme,
@@ -44,12 +46,13 @@ void main() {
         locale: const Locale('vi', 'VN'),
         home: const KanjiListScreen(),
       ),
-    ));
-    await tester.pumpAndSettle();
-    expect(find.text('fishing (EN)'), findsOneWidget, reason: 'chưa có nghĩa tiếng Việt thì ghi rõ nghĩa tiếng Anh');
+    );
 
-    await tester.tap(find.text('Theo bộ thủ'));
+void main() {
+  testWidgets('mở màn là lưới bộ thủ → chữ của một bộ kèm mẹo nhớ → đóng về lưới', (tester) async {
+    await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
+    expect(find.text('Theo cấp độ'), findsNothing, reason: 'màn Kanji chỉ còn cách học theo bộ thủ');
     expect(find.text('Thủy'), findsOneWidget);
     expect(find.text('5 chữ'), findsOneWidget);
     expect(find.text('氵'), findsOneWidget, reason: 'bộ hiện dạng biến thể hay gặp trong chữ');
@@ -63,5 +66,15 @@ void main() {
     await tester.tap(find.byTooltip('Về danh sách bộ thủ'));
     await tester.pumpAndSettle();
     expect(find.text('Mộc'), findsOneWidget);
+  });
+
+  testWidgets('tìm kiếm ra thẳng danh sách chữ; chữ chưa có nghĩa tiếng Việt ghi rõ (EN)', (tester) async {
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'fish');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(find.text('fishing (EN)'), findsOneWidget);
   });
 }

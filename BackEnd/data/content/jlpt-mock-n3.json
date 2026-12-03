@@ -1,0 +1,65 @@
+{
+  "title": "Đề luyện tập JLPT N3 – Số 1",
+  "description": "Đề soạn riêng cho ứng dụng theo cấu trúc JLPT N3: Chữ – Từ vựng, Ngữ pháp, Đọc hiểu. Chưa có phần Nghe. Từ được hỏi nằm trong 【 】.",
+  "level": "N3",
+  "time_limit": 40,
+  "sections": {
+    "moji_goi": [
+      { "mondai": 1, "question_text": "この地域は【農業】がさかんだ。", "choices": ["のうごう", "のうぎょう", "のうこう", "のうぎょ"], "correct_answer": 1, "explanation": "農業 (のうぎょう): nông nghiệp." },
+      { "mondai": 1, "question_text": "この計画には【反対】です。", "choices": ["はんたい", "はんだい", "はたい", "ほんたい"], "correct_answer": 0, "explanation": "反対 (はんたい): phản đối." },
+      { "mondai": 1, "question_text": "部屋を【片付けて】ください。", "choices": ["かたつけて", "かたづけて", "へんづけて", "かたずけて"], "correct_answer": 1, "explanation": "片付ける viết đúng là かたづける (づ, không phải ず)." },
+      { "mondai": 1, "question_text": "毎朝、【郵便】受けを確認する。", "choices": ["ゆうべん", "ゆびん", "ゆべん", "ゆうびん"], "correct_answer": 3, "explanation": "郵便 (ゆうびん): bưu điện, thư từ. 郵便受け: hộp thư." },
+      { "mondai": 1, "question_text": "【必要】な書類をそろえる。", "choices": ["ひよう", "ひっよう", "ひつよう", "ひつよ"], "correct_answer": 2, "explanation": "必要 (ひつよう): cần thiết." },
+      { "mondai": 2, "question_text": "大切な書類を【あずけた】。", "choices": ["預けた", "予けた", "頂けた", "領けた"], "correct_answer": 0, "explanation": "あずける = 預ける (gửi, ký gửi)." },
+      { "mondai": 2, "question_text": "新しい商品を【せんでん】する。", "choices": ["専伝", "宣伝", "選伝", "宣転"], "correct_answer": 1, "explanation": "せんでん = 宣伝 (quảng cáo, tuyên truyền)." },
+      { "mondai": 2, "question_text": "この道は夜になると【きけん】だ。", "choices": ["危検", "危験", "厳険", "危険"], "correct_answer": 3, "explanation": "きけん = 危険 (nguy hiểm). Chú ý 険 (hiểm) khác 検 (kiểm) và 験 (nghiệm)." },
+      { "mondai": 2, "question_text": "医者に【しんさつ】してもらった。", "choices": ["診札", "珍察", "診察", "診祭"], "correct_answer": 2, "explanation": "しんさつ = 診察 (khám bệnh)." },
+      { "mondai": 3, "question_text": "試験に合格できるかどうか（　）で、夜も眠れない。", "choices": ["不安", "不満", "不便", "不足"], "correct_answer": 0, "explanation": "不安 (lo lắng, bất an) về chuyện đỗ hay trượt." },
+      { "mondai": 3, "question_text": "電車が事故で止まり、会議に30分も（　）しまった。", "choices": ["延期して", "遅刻して", "中止して", "欠席して"], "correct_answer": 1, "explanation": "遅刻する: đến muộn (30 phút)." },
+      { "mondai": 3, "question_text": "彼はいつも約束の時間を守るので、みんなに（　）されている。", "choices": ["信用", "注意", "心配", "反省"], "correct_answer": 0, "explanation": "Luôn đúng giờ nên được mọi người tin tưởng: 信用されている." },
+      { "mondai": 3, "question_text": "雨で服が（　）になってしまった。", "choices": ["ぺらぺら", "ぴかぴか", "びしょびしょ", "ふらふら"], "correct_answer": 2, "explanation": "びしょびしょ: ướt sũng." },
+      { "mondai": 4, "question_text": "彼の説明はあいまいだった。（Câu có nghĩa gần nhất）", "choices": ["長かった", "はっきりしなかった", "正しかった", "短かった"], "correct_answer": 1, "explanation": "あいまい (mơ hồ) = はっきりしない." },
+      { "mondai": 4, "question_text": "その知らせを聞いて、ほっとした。（Câu có nghĩa gần nhất）", "choices": ["びっくりした", "がっかりした", "安心した", "いらいらした"], "correct_answer": 2, "explanation": "ほっとする = 安心する (nhẹ nhõm, yên tâm)." },
+      { "mondai": 4, "question_text": "この仕事はきつい。（Câu có nghĩa gần nhất）", "choices": ["楽だ", "つまらない", "めずらしい", "大変だ"], "correct_answer": 3, "explanation": "きつい (vất vả, nặng nhọc) = 大変だ." }
+    ],
+    "bunpou": [
+      { "mondai": 1, "question_text": "日本に来て（　）、毎日日本語で日記を書いている。", "choices": ["以上", "以来", "以外", "以内"], "correct_answer": 1, "explanation": "Vて + 以来: kể từ khi." },
+      { "mondai": 1, "question_text": "この薬は食事の後に飲む（　）なっている。", "choices": ["ことに", "ように", "ために", "わけに"], "correct_answer": 0, "explanation": "〜ことになっている: được quy định là." },
+      { "mondai": 1, "question_text": "子どもの（　）、よくこの川で泳いだものだ。", "choices": ["うちに", "ころ", "最中", "とたん"], "correct_answer": 1, "explanation": "子どものころ: hồi còn nhỏ." },
+      { "mondai": 1, "question_text": "立ち上がった（　）、めまいがした。", "choices": ["とたん", "ばかりに", "までに", "ように"], "correct_answer": 0, "explanation": "Vた + とたん: vừa mới ... thì ngay lập tức." },
+      { "mondai": 1, "question_text": "あんなに練習したのだから、きっと合格できる（　）。", "choices": ["わけがない", "ものか", "はずだ", "ことはない"], "correct_answer": 2, "explanation": "〜はずだ: chắc chắn là (suy luận có căn cứ)." },
+      { "mondai": 1, "question_text": "風邪をひいている（　）、今日は早く寝たほうがいい。", "choices": ["なら", "のに", "ても", "くせに"], "correct_answer": 0, "explanation": "〜なら: nếu (đúng là) ... thì nên ..." },
+      { "mondai": 1, "question_text": "私が駅までお客様をご案内（　）。", "choices": ["なさいます", "いたします", "くださいます", "いらっしゃいます"], "correct_answer": 1, "explanation": "Khiêm nhường ngữ: ご + N + いたす (hành động của bản thân)." },
+      { "mondai": 1, "question_text": "この店は値段が安い（　）、味もいい。", "choices": ["わりに", "くせに", "うえに", "かわりに"], "correct_answer": 2, "explanation": "〜うえに: không những ... mà còn (rẻ mà vị cũng ngon)." },
+      { "mondai": 1, "question_text": "遊びに行きたかったのに、母に部屋を掃除（　）。", "choices": ["された", "させた", "させられた", "られた"], "correct_answer": 2, "explanation": "Thể sai khiến bị động: bị mẹ bắt dọn phòng." },
+      { "mondai": 2, "question_text": "彼女は ＿＿ ＿＿ ★ ＿＿、毎日練習している。（Chọn từ đặt vào chỗ ★）", "choices": ["試合に", "ために", "次の", "勝つ"], "correct_answer": 3, "explanation": "Câu đúng: 彼女は 次の 試合に 勝つ ために、毎日練習している。Vị trí ★ là 勝つ." },
+      { "mondai": 2, "question_text": "この映画は ＿＿ ＿＿ ★ ＿＿ おもしろい。（Chọn từ đặt vào chỗ ★）", "choices": ["ほど", "何度", "あきない", "見ても"], "correct_answer": 2, "explanation": "Câu đúng: この映画は 何度 見ても あきない ほど おもしろい。Vị trí ★ là あきない." },
+      { "mondai": 2, "question_text": "日本語が ＿＿ ★ ＿＿ ＿＿、もっと本を読むべきだ。（Chọn từ đặt vào chỗ ★）", "choices": ["なら", "上手に", "本当に", "なりたい"], "correct_answer": 1, "explanation": "Câu đúng: 日本語が 本当に 上手に なりたい なら、もっと本を読むべきだ。Vị trí ★ là 上手に." }
+    ],
+    "dokkai": [
+      {
+        "mondai": 4,
+        "group_content": "これは、ある会社の社員に届いたメールである。\n\n件名：駐車場の工事について\n社員の皆様\n来週の月曜日から金曜日まで、会社の駐車場の工事を行います。この期間は駐車場が使えませんので、車で通勤している方は、近くの市営駐車場を利用してください。市営駐車場の料金は、後で会社が払います。領収書を必ずもらって、総務課に出してください。\n総務課　佐藤",
+        "questions": [
+          { "question_text": "車で通勤している社員は、工事の期間、どうしなければならないか。", "choices": ["電車で通勤する。", "市営駐車場の料金を自分で払う。", "市営駐車場を使い、領収書を総務課に出す。", "総務課に駐車場の場所を聞く。"], "correct_answer": 2, "explanation": "市営駐車場を利用して、領収書を必ずもらって、総務課に出してください." }
+        ]
+      },
+      {
+        "mondai": 5,
+        "group_content": "最近、駅や公園で、本を自由に持って帰れる「小さな図書館」を見かけるようになった。本棚には近所の人が読み終わった本が並んでいて、だれでも一冊持って帰ることができる。その代わりに、自分の読み終わった本を一冊置いていくのがルールだ。\n私の家の近くにも、去年この本棚ができた。初めは本が数冊しかなかったが、今では百冊以上ある。私はこの本棚がきっかけで、近所の人と話すようになった。本棚の前で「その本、おもしろかったですよ」と声をかけられたのだ。\n本を買うと高いし、図書館は返す日が決まっている。この本棚なら、お金もかからず、自分のペースで読める。しかし、それ以上に、本を通して人がつながることが、この本棚のいちばんの良さだと思う。",
+        "questions": [
+          { "question_text": "この本棚のルールはどれか。", "choices": ["本を持って帰ったら、一週間以内に返す。", "本を一冊持って帰るときは、自分の本を一冊置く。", "本は一人一冊まで買うことができる。", "本棚の本は、近所の人しか借りられない。"], "correct_answer": 1, "explanation": "その代わりに、自分の読み終わった本を一冊置いていくのがルールだ." },
+          { "question_text": "「本を通して人がつながる」とあるが、筆者のどんな経験からそう考えたのか。", "choices": ["本棚の前で近所の人に話しかけられたこと", "本棚の本が百冊以上に増えたこと", "図書館に本を返さなくてもよくなったこと", "お金をかけずに本を読めるようになったこと"], "correct_answer": 0, "explanation": "本棚の前で「その本、おもしろかったですよ」と声をかけられた → bắt đầu nói chuyện với hàng xóm." }
+        ]
+      },
+      {
+        "mondai": 6,
+        "group_content": "ひかり市　夏の料理教室\n・A 和食の基本　7月6日（土）10:00〜12:00　材料費 1,500円\n・B 夏のおかし　7月13日（土）14:00〜16:00　材料費 1,200円\n・C 親子でカレー　7月20日（土）10:00〜12:30　材料費 親子で2,000円\n※ 申し込みは、各教室の1週間前までに市役所で。\n※ ひかり市に住んでいる人だけ参加できます。",
+        "questions": [
+          { "question_text": "ひかり市に住むチャンさんは、7月10日に申し込みに行った。チャンさんが参加できる教室はどれか。", "choices": ["AとB", "Bだけ", "Cだけ", "BとC"], "correct_answer": 2, "explanation": "Hạn đăng ký là 1 tuần trước buổi học: A hết hạn 29/6, B hết hạn 6/7, C hạn 13/7. Ngày 10/7 chỉ còn đăng ký được C." }
+        ]
+      }
+    ],
+    "choukai": []
+  }
+}
