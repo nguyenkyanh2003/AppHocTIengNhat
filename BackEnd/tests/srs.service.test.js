@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createSrsService } from '../src/modules/srs/srs.service.js';
+import { dayKey } from '../src/modules/streaks/streak-rules.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = new Date('2026-09-20T03:00:00.000Z');
@@ -69,6 +70,20 @@ const memoryRepository = ({
         counts.set(row.item_type, (counts.get(row.item_type) ?? 0) + 1);
       }
       return [...counts].map(([type, count]) => ({ _id: type, count }));
+    },
+    async countDueByDay({ userId, itemType, until, timeZone }) {
+      calls.push(['countDueByDay', { until, timeZone }]);
+      const counts = new Map();
+      for (const row of store.rows.filter((r) => r.user === userId && ofType(itemType)(r) && r.next_review < until)) {
+        const key = dayKey(row.next_review, timeZone);
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+      return [...counts].map(([key, count]) => ({ _id: key, count }));
+    },
+    async countDueBetween({ userId, itemType, after, until }) {
+      return store.rows.filter(
+        (r) => r.user === userId && ofType(itemType)(r) && r.next_review > after && r.next_review <= until,
+      ).length;
     },
     async countByBox({ userId, itemType }) {
       const counts = new Map();
@@ -332,6 +347,11 @@ test('thống kê không lọc gộp hộp của mọi loại thẻ', async () =
     total_cards: 2,
     due_count: 2,
     by_box: { 1: 1, 2: 1, 3: 0, 4: 0, 5: 0 },
+    forecast: {
+      next_24h: 0,
+      days: ['2026-09-20', '2026-09-21', '2026-09-22', '2026-09-23', '2026-09-24', '2026-09-25', '2026-09-26']
+        .map((date, index) => ({ date, count: index === 0 ? 2 : 0 })),
+    },
   });
 });
 
@@ -353,12 +373,50 @@ test('stats list every box from 1 to 5 even when empty', async () => {
   });
   const { service } = build({ repository });
 
-  assert.deepEqual(await service.stats({ userId: USER, itemType: TYPE }), {
+  const { forecast, ...stats } = await service.stats({ userId: USER, itemType: TYPE });
+
+  assert.deepEqual(stats, {
     item_type: TYPE,
     total_cards: 2,
     due_count: 1,
     by_box: { 1: 1, 2: 0, 3: 1, 4: 0, 5: 0 },
   });
+  assert.deepEqual(forecast.days.slice(0, 2), [{ date: '2026-09-20', count: 1 }, { date: '2026-09-21', count: 1 }]);
+});
+
+test('dự báo ôn: hôm nay gồm cả thẻ quá hạn, chia theo ngày giờ Việt Nam, 24 giờ tới chỉ đếm thẻ chưa đến hạn', async () => {
+  const at = (iso) => new Date(iso);
+  const repository = memoryRepository({
+    rows: [
+      card({ _id: 'p1', item_id: 'v1', next_review: at('2026-09-15T03:00:00.000Z') }), // quá hạn 5 ngày
+      card({ _id: 'p2', item_id: 'v2', next_review: at('2026-09-20T15:00:00.000Z') }), // 22:00 hôm nay
+      card({ _id: 'p3', item_id: 'v3', next_review: at('2026-09-20T17:30:00.000Z') }), // 00:30 ngày mai
+      card({ _id: 'p4', item_id: 'v4', next_review: at('2026-09-21T03:00:00.000Z') }), // đúng 24 giờ sau
+      card({ _id: 'p5', item_id: 'v5', next_review: at('2026-09-26T16:59:00.000Z') }), // 23:59 ngày thứ 7
+      card({ _id: 'p6', item_id: 'v6', next_review: at('2026-09-26T17:00:00.000Z') }), // ngoài 7 ngày
+      card({ _id: 'p7', item_id: 'v7', next_review: at('2026-09-21T03:00:00.001Z') }), // quá 24 giờ 1ms
+      kanjiCard({ next_review: at('2026-09-22T03:00:00.000Z') }),
+    ],
+  });
+  const { service } = build({ repository });
+
+  const { forecast } = await service.stats({ userId: USER });
+
+  assert.equal(forecast.next_24h, 3, 'p2, p3, p4 — không tính p1 đã đến hạn, không tính p7');
+  assert.deepEqual(forecast.days, [
+    { date: '2026-09-20', count: 2 },
+    { date: '2026-09-21', count: 3 },
+    { date: '2026-09-22', count: 1 },
+    { date: '2026-09-23', count: 0 },
+    { date: '2026-09-24', count: 0 },
+    { date: '2026-09-25', count: 0 },
+    { date: '2026-09-26', count: 1 },
+  ]);
+  const [, { until, timeZone }] = repository.calls.find(([name]) => name === 'countDueByDay');
+  assert.deepEqual([until.toISOString(), timeZone], ['2026-09-26T17:00:00.000Z', 'Asia/Ho_Chi_Minh']);
+
+  const kanjiOnly = await service.stats({ userId: USER, itemType: 'Kanji' });
+  assert.deepEqual(kanjiOnly.forecast.days.map(({ count }) => count), [0, 0, 1, 0, 0, 0, 0]);
 });
 
 // --- review -----------------------------------------------------------------

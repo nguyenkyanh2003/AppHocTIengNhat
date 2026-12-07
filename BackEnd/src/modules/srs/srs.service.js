@@ -1,5 +1,6 @@
 import { unitOfWork as defaultUnitOfWork } from '../../shared/db/unit-of-work.js';
 import { ApiError } from '../../shared/http/api-error.js';
+import { addDays, dayKey, STREAK_TIMEZONE } from '../streaks/streak-rules.js';
 import { streakService } from '../streaks/streak.service.js';
 import { toSrsProgressDto } from './srs.dto.js';
 import { srsRepository } from './srs.repository.js';
@@ -28,6 +29,17 @@ const changed = (progress) =>
   conflict('SRS_PROGRESS_CHANGED', 'Lịch ôn của thẻ đã thay đổi. Hãy tải lại thẻ.', progress);
 
 const sameInstant = (a, b) => new Date(a).getTime() === new Date(b).getTime();
+
+/** Số ngày của dự báo ôn, tính cả hôm nay. */
+export const FORECAST_DAYS = 7;
+
+const HOUR_IN_MS = 60 * 60 * 1000;
+
+/**
+ * 0 giờ của một ngày theo giờ Việt Nam — cùng múi với chuỗi ngày học
+ * (`STREAK_TIMEZONE`), không đổi giờ theo mùa nên offset cố định.
+ */
+const startOfDay = (key) => new Date(`${key}T00:00:00+07:00`);
 
 export const createSrsService = ({
   repository = srsRepository,
@@ -61,6 +73,32 @@ export const createSrsService = ({
       }
     }
     return contents;
+  };
+
+  /**
+   * Dự báo ôn: bao nhiêu thẻ **mới** đến hạn trong 24 giờ tới, và số thẻ đến
+   * hạn của từng ngày trong [FORECAST_DAYS] ngày lịch, bắt đầu từ hôm nay.
+   * Hôm nay gồm cả thẻ đang quá hạn — đó là việc phải làm trong ngày.
+   */
+  const forecastFor = async ({ userId, itemType, now }) => {
+    const today = dayKey(now);
+    const keys = Array.from({ length: FORECAST_DAYS }, (_, offset) => addDays(today, offset));
+    const [rows, next24h] = await Promise.all([
+      repository.countDueByDay({
+        userId,
+        itemType,
+        until: startOfDay(addDays(today, FORECAST_DAYS)),
+        timeZone: STREAK_TIMEZONE,
+      }),
+      repository.countDueBetween({ userId, itemType, after: now, until: new Date(now.getTime() + 24 * HOUR_IN_MS) }),
+    ]);
+
+    const counts = new Map(keys.map((key) => [key, 0]));
+    for (const { _id: key, count } of rows) {
+      const bucket = key < today ? today : key;
+      if (counts.has(bucket)) counts.set(bucket, counts.get(bucket) + count);
+    }
+    return { next_24h: next24h, days: keys.map((date) => ({ date, count: counts.get(date) })) };
   };
 
   return {
@@ -103,9 +141,11 @@ export const createSrsService = ({
     },
 
     async stats({ userId, itemType }) {
-      const [rows, dueCount] = await Promise.all([
+      const now = clock();
+      const [rows, dueCount, forecast] = await Promise.all([
         repository.countByBox({ userId, itemType }),
-        repository.countDue({ userId, itemType, now: clock() }),
+        repository.countDue({ userId, itemType, now }),
+        forecastFor({ userId, itemType, now }),
       ]);
 
       // Đủ khoá "1".."5" kể cả hộp trống, để client không phải đoán hộp vắng.
@@ -120,6 +160,7 @@ export const createSrsService = ({
         total_cards: Object.values(byBox).reduce((sum, count) => sum + count, 0),
         due_count: dueCount,
         by_box: byBox,
+        forecast,
       };
     },
 

@@ -129,9 +129,14 @@ ApiException _conflict(String code, [Map<String, dynamic>? current]) => BadReque
       details: current == null ? null : {'current_progress': current},
     );
 
-Future<(SrsProvider, _FakeSrsService)> _started(List<List<SrsCard>> batches) async {
+/// Mặc định tắt hoàn tác (chấm là gửi ngay) để các test lượt ôn đọc thẳng kết
+/// quả; test hoàn tác truyền [undoWindow] riêng.
+Future<(SrsProvider, _FakeSrsService)> _started(
+  List<List<SrsCard>> batches, {
+  Duration undoWindow = Duration.zero,
+}) async {
   final service = _FakeSrsService(batches: batches);
-  final provider = SrsProvider(service: service);
+  final provider = SrsProvider(service: service, undoWindow: undoWindow);
   await provider.startSession();
   return (provider, service);
 }
@@ -161,7 +166,7 @@ void main() {
     final service = _FakeSrsService(batches: [
       [_card('a')],
     ])..dueError = NetworkException('mất mạng');
-    final provider = SrsProvider(service: service);
+    final provider = SrsProvider(service: service, undoWindow: Duration.zero);
 
     await provider.startSession();
     expect(provider.sessionState.errorOrNull, 'mất mạng');
@@ -372,5 +377,163 @@ void main() {
     }
 
     expect(service.dueLimits.last, 5);
+  });
+
+  group('hoàn tác có giới hạn', () {
+    const window = Duration(milliseconds: 40);
+    Future<void> waitPastWindow() => Future<void>.delayed(const Duration(milliseconds: 120));
+
+    test('lượt chấm chờ: thẻ chuyển ngay, chưa gửi; hết giờ thì gửi đúng một lần', () async {
+      final (provider, service) = await _started([
+        [_card('a'), _card('b')],
+      ], undoWindow: window);
+
+      provider.reveal();
+      await provider.answer(remembered: true);
+      expect(provider.currentCard?.itemId, 'b');
+      expect(provider.tally.remembered, 1);
+      expect(service.reviews, isEmpty);
+      expect((provider.canUndo, provider.pendingRemembered), (true, true));
+
+      await waitPastWindow();
+      expect(service.reviews.single, ('a', true, _due));
+      expect(provider.canUndo, isFalse);
+    });
+
+    test('hoàn tác đưa thẻ về đầu hàng, đã lật, trừ lại số liệu, và không gửi gì', () async {
+      final (provider, service) = await _started([
+        [_card('a'), _card('b')],
+      ], undoWindow: window);
+
+      provider.reveal();
+      await provider.answer(remembered: false);
+      provider.undo();
+
+      expect(provider.currentCard?.itemId, 'a');
+      expect(provider.isRevealed, isTrue);
+      expect(provider.tally.isEmpty, isTrue);
+      await waitPastWindow();
+      expect(service.reviews, isEmpty);
+
+      await provider.answer(remembered: true);
+      await provider.whenSaved();
+      expect(service.reviews.single, ('a', true, _due), reason: 'chấm lại thì gửi lượt mới');
+    });
+
+    test('chỉ lượt vừa chấm hoàn tác được: chấm thẻ kế tiếp thì gửi lượt trước', () async {
+      final (provider, service) = await _started([
+        [_card('a'), _card('b'), _card('c')],
+      ], undoWindow: window);
+
+      provider.reveal();
+      await provider.answer(remembered: true);
+      provider.reveal();
+      await provider.answer(remembered: false);
+
+      expect(service.reviews.map((review) => review.$1), ['a']);
+      provider.undo();
+      expect(provider.currentCard?.itemId, 'b');
+      expect(provider.tally.remembered, 1);
+      expect(provider.tally.forgotten, 0);
+    });
+
+    test('chưa lật thì không nhận lượt chấm', () async {
+      final (provider, service) = await _started([
+        [_card('a')],
+      ], undoWindow: window);
+
+      await provider.answer(remembered: true);
+
+      expect(provider.currentCard?.itemId, 'a');
+      expect(provider.canUndo, isFalse);
+    });
+
+    test('thẻ cuối phiên vẫn hoàn tác được; tóm tắt đọc số liệu sau khi lượt đó đã gửi', () async {
+      final (provider, service) = await _started([
+        [_card('a')],
+      ], undoWindow: window);
+
+      provider.reveal();
+      await provider.answer(remembered: true);
+      expect(provider.isFinished, isTrue);
+      expect(service.statsTypes, isEmpty, reason: 'số liệu đọc trước khi gửi sẽ còn đếm thẻ này');
+      expect(provider.canUndo, isTrue);
+
+      await provider.whenSaved();
+      expect(service.reviews, hasLength(1));
+      expect(service.statsTypes, hasLength(1));
+      expect(provider.statsState.hasData, isTrue);
+    });
+
+    test('gửi lỗi thì thẻ quay lại đầu hàng kèm lỗi; thử lại là gửi ngay', () async {
+      final (provider, service) = await _started([
+        [_card('a'), _card('b')],
+      ], undoWindow: window);
+      service.reviewErrors.add(NetworkException('Không thể kết nối'));
+
+      provider.reveal();
+      await provider.answer(remembered: true);
+      await provider.whenSaved();
+
+      expect(provider.currentCard?.itemId, 'a');
+      expect(provider.actionError, isNotNull);
+      expect(provider.tally.answered, 0);
+
+      await provider.retry();
+      expect(service.reviews, hasLength(2));
+      expect(provider.currentCard?.itemId, 'b');
+      expect(provider.canUndo, isFalse);
+    });
+
+    test('bỏ qua, mở phiên mới hay đổi bộ lọc đều gửi lượt đang chờ trước', () async {
+      final (provider, service) = await _started([
+        [_card('a'), _card('b'), _card('c')],
+        [_card('d')],
+      ], undoWindow: window);
+
+      provider.reveal();
+      await provider.answer(remembered: true);
+      await provider.skip();
+      expect(service.reviews.map((review) => review.$1), ['a']);
+
+      provider.reveal();
+      await provider.answer(remembered: false);
+      await provider.startSession();
+      expect(service.reviews.map((review) => review.$1), ['a', 'c']);
+    });
+
+    test('đăng xuất bỏ lượt đang chờ, không gửi gì', () async {
+      final (provider, service) = await _started([
+        [_card('a'), _card('b')],
+      ], undoWindow: window);
+
+      provider.reveal();
+      await provider.answer(remembered: true);
+      provider.clear();
+      await waitPastWindow();
+
+      expect(service.reviews, isEmpty);
+      expect(provider.canUndo, isFalse);
+    });
+  });
+
+  test('số liệu cuối phiên kèm dự báo ôn; server cũ không gửi thì dự báo rỗng', () {
+    final stats = SrsStats.fromJson({
+      'total_cards': 3,
+      'due_count': 0,
+      'by_box': {'1': 3},
+      'forecast': {
+        'next_24h': 2,
+        'days': [
+          {'date': '2026-09-20', 'count': 1},
+          {'date': '2026-09-21', 'count': 4},
+          {'date': 'hỏng', 'count': 9},
+        ],
+      },
+    });
+
+    expect(stats.forecast.next24h, 2);
+    expect(stats.forecast.days, [(date: DateTime(2026, 9, 20), count: 1), (date: DateTime(2026, 9, 21), count: 4)]);
+    expect(SrsStats.fromJson({'total_cards': 0}).forecast.isEmpty, isTrue);
   });
 }

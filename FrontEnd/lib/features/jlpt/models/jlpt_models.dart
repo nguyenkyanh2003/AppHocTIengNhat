@@ -15,6 +15,7 @@ class JLPTExamBrief {
     this.passScore = 0,
     this.totalScore = 0,
     this.totalQuestions = 0,
+    this.scoreScale,
     this.lastResult,
   });
 
@@ -30,6 +31,9 @@ class JLPTExamBrief {
   final int passScore;
   final int totalScore;
   final int totalQuestions;
+
+  /// Thang chấm của đề (180 khi đủ phần); `null` khi server cũ không gửi.
+  final JlptScoreScale? scoreScale;
 
   /// Kết quả gần nhất của người đang xem; `null` khi chưa thi đề này.
   final JLPTResult? lastResult;
@@ -47,20 +51,46 @@ class JLPTExamBrief {
       passScore: _int(json['pass_score']),
       totalScore: _int(json['total_score']),
       totalQuestions: _int(json['total_questions']),
+      scoreScale: JlptScoreScale.tryParse(json['score_scale']),
       lastResult: last is Map ? JLPTResult.fromJson(Map<String, dynamic>.from(last)) : null,
     );
   }
 }
 
+/// Thang chấm của một đề trên thang JLPT thật: tối đa [max] (180 khi đề đủ
+/// phần), đỗ từ [passMark]. Đề thiếu phần thì [missing] kể tên phần thiếu.
+class JlptScoreScale {
+  const JlptScoreScale({required this.max, required this.passMark, required this.complete, this.missing = const []});
+
+  final int max;
+  final int passMark;
+  final bool complete;
+  final List<String> missing;
+
+  static JlptScoreScale? tryParse(Object? json) {
+    if (json is! Map || _int(json['max']) <= 0) return null;
+    return JlptScoreScale(
+      max: _int(json['max']),
+      passMark: _int(json['pass_mark']),
+      complete: json['complete'] as bool? ?? false,
+      missing: [for (final name in json['missing'] as List? ?? const []) '$name'],
+    );
+  }
+}
+
 class JLPTResult {
-  const JLPTResult({required this.score, required this.isPassed, this.completedAt});
+  const JLPTResult({required this.score, required this.isPassed, this.maxScore, this.completedAt});
 
   final int score;
+
+  /// Thang của [score]; `null` ở lượt thi cũ, khi điểm còn là điểm thô.
+  final int? maxScore;
   final bool isPassed;
   final DateTime? completedAt;
 
   factory JLPTResult.fromJson(JsonObject json) => JLPTResult(
         score: _int(json['score']),
+        maxScore: (json['max_score'] as num?)?.toInt(),
         isPassed: json['is_passed'] as bool? ?? false,
         completedAt: DateTime.tryParse(json['completed_at'] as String? ?? ''),
       );
@@ -179,24 +209,63 @@ class JLPTExamDetail {
   }
 }
 
-/// Điểm một lượt thi do server chấm.
+/// Một phần của bài thi trên thang JLPT thật (Kiến thức ngôn ngữ, Đọc hiểu,
+/// Nghe hiểu; N4–N5 gộp hai phần đầu). [score] là `null` khi đề không có phần này.
+class JlptScorePart {
+  const JlptScorePart({
+    required this.key,
+    required this.label,
+    required this.score,
+    required this.max,
+    required this.min,
+    required this.available,
+    required this.reachedMin,
+  });
+
+  final String key;
+  final String label;
+  final int? score;
+  final int max;
+
+  /// Điểm sàn: dưới mức này là trượt dù tổng đủ.
+  final int min;
+  final bool available;
+  final bool reachedMin;
+
+  factory JlptScorePart.fromJson(JsonObject json) => JlptScorePart(
+        key: json['key'] as String? ?? '',
+        label: json['label'] as String? ?? '',
+        score: (json['score'] as num?)?.toInt(),
+        max: _int(json['max']),
+        min: _int(json['min']),
+        available: json['available'] as bool? ?? false,
+        reachedMin: json['reached_min'] as bool? ?? false,
+      );
+}
+
+/// Điểm một lượt thi do server chấm, đã quy về thang 180 kèm điểm sàn.
 class JLPTSubmitResult {
   const JLPTSubmitResult({
     required this.totalScore,
-    required this.vocabScore,
-    required this.grammarScore,
-    required this.readingScore,
-    required this.listeningScore,
     required this.passed,
     required this.duration,
+    this.maxScore = 180,
+    this.passMark = 0,
+    this.complete = true,
+    this.parts = const [],
     this.xp,
   });
 
+  /// Tổng trên thang [maxScore].
   final int totalScore;
-  final int vocabScore;
-  final int grammarScore;
-  final int readingScore;
-  final int listeningScore;
+  final int maxScore;
+
+  /// Điểm đỗ trên cùng thang.
+  final int passMark;
+
+  /// `false` khi đề thiếu phần (đề luyện chưa có phần Nghe): thang co lại.
+  final bool complete;
+  final List<JlptScorePart> parts;
   final bool passed;
 
   /// Giây.
@@ -205,19 +274,22 @@ class JLPTSubmitResult {
   /// XP lượt thi này nhận; `null` khi phản hồi không kèm.
   final XpReward? xp;
 
-  factory JLPTSubmitResult.fromJson(JsonObject json) {
-    final sections = json['section_scores'] as Map? ?? const {};
-    return JLPTSubmitResult(
-      totalScore: _int(json['total_score']),
-      vocabScore: _int(sections['moji_goi']),
-      grammarScore: _int(sections['bunpou']),
-      readingScore: _int(sections['dokkai']),
-      listeningScore: _int(sections['choukai']),
-      passed: json['passed'] as bool? ?? false,
-      duration: _int(json['duration']),
-      xp: XpReward.fromJson(json['xp']),
-    );
-  }
+  /// Phần có điểm nhưng dưới điểm sàn — lý do trượt dù tổng đủ.
+  List<JlptScorePart> get belowMin => [
+        for (final part in parts)
+          if (part.available && !part.reachedMin) part,
+      ];
+
+  factory JLPTSubmitResult.fromJson(JsonObject json) => JLPTSubmitResult(
+        totalScore: _int(json['total_score']),
+        maxScore: _int(json['max_score'] ?? 180),
+        passMark: _int(json['pass_mark']),
+        complete: json['complete'] as bool? ?? true,
+        parts: _listOf(json['parts'], JlptScorePart.fromJson),
+        passed: json['passed'] as bool? ?? false,
+        duration: _int(json['duration']),
+        xp: XpReward.fromJson(json['xp']),
+      );
 }
 
 int _int(Object? value) => (value as num?)?.toInt() ?? 0;

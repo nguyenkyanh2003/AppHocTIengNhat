@@ -20,6 +20,12 @@ export const createExerciseController = ({ service, submission }) => ({
     return ok(res, await service.detail(req.valid.params.id));
   },
 
+  /** Chế độ Luyện: chấm một câu ngay khi chọn, không lưu gì. */
+  async check(req, res) {
+    const { question_id: questionId, answer_id: answerId } = req.valid.body;
+    return ok(res, await service.check({ id: req.valid.params.id, questionId, answerId }));
+  },
+
   async submit(req, res) {
     const { attempt_id: attemptId, answers, timeSpent } = req.valid.body;
     const { result, replayed } = await submission.submit({

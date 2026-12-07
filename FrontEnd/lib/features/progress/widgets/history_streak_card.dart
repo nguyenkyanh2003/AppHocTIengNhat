@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../app/theme/calm_colors.dart';
 import '../../streaks/models/user_streak.dart';
 
-/// Chuỗi ngày, kỷ lục, tổng XP và tiến độ lên cấp.
+/// Chuỗi ngày, kỷ lục, tổng XP và tiến độ lên cấp — khối nền sương, cùng chất
+/// liệu với khối chính ở Trang chủ, thay cho dải màu chuyển và chữ trắng.
 class HistoryStreakCard extends StatelessWidget {
   const HistoryStreakCard({super.key, required this.streak});
 
@@ -12,42 +14,23 @@ class HistoryStreakCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Container(
+    final calm = CalmColors.of(context);
+    final divider = VerticalDivider(color: calm.onHeroMuted.withValues(alpha: 0.4), width: 1);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(color: calm.hero, borderRadius: AppRadius.lgAll),
+      child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [AppColors.historyHeroStart, AppColors.historyHeroEnd],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
         child: Column(
           children: [
             IntrinsicHeight(
               child: Row(
                 children: [
-                  _StatItem(
-                    icon: Icons.local_fire_department,
-                    value: '${streak.currentStreak}',
-                    label: 'Ngày liên tiếp',
-                    iconColor: AppColors.warning,
-                  ),
-                  const VerticalDivider(color: Colors.white24, width: 1),
-                  _StatItem(
-                    icon: Icons.emoji_events,
-                    value: '${streak.longestStreak}',
-                    label: 'Kỷ lục',
-                    iconColor: Colors.amber,
-                  ),
-                  const VerticalDivider(color: Colors.white24, width: 1),
-                  _StatItem(
-                    icon: Icons.star,
-                    value: '${streak.totalXP}',
-                    label: 'Tổng XP',
-                    iconColor: Colors.yellow,
-                  ),
+                  _StatItem(icon: Icons.local_florist_outlined, value: '${streak.currentStreak}', label: 'Ngày liên tiếp'),
+                  divider,
+                  _StatItem(icon: Icons.emoji_events_outlined, value: '${streak.longestStreak}', label: 'Kỷ lục'),
+                  divider,
+                  _StatItem(icon: Icons.star_outline, value: '${streak.totalXP}', label: 'Tổng XP'),
                 ],
               ),
             ),
@@ -56,30 +39,20 @@ class HistoryStreakCard extends StatelessWidget {
               alignment: WrapAlignment.spaceBetween,
               spacing: AppSpacing.sm,
               children: [
-                Text(
-                  'Level ${streak.level}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Text(
-                  '${streak.xpToNextLevel} XP đến level tiếp theo',
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: AppTypography.caption,
-                  ),
-                ),
+                Text('Level ${streak.level}',
+                    style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w800, color: calm.onHero)),
+                Text('${streak.xpToNextLevel} XP đến level tiếp theo',
+                    style: AppTypography.ui(size: AppTypography.caption, color: calm.onHeroMuted)),
               ],
             ),
             AppGap.sm,
             ClipRRect(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: AppRadius.pillAll,
               child: LinearProgressIndicator(
                 value: streak.xpProgress,
                 minHeight: 8,
-                backgroundColor: Colors.white24,
-                valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                backgroundColor: calm.onHero.withValues(alpha: 0.12),
+                valueColor: AlwaysStoppedAnimation<Color>(calm.green),
               ),
             ),
           ],
@@ -90,42 +63,25 @@ class HistoryStreakCard extends StatelessWidget {
 }
 
 class _StatItem extends StatelessWidget {
-  const _StatItem({
-    required this.icon,
-    required this.value,
-    required this.label,
-    required this.iconColor,
-  });
+  const _StatItem({required this.icon, required this.value, required this.label});
 
   final IconData icon;
   final String value;
   final String label;
-  final Color iconColor;
 
   @override
   Widget build(BuildContext context) {
+    final calm = CalmColors.of(context);
     return Expanded(
       child: Column(
         children: [
-          Icon(icon, color: iconColor, size: 28),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            value,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: AppTypography.title,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: AppTypography.caption,
-            ),
-          ),
+          Icon(icon, color: calm.onHeroMuted, size: 26),
+          AppGap.sm,
+          Text(value, style: AppTypography.ui(size: AppTypography.title, weight: FontWeight.w800, color: calm.onHero)),
+          AppGap.xs,
+          Text(label,
+              textAlign: TextAlign.center,
+              style: AppTypography.ui(size: AppTypography.caption, color: calm.onHeroMuted)),
         ],
       ),
     );

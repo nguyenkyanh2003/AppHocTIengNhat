@@ -14,6 +14,15 @@ export const resultParams = z.object({ resultId: objectId });
 export const historyQuery = paginationQuery;
 
 /**
+ * Một câu trả lời ở chế độ Luyện, chấm ngay khi chọn. Hai mã đều là id con
+ * trong `questions[]` của bài tập nên phải đúng dạng ObjectId.
+ */
+export const checkBody = z.object({
+  question_id: objectId,
+  answer_id: objectId,
+});
+
+/**
  * Bài nộp của một lượt làm.
  *
  * `attempt_id` do client sinh khi **bắt đầu** lượt làm và gửi lại đúng ID đó

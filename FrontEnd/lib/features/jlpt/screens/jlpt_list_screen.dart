@@ -113,8 +113,15 @@ class _ExamCard extends StatelessWidget {
                 Text('Thời gian: ${exam.timeLimit} phút'),
               ],
             ),
-            Text('Số câu: ${exam.totalQuestions} | Điểm: ${exam.totalScore}'),
-            if (last != null) Text('Điểm gần nhất: ${last.score} (${last.isPassed ? 'Đỗ' : 'Trượt'})'),
+            Text('Số câu: ${exam.totalQuestions}'),
+            if (exam.scoreScale case final scale?)
+              Text(scale.complete
+                  ? 'Đỗ từ ${scale.passMark}/${scale.max} điểm'
+                  : 'Đỗ từ ${scale.passMark}/${scale.max} điểm · chưa có phần ${scale.missing.join(', ')}'),
+            if (last != null)
+              Text('Lần gần nhất: '
+                  '${last.maxScore == null ? '${last.score} điểm (cách tính cũ)' : '${last.score}/${last.maxScore}'}'
+                  ' · ${last.isPassed ? 'Đạt' : 'Chưa đạt'}'),
           ],
         ),
         trailing: const Icon(Icons.arrow_forward_ios, size: 16),

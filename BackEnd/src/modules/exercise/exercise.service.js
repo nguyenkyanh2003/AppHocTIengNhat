@@ -48,6 +48,32 @@ export const createExerciseService = ({ repository = exerciseRepository } = {}) 
     return { ...exercise, questions: (exercise.questions ?? []).map(withoutAnswers) };
   },
 
+  /**
+   * Chấm **một** câu ở chế độ Luyện: đúng hay sai, đáp án đúng và lời giải.
+   * Không lưu gì — kết quả, XP và lịch sử vẫn chỉ đến từ lần nộp bài.
+   *
+   * Lộ đáp án của câu đã chọn không mở thêm gì: nộp bài một lần là xem lại được
+   * cả đề kèm đáp án (`result`). Câu hỏi và đáp án phải thuộc đúng bài tập này.
+   */
+  async check({ id, questionId, answerId }) {
+    const exercise = await repository.findActiveById(id);
+    if (!exercise) throw ApiError.notFound('Không tìm thấy bài tập.');
+    const question = (exercise.questions ?? []).find((item) => String(item._id) === questionId);
+    if (!question) throw ApiError.notFound('Không tìm thấy câu hỏi trong bài tập này.');
+    const answers = question.answers ?? [];
+    const answer = answers.find((item) => String(item._id) === answerId);
+    if (!answer) throw ApiError.badRequest('Đáp án không thuộc câu hỏi này.');
+    const correct = answers.find((item) => item.is_correct);
+
+    return {
+      question_id: question._id,
+      answer_id: answer._id,
+      is_correct: Boolean(answer.is_correct),
+      correct_answer_id: correct?._id ?? null,
+      explanation: question.explanation || null,
+    };
+  },
+
   async history({ userId, page, limit }) {
     const [items, total] = await Promise.all([
       repository.findHistoryPage({ userId, skip: toSkip({ page, limit }), limit }),

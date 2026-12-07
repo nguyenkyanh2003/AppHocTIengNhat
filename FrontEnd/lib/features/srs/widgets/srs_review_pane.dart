@@ -34,6 +34,7 @@ class SrsReviewPane extends StatelessWidget {
     required this.onSkip,
     required this.onRemove,
     required this.onRetryAction,
+    this.undo,
   });
 
   final SrsCard card;
@@ -57,6 +58,9 @@ class SrsReviewPane extends StatelessWidget {
   final VoidCallback onSkip;
   final VoidCallback onRemove;
   final Future<void> Function() onRetryAction;
+
+  /// Nút hoàn tác lượt vừa chấm, ngay trên hàng nút chấm; `null` khi không còn gì để lấy lại.
+  final Widget? undo;
 
   @override
   Widget build(BuildContext context) {
@@ -108,14 +112,22 @@ class SrsReviewPane extends StatelessWidget {
           ),
           child: ContentPane(
             padding: const EdgeInsets.all(AppSpacing.lg),
-            child: SrsAnswerBar(
-              revealed: revealed,
-              unavailable: card.unavailable,
-              busy: busy,
-              onReveal: onReveal,
-              onAnswer: onAnswer,
-              onSkip: onSkip,
-              onRemove: onRemove,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (undo case final undo?) ...[undo, AppGap.sm],
+                SrsAnswerBar(
+                  progress: card.progress,
+                  revealed: revealed,
+                  unavailable: card.unavailable,
+                  busy: busy,
+                  onReveal: onReveal,
+                  onAnswer: onAnswer,
+                  onSkip: onSkip,
+                  onRemove: onRemove,
+                ),
+              ],
             ),
           ),
         ),

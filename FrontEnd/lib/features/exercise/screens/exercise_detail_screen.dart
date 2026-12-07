@@ -34,6 +34,11 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   int _currentQuestionIndex = 0;
   bool _isStarted = false;
 
+  /// Luyện là mặc định; người học đổi sang Thi ở màn bắt đầu.
+  ExerciseMode _mode = ExerciseMode.practice;
+
+  bool get _practice => _mode == ExerciseMode.practice;
+
   /// Định danh lượt làm hiện tại, sinh khi bấm bắt đầu.
   ///
   /// Giữ nguyên suốt lượt: nộp bài lỗi mạng rồi bấm nộp lại vẫn là **một**
@@ -65,11 +70,18 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
       // Lượt mới thì định danh mới — đây mới là "làm lại", khác với nộp lại.
       _attemptId = newAttemptId();
     });
+    context.read<ExerciseProvider>().resetChecks();
     _startTimer();
   }
 
   void _startTimer() {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      // Luyện không hiện đồng hồ và không giới hạn giờ: chỉ ghi lại thời gian
+      // làm bài để nộp, không dựng lại màn mỗi giây.
+      if (_practice) {
+        _secondsElapsed++;
+        return;
+      }
       setState(() => _secondsElapsed++);
       final limit = _exercise?.timeLimit ?? 0;
       if (limit > 0 && _secondsElapsed >= limit * 60) _submitExercise(timeUp: true);
@@ -129,7 +141,12 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
           onRetry: _loadExercise,
           builder: (context, exercise) => _isStarted
               ? _buildExerciseScreen(exercise)
-              : ExerciseStartView(exercise: exercise, startExercise: _startExercise),
+              : ExerciseStartView(
+                  exercise: exercise,
+                  mode: _mode,
+                  onModeChanged: (mode) => setState(() => _mode = mode),
+                  startExercise: _startExercise,
+                ),
         ),
       ),
     );
@@ -150,6 +167,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   }
 
   Widget _buildExerciseScreen(Exercise exercise) {
+    final provider = context.watch<ExerciseProvider>();
     final minutes = _secondsElapsed ~/ 60;
     final seconds = _secondsElapsed % 60;
     final timeString =
@@ -169,6 +187,9 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                 exercise: exercise,
                 userAnswers: _userAnswers,
                 currentIndex: _currentQuestionIndex,
+                correct: _practice
+                    ? exercise.questions.where((q) => provider.checkOf(q.id).valueOrNull?.isCorrect ?? false).length
+                    : null,
                 onClose: _leave),
             Expanded(
               child: PageView.builder(
@@ -183,15 +204,16 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                     question: exercise.questions[index],
                     index: index,
                     userAnswers: _userAnswers,
-                    selectAnswer: _selectAnswer),
+                    selectAnswer: _selectAnswer,
+                    check: _practice ? provider.checkOf(exercise.questions[index].id) : null),
               ),
             ),
             ExerciseBottomBar(
                 exercise: exercise,
-                timeString: timeString,
+                timeString: _practice ? null : timeString,
                 pageController: _pageController,
                 currentQuestionIndex: _currentQuestionIndex,
-                isSubmitting: context.watch<ExerciseProvider>().isSubmitting,
+                isSubmitting: provider.isSubmitting,
                 submitExercise: _submitExercise),
           ],
         ),
@@ -199,7 +221,14 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
     );
   }
 
+  /// Thi: đổi phương án tuỳ ý tới khi nộp. Luyện: lần chọn đầu được chấm ngay
+  /// và khoá câu lại, nên bài nộp ở cuối chấm đúng những gì người học đã thấy.
   void _selectAnswer(String questionId, String answerId) {
     setState(() => _userAnswers[questionId] = answerId);
+    if (_practice) {
+      context
+          .read<ExerciseProvider>()
+          .checkAnswer(widget.exerciseId, questionId: questionId, answerId: answerId);
+    }
   }
 }

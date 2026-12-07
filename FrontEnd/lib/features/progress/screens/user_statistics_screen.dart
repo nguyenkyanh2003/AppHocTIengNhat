@@ -17,6 +17,8 @@ import '../widgets/progress_period_selector.dart';
 import '../widgets/progress_stat_tile.dart';
 import '../../../shared/widgets/responsive_grid.dart';
 import '../../streaks/models/user_streak.dart';
+import '../../../app/theme/calm_colors.dart';
+import '../widgets/progress_panel.dart';
 
 class UserStatisticsScreen extends StatefulWidget {
   const UserStatisticsScreen({super.key});
@@ -79,30 +81,27 @@ class _UserStatisticsScreenState extends State<UserStatisticsScreen> {
                           icon: Icons.menu_book,
                           label: 'Bài học đã học',
                           value: '${period.lessons}',
-                          color: AppColors.success,
+                          color: AppColors.lesson,
                         ),
                         ProgressStatTile(
                           icon: Icons.quiz,
                           label: 'Bài tập đã nộp',
                           value: '${period.exercises}',
-                          color: AppColors.primary,
+                          color: AppColors.exercise,
                         ),
                         ProgressStatTile(
                           icon: Icons.timer,
                           label: 'Thời gian làm bài',
                           value: formatStudySeconds(period.seconds),
-                          color: Colors.purple,
+                          color: AppColors.progress,
                         ),
                       ],
                     ),
                     AppGap.lg,
-                    Card(
-                      child: Padding(
-                        padding: AppSpacing.card,
-                        child: ProgressActivityChart(
-                          timeline: dashboard.timeline,
-                          period: progress.selectedPeriod,
-                        ),
+                    ProgressPanel(
+                      child: ProgressActivityChart(
+                        timeline: dashboard.timeline,
+                        period: progress.selectedPeriod,
                       ),
                     ),
                     const _Heading('Tổng cộng'),
@@ -112,25 +111,25 @@ class _UserStatisticsScreenState extends State<UserStatisticsScreen> {
                           icon: Icons.menu_book,
                           label: 'Bài học hoàn thành',
                           value: '${stats.lessonsCompleted}',
-                          color: AppColors.success,
+                          color: AppColors.lesson,
                         ),
                         ProgressStatTile(
                           icon: Icons.spellcheck,
                           label: 'Từ vựng đã học',
                           value: '${stats.vocabularyLearned}',
-                          color: AppColors.warning,
+                          color: AppColors.vocabulary,
                         ),
                         ProgressStatTile(
                           icon: Icons.draw_outlined,
                           label: 'Kanji đã học',
                           value: '${stats.kanjiLearned}',
-                          color: AppColors.error,
+                          color: AppColors.kanji,
                         ),
                         ProgressStatTile(
                           icon: Icons.access_time,
                           label: 'Thời gian làm bài',
                           value: stats.formattedStudyTime,
-                          color: Colors.purple,
+                          color: AppColors.progress,
                         ),
                       ],
                     ),
@@ -142,16 +141,16 @@ class _UserStatisticsScreenState extends State<UserStatisticsScreen> {
                       builder: (context, value) => ResponsiveGrid(
                         children: [
                           ProgressStatTile(
-                            icon: Icons.local_fire_department,
+                            icon: Icons.local_florist_outlined,
                             label: 'Chuỗi hiện tại',
                             value: '${value.currentStreak} ngày',
-                            color: AppColors.error,
+                            color: AppColors.progress,
                           ),
                           ProgressStatTile(
                             icon: Icons.trending_up,
                             label: 'Chuỗi dài nhất',
                             value: '${value.longestStreak} ngày',
-                            color: AppColors.primary,
+                            color: AppColors.progress,
                           ),
                           ProgressStatTile(
                             icon: Icons.star,
@@ -192,9 +191,10 @@ class _Heading extends StatelessWidget {
       padding: const EdgeInsets.only(top: AppSpacing.xl, bottom: AppSpacing.md),
       child: Text(
         text,
-        style: const TextStyle(
-          fontSize: AppTypography.subtitle,
-          fontWeight: FontWeight.bold,
+        style: AppTypography.ui(
+          size: AppTypography.subtitle,
+          weight: FontWeight.w800,
+          color: CalmColors.of(context).textPrimary,
         ),
       ),
     );

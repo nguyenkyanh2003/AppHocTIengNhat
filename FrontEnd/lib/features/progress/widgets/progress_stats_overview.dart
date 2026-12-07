@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
-import '../providers/progress_provider.dart';
+
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../app/theme/calm_colors.dart';
+import '../providers/progress_provider.dart';
+import 'progress_panel.dart';
 
-/// Lưới số liệu tổng quan ở đầu màn Tiến độ.
+/// Lưới số liệu tổng quan ở đầu màn Tiến độ: số to, nhãn nhỏ, một biểu tượng
+/// cùng một sắc sage — sáu ô cùng tầm quan trọng thì không ô nào được rực hơn.
 class ProgressStatsOverview extends StatelessWidget {
-  const ProgressStatsOverview({
-    super.key,
-    required this.provider,
-  });
+  const ProgressStatsOverview({super.key, required this.provider});
 
   final ProgressProvider provider;
 
@@ -17,14 +18,19 @@ class ProgressStatsOverview extends StatelessWidget {
     final stats = provider.stats;
     if (stats == null) return const SizedBox.shrink();
 
+    final tiles = [
+      (Icons.spellcheck, 'Từ vựng', '${stats.vocabularyLearned}'),
+      (Icons.draw_outlined, 'Kanji', '${stats.kanjiReviewing}'),
+      (Icons.quiz_outlined, 'Bài tập', '${stats.exercisesCompleted}'),
+      (Icons.menu_book_outlined, 'Bài học', '${stats.lessonsCompleted}'),
+      (Icons.schedule, 'Thời gian', stats.formattedStudyTime),
+      (Icons.local_florist_outlined, 'Chuỗi ngày', '${stats.currentStreak} ngày'),
+    ];
+
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Thống kê tổng quan',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: 12),
+        const ProgressSectionTitle('Thống kê tổng quan'),
         LayoutBuilder(
           builder: (context, constraints) => GridView.count(
             // Số cột tính từ chỗ trống thật của vùng nội dung; bề rộng cửa sổ
@@ -34,109 +40,54 @@ class ProgressStatsOverview extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: AppSpacing.md,
             crossAxisSpacing: AppSpacing.md,
-            // Chiều cao cố định: tỉ lệ làm thẻ cao vống lên khi cột rộng ra.
             childAspectRatio: 1.6,
             children: [
-              _buildStatCard(
-                context,
-                '📚',
-                'Từ vựng',
-                '${stats.vocabularyLearned}',
-                AppColors.primary,
-              ),
-              _buildStatCard(
-                context,
-                '🔤',
-                'Kanji',
-                '${stats.kanjiReviewing}',
-                Colors.purple,
-              ),
-              _buildStatCard(
-                context,
-                '✏️',
-                'Bài tập',
-                '${stats.exercisesCompleted}',
-                AppColors.success,
-              ),
-              _buildStatCard(
-                context,
-                '📖',
-                'Bài học',
-                '${stats.lessonsCompleted}',
-                AppColors.warning,
-              ),
-              _buildStatCard(
-                context,
-                '⏱️',
-                'Thời gian',
-                stats.formattedStudyTime,
-                AppColors.error,
-              ),
-              _buildStatCard(
-                context,
-                '🔥',
-                'Streak',
-                '${stats.currentStreak} ngày',
-                Colors.deepOrange,
-              ),
+              for (final (icon, label, value) in tiles) _StatCard(icon: icon, label: label, value: value),
             ],
           ),
         ),
       ],
     );
   }
+}
 
-  Widget _buildStatCard(BuildContext context, String emoji, String label,
-      String value, Color color) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          gradient: LinearGradient(
-            colors: [
-              color.withValues(alpha: 0.1),
-              color.withValues(alpha: 0.05)
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
+class _StatCard extends StatelessWidget {
+  const _StatCard({required this.icon, required this.label, required this.value});
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final calm = CalmColors.of(context);
+    return Semantics(
+      container: true,
+      label: '$label: $value',
+      excludeSemantics: true,
+      child: ProgressPanel(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(emoji, style: const TextStyle(fontSize: AppTypography.title)),
-            const SizedBox(height: 3),
+            Icon(icon, size: 22, color: calm.sage),
+            AppGap.xs,
             Flexible(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(
-                  value,
-                  style: TextStyle(
-                    fontSize: AppTypography.body,
-                    fontWeight: FontWeight.bold,
-                    color: context.colors.readable(color),
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                ),
+                child: Text(value,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.ui(size: AppTypography.subtitle, weight: FontWeight.w800, color: calm.textPrimary)),
               ),
             ),
-            const SizedBox(height: 2),
             Flexible(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: AppTypography.caption,
-                    color: context.colors.textSecondary,
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                ),
+                child: Text(label,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.ui(size: AppTypography.caption, color: calm.textSecondary)),
               ),
             ),
           ],

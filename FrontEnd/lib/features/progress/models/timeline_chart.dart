@@ -80,3 +80,20 @@ List<ChartBar> chartBars(List<TimelineData> days,
     return ChartBar(label: label, xp: xpByDay[_key(day)] ?? 0);
   });
 }
+
+/// Số ngày của mỗi kỳ, khớp `PERIOD_DAYS` của backend (tính cả hôm nay).
+const periodDays = {'week': 7, 'month': 30, 'year': 365};
+
+/// Dữ liệu theo ngày đủ mọi ngày của kỳ, ngày không học điền số 0.
+///
+/// Server chỉ trả ngày có hoạt động; vẽ thẳng thì đường nối hai ngày học cách
+/// nhau một tuần như thể chúng liền nhau, và giấu mất những ngày nghỉ.
+List<TimelineData> filledTimeline(List<TimelineData> days, {required String period, required DateTime now}) {
+  final today = DateTime(now.year, now.month, now.day);
+  final byDay = {for (final day in days) day.date: day};
+  final count = periodDays[period] ?? 7;
+  return List.generate(count, (index) {
+    final key = _key(DateTime(today.year, today.month, today.day - (count - 1 - index)));
+    return byDay[key] ?? TimelineData(date: key, exercises: 0, lessons: 0, time: 0, xp: 0);
+  });
+}

@@ -28,6 +28,14 @@ class ExerciseService {
   Future<Exercise> detail(String id) async =>
       objectOf(await _client.get('/exercise/$id', cache: true), Exercise.fromJson);
 
+  /// Chế độ Luyện: chấm một câu ngay khi chọn. Server không lưu gì — kết quả và
+  /// XP vẫn chỉ đến từ [submit] ở cuối bài.
+  Future<AnswerCheck> check(String exerciseId, {required String questionId, required String answerId}) async =>
+      objectOf(
+        await _client.post('/exercise/check/$exerciseId', {'question_id': questionId, 'answer_id': answerId}),
+        AnswerCheck.fromJson,
+      );
+
   /// Nộp bài; [answers] là mã câu hỏi → mã đáp án đã chọn. Gửi lại đúng
   /// [attemptId] cũ thì server trả kết quả đã chấm thay vì chấm và cộng XP lần hai.
   Future<ExerciseResult> submit(

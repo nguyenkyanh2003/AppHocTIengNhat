@@ -5,6 +5,9 @@ import 'package:provider/provider.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../hanviet/providers/kanji_family_provider.dart';
+import '../../hanviet/services/hanviet_service.dart';
+import '../../hanviet/widgets/kanji_family_section.dart';
 import '../../srs/widgets/srs_confirm_dialog.dart';
 import '../models/kanji.dart';
 import '../models/kanji_strokes.dart';
@@ -16,21 +19,26 @@ import '../widgets/kanji_readings_card.dart';
 import '../widgets/kanji_review_button.dart';
 import '../widgets/kanji_stroke_order_card.dart';
 
-/// Chi tiết một chữ Kanji: Hán Việt, nghĩa, cách đọc, thứ tự nét (mở màn
-/// luyện viết), ví dụ — và nút đưa chữ vào lịch ôn tập (spec Kanji SRS §3).
+/// Chi tiết một chữ Kanji: Hán Việt, nghĩa, cách đọc, Cầu Hán Việt (từ cùng
+/// gốc và bẫy), thứ tự nét (mở màn luyện viết), ví dụ — và nút đưa chữ vào
+/// lịch ôn tập (spec Kanji SRS §3).
 ///
-/// Provider tạo cùng màn và huỷ khi rời màn; [service] chỉ để test truyền
-/// service giả.
+/// Provider tạo cùng màn và huỷ khi rời màn; [service] và [hanvietService] chỉ
+/// để test truyền service giả.
 class KanjiDetailScreen extends StatelessWidget {
-  const KanjiDetailScreen({super.key, required this.kanjiId, this.service});
+  const KanjiDetailScreen({super.key, required this.kanjiId, this.service, this.hanvietService});
 
   final String kanjiId;
   final KanjiService? service;
+  final HanvietService? hanvietService;
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => KanjiDetailProvider(service: service)..load(kanjiId),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => KanjiDetailProvider(service: service)..load(kanjiId)),
+        ChangeNotifierProvider(create: (_) => KanjiFamilyProvider(service: hanvietService)..load(kanjiId)),
+      ],
       child: _KanjiDetailView(kanjiId: kanjiId),
     );
   }
@@ -100,6 +108,7 @@ class _KanjiDetailView extends StatelessWidget {
                           ),
                         ),
                         if (kanji.onyomi.isNotEmpty || kanji.kunyomi.isNotEmpty) KanjiReadingsCard(kanji: kanji),
+                        const KanjiFamilySection(),
                         KanjiStrokeOrderCard(
                           strokes: strokes,
                           onPractice: () => context.push('/kanji/${kanji.id}/write'),

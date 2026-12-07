@@ -9,6 +9,7 @@ import 'package:apphoctiengnnhat/features/srs/models/srs_progress.dart';
 import 'package:apphoctiengnnhat/features/srs/providers/srs_provider.dart';
 import 'package:apphoctiengnnhat/features/srs/screens/srs_review_screen.dart';
 import 'package:apphoctiengnnhat/features/srs/services/srs_service.dart';
+import 'package:apphoctiengnnhat/features/srs/widgets/srs_answer_bar.dart';
 import 'package:apphoctiengnnhat/features/streaks/providers/streak_provider.dart';
 
 final _due = DateTime.utc(2026, 9, 19, 3);
@@ -65,8 +66,14 @@ class _FakeSrsService extends SrsService {
   Future<int> fetchDueCount() async => 1;
 
   @override
-  Future<SrsStats> fetchStats({String? itemType}) async =>
-      const SrsStats(totalCards: 1, dueCount: 0, byBox: {1: 0, 2: 1, 3: 0, 4: 0, 5: 0});
+  Future<SrsStats> fetchStats({String? itemType}) async => SrsStats(
+        totalCards: 1,
+        dueCount: 0,
+        byBox: const {1: 0, 2: 1, 3: 0, 4: 0, 5: 0},
+        forecast: SrsForecast(next24h: 0, days: [
+          for (var day = 0; day < 7; day++) (date: DateTime(2026, 9, 19 + day), count: day == 3 ? 1 : 0),
+        ]),
+      );
 
   @override
   Future<SrsProgress> review({
@@ -92,6 +99,7 @@ Future<_FakeSrsService> _pump(
   Size size,
   List<List<SrsCard>> batches, {
   TextScaler textScaler = TextScaler.noScaling,
+  Duration undoWindow = Duration.zero,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -108,7 +116,7 @@ Future<_FakeSrsService> _pump(
   await tester.pumpWidget(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => SrsProvider(service: service)),
+        ChangeNotifierProvider(create: (_) => SrsProvider(service: service, undoWindow: undoWindow)),
         ChangeNotifierProvider(create: (_) => StreakProvider()),
       ],
       child: MaterialApp.router(
@@ -248,5 +256,96 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+  });
+
+  group('hoàn tác', () {
+    const window = Duration(seconds: 8);
+
+    Future<void> flipAndGrade(WidgetTester tester, String grade) async {
+      await tester.tap(find.text('Lật thẻ'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(grade));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('chấm xong có nút hoàn tác; bấm thì thẻ quay lại đã lật, không gửi gì', (tester) async {
+      final service = await _pump(tester, const Size(360, 740), [
+        [_card('v1', '名前'), _card('v2', '時間')],
+      ], undoWindow: window);
+
+      await flipAndGrade(tester, 'Chưa nhớ');
+      expect(find.text('Thẻ 2 / 2'), findsOneWidget);
+
+      await tester.tap(find.text('Hoàn tác "Chưa nhớ"'));
+      await tester.pumpAndSettle();
+      expect(find.text('名前'), findsOneWidget);
+      expect(find.text('Tên'), findsOneWidget, reason: 'thẻ quay lại ở mặt đã lật');
+      expect(find.textContaining('Hoàn tác'), findsNothing);
+
+      await tester.pump(window * 2);
+      expect(service.answers, isEmpty);
+    });
+
+    testWidgets('Ctrl + Z hoàn tác; quá thời hạn thì lượt chấm được gửi và nút biến mất', (tester) async {
+      final service = await _pump(tester, const Size(360, 740), [
+        [_card('v1', '名前'), _card('v2', '時間')],
+      ], undoWindow: window);
+
+      await flipAndGrade(tester, 'Nhớ');
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+      expect(find.text('Thẻ 1 / 2'), findsOneWidget);
+
+      // Nhãn xác nhận của lượt trước vẫn nằm trong cây (đã mờ hẳn): bấm đúng nút chấm.
+      await tester.tap(find.descendant(of: find.byType(SrsAnswerBar), matching: find.text('Nhớ')));
+      await tester.pumpAndSettle();
+      expect(find.text('Hoàn tác "Nhớ"'), findsOneWidget);
+      await tester.pump(window);
+      await tester.pumpAndSettle();
+      expect(service.answers, [true]);
+      expect(find.textContaining('Hoàn tác'), findsNothing);
+    });
+
+    testWidgets('thẻ cuối: tóm tắt vẫn cho hoàn tác, gửi xong thì hiện lịch ôn tuần tới', (tester) async {
+      final service = await _pump(tester, const Size(360, 900), [
+        [_card('v1', '名前')],
+      ], undoWindow: window);
+
+      await flipAndGrade(tester, 'Nhớ');
+      expect(find.text('Xong phiên ôn tập'), findsOneWidget);
+      expect(find.text('Hoàn tác "Nhớ"'), findsOneWidget);
+      expect(find.text('Sắp tới'), findsNothing, reason: 'số liệu đọc sau khi lượt cuối đã gửi');
+
+      await tester.pump(window);
+      await tester.pumpAndSettle();
+      expect(service.answers, [true]);
+      expect(find.text('Sắp tới'), findsOneWidget);
+      expect(find.text('24 giờ tới không có thẻ mới đến hạn.'), findsOneWidget);
+      expect(find.bySemanticsLabel('Ngày mai: 0 thẻ'), findsOneWidget);
+      expect(find.bySemanticsLabel('Thứ 3 22/9: 1 thẻ'), findsOneWidget);
+    });
+
+    testWidgets('nút hoàn tác và lịch ôn tuần tới không tràn ở bề rộng 320, chữ gấp đôi', (tester) async {
+      await _pump(
+        tester,
+        const Size(320, 800),
+        [
+          [_card('v1', '名前'), _card('v2', '時間')],
+        ],
+        textScaler: const TextScaler.linear(2),
+        undoWindow: window,
+      );
+
+      await flipAndGrade(tester, 'Chưa nhớ');
+      expect(find.text('Hoàn tác "Chưa nhớ"'), findsOneWidget);
+      await flipAndGrade(tester, 'Nhớ');
+      await tester.pump(window);
+      await tester.pumpAndSettle();
+      expect(find.text('Sắp tới'), findsOneWidget);
+
+      expect(tester.takeException(), isNull);
+    });
   });
 }

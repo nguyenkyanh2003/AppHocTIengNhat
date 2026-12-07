@@ -132,6 +132,37 @@ test('box counts cast the user id, because aggregate does not', async () => {
   assert.equal(String(pipeline[0].$match.user), USER_ID);
 });
 
+test('forecast groups due cards by calendar day in the given time zone and casts the user id', async () => {
+  const model = fakeModel();
+  const until = new Date('2026-09-26T17:00:00Z');
+
+  await repositoryWith(model).countDueByDay({ userId: USER_ID, itemType: 'Kanji', until, timeZone: 'Asia/Ho_Chi_Minh' });
+
+  const [[, pipeline]] = model.calls;
+  assert.ok(pipeline[0].$match.user instanceof mongoose.Types.ObjectId);
+  assert.deepEqual({ ...pipeline[0].$match, user: undefined }, {
+    user: undefined,
+    item_type: 'Kanji',
+    next_review: { $lt: until },
+  });
+  assert.deepEqual(pipeline[1], {
+    $group: {
+      _id: { $dateToString: { format: '%Y-%m-%d', date: '$next_review', timezone: 'Asia/Ho_Chi_Minh' } },
+      count: { $sum: 1 },
+    },
+  });
+});
+
+test('the next-24h count excludes cards already due', async () => {
+  const model = fakeModel();
+  const after = new Date('2026-09-20T03:00:00Z');
+  const until = new Date('2026-09-21T03:00:00Z');
+
+  await repositoryWith(model).countDueBetween({ userId: 'u1', after, until });
+
+  assert.deepEqual(model.calls, [['countDocuments', { user: 'u1', next_review: { $gt: after, $lte: until } }]]);
+});
+
 test('content for a batch is read in one query, and nothing is queried for an empty batch', async () => {
   const content = fakeModel({ result: [{ _id: 'v1' }] });
   const repository = repositoryWith(fakeModel(), content);

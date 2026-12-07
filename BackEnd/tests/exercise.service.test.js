@@ -86,6 +86,34 @@ test('chi tiết để làm bài bỏ đáp án đúng và lời giải; bài kh
   await assert.rejects(build({ findActiveById: null }).service.detail('e9'), isNotFound);
 });
 
+test('chế độ Luyện chấm một câu: đúng sai, đáp án đúng và lời giải, không ghi gì', async () => {
+  const { calls, service } = build({ findActiveById: EXERCISE() });
+
+  assert.deepEqual(await service.check({ id: 'e1', questionId: 'q1', answerId: 'a2' }), {
+    question_id: 'q1',
+    answer_id: 'a2',
+    is_correct: false,
+    correct_answer_id: 'a1',
+    explanation: 'Đáp án là 学生',
+  });
+  assert.equal((await service.check({ id: 'e1', questionId: 'q1', answerId: 'a1' })).is_correct, true);
+  assert.deepEqual(calls.map(([name]) => name), ['findActiveById', 'findActiveById'], 'chỉ đọc, không lưu kết quả');
+});
+
+test('chấm một câu: không có lời giải thì trả null; bài, câu hay đáp án lạ đều bị từ chối', async () => {
+  const exercise = EXERCISE();
+  delete exercise.questions[0].explanation;
+  const { service } = build({ findActiveById: exercise });
+
+  assert.equal((await service.check({ id: 'e1', questionId: 'q1', answerId: 'a1' })).explanation, null);
+  await assert.rejects(service.check({ id: 'e1', questionId: 'q9', answerId: 'a1' }), isNotFound);
+  await assert.rejects(
+    service.check({ id: 'e1', questionId: 'q1', answerId: 'a9' }),
+    (error) => error instanceof ApiError && error.status === 400,
+  );
+  await assert.rejects(build({ findActiveById: null }).service.check({ id: 'e9', questionId: 'q1', answerId: 'a1' }), isNotFound);
+});
+
 test('lịch sử là trang kết quả của chính mình, cùng hình dạng với kết quả vừa nộp', async () => {
   const { calls, service } = build({ findHistoryPage: [STORED_RESULT], countHistory: 21 });
 

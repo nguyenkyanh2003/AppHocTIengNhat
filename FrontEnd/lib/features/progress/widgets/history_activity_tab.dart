@@ -4,10 +4,12 @@ import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../app/theme/calm_colors.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../streaks/models/user_streak.dart';
 import '../../streaks/providers/streak_provider.dart';
 import '../models/xp_activity.dart';
+import 'progress_panel.dart';
 
 /// Tab Hoạt động: các lần nhận XP, lọc theo nhóm hoạt động.
 class HistoryActivityTab extends StatefulWidget {
@@ -103,27 +105,28 @@ class _ActivityTile extends StatelessWidget {
   static final _format = DateFormat("dd/MM/yyyy 'lúc' HH:mm");
 
   (IconData, Color) get _style => switch (xpActivityKindOf(item.reason)) {
-        XpActivityKind.lesson => (Icons.menu_book, AppColors.primary),
-        XpActivityKind.exercise => (Icons.quiz, AppColors.success),
-        XpActivityKind.review => (Icons.replay, AppColors.warning),
-        XpActivityKind.reward => (Icons.emoji_events, Colors.deepOrange),
-        XpActivityKind.other => (Icons.star, Colors.purple),
+        XpActivityKind.lesson => (Icons.menu_book, AppColors.lesson),
+        XpActivityKind.exercise => (Icons.quiz, AppColors.exercise),
+        XpActivityKind.review => (Icons.replay, AppColors.progress),
+        XpActivityKind.reward => (Icons.emoji_events, AppColors.warning),
+        XpActivityKind.other => (Icons.star, AppColors.neutral),
       };
 
   @override
   Widget build(BuildContext context) {
     final (icon, color) = _style;
-    return Card(
-      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: Padding(
+    final calm = CalmColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: ProgressPanel(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
+                color: color.withValues(alpha: 0.12),
+                borderRadius: AppRadius.mdAll,
               ),
               child:
                   Icon(icon, color: context.colors.readable(color), size: 24),
@@ -135,17 +138,18 @@ class _ActivityTile extends StatelessWidget {
                 children: [
                   Text(
                     item.reason,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: AppTypography.bodySmall,
+                    style: AppTypography.ui(
+                      size: AppTypography.bodySmall,
+                      weight: FontWeight.w700,
+                      color: calm.textPrimary,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     _format.format(item.earnedAt.toLocal()),
-                    style: TextStyle(
-                      fontSize: AppTypography.caption,
-                      color: context.colors.textSecondary,
+                    style: AppTypography.ui(
+                      size: AppTypography.caption,
+                      color: calm.textSecondary,
                     ),
                   ),
                 ],
@@ -154,10 +158,10 @@ class _ActivityTile extends StatelessWidget {
             const SizedBox(width: AppSpacing.sm),
             Text(
               '+${item.amount} XP',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: context.colors.readable(AppColors.warning),
-                fontSize: AppTypography.caption,
+              style: AppTypography.ui(
+                size: AppTypography.caption,
+                weight: FontWeight.w800,
+                color: calm.textPrimary,
               ),
             ),
           ],

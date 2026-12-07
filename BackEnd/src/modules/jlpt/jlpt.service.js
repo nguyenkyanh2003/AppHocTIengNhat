@@ -1,6 +1,7 @@
 import { ApiError } from '../../shared/http/api-error.js';
 import { toSkip } from '../../shared/http/pagination.js';
 import { withoutUndefined } from '../../shared/utils/object.js';
+import { scaleJlptScore } from './jlpt-scale.js';
 import { jlptRepository } from './jlpt.repository.js';
 
 /** Hai phần câu lẻ và hai phần câu theo nhóm (đoạn đọc, bài nghe). */
@@ -39,11 +40,28 @@ const hideAnswers = (sections = {}) => ({
   ),
 });
 
+/** Thang chấm của đề trước khi thi: tối đa bao nhiêu, đỗ từ đâu, có đủ phần không. */
+const scaleOf = (exam) => {
+  const { max, pass_mark: passMark, complete, parts } = scaleJlptScore({ level: exam.level, sections: exam.sections });
+  return {
+    max,
+    pass_mark: passMark,
+    complete,
+    missing: parts.filter((part) => !part.available).map((part) => part.label),
+  };
+};
+
 const toListItem = ({ sections, ...exam }, latest) => ({
   ...exam,
   total_questions: countQuestions(sections),
+  score_scale: scaleOf({ ...exam, sections }),
   last_result: latest
-    ? { score: latest.score, is_passed: latest.is_passed, completed_at: latest.taken_at ?? latest.createdAt }
+    ? {
+        score: latest.score,
+        max_score: latest.max_score ?? null,
+        is_passed: latest.is_passed,
+        completed_at: latest.taken_at ?? latest.createdAt,
+      }
     : null,
 });
 

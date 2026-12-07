@@ -92,6 +92,7 @@ const REASON_LABELS = Object.freeze({
   'jlpt.submit': 'Làm đề JLPT',
   'streak.milestone': 'Thưởng mốc chuỗi ngày',
   'achievement.unlock': 'Mở khoá thành tích',
+  'quest.daily': 'Thưởng nhiệm vụ hằng ngày',
 });
 
 /**

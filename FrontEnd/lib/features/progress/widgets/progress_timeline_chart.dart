@@ -1,205 +1,200 @@
-import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../providers/progress_provider.dart';
-import 'progress_period_selector.dart';
+
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../app/theme/calm_colors.dart';
+import '../../../app/theme/chart_colors.dart';
+import '../models/dashboard.dart';
+import '../models/timeline_chart.dart';
+import '../providers/progress_provider.dart';
+import 'progress_panel.dart';
+import 'progress_period_selector.dart';
 
-/// Biểu đồ bài tập và bài học theo ngày của kỳ đang chọn.
+/// Bài tập và bài học theo ngày của kỳ đang chọn: hai đường trên **một** trục,
+/// trục đứng ghi số nguyên, trục ngang ghi ngày thưa vừa đủ đọc; chạm một điểm
+/// để xem đúng số của ngày đó.
 class ProgressTimelineChart extends StatelessWidget {
-  const ProgressTimelineChart({
-    super.key,
-    required this.provider,
-  });
+  const ProgressTimelineChart({super.key, required this.provider, this.now});
 
   final ProgressProvider provider;
 
+  /// Chỉ test truyền vào để cố định ngày.
+  final DateTime? now;
+
   @override
   Widget build(BuildContext context) {
-    final timeline = provider.timeline;
+    final timeline = provider.timeline.isEmpty
+        ? const <TimelineData>[]
+        : filledTimeline(provider.timeline, period: provider.selectedPeriod, now: now ?? DateTime.now());
+    final series = ChartColors.of(context);
+    final exercises = timeline.fold<int>(0, (sum, day) => sum + day.exercises);
+    final lessons = timeline.fold<int>(0, (sum, day) => sum + day.lessons);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ProgressSectionTitle('Biểu đồ học tập', trailing: ProgressPeriodSelector(provider: provider)),
+        ProgressPanel(
+          child: timeline.isEmpty
+              ? SizedBox(
+                  height: 200,
+                  child: Center(
+                    child: Text('Chưa có hoạt động trong kỳ này',
+                        style: AppTypography.ui(size: AppTypography.bodySmall, color: CalmColors.of(context).textSecondary)),
+                  ),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Chú giải luôn có (hai chuỗi), kèm tổng của kỳ để màu không phải mang nghĩa một mình.
+                    Wrap(
+                      spacing: AppSpacing.lg,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        _LegendItem(color: series.first, label: 'Bài tập', total: exercises),
+                        _LegendItem(color: series.second, label: 'Bài học', total: lessons),
+                      ],
+                    ),
+                    AppGap.md,
+                    Semantics(
+                      label: 'Biểu đồ đường theo ngày: $exercises bài tập và $lessons bài học trong kỳ',
+                      child: SizedBox(height: 220, child: _TimelineLines(timeline: timeline)),
+                    ),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TimelineLines extends StatelessWidget {
+  const _TimelineLines({required this.timeline});
+
+  final List<TimelineData> timeline;
+
+  /// Số nhãn ngày tối đa trên trục ngang.
+  static const _maxDateLabels = 6;
+
+  @override
+  Widget build(BuildContext context) {
+    final calm = CalmColors.of(context);
+    final series = ChartColors.of(context);
     final peak = timeline.fold<int>(0, (max, day) {
       final top = day.exercises > day.lessons ? day.exercises : day.lessons;
       return top > max ? top : max;
     });
     // Số nguyên trên trục: đỉnh nhỏ mà để mặc định thì nhãn lặp "0 0 0 1".
-    final yInterval = (peak / 5).ceil().clamp(1, 1000000).toDouble();
+    final yInterval = (peak / 4).ceil().clamp(1, 1000000).toDouble();
+    final xInterval = (timeline.length / _maxDateLabels).ceil().clamp(1, 1000000).toDouble();
+    final axisStyle = AppTypography.ui(size: AppTypography.caption, color: calm.textSecondary);
+    final showDots = timeline.length <= 31;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            const Text(
-              'Biểu đồ học tập',
-              style: TextStyle(
-                fontSize: AppTypography.title,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            _buildPeriodSelector(context, provider),
+    LineChartBarData line(Color color, int Function(TimelineData day) value) => LineChartBarData(
+          spots: [
+            for (final (index, day) in timeline.indexed) FlSpot(index.toDouble(), value(day).toDouble()),
           ],
-        ),
-        const SizedBox(height: 16),
-        Card(
-          elevation: 2,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: SizedBox(
-              height: 250,
-              child: timeline.isEmpty
-                  ? Center(
-                      child: Text(
-                        'Chưa có hoạt động trong kỳ này',
-                        style: TextStyle(color: context.colors.textSecondary),
-                      ),
-                    )
-                  : LineChart(
-                      LineChartData(
-                        gridData: const FlGridData(show: true),
-                        titlesData: FlTitlesData(
-                          leftTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                              showTitles: true,
-                              reservedSize: 40,
-                              interval: yInterval,
-                              getTitlesWidget: (value, meta) {
-                                return Text(
-                                  value.toInt().toString(),
-                                  style: const TextStyle(
-                                      fontSize: AppTypography.caption),
-                                );
-                              },
-                            ),
-                          ),
-                          bottomTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                              showTitles: true,
-                              reservedSize: 30,
-                              getTitlesWidget: (value, meta) {
-                                if (value.toInt() >= timeline.length) {
-                                  return const SizedBox.shrink();
-                                }
-                                final date = timeline[value.toInt()].dateTime;
-                                return Text(
-                                  DateFormat('dd/MM').format(date),
-                                  style: const TextStyle(
-                                      fontSize: AppTypography.caption),
-                                );
-                              },
-                            ),
-                          ),
-                          rightTitles: const AxisTitles(
-                            sideTitles: SideTitles(showTitles: false),
-                          ),
-                          topTitles: const AxisTitles(
-                            sideTitles: SideTitles(showTitles: false),
-                          ),
-                        ),
-                        borderData: FlBorderData(show: true),
-                        lineBarsData: [
-                          LineChartBarData(
-                            spots: timeline
-                                .asMap()
-                                .entries
-                                .map((e) => FlSpot(
-                                      e.key.toDouble(),
-                                      e.value.exercises.toDouble(),
-                                    ))
-                                .toList(),
-                            isCurved: true,
-                            color: context.colors.primary,
-                            barWidth: 3,
-                            dotData: const FlDotData(show: true),
-                            belowBarData: BarAreaData(
-                              show: true,
-                              color: AppColors.primary.withValues(alpha: 0.1),
-                            ),
-                          ),
-                          LineChartBarData(
-                            spots: timeline
-                                .asMap()
-                                .entries
-                                .map((e) => FlSpot(
-                                      e.key.toDouble(),
-                                      e.value.lessons.toDouble(),
-                                    ))
-                                .toList(),
-                            isCurved: true,
-                            color: AppColors.warning,
-                            barWidth: 3,
-                            dotData: const FlDotData(show: true),
-                            belowBarData: BarAreaData(
-                              show: true,
-                              color: AppColors.warning.withValues(alpha: 0.1),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+          // Đường gãy, không cong: đường cong vẽ ra những giá trị không có giữa hai ngày.
+          isCurved: false,
+          color: color,
+          barWidth: 2,
+          dotData: FlDotData(
+            show: showDots,
+            getDotPainter: (spot, percent, bar, index) => FlDotCirclePainter(
+              radius: 4,
+              color: color,
+              strokeWidth: 2,
+              strokeColor: calm.card,
             ),
           ),
+        );
+
+    return LineChart(
+      LineChartData(
+        minY: 0,
+        maxY: (peak == 0 ? 1 : (peak / yInterval).ceil() * yInterval).toDouble(),
+        gridData: FlGridData(
+          show: true,
+          drawVerticalLine: false,
+          horizontalInterval: yInterval,
+          getDrawingHorizontalLine: (_) => FlLine(color: calm.divider, strokeWidth: 1),
         ),
-        const SizedBox(height: 8),
-        Center(
-          child: Wrap(
-            alignment: WrapAlignment.center,
-            spacing: AppSpacing.lg,
-            runSpacing: AppSpacing.xs,
-            children: [
-              _buildLegendItem(AppColors.primary, 'Bài tập'),
-              _buildLegendItem(AppColors.warning, 'Bài học'),
+        borderData: FlBorderData(
+          show: true,
+          border: Border(bottom: BorderSide(color: calm.cardBorder)),
+        ),
+        titlesData: FlTitlesData(
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 32,
+              interval: yInterval,
+              getTitlesWidget: (value, meta) => Text(value.toInt().toString(), style: axisStyle),
+            ),
+          ),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 28,
+              interval: xInterval,
+              getTitlesWidget: (value, meta) {
+                final index = value.toInt();
+                if (index < 0 || index >= timeline.length || value != index.toDouble()) {
+                  return const SizedBox.shrink();
+                }
+                return Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xs),
+                  child: Text(DateFormat('dd/MM').format(timeline[index].dateTime), style: axisStyle),
+                );
+              },
+            ),
+          ),
+          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        ),
+        lineTouchData: LineTouchData(
+          touchTooltipData: LineTouchTooltipData(
+            tooltipBgColor: calm.textPrimary,
+            tooltipRoundedRadius: AppRadius.sm,
+            getTooltipItems: (spots) => [
+              for (final spot in spots)
+                LineTooltipItem(
+                  '${spot.barIndex == 0 ? 'Bài tập' : 'Bài học'}: ${spot.y.toInt()}'
+                  '${spot == spots.first ? ' · ${DateFormat('dd/MM').format(timeline[spot.x.toInt()].dateTime)}' : ''}',
+                  AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w700, color: calm.card),
+                ),
             ],
           ),
         ),
-      ],
-    );
-  }
-
-  Widget _buildPeriodSelector(BuildContext context, ProgressProvider provider) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      decoration: BoxDecoration(
-        color: context.colors.surfaceVariant,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: DropdownButton<String>(
-        value: provider.selectedPeriod,
-        underline: const SizedBox.shrink(),
-        items: const [
-          DropdownMenuItem(value: 'week', child: Text('Tuần')),
-          DropdownMenuItem(value: 'month', child: Text('Tháng')),
-          DropdownMenuItem(value: 'year', child: Text('Năm')),
+        lineBarsData: [
+          line(series.first, (day) => day.exercises),
+          line(series.second, (day) => day.lessons),
         ],
-        onChanged: (value) {
-          if (value != null) {
-            changeProgressPeriod(context, provider, value);
-          }
-        },
       ),
     );
   }
+}
 
-  Widget _buildLegendItem(Color color, String label) {
+class _LegendItem extends StatelessWidget {
+  const _LegendItem({required this.color, required this.label, required this.total});
+
+  final Color color;
+  final String label;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final calm = CalmColors.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 16,
-          height: 16,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(4),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          label,
-          style: const TextStyle(fontSize: AppTypography.caption),
+        SizedBox(width: 14, height: 3, child: ColoredBox(color: color)),
+        AppGap.sm,
+        Flexible(
+          child: Text('$label · $total',
+              style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w600, color: calm.textPrimary)),
         ),
       ],
     );

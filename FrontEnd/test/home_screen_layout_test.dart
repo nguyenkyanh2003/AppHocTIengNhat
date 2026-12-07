@@ -18,13 +18,16 @@ import 'package:apphoctiengnnhat/features/home/models/next_lesson.dart';
 import 'package:apphoctiengnnhat/features/home/providers/home_provider.dart';
 import 'package:apphoctiengnnhat/features/home/screens/home_screen.dart';
 import 'package:apphoctiengnnhat/features/home/services/home_service.dart';
+import 'package:apphoctiengnnhat/features/home/widgets/home_review_card.dart';
 import 'package:apphoctiengnnhat/features/home/widgets/next_lesson_card.dart';
 import 'package:apphoctiengnnhat/features/home/widgets/word_of_day_card.dart';
 import 'package:apphoctiengnnhat/features/lessons/models/lesson.dart';
 import 'package:apphoctiengnnhat/features/news/providers/news_provider.dart';
 import 'package:apphoctiengnnhat/features/notifications/providers/notification_provider.dart';
 import 'package:apphoctiengnnhat/features/notifications/services/notification_service.dart';
+import 'package:apphoctiengnnhat/features/quests/providers/quest_provider.dart';
 import 'package:apphoctiengnnhat/features/srs/providers/srs_provider.dart';
+import 'package:apphoctiengnnhat/features/srs/services/srs_service.dart';
 import 'package:apphoctiengnnhat/features/streaks/providers/streak_provider.dart';
 import 'package:apphoctiengnnhat/features/vocabulary/models/vocabulary.dart';
 import 'package:apphoctiengnnhat/shared/widgets/content_pane.dart';
@@ -61,6 +64,16 @@ class _FakeNotificationService extends NotificationService {
   Future<int> unreadCount() async => unread;
 }
 
+/// Số thẻ đến hạn giả cho lời nhắc ôn tập.
+class _FakeSrsService extends SrsService {
+  _FakeSrsService(this.due);
+
+  final int due;
+
+  @override
+  Future<int> fetchDueCount() async => due;
+}
+
 Lesson _lesson({String id = 'l3', int order = 3, String title = 'Tình huống: Chọn cửa hàng phù hợp'}) =>
     Lesson.fromJson({
       '_id': id,
@@ -83,7 +96,7 @@ Vocabulary _word() => Vocabulary.fromJson({
       ],
     });
 
-Widget _app({required ThemeData theme, HomeService? service, int unread = 0}) {
+Widget _app({required ThemeData theme, HomeService? service, int unread = 0, SrsService? srs}) {
   final router = GoRouter(
     initialLocation: '/home',
     routes: [
@@ -100,7 +113,8 @@ Widget _app({required ThemeData theme, HomeService? service, int unread = 0}) {
       ChangeNotifierProvider(create: (_) => NewsProvider()),
       ChangeNotifierProvider(create: (_) => HomeProvider(service: service)),
       ChangeNotifierProvider(create: (_) => NotificationProvider(service: _FakeNotificationService(unread))),
-      ChangeNotifierProvider(create: (_) => SrsProvider()),
+      ChangeNotifierProvider(create: (_) => SrsProvider(service: srs)),
+      ChangeNotifierProvider(create: (_) => QuestProvider()),
     ],
     child: MaterialApp.router(
       theme: theme,
@@ -119,12 +133,13 @@ Widget _app({required ThemeData theme, HomeService? service, int unread = 0}) {
 
 /// Dựng màn ở một bề rộng cửa sổ và trả lỗi bố cục đầu tiên gặp phải (tràn
 /// khung là lỗi, không phải cảnh báo).
-Future<Object?> _pumpAt(WidgetTester tester, Size size, ThemeData theme, {HomeService? service, int unread = 0}) async {
+Future<Object?> _pumpAt(WidgetTester tester, Size size, ThemeData theme,
+    {HomeService? service, int unread = 0, SrsService? srs}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
-  await tester.pumpWidget(_app(theme: theme, service: service, unread: unread));
+  await tester.pumpWidget(_app(theme: theme, service: service, unread: unread, srs: srs));
   for (var frame = 0; frame < 8; frame++) {
     await tester.pump(const Duration(milliseconds: 50));
     final error = tester.takeException();
@@ -135,19 +150,21 @@ Future<Object?> _pumpAt(WidgetTester tester, Size size, ThemeData theme, {HomeSe
 
 /// Trang chủ có dữ liệu thật đầy đủ (bài học tiếp theo, từ của ngày) — nạp
 /// thẳng vào provider vì `HomeScreen` chỉ nạp khi đã đăng nhập.
-Future<Object?> _pumpWithData(WidgetTester tester, Size size, ThemeData theme, {int unread = 0}) async {
+Future<Object?> _pumpWithData(WidgetTester tester, Size size, ThemeData theme,
+    {int unread = 0, int due = 0}) async {
   final service = _FakeHomeService(
     next: pickNextLesson(level: 'N4', lessons: [for (var i = 1; i <= 19; i++) _lesson(id: 'l$i', order: i)], progress: [
       LessonProgressSummary(lessonId: 'l3', isCompleted: false, lastStudiedAt: DateTime(2026, 9, 27)),
     ]),
     word: _word(),
   );
-  final error = await _pumpAt(tester, size, theme, service: service, unread: unread);
+  final error = await _pumpAt(tester, size, theme, service: service, unread: unread, srs: _FakeSrsService(due));
   if (error != null) return error;
   final context = tester.element(find.byType(HomeScreen));
   await Future.wait([
     context.read<HomeProvider>().load(userLevel: 'N4'),
     context.read<NotificationProvider>().refreshUnreadCount(),
+    context.read<SrsProvider>().loadDueCount(),
   ]);
   for (var frame = 0; frame < 4; frame++) {
     await tester.pump(const Duration(milliseconds: 50));
@@ -274,6 +291,26 @@ void main() {
       await tester.tap(find.text('Tiếp tục học →'));
       await tester.pumpAndSettle();
       expect(find.text('bài l3'), findsOneWidget, reason: 'mở đúng bài đang học dở');
+    }, _backend);
+  });
+
+  testWidgets('có thẻ đến hạn: lời nhắc ôn đứng ngay dưới mục tiêu, trước bài học tiếp theo', (tester) async {
+    await http.runWithClient(() async {
+      final error = await _pumpWithData(tester, const Size(390, 1800), AppTheme.lightTheme, due: 18);
+      expect(error, isNull, reason: '$error');
+
+      expect(find.byType(HomeReviewCard), findsOneWidget);
+      expect(tester.getTopLeft(find.byType(HomeReviewCard)).dy,
+          lessThan(tester.getTopLeft(find.byType(NextLessonCard)).dy),
+          reason: 'thẻ đến hạn là việc không chờ được, phải đứng trước bài mới');
+    }, _backend);
+  });
+
+  testWidgets('không có thẻ đến hạn thì không có lời nhắc ôn', (tester) async {
+    await http.runWithClient(() async {
+      final error = await _pumpWithData(tester, const Size(390, 1800), AppTheme.lightTheme);
+      expect(error, isNull, reason: '$error');
+      expect(find.byType(HomeReviewCard), findsNothing);
     }, _backend);
   });
 

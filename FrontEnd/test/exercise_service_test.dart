@@ -82,6 +82,30 @@ void main() {
     expect((result.id, result.passed, result.correctAnswers), ('r1', true, 1));
   });
 
+  test('chế độ Luyện chấm một câu: gửi mã câu và mã đáp án, đọc kết quả trong `data`', () async {
+    late http.Request sent;
+    final check = await http.runWithClient(
+      () => ExerciseService().check('e1', questionId: 'q1', answerId: 'a2'),
+      () => MockClient((request) async {
+        sent = request;
+        return _json({
+          'data': {
+            'question_id': 'q1',
+            'answer_id': 'a2',
+            'is_correct': false,
+            'correct_answer_id': 'a1',
+            'explanation': '  ',
+          },
+        });
+      }),
+    );
+
+    expect((sent.method, sent.url.path), ('POST', '/api/exercise/check/e1'));
+    expect(jsonDecode(sent.body), {'question_id': 'q1', 'answer_id': 'a2'});
+    expect((check.isCorrect, check.correctAnswerId), (false, 'a1'));
+    expect(check.explanation, isNull, reason: 'lời giải rỗng thì không hiện khung trống');
+  });
+
   test('lịch sử là trang kết quả; xem lại một kết quả có đề kèm đáp án và lời giải', () async {
     final service = ExerciseService();
     final (page, result) = await http.runWithClient(

@@ -220,6 +220,20 @@ void main() {
       expect(bars.last.xp, 10);
       expect(bars.singleWhere((bar) => bar.label == 'T1').xp, 5);
     });
+
+    test('đường theo ngày điền đủ ngày nghỉ, không nối hai ngày học như liền nhau', () {
+      final days = filledTimeline(
+          [_day('2026-11-05', exercises: 3), _day('2026-10-30', lessons: 2)],
+          period: 'week', now: now);
+
+      expect([for (final day in days) day.date], [
+        '2026-10-30', '2026-10-31', '2026-11-01', '2026-11-02',
+        '2026-11-03', '2026-11-04', '2026-11-05',
+      ]);
+      expect([for (final day in days) day.exercises], [1, 0, 0, 0, 0, 0, 3]);
+      expect(filledTimeline(const [], period: 'month', now: now), hasLength(30));
+      expect(filledTimeline(const [], period: 'year', now: now), hasLength(365));
+    });
   });
 
   group('phân loại hoạt động XP', () {

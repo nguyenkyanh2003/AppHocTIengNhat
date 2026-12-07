@@ -1,4 +1,5 @@
 import '../../home/models/next_lesson.dart';
+import 'course_checkpoint.dart';
 import 'lesson.dart';
 
 /// Trạng thái một chặng trên lộ trình.
@@ -30,10 +31,19 @@ class CourseStep {
 
 /// Lộ trình của một trình độ: các bài theo đúng thứ tự khoá học.
 class CoursePath {
-  const CoursePath({required this.level, required this.steps});
+  const CoursePath({required this.level, required this.steps, this.passedCheckpoints = const {}});
 
   final String level;
   final List<CourseStep> steps;
+
+  /// Khoá các chặng ôn đã qua (xem [CourseCheckpoint.key]).
+  final Set<String> passedCheckpoints;
+
+  /// Chặng ôn xen giữa các bài, theo thứ tự trên lộ trình.
+  List<CourseCheckpoint> get checkpoints => buildCheckpoints(this, passedCheckpoints);
+
+  CoursePath withPassedCheckpoints(Set<String> passed) =>
+      CoursePath(level: level, steps: steps, passedCheckpoints: passed);
 
   int get total => steps.length;
   int get doneCount => steps.where((step) => step.isDone).length;

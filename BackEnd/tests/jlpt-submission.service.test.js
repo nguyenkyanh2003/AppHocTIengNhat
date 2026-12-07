@@ -10,19 +10,34 @@ const EXAM = '507f1f77bcf86cd799439011';
 const ATTEMPT = '11111111-2222-4333-8444-555555555555';
 const OTHER_ATTEMPT = '99999999-8888-4777-8666-555555555555';
 
+const questions = (count, score) => Array.from({ length: count }, () => ({ score }));
+
+/**
+ * Đề N3 có điểm thô tối đa: Từ vựng 30, Ngữ pháp 30, Đọc 60, Nghe 60 — mỗi
+ * phần của thang 180 tối đa 60, nên điểm quy đổi trùng điểm thô: Kiến thức
+ * ngôn ngữ = Từ vựng + Ngữ pháp, Đọc và Nghe giữ nguyên số.
+ */
 const EXAM_DOC = {
   _id: EXAM,
+  level: 'N3',
   is_published: true,
   is_active: true,
   pass_score: 90,
   time_limit: 105,
-  sections: {},
+  sections: {
+    moji_goi: questions(30, 1),
+    bunpou: questions(30, 1),
+    dokkai: [{ questions: questions(30, 2) }],
+    choukai: [{ questions: questions(30, 2) }],
+  },
 };
 
-/** Điểm do server chấm; test điều khiển qua hàm chấm giả. */
-const scorerFor = (totalScore) => () => ({
-  totalScore,
-  sectionScores: { moji_goi: 10, bunpou: 10, dokkai: 10, choukai: totalScore - 30 },
+const PASSING = { moji_goi: 20, bunpou: 20, dokkai: 40, choukai: 40 };
+
+/** Điểm thô do server chấm; test điều khiển qua hàm chấm giả. */
+const scorerFor = (sectionScores) => () => ({
+  totalScore: Object.values(sectionScores).reduce((sum, score) => sum + score, 0),
+  sectionScores,
   answerDetails: [
     { questionId: '507f1f77bcf86cd799439099', userChoice: 1, isCorrect: true, section: 'moji_goi', questionIndex: 0, groupIndex: 0 },
     { questionId: null, userChoice: 2, isCorrect: false, section: 'choukai', questionIndex: 1, groupIndex: 0 },
@@ -73,7 +88,7 @@ const fakeRepository = ({ exam = EXAM_DOC } = {}) => {
   };
 };
 
-const buildService = (repository, { totalScore = 120, journal = fakeJournal() } = {}) => {
+const buildService = (repository, { sectionScores = PASSING, journal = fakeJournal() } = {}) => {
   const service = createJlptSubmissionService({
     repository,
     submitter: createAttemptSubmitter({
@@ -82,7 +97,7 @@ const buildService = (repository, { totalScore = 120, journal = fakeJournal() } 
       unitOfWork: { run: (fn) => fn({ session: 'sess' }) },
       clock: () => new Date('2026-09-19T03:00:00.000Z'),
     }),
-    score: scorerFor(totalScore),
+    score: scorerFor(sectionScores),
     now: () => new Date('2026-09-19T03:00:00.000Z'),
   });
   service.journal = journal;
@@ -100,18 +115,40 @@ test('nộp đề lần đầu trả kết quả đã chấm và ghi 20 XP', asy
 
   assert.equal(replayed, false);
   assert.equal(result.total_score, 120);
+  assert.equal(result.max_score, 180);
+  assert.equal(result.pass_mark, 95);
+  assert.equal(result.raw_score, 120);
   assert.equal(result.passed, true);
+  assert.deepEqual(result.parts.map((part) => [part.key, part.score, part.min]), [
+    ['language', 40, 19],
+    ['reading', 40, 19],
+    ['listening', 40, 19],
+  ]);
+  assert.equal(repository.state.saved[0].patch.score, 120);
+  assert.equal(repository.state.saved[0].patch.max_score, 180);
   assert.equal(result.duration, 3600);
   assert.equal(xpAwarded, 20);
   assert.equal(repository.state.saved.length, 1);
 });
 
 test('điểm dưới mức đạt trả Trượt, XP vẫn là 20 vì đã nộp hợp lệ', async () => {
-  const service = buildService(fakeRepository(), { totalScore: 50 });
+  const service = buildService(fakeRepository(), { sectionScores: { moji_goi: 10, bunpou: 10, dokkai: 20, choukai: 20 } });
   const { result, xpAwarded } = await submit(service);
 
+  assert.equal(result.total_score, 60);
   assert.equal(result.passed, false);
   assert.equal(xpAwarded, 20);
+});
+
+test('đủ tổng điểm mà liệt phần Nghe vẫn là Trượt, và lịch sử ghi đúng như vậy', async () => {
+  const repository = fakeRepository();
+  const service = buildService(repository, { sectionScores: { moji_goi: 30, bunpou: 30, dokkai: 60, choukai: 10 } });
+  const { result } = await submit(service);
+
+  assert.equal(result.total_score, 130);
+  assert.equal(result.passed, false);
+  assert.equal(result.parts.find((part) => part.key === 'listening').reached_min, false);
+  assert.equal(repository.state.saved[0].patch.is_passed, false);
 });
 
 test('gửi lại cùng attempt_id trả đúng kết quả lần đó, không ghi đè lịch sử', async () => {
@@ -137,7 +174,7 @@ test('lần thi thứ hai điểm khác không làm hỏng kết quả retry c�
 
   service.scoreOverride = null;
   const second = await buildService(repository, {
-    totalScore: 60,
+    sectionScores: { moji_goi: 10, bunpou: 10, dokkai: 20, choukai: 20 },
     journal: service.journal,
   }).submit({ userId: USER, examId: EXAM, attemptId: OTHER_ATTEMPT, answers: [{ question_key: 'q1', selected: 2 }], timeSpent: 100 });
   assert.equal(second.result.total_score, 60);

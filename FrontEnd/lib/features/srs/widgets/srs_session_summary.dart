@@ -6,6 +6,7 @@ import '../../../shared/widgets/yuzu_mascot.dart';
 import '../models/srs_card.dart';
 import '../models/srs_progress.dart';
 import '../models/srs_tally.dart';
+import 'srs_forecast_view.dart';
 
 /// Kết thúc phiên ôn: số liệu của phiên, phân bố hộp và số thẻ còn đến hạn.
 ///
@@ -22,12 +23,16 @@ class SrsSessionSummary extends StatelessWidget {
     required this.stats,
     required this.onRestart,
     required this.onDone,
+    this.undo,
   });
 
   final SrsTally tally;
   final ViewState<SrsStats> stats;
   final VoidCallback onRestart;
   final VoidCallback onDone;
+
+  /// Nút hoàn tác thẻ cuối phiên khi lượt chấm của nó còn chờ gửi.
+  final Widget? undo;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +42,7 @@ class SrsSessionSummary extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (undo case final undo?) ...[undo, AppGap.sm],
         if (tally.isEmpty)
           Icon(
             Icons.event_available,
@@ -103,6 +109,10 @@ class SrsSessionSummary extends StatelessWidget {
                 box: box,
                 count: value.byBox[box] ?? 0,
                 total: value.totalCards),
+          if (!value.forecast.isEmpty) ...[
+            AppGap.xl,
+            SrsForecastView(forecast: value.forecast),
+          ],
         ],
         AppGap.xl,
         if (remaining > 0) ...[

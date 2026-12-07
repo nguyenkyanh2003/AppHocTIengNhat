@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'app_tokens.dart';
 
 /// Tông màu của từng ô ở "Góc học tập" trên Trang chủ.
-enum StudyCornerTone { lesson, vocabulary, kanji, exercise, jlpt, group, notebook }
+enum StudyCornerTone { lesson, vocabulary, kanji, exercise, jlpt, group, notebook, hanviet }
 
 /// Bảng màu dịu (xem [AppPalette]) theo chế độ sáng / tối.
 ///
@@ -149,6 +149,7 @@ class CalmColors extends ThemeExtension<CalmColors> {
       StudyCornerTone.jlpt: AppPalette.jlptFg,
       StudyCornerTone.group: AppPalette.groupFg,
       StudyCornerTone.notebook: AppPalette.notebookFg,
+      StudyCornerTone.hanviet: AppPalette.hanvietFg,
     },
   );
 

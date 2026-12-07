@@ -345,7 +345,7 @@ abstract final class AppPalette {
   static const Color yuzuCheek = Color(0xFFE3B3A3);
 
   /// Màu chữ Hán đại diện từng ô ở "Góc học tập" (ô trắng ngà). Cùng độ dịu
-  /// để bảy ô đứng cạnh nhau không thành bảng màu sặc sỡ.
+  /// để tám ô đứng cạnh nhau không thành bảng màu sặc sỡ.
   static const Color lessonFg = Color(0xFF4F6853);
   static const Color vocabularyFg = terracottaDeep;
   static const Color kanjiFg = Color(0xFF7E5F38);
@@ -353,4 +353,5 @@ abstract final class AppPalette {
   static const Color jlptFg = Color(0xFF7A6630);
   static const Color groupFg = Color(0xFF45685E);
   static const Color notebookFg = Color(0xFF8A4F5C);
+  static const Color hanvietFg = Color(0xFF5B5A7E);
 }

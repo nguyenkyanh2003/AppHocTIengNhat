@@ -15,6 +15,7 @@ import '../../features/study_groups/providers/study_group_provider.dart';
 import '../../features/notebook/providers/notebook_provider.dart';
 import '../../features/notifications/providers/achievement_announcer.dart';
 import '../../features/notifications/providers/notification_provider.dart';
+import '../../features/quests/providers/quest_provider.dart';
 
 /// Service để reset tất cả providers khi logout
 class ProviderResetService {
@@ -60,6 +61,12 @@ class ProviderResetService {
       context.read<ExerciseProvider>().clear();
     } catch (e) {
       debugPrint('Error resetting ExerciseProvider: $e');
+    }
+
+    try {
+      context.read<QuestProvider>().clear();
+    } catch (e) {
+      debugPrint('Error resetting QuestProvider: $e');
     }
 
     try {

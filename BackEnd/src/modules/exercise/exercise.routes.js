@@ -20,6 +20,12 @@ export const createExerciseRoutes = ({
   router.get('/level/:level', authenticate, validate({ params: schema.levelParams }), asyncHandler(controller.listByLevel));
   router.get('/lesson/:lessonID', authenticate, validate({ params: schema.lessonParams }), asyncHandler(controller.listByLesson));
   router.post(
+    '/check/:id',
+    authenticate,
+    validate({ params: schema.idParams, body: schema.checkBody }),
+    asyncHandler(controller.check),
+  );
+  router.post(
     '/submit/:id',
     authenticate,
     validate({ params: schema.idParams, body: schema.submitBody }),

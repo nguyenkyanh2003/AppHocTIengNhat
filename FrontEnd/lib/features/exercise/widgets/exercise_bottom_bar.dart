@@ -6,6 +6,8 @@ import '../models/exercise.dart';
 
 /// Đồng hồ và các nút chuyển câu, nộp bài.
 ///
+/// Chế độ Luyện không tính giờ nên [timeString] là `null` và đồng hồ ẩn đi.
+///
 /// Tách khỏi nội dung bằng một đường kẻ mảnh, không phải bóng đổ: thẻ và thanh
 /// của app đều phẳng viền mảnh, một mảng bóng xám ở đây đọc ra như lớp khác.
 class ExerciseBottomBar extends StatelessWidget {
@@ -20,7 +22,7 @@ class ExerciseBottomBar extends StatelessWidget {
   });
 
   final Exercise exercise;
-  final String timeString;
+  final String? timeString;
   final PageController pageController;
   final int currentQuestionIndex;
   final bool isSubmitting;
@@ -42,8 +44,10 @@ class ExerciseBottomBar extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _Clock(timeString: timeString),
-            AppGap.md,
+            if (timeString case final time?) ...[
+              _Clock(timeString: time),
+              AppGap.md,
+            ],
             Row(
               children: [
                 if (!isFirstQuestion) ...[

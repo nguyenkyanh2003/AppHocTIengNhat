@@ -18,7 +18,7 @@ class AchievementSummary extends StatelessWidget {
       padding: AppSpacing.page,
       decoration: BoxDecoration(
         color: context.colors.primarySoft,
-        border: Border(bottom: BorderSide(color: context.colors.border)),
+        borderRadius: AppRadius.lgAll,
       ),
       child: Row(
         children: [

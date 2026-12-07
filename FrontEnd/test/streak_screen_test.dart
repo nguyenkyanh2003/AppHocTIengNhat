@@ -112,6 +112,8 @@ void main() {
     await _pumpScreen(tester, _streak(pending: ['2026-09-23']));
 
     expect(find.text('5 ngày liên tiếp'), findsOneWidget);
+    expect(find.text('続'), findsOneWidget, reason: 'ký hiệu chữ Hán thay emoji lửa');
+    expect(find.text('🔥'), findsNothing);
     expect(find.text('12/20 XP'), findsOneWidget);
     expect(find.text('Còn 8 XP nữa để đạt mục tiêu.'), findsOneWidget);
     expect(find.text('2/2 băng đang có'), findsOneWidget);

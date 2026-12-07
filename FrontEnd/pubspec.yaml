@@ -67,3 +67,5 @@ flutter:
     - assets/images/
     # Âm báo khi có tin mới (huy hiệu, nhắc học, thông báo); tắt được trong Cài đặt thông báo.
     - assets/sounds/
+    # Nét viết hiragana/katakana từ KanjiVG (CC BY-SA 3.0), cho màn luyện viết Kana.
+    - assets/kana/

@@ -45,6 +45,11 @@ class _FakeService extends ExerciseService {
       _answer('submit $exerciseId $attemptId ${answers.length}', _result('moi'));
 
   @override
+  Future<AnswerCheck> check(String exerciseId, {required String questionId, required String answerId}) =>
+      _answer('check $questionId $answerId',
+          AnswerCheck(questionId: questionId, answerId: answerId, isCorrect: answerId == 'a1', correctAnswerId: 'a1'));
+
+  @override
   Future<Paged<ExerciseResult>> history({int page = 1, int limit = ExerciseService.pageSize}) =>
       _answer('history $page', Paged(items: [_result('r$page')], page: page, limit: limit, total: 2, totalPages: 2));
 
@@ -98,6 +103,38 @@ void main() {
     expect(provider.isSubmitting, isFalse);
   });
 
+  test('Luyện: chấm câu một lần rồi khoá; chấm lỗi thì mở lại để chọn lại', () async {
+    expect(provider.checkOf('q1'), isA<ViewIdle<AnswerCheck>>());
+
+    final pending = provider.checkAnswer('e1', questionId: 'q1', answerId: 'a2');
+    expect(provider.isLocked('q1'), isTrue, reason: 'đang chấm thì không nhận lần chọn thứ hai');
+    await pending;
+    expect(provider.checkOf('q1').valueOrNull?.isCorrect, isFalse);
+
+    await provider.checkAnswer('e1', questionId: 'q1', answerId: 'a1');
+    expect(service.calls, ['check q1 a2'], reason: 'lần chọn đầu mới được chấm');
+
+    service.failure = ApiException('Mất kết nối');
+    await provider.checkAnswer('e1', questionId: 'q2', answerId: 'a1');
+    expect(provider.checkOf('q2').errorOrNull, 'Mất kết nối');
+    expect(provider.isLocked('q2'), isFalse);
+
+    service.failure = null;
+    await provider.checkAnswer('e1', questionId: 'q2', answerId: 'a1');
+    expect(provider.checkOf('q2').valueOrNull?.isCorrect, isTrue);
+  });
+
+  test('Luyện: bắt đầu lượt mới quên các câu đã chấm, kể cả câu đang chấm dở', () async {
+    await provider.checkAnswer('e1', questionId: 'q1', answerId: 'a1');
+    final pending = provider.checkAnswer('e1', questionId: 'q2', answerId: 'a1');
+
+    provider.resetChecks();
+    await pending;
+
+    expect(provider.checkOf('q1'), isA<ViewIdle<AnswerCheck>>());
+    expect(provider.checkOf('q2'), isA<ViewIdle<AnswerCheck>>(), reason: 'kết quả về muộn thuộc lượt cũ');
+  });
+
   test('lịch sử phân trang, tải thêm nối vào; lỗi hiện thành ViewFailure', () async {
     await provider.loadHistory();
     await provider.loadMore();
@@ -112,7 +149,11 @@ void main() {
     await provider.loadExercises();
     await provider.loadDetail('e1');
 
+    await provider.checkAnswer('e1', questionId: 'q1', answerId: 'a1');
+
     provider.clear();
+
+    expect(provider.checkOf('q1'), isA<ViewIdle<AnswerCheck>>());
 
     expect(provider.exercises, isA<ViewIdle<List<Exercise>>>());
     expect(provider.detailOf('e1').isLoading, isTrue);

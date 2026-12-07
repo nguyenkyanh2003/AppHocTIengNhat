@@ -37,6 +37,9 @@ const HistorySchema = new mongoose.Schema({
     },
 
     score: { type: Number, required: true, min: 0 },
+    // Thang của `score`: 180 (hoặc ít hơn khi đề thiếu phần) từ 2026-12-07.
+    // Bản ghi cũ không có trường này vì khi đó `score` là điểm thô.
+    max_score: { type: Number, min: 0 },
     is_passed: { type: Boolean, required: true },
 
     taken_at: { type: Date, default: Date.now },

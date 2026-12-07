@@ -15,6 +15,7 @@ import '../providers/lesson_study_session.dart';
 import '../widgets/lesson_action_button.dart';
 import '../widgets/study/study_finish_step.dart';
 import '../widgets/study/study_progress_header.dart';
+import '../widgets/study/study_recap_card.dart';
 import '../widgets/study/study_step_view.dart';
 
 /// Phiên học một bài, chế độ tập trung: mỗi bước một việc, một nút đi tiếp.
@@ -181,6 +182,11 @@ class _StudyBodyState extends State<_StudyBody> {
         totalKanji: session.detail.kanjis.length,
         quizCorrect: session.correctAnswers,
         quizTotal: session.quiz.length,
+        recap: StudyRecapCard(
+          goals: session.detail.lesson.canDoGoals,
+          words: [for (final w in session.detail.words) '${w.word} · ${w.meaning}'],
+          kanji: [for (final k in session.detail.kanjis) k.character],
+        ),
         onRetry: () async {
           await session.complete();
           await _afterSaved(session);

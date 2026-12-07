@@ -23,6 +23,7 @@ import '../features/notifications/providers/achievement_announcer.dart';
 import '../features/notifications/providers/notification_alerts.dart';
 import '../features/notifications/providers/notification_provider.dart';
 import '../features/progress/providers/progress_provider.dart';
+import '../features/quests/providers/quest_provider.dart';
 import '../features/reports/providers/report_provider.dart';
 import '../features/settings/providers/settings_provider.dart';
 import '../features/settings/services/alert_feedback.dart';
@@ -54,6 +55,12 @@ List<SingleChildWidget> createAppProviders({ThemeMode initialThemeMode = ThemeMo
       ChangeNotifierProvider(create: (_) => KanjiProvider()),
       ChangeNotifierProvider(create: (_) => ExerciseProvider()),
       ChangeNotifierProvider(create: (_) => StreakProvider()),
+      // Nghe tổng XP: hoạt động nào tính vào nhiệm vụ cũng cho XP, nên XP đổi là
+      // tiến độ nhiệm vụ có thể đã đổi.
+      ChangeNotifierProxyProvider<StreakProvider, QuestProvider>(
+        create: (_) => QuestProvider(),
+        update: (_, streak, quests) => quests!..syncXp(streak.currentStreak?.totalXP),
+      ),
       ChangeNotifierProvider(create: (_) => SrsProvider()),
       ChangeNotifierProvider(create: (_) => AchievementProvider()),
       ChangeNotifierProvider(create: (_) => ProgressProvider()),

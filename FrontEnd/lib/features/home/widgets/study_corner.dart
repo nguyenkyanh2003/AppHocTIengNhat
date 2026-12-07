@@ -7,7 +7,7 @@ import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/calm_colors.dart';
 import 'home_layout.dart';
 
-/// "Góc học tập": bảy lối tắt tới các mảng học, lưới 4 cột.
+/// "Góc học tập": tám lối tắt tới các mảng học, lưới 4 cột.
 ///
 /// Mỗi ô là một ô giấy trắng ngà mang một chữ Nhật đại diện (本, あ, 漢...) và
 /// tên mục; cả ô là một vùng bấm trọn vẹn.
@@ -29,6 +29,8 @@ class StudyCorner extends StatelessWidget {
       _Item(l10n.menuJlpt, '/jlpt', StudyCornerTone.jlpt, '試'),
       _Item(l10n.menuStudyGroup, '/study-groups', StudyCornerTone.group, '友'),
       _Item(l10n.menuNotebook, '/notebook', StudyCornerTone.notebook, '帳'),
+      // 越 trong 漢越 (Hán Việt): cầu từ âm Hán Việt người Việt đã biết sang nghĩa.
+      _Item(l10n.menuHanviet, '/hanviet', StudyCornerTone.hanviet, '越'),
     ];
 
     final rows = <Widget>[];

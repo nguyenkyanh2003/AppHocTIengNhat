@@ -85,6 +85,7 @@ class SrsStats {
     required this.totalCards,
     required this.dueCount,
     required this.byBox,
+    this.forecast = const SrsForecast(),
   });
 
   factory SrsStats.fromJson(Map<String, dynamic> json) {
@@ -96,10 +97,43 @@ class SrsStats {
         for (var box = 1; box <= SrsProgress.maxBox; box++)
           box: raw['$box'] as int? ?? 0,
       },
+      forecast: SrsForecast.fromJson(json['forecast']),
     );
   }
 
   final int totalCards;
   final int dueCount;
   final Map<int, int> byBox;
+
+  /// Lịch ôn sắp tới; server cũ không gửi thì rỗng.
+  final SrsForecast forecast;
+}
+
+/// Dự báo ôn: thẻ sẽ đến hạn trong 24 giờ tới và theo từng ngày của tuần tới.
+///
+/// Ngày tính theo giờ Việt Nam ở server; ngày đầu là hôm nay và gồm cả thẻ
+/// đang quá hạn.
+class SrsForecast {
+  const SrsForecast({this.next24h = 0, this.days = const []});
+
+  factory SrsForecast.fromJson(Object? json) {
+    if (json is! Map) return const SrsForecast();
+    return SrsForecast(
+      next24h: (json['next_24h'] as num?)?.toInt() ?? 0,
+      days: [
+        for (final day in json['days'] as List? ?? const [])
+          if (day is Map)
+            if (DateTime.tryParse('${day['date']}') case final date?)
+              (date: DateTime(date.year, date.month, date.day), count: (day['count'] as num?)?.toInt() ?? 0),
+      ],
+    );
+  }
+
+  /// Thẻ chưa đến hạn bây giờ mà sẽ đến hạn trong 24 giờ tới.
+  final int next24h;
+
+  final List<({DateTime date, int count})> days;
+
+  /// Không có thẻ nào trong cả tuần tới — không có gì để vẽ.
+  bool get isEmpty => next24h == 0 && days.every((day) => day.count == 0);
 }

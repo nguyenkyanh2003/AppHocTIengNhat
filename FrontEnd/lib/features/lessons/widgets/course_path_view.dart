@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/calm_colors.dart';
+import '../models/course_checkpoint.dart';
 import '../models/course_path.dart';
 import '../models/lesson.dart';
 import '../models/lesson_study_step.dart';
@@ -21,28 +22,148 @@ class CoursePathView extends StatelessWidget {
     required this.path,
     required this.onOpen,
     required this.onBrowseAll,
+    this.onOpenCheckpoint,
   });
 
   final CoursePath path;
   final ValueChanged<Lesson> onOpen;
   final VoidCallback onBrowseAll;
 
+  /// Mở một chặng ôn; `null` thì lộ trình không vẽ chặng ôn.
+  final ValueChanged<CourseCheckpoint>? onOpenCheckpoint;
+
   @override
   Widget build(BuildContext context) {
+    // Chặng ôn đứng ngay sau bài cuối nhóm của nó.
+    final checkpointAfter = onOpenCheckpoint == null
+        ? const <String, CourseCheckpoint>{}
+        : {for (final checkpoint in path.checkpoints) checkpoint.key: checkpoint};
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _Header(path: path, onBrowseAll: onBrowseAll),
         AppGap.lg,
-        for (final (index, step) in path.steps.indexed)
+        for (final (index, step) in path.steps.indexed) ...[
           _Step(
             step: step,
             isFirst: index == 0,
-            isLast: index == path.steps.length - 1,
+            isLast: index == path.steps.length - 1 && !checkpointAfter.containsKey(step.lesson.id),
             afterDone: index > 0 && path.steps[index - 1].isDone,
             onOpen: () => onOpen(step.lesson),
           ),
+          if (checkpointAfter[step.lesson.id] case final checkpoint?)
+            _CheckpointStep(
+              checkpoint: checkpoint,
+              isLast: index == path.steps.length - 1,
+              onOpen: () => onOpenCheckpoint!(checkpoint),
+            ),
+        ],
       ],
+    );
+  }
+}
+
+/// Chặng ôn: một mốc nhỏ hơn trên cùng đường kẻ, ôn lại từ của nhóm bài vừa qua.
+///
+/// Chặng sẵn sàng có viền đất nung để được nhìn thấy, nhưng không có nền như
+/// bài đang học: câu "giờ học gì" vẫn chỉ có một câu trả lời.
+class _CheckpointStep extends StatelessWidget {
+  const _CheckpointStep({required this.checkpoint, required this.isLast, required this.onOpen});
+
+  final CourseCheckpoint checkpoint;
+  final bool isLast;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final calm = CalmColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final allDone = checkpoint.state != CheckpointState.upcoming;
+
+    final (state, meta) = switch (checkpoint.state) {
+      CheckpointState.done => ('đã qua', 'Đã qua · ôn lại lúc nào cũng được'),
+      CheckpointState.ready => ('nên ôn bây giờ', 'Đã học xong nhóm bài · $checkpointQuestions câu chọn nghĩa'),
+      CheckpointState.upcoming => ('nên làm sau bài ${checkpoint.lastOrder}', 'Nên làm sau bài ${checkpoint.lastOrder}'),
+    };
+    final (fill, border, ink) = switch (checkpoint.state) {
+      CheckpointState.done => (calm.green, calm.green, calm.onGreen),
+      CheckpointState.ready => (calm.card, calm.today, calm.today),
+      CheckpointState.upcoming => (calm.card, calm.cardBorder, calm.textSecondary),
+    };
+
+    Widget segment({required bool visible}) => Expanded(
+          child: visible
+              ? Align(
+                  child: SizedBox(
+                    width: 2,
+                    height: double.infinity,
+                    child: ColoredBox(color: allDone ? calm.sage : calm.cardBorder),
+                  ),
+                )
+              : const SizedBox.shrink(),
+        );
+
+    return Semantics(
+      button: true,
+      label: 'Chặng ôn ${checkpoint.rangeLabel}, $state',
+      excludeSemantics: true,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: 36,
+              child: Column(
+                children: [
+                  segment(visible: true),
+                  Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: fill,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: border, width: checkpoint.isReady ? 3 : 2),
+                    ),
+                    child: Icon(checkpoint.isDone ? Icons.check : Icons.replay_rounded, size: 14, color: ink),
+                  ),
+                  segment(visible: !isLast),
+                ],
+              ),
+            ),
+            AppGap.sm,
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                child: Material(
+                  color: Colors.transparent,
+                  clipBehavior: Clip.antiAlias,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: AppRadius.mdAll,
+                    side: checkpoint.isReady ? BorderSide(color: calm.today, width: 1.5) : BorderSide.none,
+                  ),
+                  child: InkWell(
+                    onTap: onOpen,
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('Ôn lại ${checkpoint.rangeLabel}',
+                              style: textTheme.titleSmall?.copyWith(color: calm.textPrimary, fontWeight: FontWeight.w700)),
+                          AppGap.xs,
+                          Text(meta, style: textTheme.bodySmall?.copyWith(color: calm.textSecondary)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

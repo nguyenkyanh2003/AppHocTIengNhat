@@ -28,6 +28,22 @@ class SrsProgress {
 
   static const int maxBox = 5;
 
+  /// Số ngày chờ tới lần ôn sau, theo hộp mới — bản sao của
+  /// `BOX_INTERVAL_IN_DAYS` trong `BackEnd/src/modules/srs/srs-scheduling.js`
+  /// (`test/srs_interval_preview_test.dart` giữ hai bảng khớp nhau).
+  ///
+  /// Chỉ dùng để *báo trước* trên nút chấm. Lịch thật vẫn do server tính khi
+  /// nhận câu trả lời; client không gửi số ngày nào lên.
+  static const Map<int, int> intervalDaysByBox = {1: 1, 2: 3, 3: 7, 4: 14, 5: 30};
+
+  int get _safeBox => box.clamp(1, maxBox);
+
+  /// Số ngày tới lần gặp lại nếu lượt này chấm "Nhớ": lên một hộp, tối đa hộp cuối.
+  int get daysIfRemembered => intervalDaysByBox[(_safeBox + 1).clamp(1, maxBox)]!;
+
+  /// Số ngày tới lần gặp lại nếu chấm "Chưa nhớ": về hộp 1.
+  int get daysIfForgotten => intervalDaysByBox[1]!;
+
   final String id;
   final String itemId;
   final String itemType;

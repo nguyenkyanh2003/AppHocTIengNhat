@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:apphoctiengnnhat/app/theme/app_theme.dart';
 import 'package:apphoctiengnnhat/features/auth/providers/auth_provider.dart';
@@ -75,6 +76,9 @@ Future<_FakeCoursePathService> _pump(WidgetTester tester, Size size) async {
 }
 
 void main() {
+  // Chặng ôn đã qua đọc từ bộ nhớ máy.
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   testWidgets('lộ trình cho biết trình độ, số bài đã xong và bài nào học tiếp',
       (tester) async {
     final service = await _pump(tester, const Size(500, 1000));

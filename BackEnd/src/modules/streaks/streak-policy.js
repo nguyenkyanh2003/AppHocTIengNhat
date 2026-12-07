@@ -47,6 +47,13 @@ export const ACHIEVEMENT_REWARD_TYPE = 'achievement.unlock';
  */
 export const FREEZE_GIFT_TYPE = 'streak.freeze_gift';
 
+/**
+ * Thưởng khi xong cả ba nhiệm vụ hằng ngày, người học bấm nhận. Không phải
+ * hoạt động học: nhận thưởng không nối chuỗi. Khoá `daily-quests:<user>:<ngày>`
+ * giữ mỗi ngày một lần.
+ */
+export const DAILY_QUEST_REWARD_TYPE = 'quest.daily';
+
 /** Các mức mục tiêu XP mỗi ngày người học được chọn (spec §2, §5.1). */
 export const DAILY_GOAL_OPTIONS = Object.freeze([10, 20, 30, 50]);
 export const DEFAULT_DAILY_GOAL = 20;
@@ -103,6 +110,7 @@ const TABLE = Object.freeze({
   // đối không gọi ngược lại `recordActivity` (spec §3.4).
   [MILESTONE_REWARD_TYPE]: { xp: 0, study: false },
   [FREEZE_GIFT_TYPE]: { xp: 0, study: false },
+  [DAILY_QUEST_REWARD_TYPE]: { xp: 20, study: false },
   [ACHIEVEMENT_REWARD_TYPE]: { configured: true, study: false },
 });
 

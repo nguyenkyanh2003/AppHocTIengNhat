@@ -13,7 +13,7 @@ const _question = JLPTQuestion(mondai: 1, questionText: 'A', choices: ['1', '2']
 
 JLPTExamDetail _exam(String id) => JLPTExamDetail(id: id, title: 'Đề $id', level: 'N5', timeLimit: 1, mojiGoi: const [_question]);
 
-const _result = JLPTSubmitResult(totalScore: 120, vocabScore: 40, grammarScore: 30, readingScore: 30, listeningScore: 20, passed: true, duration: 30);
+const _result = JLPTSubmitResult(totalScore: 120, passMark: 80, passed: true, duration: 30);
 
 class _FakeService extends JLPTService {
   final calls = <String>[];

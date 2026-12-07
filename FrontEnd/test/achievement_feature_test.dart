@@ -8,6 +8,7 @@ import 'package:apphoctiengnnhat/app/theme/app_theme.dart';
 import 'package:apphoctiengnnhat/core/network/api_client.dart';
 import 'package:apphoctiengnnhat/core/state/view_state.dart';
 import 'package:apphoctiengnnhat/features/achievements/models/achievement.dart';
+import 'package:apphoctiengnnhat/features/achievements/models/achievement_ladder.dart';
 import 'package:apphoctiengnnhat/features/achievements/providers/achievement_provider.dart';
 import 'package:apphoctiengnnhat/features/achievements/screens/achievement_screen.dart';
 import 'package:apphoctiengnnhat/features/achievements/services/achievement_service.dart';
@@ -127,6 +128,41 @@ void main() {
     });
   });
 
+  group('bậc thang theo nhóm', () {
+    test('mỗi nhóm một bậc thang theo thứ tự nhóm, cấp xếp từ mốc nhỏ', () {
+      final ladders = achievementLadders(_sample());
+
+      expect(ladders.map((l) => l.category), ['vocabulary', 'lesson', 'xp']);
+      final xp = ladders.last;
+      expect(xp.tiers.map((t) => t.achievement.name), ['Gần', 'Xa']);
+      expect(xp.level, 0);
+      expect(xp.next?.achievement.name, 'Gần');
+      expect(xp.best, isNull);
+      expect(xp.label, 'Kinh nghiệm');
+    });
+
+    test('đạt hết thì không còn cấp kế tiếp; huy chương là cấp cao nhất', () {
+      final lesson = achievementLadders(_sample())[1];
+
+      expect(lesson.level, 2);
+      expect(lesson.isComplete, isTrue);
+      expect(lesson.next, isNull);
+      expect(lesson.best, isNotNull);
+    });
+
+    test('nhóm server thêm sau vẫn hiện, xếp cuối', () {
+      final mine = MyAchievements.fromJson({
+        'earned': const [],
+        'locked': [
+          _locked(_definition('Lạ', category: 'reading'), 1),
+          _locked(_definition('Từ', category: 'vocabulary'), 1),
+        ],
+      });
+
+      expect(achievementLadders(mine).map((l) => l.label), ['Từ vựng', 'reading']);
+    });
+  });
+
   group('provider', () {
     test('lần đầu tải hỏng thì báo lỗi', () async {
       final provider = AchievementProvider(
@@ -202,13 +238,17 @@ void main() {
       expect(find.text('3'), findsOneWidget);
     });
 
-    testWidgets('huy hiệu đã đạt có ngày, còn khoá có tiến độ và phần thưởng',
+    testWidgets('mỗi nhóm hiện cấp đang ở và tiến độ tới cấp kế tiếp',
         (tester) async {
       await pump(tester);
 
-      expect(find.textContaining('01/11/2026'), findsOneWidget);
+      expect(find.text('Kinh nghiệm'), findsOneWidget);
+      expect(find.text('Tiếp theo: Mô tả Gần'), findsOneWidget);
       expect(find.textContaining('50/100 •'), findsOneWidget);
-      expect(find.textContaining('+20 XP'), findsWidgets);
+      expect(find.text('Cấp 2'), findsOneWidget);
+      expect(find.text('Đã đạt mọi cấp'), findsOneWidget);
+      // Ngày đạt nằm trong danh sách cấp, không chen vào thẻ nhóm.
+      expect(find.textContaining('01/11/2026'), findsNothing);
     });
 
     testWidgets('đủ tiêu chí thì nói rõ, không để 10/10 mà vẫn khoá',
@@ -222,19 +262,17 @@ void main() {
       );
     });
 
-    testWidgets('tab dùng tên tiếng Việt và lọc đúng nhóm', (tester) async {
+    testWidgets('bấm một nhóm mở các cấp của riêng nhóm đó, kèm ngày đạt',
+        (tester) async {
       await pump(tester);
-      expect(find.text('Chuỗi ngày', skipOffstage: false), findsOneWidget);
-      expect(find.text('Streak', skipOffstage: false), findsNothing);
+      expect(find.text('Streak'), findsNothing);
 
-      final tab = find.text('Kinh nghiệm', skipOffstage: false);
-      await tester.ensureVisible(tab);
-      await tester.pumpAndSettle();
-      await tester.tap(tab);
+      await tester.tap(find.text('Bài học'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Gần'), findsOneWidget);
-      expect(find.text('Đủ'), findsNothing);
+      expect(find.text('Đã đạt 2 trên 2 cấp'), findsOneWidget);
+      expect(find.textContaining('01/11/2026'), findsOneWidget);
+      expect(find.text('Gần'), findsNothing);
     });
 
     testWidgets('kéo tải lại hỏng thì báo nhẹ, danh sách vẫn còn',

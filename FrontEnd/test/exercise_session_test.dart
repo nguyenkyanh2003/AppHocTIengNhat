@@ -26,9 +26,22 @@ Map<String, dynamic> _question(int n) => {
       ],
     };
 
+/// Đáp án A luôn đúng; câu 1 có lời giải, câu 2 không.
 http.Client _client() => MockClient((request) async {
       Object body = const {};
-      if (request.url.path.endsWith('/exercise/$_id')) {
+      if (request.method == 'POST' && request.url.path.endsWith('/exercise/check/$_id')) {
+        final sent = jsonDecode(request.body) as Map<String, dynamic>;
+        final question = sent['question_id'] as String;
+        body = {
+          'data': {
+            'question_id': question,
+            'answer_id': sent['answer_id'],
+            'is_correct': sent['answer_id'] == '$question-a',
+            'correct_answer_id': '$question-a',
+            'explanation': question == 'q1' ? 'Lời giải câu một' : null,
+          },
+        };
+      } else if (request.url.path.endsWith('/exercise/$_id')) {
         body = {
           'data': {
             '_id': _id,
@@ -79,14 +92,24 @@ Widget _app({TextScaler textScaler = TextScaler.noScaling}) => MultiProvider(
       ),
     );
 
-/// Mở bài từ danh sách (nên có đường quay lại) rồi bấm bắt đầu.
-Future<void> _start(WidgetTester tester, {TextScaler textScaler = TextScaler.noScaling}) async {
+/// Mở bài từ danh sách (nên có đường quay lại), chọn chế độ rồi bấm bắt đầu.
+Future<void> _start(
+  WidgetTester tester, {
+  TextScaler textScaler = TextScaler.noScaling,
+  bool exam = false,
+}) async {
   await tester.pumpWidget(_app(textScaler: textScaler));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Danh sách bài tập'));
   await tester.pumpAndSettle();
   for (var i = 0; i < 10; i++) {
     await tester.pump(const Duration(milliseconds: 50));
+  }
+  if (exam) {
+    await tester.ensureVisible(find.text('Thi'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Thi'));
+    await tester.pumpAndSettle();
   }
   await tester.ensureVisible(find.text('Bắt đầu làm bài'));
   await tester.pumpAndSettle();
@@ -101,13 +124,14 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('đầu màn cho biết đang ở câu nào và đã trả lời bao nhiêu câu', (tester) async {
+  testWidgets('chế độ Thi: đầu màn cho biết đang ở câu nào và đã trả lời bao nhiêu câu', (tester) async {
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
     await http.runWithClient(() async {
-      await _start(tester);
+      await _start(tester, exam: true);
+      expect(find.byIcon(Icons.timer_outlined), findsOneWidget, reason: 'Thi thì có đồng hồ');
 
       expect(find.text('Câu 1 / 2'), findsOneWidget);
       expect(find.text('Đã trả lời 0'), findsOneWidget);
@@ -116,9 +140,48 @@ void main() {
       await tester.pump();
       expect(find.text('Đã trả lời 1'), findsOneWidget);
 
+      // Thi chưa chấm gì: đổi phương án tuỳ ý, không lộ đúng sai.
+      await tester.tap(find.text('Đáp án B'));
+      await tester.pump();
+      expect(find.text('Đã trả lời 1'), findsOneWidget);
+      expect(find.textContaining('Chưa đúng'), findsNothing);
+
       await tester.tap(find.text('Câu tiếp'));
       await tester.pumpAndSettle();
       expect(find.text('Câu 2 / 2'), findsOneWidget);
+    }, _client);
+  });
+
+  testWidgets('chế độ Luyện là mặc định: chọn là biết đúng sai, thấy đáp án đúng và lời giải', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await http.runWithClient(() async {
+      await _start(tester);
+      expect(find.byIcon(Icons.timer_outlined), findsNothing, reason: 'Luyện không tính giờ');
+      expect(find.text('Đúng 0 / 0'), findsOneWidget);
+
+      await tester.tap(find.text('Đáp án B'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chưa đúng — đáp án là “Đáp án A”'), findsOneWidget);
+      expect(find.text('Lời giải câu một'), findsOneWidget);
+      expect(find.byIcon(Icons.cancel_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+      expect(find.text('Đúng 0 / 1'), findsOneWidget);
+
+      // Câu đã chấm thì khoá: chọn lại không đổi gì, lần nộp cuối chấm đúng lần chọn đầu.
+      await tester.tap(find.text('Đáp án A'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chưa đúng — đáp án là “Đáp án A”'), findsOneWidget);
+      expect(find.text('Đúng 0 / 1'), findsOneWidget);
+
+      await tester.tap(find.text('Câu tiếp'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Đáp án A'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đúng rồi'), findsOneWidget);
+      expect(find.text('Đúng 1 / 2'), findsOneWidget);
     }, _client);
   });
 
@@ -140,7 +203,7 @@ void main() {
       await tester.tap(find.text('Làm tiếp'));
       await tester.pumpAndSettle();
       expect(find.text('Câu hỏi số 1'), findsOneWidget);
-      expect(find.text('Đã trả lời 1'), findsOneWidget);
+      expect(find.text('Đúng 1 / 1'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Rời bài tập'));
       await tester.pumpAndSettle();
@@ -192,8 +255,10 @@ void main() {
 
     await http.runWithClient(() async {
       await _start(tester, textScaler: const TextScaler.linear(2));
-      await tester.tap(find.text('Đáp án A'));
-      await tester.pump();
+      await tester.tap(find.text('Đáp án B'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Lời giải câu một'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Câu tiếp'));
       await tester.pumpAndSettle();
     }, _client);

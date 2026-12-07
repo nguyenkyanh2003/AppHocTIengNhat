@@ -7,9 +7,10 @@ import '../../../../shared/widgets/count_up_text.dart';
 import '../../../../shared/widgets/yuzu_mascot.dart';
 import '../../models/lesson_progress.dart';
 import '../lesson_action_button.dart';
+import 'study_recap_card.dart';
 
 /// Kết quả phiên học — XP thật vừa nhận, số từ và chữ Hán đã nhớ, điểm kiểm
-/// tra — và hai lối đi tiếp: làm bài tập của bài, hoặc quay về trang bài học.
+/// tra, thẻ "Bài này có gì" — và hai lối đi tiếp: làm bài tập của bài, hoặc quay về trang bài học.
 ///
 /// Chỉ ăn mừng sau khi server đã lưu xong; lưu lỗi thì nói rõ và cho thử lại,
 /// không hiện "Chúc mừng" cho một bài chưa được ghi nhận.
@@ -31,6 +32,7 @@ class StudyFinishStep extends StatelessWidget {
     required this.onRetry,
     required this.onExercises,
     required this.onDone,
+    this.recap = const StudyRecapCard(),
   });
 
   final ViewState<LessonProgress> completion;
@@ -46,6 +48,9 @@ class StudyFinishStep extends StatelessWidget {
   final VoidCallback onRetry;
   final VoidCallback onExercises;
   final VoidCallback onDone;
+
+  /// "Bài này có gì" — rỗng thì không dựng gì.
+  final StudyRecapCard recap;
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +93,10 @@ class StudyFinishStep extends StatelessWidget {
                 if (quizTotal > 0) _Stat(value: '$quizCorrect/$quizTotal', label: 'câu đúng', color: AppColors.primary),
               ],
             ),
+            if (!recap.isEmpty) ...[
+              AppGap.xl,
+              recap,
+            ],
             const SizedBox(height: AppSpacing.xxl),
             LessonActionButton(label: 'Làm bài tập của bài này', icon: Icons.edit_note, onPressed: onExercises),
             AppGap.md,

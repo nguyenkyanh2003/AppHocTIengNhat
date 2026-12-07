@@ -33,9 +33,14 @@ import '../../features/home/screens/home_screen.dart';
 import '../../features/jlpt/screens/jlpt_exam_screen.dart';
 import '../../features/jlpt/screens/jlpt_list_screen.dart';
 import '../../features/jlpt/screens/jlpt_practice_screen.dart';
+import '../../features/hanviet/screens/hanviet_quiz_screen.dart';
 import '../../features/kanji/screens/kanji_detail_screen.dart';
 import '../../features/kanji/screens/kanji_list_screen.dart';
+import '../../features/kana/screens/kana_chart_screen.dart';
+import '../../features/kana/screens/kana_practice_screen.dart';
+import '../../features/kana/screens/kana_writing_screen.dart';
 import '../../features/kanji/screens/kanji_writing_screen.dart';
+import '../../features/lessons/screens/checkpoint_review_screen.dart';
 import '../../features/lessons/screens/course_path_screen.dart';
 import '../../features/lessons/screens/lesson_detail_screen.dart';
 import '../../features/lessons/screens/lesson_list_screen.dart';
@@ -121,6 +126,7 @@ abstract final class AppRouter {
     '/admin',
     // Học tập
     '/roadmap',
+    '/roadmap/review',
     '/lessons',
     '/lessons/:id',
     '/lessons/:id/study',
@@ -131,6 +137,10 @@ abstract final class AppRouter {
     '/kanji',
     '/kanji/:id',
     '/kanji/:id/write',
+    '/kana',
+    '/kana/practice',
+    '/kana/:char/write',
+    '/hanviet',
     '/grammar',
     '/grammar/:id',
     '/exercise',
@@ -383,6 +393,12 @@ abstract final class AppRouter {
             GoRoute(
               path: '/roadmap',
               builder: (context, state) => const CoursePathScreen(),
+              routes: [
+                GoRoute(
+                  path: 'review',
+                  builder: (context, state) => CheckpointReviewScreen.fromQuery(state.uri.queryParameters),
+                ),
+              ],
             ),
             GoRoute(
               path: '/lessons',
@@ -431,6 +447,28 @@ abstract final class AppRouter {
                   ],
                 ),
               ],
+            ),
+            // Bảng chữ cái hiragana/katakana: chặng mở đầu cho người chưa biết
+            // chữ nào. Luyện mặt chữ theo hàng, tập viết bằng ô viết của Kanji.
+            GoRoute(
+              path: '/kana',
+              builder: (context, state) => const KanaChartScreen(),
+              routes: [
+                GoRoute(
+                  path: 'practice',
+                  builder: (context, state) => KanaPracticeScreen.fromQuery(state.uri.queryParameters),
+                ),
+                GoRoute(
+                  path: ':char/write',
+                  builder: (context, state) => KanaWritingScreen(character: state.pathParameters['char']!),
+                ),
+              ],
+            ),
+            // Cầu Hán Việt: đoán nghĩa qua âm Hán Việt. Mở từ Góc học tập, hub
+            // Học và trang chi tiết một chữ Kanji.
+            GoRoute(
+              path: '/hanviet',
+              builder: (context, state) => const HanvietQuizScreen(),
             ),
             GoRoute(
               path: '/grammar',

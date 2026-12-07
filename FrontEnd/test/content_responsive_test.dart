@@ -46,9 +46,17 @@ import 'package:apphoctiengnnhat/features/home/screens/home_screen.dart';
 import 'package:apphoctiengnnhat/features/jlpt/screens/jlpt_exam_screen.dart';
 import 'package:apphoctiengnnhat/features/jlpt/screens/jlpt_list_screen.dart';
 import 'package:apphoctiengnnhat/features/jlpt/screens/jlpt_practice_screen.dart';
+import 'package:apphoctiengnnhat/features/jlpt/widgets/jlpt_result_sheet.dart';
+import 'package:apphoctiengnnhat/features/jlpt/models/jlpt_models.dart';
+import 'package:apphoctiengnnhat/features/hanviet/screens/hanviet_quiz_screen.dart';
+import 'package:apphoctiengnnhat/features/kana/models/kana.dart';
+import 'package:apphoctiengnnhat/features/kana/screens/kana_chart_screen.dart';
+import 'package:apphoctiengnnhat/features/kana/screens/kana_practice_screen.dart';
+import 'package:apphoctiengnnhat/features/kana/screens/kana_writing_screen.dart';
 import 'package:apphoctiengnnhat/features/kanji/screens/kanji_detail_screen.dart';
 import 'package:apphoctiengnnhat/features/kanji/screens/kanji_writing_screen.dart';
 import 'package:apphoctiengnnhat/features/kanji/screens/kanji_list_screen.dart';
+import 'package:apphoctiengnnhat/features/lessons/screens/checkpoint_review_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/course_path_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/lesson_detail_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/lesson_list_screen.dart';
@@ -122,6 +130,7 @@ final Map<String, Widget Function()> _screens = {
   'học offline': () => const OfflineModeScreen(),
   'xuất dữ liệu': () => const ExportScreen(),
   'lộ trình': () => const CoursePathScreen(),
+  'chặng ôn': () => CheckpointReviewScreen(lessonIds: [_id('lesson')], label: 'bài 1–4'),
   'bài học': () => const LessonListScreen(),
   'chi tiết bài học': () => LessonDetailScreen(lessonId: _id('lesson')),
   'học bài': () => LessonStudyScreen(lessonId: _id('lesson')),
@@ -133,6 +142,10 @@ final Map<String, Widget Function()> _screens = {
   'kanji': () => const KanjiListScreen(),
   'chi tiết kanji': () => KanjiDetailScreen(kanjiId: _id('kanji')),
   'luyện viết kanji': () => KanjiWritingScreen(kanjiId: _id('kanji')),
+  'cầu Hán Việt': () => const HanvietQuizScreen(),
+  'bảng chữ cái': () => const KanaChartScreen(),
+  'luyện mặt chữ': () => const KanaPracticeScreen(script: KanaScript.katakana),
+  'tập viết kana': () => const KanaWritingScreen(character: 'あ'),
   'ngữ pháp': () => const GrammarListScreen(),
   'chi tiết ngữ pháp': () => GrammarDetailScreen(grammarId: _id('grammar')),
   'bài tập': () => const ExerciseListScreen(),
@@ -141,6 +154,7 @@ final Map<String, Widget Function()> _screens = {
   'kết quả làm bài': () => ExerciseResultScreen(resultId: _id('exerciseResult')),
   'đề JLPT': () => const JLPTListScreen(),
   'luyện nhanh JLPT': () => const JLPTPracticeScreen(),
+  'kết quả JLPT': () => Scaffold(body: JlptResultView(result: _jlptResult, onClose: () {})),
   'làm đề JLPT': () =>
       JLPTExamScreen(examId: _id('jlpt'), title: 'Đề mẫu JLPT N4'),
   'tin tức': () => const NewsListScreen(),
@@ -241,6 +255,21 @@ Iterable<String> _rowsFillingWrap(WidgetTester tester) sync* {
     }
   }
 }
+
+/// Đề thiếu phần Nghe và một phần dưới điểm sàn: cả hai lời giải thích cùng hiện.
+const _jlptResult = JLPTSubmitResult(
+  totalScore: 58,
+  maxScore: 120,
+  passMark: 54,
+  complete: false,
+  passed: false,
+  duration: 60,
+  parts: [
+    JlptScorePart(key: 'language', label: 'Kiến thức ngôn ngữ', score: 55, max: 60, min: 19, available: true, reachedMin: true),
+    JlptScorePart(key: 'reading', label: 'Đọc hiểu', score: 3, max: 60, min: 19, available: true, reachedMin: false),
+    JlptScorePart(key: 'listening', label: 'Nghe hiểu', score: null, max: 60, min: 19, available: false, reachedMin: false),
+  ],
+);
 
 void main() {
   setUp(() {

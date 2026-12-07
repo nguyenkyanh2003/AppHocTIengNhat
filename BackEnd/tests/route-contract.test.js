@@ -10,6 +10,7 @@ const routeMounts = new Map([
   ['../src/modules/goals/goal.routes.js', '/api/goal'],
   ['../src/modules/grammar/grammar.routes.js', '/api/grammar'],
   ['../src/modules/study-groups/group.routes.js', '/api/group'],
+  ['../src/modules/hanviet/hanviet.routes.js', '/api/hanviet'],
   ['../src/modules/jlpt/jlpt.routes.js', '/api/jlpt'],
   ['../src/modules/kanji/kanji.routes.js', '/api/kanji'],
   ['../src/modules/lessons/lesson.routes.js', '/api/lesson'],
@@ -18,6 +19,7 @@ const routeMounts = new Map([
   ['../src/modules/notebook/notebook.routes.js', '/api/notebook'],
   ['../src/modules/notifications/notification.routes.js', '/api/notifications'],
   ['../src/modules/progress/progress.routes.js', '/api/progress'],
+  ['../src/modules/quests/quest.routes.js', '/api/quest'],
   ['../src/modules/reports/report.routes.js', '/api/report'],
   ['../src/modules/search/search.routes.js', '/api/search'],
   ['../src/modules/settings/settings.routes.js', '/api/settings'],
@@ -29,7 +31,7 @@ const routeMounts = new Map([
 ]);
 
 const routePattern = /router\.(get|post|put|patch|delete)\(\s*["']([^"']+)/g;
-const expectedCount = 145;
+const expectedCount = 150;
 // Update this digest only after intentionally reviewing a public route change.
 // 2026-09-14: +1 route `GET /api/lesson/situations` (danh sách tình huống có bài học).
 // 2026-09-20: -4 route ở đợt cutover đường ghi hoạt động (spec streak §3.1, §3.6).
@@ -80,7 +82,13 @@ const expectedCount = 145;
 //   `GET /api/lesson-progress/level/:level`: chỉ còn method service/provider Flutter không ai gọi.
 // 2026-11-29: +1 route `GET /api/kanji/radicals` — số chữ của từng bộ thủ Khang Hy theo cấp, cho
 //   cách học Kanji theo bộ thủ; danh sách lọc theo bộ qua `GET /api/kanji?radical=`.
-const expectedSignatureHash = '9d9fc1474fa87566a1ad631fcc339ca96c320baae7632f6696b9cdb0b9ca7936';
+// 2026-12-03: +2 route `GET /api/quest/today` và `POST /api/quest/today/claim` — nhiệm vụ hằng
+//   ngày đọc từ nhật ký hoạt động; thưởng chỉ ghi qua `recordActivity`, client không gửi số XP.
+// 2026-12-03: +2 route Cầu Hán Việt `GET /api/hanviet/kanji/:id` (từ cùng gốc và bẫy Hán Việt
+//   của một chữ) và `GET /api/hanviet/quiz` (đoán nghĩa qua âm Hán Việt). Chỉ đọc.
+// 2026-12-07: +1 route `POST /api/exercise/check/:id` — chế độ Luyện chấm từng câu ngay khi chọn
+//   (đúng/sai, đáp án đúng, lời giải). Không lưu gì; kết quả và XP vẫn chỉ qua `POST /submit/:id`.
+const expectedSignatureHash = '78b5ba1e662dbc0e0cb7258bf86012b3fd8260865a25d8f9de52a1be74efa646';
 
 const collectSignatures = async () => {
   const signatures = [];

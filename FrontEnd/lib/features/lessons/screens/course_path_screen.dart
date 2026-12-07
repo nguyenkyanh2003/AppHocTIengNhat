@@ -7,6 +7,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../models/course_checkpoint.dart';
 import '../models/course_path.dart';
 import '../models/lesson_level.dart';
 import '../providers/course_path_provider.dart';
@@ -35,10 +36,22 @@ class _CoursePathScreenState extends State<CoursePathScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final user = context.read<AuthProvider>().user;
-      context
-          .read<CoursePathProvider>()
-          .open(defaultLevel: defaultLessonLevel(user?.currentLevel));
+      context.read<CoursePathProvider>().open(
+            defaultLevel: defaultLessonLevel(user?.currentLevel),
+            userKey: user?.id ?? 'guest',
+          );
     });
+  }
+
+  /// Mở chặng ôn; quay về thì tải lại để mốc vừa qua đổi màu.
+  Future<void> _openCheckpoint(
+      BuildContext context, CourseCheckpoint checkpoint) async {
+    final provider = context.read<CoursePathProvider>();
+    await context.push(Uri(path: '/roadmap/review', queryParameters: {
+      'lessons': [for (final lesson in checkpoint.lessons) lesson.id].join(','),
+      'label': checkpoint.rangeLabel,
+    }).toString());
+    await provider.reload();
   }
 
   @override
@@ -82,6 +95,8 @@ class _CoursePathScreenState extends State<CoursePathScreen> {
                         onOpen: (lesson) =>
                             context.push('/lessons/${lesson.id}'),
                         onBrowseAll: () => context.push('/lessons'),
+                        onOpenCheckpoint: (checkpoint) =>
+                            _openCheckpoint(context, checkpoint),
                       ),
                     ),
                   ),

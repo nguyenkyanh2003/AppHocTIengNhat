@@ -4156,6 +4156,118 @@
     ],
     "createdAt": "2026-09-26T18:29:41.965Z"
    }
+  },
+  "/quest/today": {
+   "data": {
+    "day": "2026-12-03",
+    "quests": [
+     {
+      "id": "lesson_items",
+      "title": "Học 5 mục trong bài",
+      "progress": 3,
+      "goal": 5,
+      "completed": false
+     },
+     {
+      "id": "exercise",
+      "title": "Làm 1 bài tập",
+      "progress": 1,
+      "goal": 1,
+      "completed": true
+     },
+     {
+      "id": "xp_goal",
+      "title": "Đạt 20 XP hôm nay",
+      "progress": 16,
+      "goal": 20,
+      "completed": false
+     }
+    ],
+    "reward_xp": 20,
+    "all_completed": false,
+    "claimed": false
+   }
+  },
+  "/hanviet/kanji/6a9f7c94c3659e2214af409b": {
+   "data": {
+    "kanji": {
+     "id": "6a9f7c94c3659e2214af409b",
+     "character": "生",
+     "hanviet": "Sinh",
+     "meaning": "sống; sinh ra"
+    },
+    "words": [
+     {
+      "id": "w1",
+      "word": "誕生日",
+      "reading": "たんじょうび",
+      "hanviet": "ĐÁN SINH NHẬT",
+      "meaning": "Sinh nhật",
+      "level": "N5"
+     },
+     {
+      "id": "w2",
+      "word": "生活",
+      "reading": "せいかつ",
+      "hanviet": "SINH HOẠT",
+      "meaning": "Cuộc sống, sinh hoạt",
+      "level": "N5"
+     },
+     {
+      "id": "w3",
+      "word": "一生懸命",
+      "reading": "いっしょうけんめい",
+      "hanviet": "NHẤT SINH HUYỀN MỆNH",
+      "meaning": "(Cố gắng) hết sức, chăm chỉ, miệt mài",
+      "level": "N4"
+     }
+    ],
+    "traps": [
+     {
+      "word": "学生",
+      "reading": "がくせい",
+      "hanviet": "HỌC SINH",
+      "literal": "học sinh phổ thông",
+      "meaning": "sinh viên",
+      "level": "N5"
+     }
+    ]
+   }
+  },
+  "/hanviet/quiz": {
+   "data": [
+    {
+     "id": "v1",
+     "word": "地下鉄",
+     "reading": "ちかてつ",
+     "hanviet": "ĐỊA HẠ THIẾT",
+     "trap": false,
+     "choices": [
+      "Tàu điện ngầm",
+      "Công viên",
+      "Thức dậy",
+      "Nhật ký"
+     ],
+     "answer": 0,
+     "explanation": "ĐỊA HẠ THIẾT → Tàu điện ngầm"
+    },
+    {
+     "id": "trap:勉強",
+     "word": "勉強",
+     "reading": "べんきょう",
+     "hanviet": "MIỄN CƯỠNG",
+     "trap": true,
+     "choices": [
+      "Miễn cưỡng, không tự nguyện",
+      "Học, học tập",
+      "Bản đồ",
+      "Thư"
+     ],
+     "answer": 1,
+     "explanation": "Bẫy Hán Việt: 勉強 (MIỄN CƯỠNG) không phải “miễn cưỡng, không tự nguyện” mà là “học, học tập”."
+    }
+   ],
+   "total": 2
   }
  }
 }

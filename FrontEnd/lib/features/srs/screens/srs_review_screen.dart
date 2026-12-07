@@ -16,6 +16,7 @@ import '../widgets/srs_confirm_dialog.dart';
 import '../widgets/srs_review_pane.dart';
 import '../widgets/srs_session_summary.dart';
 import '../widgets/srs_type_filter.dart';
+import '../widgets/srs_undo_button.dart';
 
 /// Ôn tập hôm nay: từng thẻ đến hạn (từ vựng và Kanji, lọc được theo loại),
 /// tự nhớ → lật → "Nhớ"/"Chưa nhớ".
@@ -57,7 +58,8 @@ class _SrsReviewScreenState extends State<SrsReviewScreen> {
 
     final notice = provider.consumeNotice();
     if (notice != null) messenger.showSnackBar(SnackBar(content: Text(notice)));
-    if (provider.isFinished) streak.loadStreak();
+    // Lượt cuối có thể còn chờ hoàn tác: XP chỉ có sau khi nó được gửi.
+    if (provider.isFinished) provider.whenSaved().then((_) => streak.loadStreak());
   }
 
   /// Chấm một lượt. Nhãn xác nhận chỉ chạy khi lượt đã được ghi, để người học
@@ -88,6 +90,12 @@ class _SrsReviewScreenState extends State<SrsReviewScreen> {
   KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
     final provider = context.read<SrsProvider>();
+    final keyboard = HardwareKeyboard.instance;
+    if (event.logicalKey == LogicalKeyboardKey.keyZ && (keyboard.isControlPressed || keyboard.isMetaPressed)) {
+      if (!provider.canUndo) return KeyEventResult.ignored;
+      provider.undo();
+      return KeyEventResult.handled;
+    }
     final card = provider.currentCard;
     if (card == null || provider.isBusy || card.unavailable) {
       return KeyEventResult.ignored;
@@ -115,6 +123,10 @@ class _SrsReviewScreenState extends State<SrsReviewScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<SrsProvider>();
     final card = provider.currentCard;
+    final undo = switch (provider.pendingRemembered) {
+      final remembered? when provider.canUndo => SrsUndoButton(remembered: remembered, onUndo: provider.undo),
+      _ => null,
+    };
 
     return AppScaffold(
       title: 'Ôn tập hôm nay',
@@ -153,6 +165,7 @@ class _SrsReviewScreenState extends State<SrsReviewScreen> {
                             stats: provider.statsState,
                             onRestart: provider.startSession,
                             onDone: () => context.go('/review'),
+                            undo: undo,
                           ),
                         ),
                       )
@@ -172,6 +185,7 @@ class _SrsReviewScreenState extends State<SrsReviewScreen> {
                         onRemove: _remove,
                         onRetryAction: () =>
                             _run((provider) => provider.retry()),
+                        undo: undo,
                       ),
               ),
             ),

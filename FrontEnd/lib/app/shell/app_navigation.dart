@@ -165,11 +165,27 @@ abstract final class AppNavigation {
             group: 'Kho nội dung',
           ),
           AppNavEntry(
+            path: '/kana',
+            label: 'Bảng chữ cái',
+            subtitle: 'Hiragana và Katakana: nghe, viết, luyện',
+            icon: Icons.translate,
+            color: AppColors.lesson,
+            group: 'Luyện tập',
+          ),
+          AppNavEntry(
             path: '/exercise',
             label: 'Bài tập',
             subtitle: 'Luyện tập theo chủ đề',
             icon: Icons.quiz_outlined,
             color: AppColors.exercise,
+            group: 'Luyện tập',
+          ),
+          AppNavEntry(
+            path: '/hanviet',
+            label: 'Cầu Hán Việt',
+            subtitle: 'Đoán nghĩa qua âm Hán Việt',
+            icon: Icons.psychology_alt_outlined,
+            color: AppColors.kanji,
             group: 'Luyện tập',
           ),
           AppNavEntry(

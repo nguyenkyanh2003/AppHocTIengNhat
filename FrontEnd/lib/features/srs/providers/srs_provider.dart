@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../../core/network/api_client.dart';
@@ -14,10 +16,23 @@ import '../services/srs_service.dart';
 /// sách thẻ đã xử lý trong phiên, để thẻ bỏ qua không chiếm chỗ của thẻ phía
 /// sau (spec SRS §3.4). Thẻ chỉ vào danh sách đó khi **chắc** đã xử lý xong —
 /// lỗi mạng hay lỗi máy chủ chưa rõ kết quả thì thẻ ở lại để thử lại.
+///
+/// **Hoàn tác có giới hạn.** Lượt chấm chưa gửi ngay: thẻ chuyển đi, còn lượt
+/// chấm chờ [undoWindow] để người học bấm nhầm kịp lấy lại. Chỉ lượt **vừa
+/// chấm** hoàn tác được — chấm thẻ kế tiếp, bỏ qua, đặt lại, xoá hay mở phiên
+/// mới đều gửi lượt đang chờ trước. Đã gửi rồi thì không hoàn tác: server đã
+/// ghi lịch và XP, rút lại sẽ phải đụng tới nhật ký hoạt động.
 class SrsProvider extends ChangeNotifier {
-  SrsProvider({SrsService? service}) : _service = service ?? SrsService();
+  SrsProvider({SrsService? service, this.undoWindow = defaultUndoWindow}) : _service = service ?? SrsService();
 
   final SrsService _service;
+
+  /// Đủ để nhận ra mình bấm nhầm, chưa đủ lâu để người học quên là đang chờ.
+  static const Duration defaultUndoWindow = Duration(seconds: 8);
+
+  /// Thời gian một lượt chấm chờ trước khi gửi. `Duration.zero` tắt hoàn tác:
+  /// chấm là gửi ngay.
+  final Duration undoWindow;
 
   /// Trần số thẻ xử lý trong một phiên — cũng là trần danh sách loại trừ mà
   /// server nhận. Đạt trần thì kết thúc phiên, mở phiên mới để ôn tiếp.
@@ -36,6 +51,11 @@ class SrsProvider extends ChangeNotifier {
   String? _actionError;
   Future<void> Function()? _retryAction;
   String? _notice;
+
+  ({SrsCard card, bool remembered})? _pending;
+  Timer? _undoTimer;
+  Future<void>? _flushing;
+  Completer<void>? _saved;
 
   /// Tăng mỗi lần mở phiên mới: đợt thẻ về muộn của phiên cũ bị bỏ.
   int _generation = 0;
@@ -63,6 +83,17 @@ class SrsProvider extends ChangeNotifier {
   /// `null` là mọi loại.
   String? get typeFilter => _typeFilter;
 
+  /// Lượt vừa chấm còn hoàn tác được không. Không trong lúc đang tải đợt mới:
+  /// đợt về sau sẽ đè mất thẻ vừa lấy lại.
+  bool get canUndo => _pending != null && !_session.isLoading;
+
+  /// Lượt đang chờ là "Nhớ" hay "Chưa nhớ"; `null` khi không có gì để hoàn tác.
+  bool? get pendingRemembered => _pending?.remembered;
+
+  /// Xong khi lượt đang chờ đã gửi (hay bị hoàn tác); xong ngay khi không có gì
+  /// chờ. Màn ôn đợi cái này rồi mới làm mới XP và chuỗi ngày.
+  Future<void> whenSaved() => _saved?.future ?? Future.value();
+
   /// Lỗi của thao tác vừa rồi; thẻ vẫn giữ nguyên để [retry].
   String? get actionError => _actionError;
 
@@ -75,6 +106,7 @@ class SrsProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _undoTimer?.cancel();
     _disposed = true;
     super.dispose();
   }
@@ -84,6 +116,7 @@ class SrsProvider extends ChangeNotifier {
   }
 
   Future<void> startSession() async {
+    await _flushPending();
     final generation = ++_generation;
     _handled.clear();
     _tally = const SrsTally();
@@ -127,11 +160,40 @@ class SrsProvider extends ChangeNotifier {
   Future<void> skip() async {
     final card = currentCard;
     if (card == null || _busy) return;
+    if (_hasUnsaved && !await _settleBefore(card)) return;
     _tally = _tally.add(skipped: 1);
     await _finishCard(card);
   }
 
-  Future<void> answer({required bool remembered}) => _mutate((card) async {
+  /// Chấm thẻ đang mở. Có [undoWindow] thì lượt chấm chờ để hoàn tác được và
+  /// chỉ nhận khi thẻ đã lật — không chấm một thẻ chưa thấy mặt sau.
+  Future<void> answer({required bool remembered}) =>
+      undoWindow == Duration.zero ? _answerNow(remembered) : _answerLater(remembered);
+
+  Future<void> _answerLater(bool remembered) async {
+    final card = currentCard;
+    if (card == null || _busy || !_revealed || card.unavailable) return;
+    if (_hasUnsaved && !await _settleBefore(card)) return;
+
+    _pending = (card: card, remembered: remembered);
+    _saved = Completer<void>();
+    _tally = remembered ? _tally.add(remembered: 1) : _tally.add(forgotten: 1);
+    _undoTimer = Timer(undoWindow, _flushPending);
+    await _finishCard(card);
+  }
+
+  /// Lấy lại lượt vừa chấm: thẻ về đầu hàng, đã lật, số liệu phiên trừ lại.
+  void undo() {
+    final pending = _pending;
+    if (pending == null || !canUndo) return;
+    _undoTimer?.cancel();
+    _pending = null;
+    _putBack(pending);
+    _completeSaved();
+    _notify();
+  }
+
+  Future<void> _answerNow(bool remembered) => _mutate((card) async {
         await _service.review(
           itemId: card.itemId,
           itemType: card.itemType,
@@ -174,6 +236,10 @@ class SrsProvider extends ChangeNotifier {
   }
 
   void clear() {
+    // Đăng xuất: phiên đã hết, gửi lượt đang chờ cũng không còn ai nhận.
+    _undoTimer?.cancel();
+    _pending = null;
+    _completeSaved();
     _generation++;
     _handled.clear();
     _tally = const SrsTally();
@@ -206,6 +272,7 @@ class SrsProvider extends ChangeNotifier {
   Future<void> _mutate(Future<void> Function(SrsCard card) action) async {
     final card = currentCard;
     if (card == null || _busy) return;
+    if (_hasUnsaved && !await _settleBefore(card)) return;
 
     _busy = true;
     _actionError = null;
@@ -294,7 +361,84 @@ class SrsProvider extends ChangeNotifier {
 
     _session = result;
     _notify();
-    if (isFinished) await _loadSummary(generation);
+    // Lượt cuối còn chờ hoàn tác: tóm tắt đọc số liệu sau khi nó được gửi.
+    if (isFinished && _pending == null) await _loadSummary(generation);
+  }
+
+  // --- hoàn tác ----------------------------------------------------------------
+
+  /// Gửi lượt đang chờ (nếu có) trước một thao tác khác trên [card]. `false`
+  /// khi gửi lỗi và thẻ vừa chấm đã quay lại đầu hàng — thao tác định làm là
+  /// cho một thẻ không còn đang mở nữa.
+  Future<bool> _settleBefore(SrsCard card) async {
+    _busy = true;
+    _notify();
+    await _flushPending();
+    _busy = false;
+    _notify();
+    return currentCard?.progress.id == card.progress.id;
+  }
+
+  /// Có lượt chưa gửi xong. Chỉ chờ [_settleBefore] khi đúng vậy: `await` dù
+  /// không có gì cũng nhường lượt chạy, và cú bấm đúp lọt qua trước khi nút khoá.
+  bool get _hasUnsaved => _pending != null || _flushing != null;
+
+  Future<void> _flushPending() {
+    final pending = _pending;
+    if (pending == null) return _flushing ?? Future.value();
+    _undoTimer?.cancel();
+    _pending = null;
+    final flushing = _flushing = _commit(pending).whenComplete(() {
+      _flushing = null;
+      _completeSaved();
+    });
+    _notify();
+    return flushing;
+  }
+
+  Future<void> _commit(({SrsCard card, bool remembered}) pending) async {
+    final (:card, :remembered) = pending;
+    try {
+      await _service.review(
+        itemId: card.itemId,
+        itemType: card.itemType,
+        isCorrect: remembered,
+        expectedNextReview: card.progress.nextReview,
+      );
+      if (_disposed) return;
+      await loadDueCount();
+      if (isFinished && _stats is ViewIdle) await _loadSummary(_generation);
+    } on ApiException catch (error) {
+      if (_disposed) return;
+      _putBack(pending);
+      // Thử lại là người học chủ động gửi: gửi ngay, không chờ hoàn tác lần nữa.
+      await _handleRejection(card, error, () => _answerNow(remembered));
+    } catch (_) {
+      if (_disposed) return;
+      _putBack(pending);
+      _actionError = 'Chưa lưu được lượt chấm thẻ này. Vui lòng thử lại.';
+      _retryAction = () => _answerNow(remembered);
+      _notify();
+    }
+  }
+
+  /// Đưa thẻ của lượt chờ về đầu hàng như lúc vừa lật, trừ lại số liệu phiên.
+  void _putBack(({SrsCard card, bool remembered}) pending) {
+    final card = pending.card;
+    _handled.remove(card.progress.id);
+    _tally = pending.remembered ? _tally.add(remembered: -1) : _tally.add(forgotten: -1);
+    final rest = [...?_session.valueOrNull]..removeWhere((c) => c.progress.id == card.progress.id);
+    _session = ViewState.data([card, ...rest]);
+    _stats = const ViewState.idle();
+    _revealed = true;
+    _actionError = null;
+    _retryAction = null;
+  }
+
+  void _completeSaved() {
+    final saved = _saved;
+    _saved = null;
+    if (saved != null && !saved.isCompleted) saved.complete();
   }
 
   /// Hết phiên: tải phân bố hộp và số thẻ còn đến hạn cho màn tóm tắt.

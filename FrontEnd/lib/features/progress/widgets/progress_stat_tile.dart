@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../app/theme/calm_colors.dart';
 
 /// Một số liệu kèm biểu tượng, dùng trong các lưới thống kê.
 class ProgressStatTile extends StatelessWidget {
@@ -20,17 +21,19 @@ class ProgressStatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = context.colors.readable(color);
+    final calm = CalmColors.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
+        color: calm.card,
+        borderRadius: AppRadius.mdAll,
+        border: Border.all(color: calm.cardBorder),
       ),
       child: Row(
         children: [
-          Icon(icon, color: tint, size: 28),
-          const SizedBox(width: AppSpacing.md),
+          // Màu nhận diện chỉ ở biểu tượng; số và nhãn giữ màu chữ.
+          Icon(icon, color: context.colors.readable(color, on: calm.card), size: 26),
+          AppGap.md,
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,20 +42,13 @@ class ProgressStatTile extends StatelessWidget {
                   value,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: AppTypography.subtitle,
-                    fontWeight: FontWeight.bold,
-                    color: tint,
-                  ),
+                  style: AppTypography.ui(size: AppTypography.subtitle, weight: FontWeight.w800, color: calm.textPrimary),
                 ),
                 Text(
                   label,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: AppTypography.caption,
-                    color: context.colors.textSecondary,
-                  ),
+                  style: AppTypography.ui(size: AppTypography.caption, color: calm.textSecondary),
                 ),
               ],
             ),
@@ -80,6 +76,7 @@ class ProgressShareBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final calm = CalmColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -90,27 +87,23 @@ class ProgressShareBar extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: AppTypography.bodySmall),
+                style: AppTypography.ui(size: AppTypography.bodySmall, color: calm.textPrimary),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            AppGap.sm,
             Text(
               trailing,
-              style: TextStyle(
-                fontSize: AppTypography.bodySmall,
-                fontWeight: FontWeight.bold,
-                color: context.colors.readable(color),
-              ),
+              style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w800, color: calm.textPrimary),
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        AppGap.xs,
         ClipRRect(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: AppRadius.pillAll,
           child: LinearProgressIndicator(
             value: ratio.clamp(0.0, 1.0),
-            minHeight: 6,
-            backgroundColor: context.colors.surfaceVariant,
+            minHeight: 8,
+            backgroundColor: calm.cardBorder,
             valueColor: AlwaysStoppedAnimation<Color>(color),
           ),
         ),

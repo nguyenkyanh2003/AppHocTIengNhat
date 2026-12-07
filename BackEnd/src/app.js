@@ -23,6 +23,8 @@ import SettingsRoutes from './modules/settings/settings.routes.js';
 import FlashcardRoutes from './modules/flashcards/flashcard.routes.js';
 import SearchRoutes from './modules/search/search.routes.js';
 import GoalRoutes from './modules/goals/goal.routes.js';
+import QuestRoutes from './modules/quests/quest.routes.js';
+import HanvietRoutes from './modules/hanviet/hanviet.routes.js';
 import timezoneMiddleware from './middleware/timezone.middleware.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 import { productionResponseSanitizer, securityHeaders } from './middleware/security.middleware.js';
@@ -70,6 +72,8 @@ app.use('/api/settings', SettingsRoutes);
 app.use('/api/flashcard', FlashcardRoutes);
 app.use('/api/search', SearchRoutes);
 app.use('/api/goal', GoalRoutes);
+app.use('/api/quest', QuestRoutes);
+app.use('/api/hanviet', HanvietRoutes);
 
 app.get('/', (req, res) => {
   res.json({

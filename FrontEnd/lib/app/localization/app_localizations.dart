@@ -99,6 +99,7 @@ class AppLocalizations {
       'menu_study_group': 'Nhóm học',
       'menu_study_group_subtitle': 'Học cùng bạn bè',
       'menu_notebook': 'Sổ tay',
+      'menu_hanviet': 'Hán Việt',
       'menu_notebook_subtitle': 'Ghi chú của bạn',
       'menu_streak': 'Streak & Thành tích',
       'menu_streak_subtitle': 'Xem tiến độ và XP',
@@ -330,6 +331,7 @@ class AppLocalizations {
       'menu_study_group': 'Study Groups',
       'menu_study_group_subtitle': 'Learn with friends',
       'menu_notebook': 'Notebook',
+      'menu_hanviet': 'Sino-Viet',
       'menu_notebook_subtitle': 'Your notes',
       'menu_streak': 'Streak & Achievements',
       'menu_streak_subtitle': 'View progress and XP',
@@ -561,6 +563,7 @@ class AppLocalizations {
       'menu_study_group': '学習グループ',
       'menu_study_group_subtitle': '友達と一緒に学ぶ',
       'menu_notebook': 'ノート',
+      'menu_hanviet': '漢越',
       'menu_notebook_subtitle': 'あなたのノート',
       'menu_streak': '連続記録と実績',
       'menu_streak_subtitle': '進捗とXPを見る',
@@ -797,6 +800,7 @@ class AppLocalizations {
   String get menuStudyGroup => translate('menu_study_group');
   String get menuStudyGroupSubtitle => translate('menu_study_group_subtitle');
   String get menuNotebook => translate('menu_notebook');
+  String get menuHanviet => translate('menu_hanviet');
   String get menuNotebookSubtitle => translate('menu_notebook_subtitle');
   String get menuStreak => translate('menu_streak');
   String get menuStreakSubtitle => translate('menu_streak_subtitle');

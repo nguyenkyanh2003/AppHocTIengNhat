@@ -61,9 +61,36 @@ test('danh sách đề kèm số câu và kết quả gần nhất của ngườ
   assert.deepEqual(calls[2], ['findLatestResults', { userId: 'u1', examIds: [EXAM_ID, 'e2'] }]);
   assert.equal(page.total, 12);
   assert.equal(page.items[0].total_questions, 5);
-  assert.deepEqual(page.items[0].last_result, { score: 120, is_passed: true, completed_at: new Date('2026-11-14T03:00:00.000Z') });
+  assert.deepEqual(page.items[0].last_result, {
+    score: 120,
+    max_score: null,
+    is_passed: true,
+    completed_at: new Date('2026-11-14T03:00:00.000Z'),
+  });
   assert.equal(page.items[1].last_result, null);
+  assert.deepEqual(page.items[1].score_scale, {
+    max: 0,
+    pass_mark: 0,
+    complete: false,
+    missing: ['Kiến thức ngôn ngữ · Đọc hiểu', 'Nghe hiểu'],
+  });
   assert.equal('sections' in page.items[0], false);
+});
+
+test('danh sách báo thang chấm của từng đề: đủ phần là 180, thiếu Nghe thì nói rõ', async () => {
+  const single = (count) => Array.from({ length: count }, () => ({ score: 1 }));
+  const full = {
+    _id: 'n3',
+    level: 'N3',
+    sections: { moji_goi: single(5), bunpou: single(5), dokkai: [{ questions: single(4) }], choukai: [{ questions: single(4) }] },
+  };
+  const noListening = { _id: 'n5', level: 'N5', sections: { ...full.sections, choukai: [] } };
+  const { service } = build({ findPublishedPage: [full, noListening], countPublished: 2, findLatestResults: [] });
+
+  const page = await service.list({ userId: 'u1', page: 1, limit: 10 });
+
+  assert.deepEqual(page.items[0].score_scale, { max: 180, pass_mark: 95, complete: true, missing: [] });
+  assert.deepEqual(page.items[1].score_scale, { max: 120, pass_mark: 54, complete: false, missing: ['Nghe hiểu'] });
 });
 
 test('đề để thi bỏ đáp án và lời giải ở cả câu lẻ lẫn câu trong nhóm; đề không có là 404', async () => {

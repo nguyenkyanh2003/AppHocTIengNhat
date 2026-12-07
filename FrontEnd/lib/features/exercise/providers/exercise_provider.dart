@@ -18,6 +18,7 @@ class ExerciseProvider extends ChangeNotifier {
   late final _result = DetailState<ExerciseResult>(idOf: (result) => result.id, onChanged: _notify);
   late final _history = PagedList<ExerciseResult>(onChanged: _notify);
   ({String resultId, XpReward reward})? _lastReward;
+  final Map<String, ViewState<AnswerCheck>> _checks = {};
   bool _submitting = false;
   bool _disposed = false;
 
@@ -30,6 +31,16 @@ class ExerciseProvider extends ChangeNotifier {
 
   ViewState<Exercise> detailOf(String id) => _detail.of(id);
   ViewState<ExerciseResult> resultOf(String id) => _result.of(id);
+
+  /// Câu [questionId] đã được chấm ở chế độ Luyện chưa; `idle` là chưa chọn.
+  ViewState<AnswerCheck> checkOf(String questionId) => _checks[questionId] ?? const ViewState.idle();
+
+  /// Câu đã chấm (hoặc đang chấm) thì khoá: chỉ lần chọn đầu tiên được tính,
+  /// đúng như lần nộp ở cuối bài sẽ chấm. Chấm lỗi thì mở lại để chọn lại.
+  bool isLocked(String questionId) => switch (checkOf(questionId)) {
+        ViewLoading() || ViewData() => true,
+        _ => false,
+      };
 
   /// XP lượt vừa nộp nhận được, cho màn kết quả mở ngay sau đó. Server chỉ trả
   /// XP trong phản hồi nộp bài, nên mở lại một kết quả cũ thì không có.
@@ -82,11 +93,33 @@ class ExerciseProvider extends ChangeNotifier {
     return result;
   }
 
+  /// Chấm một câu ở chế độ Luyện. Câu đã khoá thì bỏ qua lần chọn sau.
+  Future<void> checkAnswer(String exerciseId, {required String questionId, required String answerId}) async {
+    if (isLocked(questionId)) return;
+    _checks[questionId] = const ViewState.loading();
+    _notify();
+
+    final result = await ViewState.guard(
+      () => _service.check(exerciseId, questionId: questionId, answerId: answerId),
+    );
+    // Lượt mới (bấm bắt đầu lại) đã xoá bảng chấm trong lúc chờ: kết quả này cũ.
+    if (!_checks.containsKey(questionId)) return;
+    _checks[questionId] = result;
+    _notify();
+  }
+
+  /// Bắt đầu lượt mới: quên các câu đã chấm của lượt trước.
+  void resetChecks() {
+    _checks.clear();
+    _notify();
+  }
+
   /// Về trạng thái chưa tải (đăng xuất).
   void clear() {
     _listGeneration++;
     _exercises = const ViewState.idle();
     _lastReward = null;
+    _checks.clear();
     _detail.clear();
     _result.clear();
     _history.clear();

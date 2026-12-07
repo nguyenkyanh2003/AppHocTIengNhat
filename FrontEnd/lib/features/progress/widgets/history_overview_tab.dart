@@ -76,19 +76,19 @@ class _LearnedTotals extends StatelessWidget {
           icon: Icons.book,
           label: 'Từ vựng đã học',
           value: '${stats.vocabularyLearned}',
-          color: AppColors.primary,
+          color: AppColors.vocabulary,
         ),
         ProgressStatTile(
           icon: Icons.draw_outlined,
           label: 'Kanji đang ôn',
           value: '${stats.kanjiReviewing}',
-          color: AppColors.error,
+          color: AppColors.kanji,
         ),
         ProgressStatTile(
           icon: Icons.quiz,
           label: 'Bài tập đã nộp',
           value: '${stats.exercisesCompleted}',
-          color: AppColors.success,
+          color: AppColors.exercise,
         ),
       ],
     );

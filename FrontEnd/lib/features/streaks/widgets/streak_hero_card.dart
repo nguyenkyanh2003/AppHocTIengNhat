@@ -38,7 +38,26 @@ class StreakHeroCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Text('🔥', style: TextStyle(fontSize: AppTypography.display)),
+                // 続 (tiếp nối) thay emoji lửa: cùng kiểu ký hiệu chữ Hán với
+                // Góc học tập, và không đổi hình theo hệ điều hành như emoji.
+                ExcludeSemantics(
+                  child: Container(
+                    width: 56,
+                    height: 56,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.35),
+                      shape: BoxShape.circle,
+                    ),
+                    // Ký hiệu như một icon: không phóng theo cỡ chữ, để vừa vòng tròn.
+                    child: Text('続',
+                        textScaler: TextScaler.noScaling,
+                        style: AppTypography.japaneseDisplay(
+                            size: AppTypography.headline,
+                            weight: FontWeight.w700,
+                            color: AppColors.ink)),
+                  ),
+                ),
                 AppGap.md,
                 Expanded(
                   child: Column(

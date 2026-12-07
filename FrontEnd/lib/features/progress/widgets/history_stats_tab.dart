@@ -11,6 +11,8 @@ import 'progress_activity_chart.dart';
 import 'progress_period_selector.dart';
 import 'progress_stat_tile.dart';
 import '../../../shared/widgets/responsive_grid.dart';
+import '../../../app/theme/calm_colors.dart';
+import 'progress_panel.dart';
 
 /// Tab Thống kê của màn Lịch sử học.
 class HistoryStatsTab extends StatelessWidget {
@@ -50,19 +52,19 @@ class HistoryStatsTab extends StatelessWidget {
                         label: 'Hôm nay',
                         value: formatStudySeconds(
                             TimelineSummary.of(todayRows).seconds),
-                        color: AppColors.primary,
+                        color: AppColors.progress,
                       ),
                       ProgressStatTile(
                         icon: Icons.date_range,
                         label: progressPeriods[provider.selectedPeriod] ?? '',
                         value: formatStudySeconds(summary.seconds),
-                        color: AppColors.success,
+                        color: AppColors.progress,
                       ),
                       ProgressStatTile(
                         icon: Icons.access_time,
                         label: 'Tổng cộng',
                         value: dashboard.stats.formattedStudyTime,
-                        color: Colors.purple,
+                        color: AppColors.progress,
                       ),
                     ],
                   ),
@@ -100,23 +102,21 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: AppSpacing.card,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: AppTypography.body,
-                fontWeight: FontWeight.bold,
-              ),
+    return ProgressPanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            title,
+            style: AppTypography.ui(
+              size: AppTypography.body,
+              weight: FontWeight.w800,
+              color: CalmColors.of(context).textPrimary,
             ),
-            AppGap.lg,
-            child,
-          ],
-        ),
+          ),
+          AppGap.lg,
+          child,
+        ],
       ),
     );
   }
@@ -130,30 +130,32 @@ class _LearnedShare extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final calm = CalmColors.of(context);
+    // Nhãn đã nói thanh nào là gì, nên mọi thanh cùng một màu.
     final rows = [
-      ('Từ vựng', stats.vocabularyLearned, AppColors.primary),
-      ('Kanji', stats.kanjiLearned, AppColors.error),
-      ('Bài học', stats.lessonsCompleted, AppColors.success),
-      ('Bài tập', stats.exercisesCompleted, AppColors.warning),
+      ('Từ vựng', stats.vocabularyLearned),
+      ('Kanji', stats.kanjiLearned),
+      ('Bài học', stats.lessonsCompleted),
+      ('Bài tập', stats.exercisesCompleted),
     ];
     final total = rows.fold<int>(0, (sum, row) => sum + row.$2);
     if (total == 0) {
       return Text(
         'Chưa có số liệu. Hoàn thành bài học đầu tiên để xem phân bố.',
-        style: TextStyle(color: context.colors.textSecondary),
+        style: AppTypography.ui(size: AppTypography.bodySmall, color: calm.textSecondary),
       );
     }
 
     return Column(
       children: [
-        for (final (label, count, color) in rows)
+        for (final (label, count) in rows)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.md),
             child: ProgressShareBar(
               label: label,
               trailing: '$count',
               ratio: count / total,
-              color: color,
+              color: calm.green,
             ),
           ),
       ],

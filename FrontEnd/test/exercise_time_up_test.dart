@@ -93,6 +93,9 @@ void main() {
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
+      // Giới hạn giờ chỉ có ở chế độ Thi; Luyện là mặc định.
+      await tester.tap(find.text('Thi'));
+      await tester.pump();
       await tester.tap(find.text('Bắt đầu làm bài'));
       await tester.pump();
       // Server không nhận bài rỗng, nên trả lời câu 1 rồi để hết giờ.
@@ -123,6 +126,9 @@ void main() {
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
+      // Giới hạn giờ chỉ có ở chế độ Thi; Luyện là mặc định.
+      await tester.tap(find.text('Thi'));
+      await tester.pump();
       await tester.tap(find.text('Bắt đầu làm bài'));
       await tester.pump();
       await tester.tap(find.text('Câu tiếp'));

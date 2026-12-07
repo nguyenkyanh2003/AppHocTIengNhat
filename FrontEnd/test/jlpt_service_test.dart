@@ -59,7 +59,7 @@ void main() {
     expect((exam.id, exam.totalQuestions, exam.lastResult?.score, exam.lastResult?.isPassed), ('e1', 3, 120, true));
   });
 
-  test('nộp đề gửi một tên cho bài làm và thời gian, đọc điểm từng phần', () async {
+  test('nộp đề gửi một tên cho bài làm và thời gian, đọc điểm thang 180 và điểm sàn từng phần', () async {
     late Map<String, dynamic> sent;
     final result = await http.runWithClient(
       () => JLPTService().submit('e1', attemptId: 'attempt-1', answers: {'moji-0': 1}, timeSpent: 600),
@@ -67,9 +67,18 @@ void main() {
         sent = jsonDecode(request.body) as Map<String, dynamic>;
         return _json({
           'data': {
-            'passed': true,
-            'total_score': 120,
-            'section_scores': {'moji_goi': 40, 'bunpou': 30, 'dokkai': 30, 'choukai': 20},
+            'passed': false,
+            'total_score': 110,
+            'max_score': 180,
+            'pass_mark': 95,
+            'complete': true,
+            'parts': [
+              {'key': 'language', 'label': 'Kiến thức ngôn ngữ', 'score': 50, 'max': 60, 'min': 19, 'available': true, 'reached_min': true},
+              {'key': 'reading', 'label': 'Đọc hiểu', 'score': 45, 'max': 60, 'min': 19, 'available': true, 'reached_min': true},
+              {'key': 'listening', 'label': 'Nghe hiểu', 'score': 15, 'max': 60, 'min': 19, 'available': true, 'reached_min': false},
+            ],
+            'raw_score': 110,
+            'section_scores': {'moji_goi': 25, 'bunpou': 25, 'dokkai': 45, 'choukai': 15},
             'duration': 600,
           },
         });
@@ -83,7 +92,13 @@ void main() {
       ],
       'time_spent': 600,
     });
-    expect((result.passed, result.totalScore, result.vocabScore, result.listeningScore), (true, 120, 40, 20));
+    expect((result.passed, result.totalScore, result.maxScore, result.passMark), (false, 110, 180, 95));
+    expect([for (final part in result.parts) (part.key, part.score, part.min)], [
+      ('language', 50, 19),
+      ('reading', 45, 19),
+      ('listening', 15, 19),
+    ]);
+    expect([for (final part in result.belowMin) part.label], ['Nghe hiểu']);
   });
 
   test('đáp án trải phẳng theo đúng thứ tự câu trong đề', () async {

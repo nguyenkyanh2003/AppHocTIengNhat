@@ -86,6 +86,42 @@ class Answer {
       );
 }
 
+/// Cách làm một bài tập.
+///
+/// **Luyện** chấm từng câu ngay khi chọn và không tính giờ — học từ lỗi lúc nó
+/// còn nóng. **Thi** giữ đồng hồ, giới hạn thời gian và chỉ chấm khi nộp. Cả hai
+/// đều nộp bài như nhau ở cuối, nên XP, lịch sử và nhiệm vụ không phân biệt.
+enum ExerciseMode { practice, exam }
+
+/// Server chấm một câu ở chế độ Luyện: phương án đã chọn đúng hay sai, phương
+/// án đúng là gì và lời giải (nếu đề có).
+class AnswerCheck {
+  const AnswerCheck({
+    required this.questionId,
+    required this.answerId,
+    required this.isCorrect,
+    this.correctAnswerId,
+    this.explanation,
+  });
+
+  final String questionId;
+  final String answerId;
+  final bool isCorrect;
+  final String? correctAnswerId;
+  final String? explanation;
+
+  factory AnswerCheck.fromJson(JsonObject json) {
+    final explanation = (json['explanation'] as String?)?.trim();
+    return AnswerCheck(
+      questionId: json['question_id'] as String? ?? '',
+      answerId: json['answer_id'] as String? ?? '',
+      isCorrect: json['is_correct'] as bool? ?? false,
+      correctAnswerId: json['correct_answer_id'] as String?,
+      explanation: explanation == null || explanation.isEmpty ? null : explanation,
+    );
+  }
+}
+
 /// Kết quả một lần làm bài: cùng một hình dạng cho lần nộp, lịch sử và xem lại.
 class ExerciseResult {
   const ExerciseResult({

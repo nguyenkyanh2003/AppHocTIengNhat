@@ -19,6 +19,7 @@ class ExerciseProgressBar extends StatelessWidget {
     required this.userAnswers,
     required this.currentIndex,
     required this.onClose,
+    this.correct,
   });
 
   final Exercise exercise;
@@ -28,6 +29,9 @@ class ExerciseProgressBar extends StatelessWidget {
   final int currentIndex;
 
   final VoidCallback onClose;
+
+  /// Số câu đúng đã chấm ở chế độ Luyện; `null` ở chế độ Thi (chưa chấm gì).
+  final int? correct;
 
   @override
   Widget build(BuildContext context) {
@@ -45,25 +49,20 @@ class ExerciseProgressBar extends StatelessWidget {
       ),
       // Viền dưới trải hết cửa sổ, nội dung thì thẳng cột với câu hỏi.
       child: ContentPane(
-        padding: const EdgeInsets.fromLTRB(
-            AppSpacing.sm, AppSpacing.sm, AppSpacing.lg, AppSpacing.md),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.sm, AppSpacing.lg, AppSpacing.md),
         child: Column(
           children: [
             Row(
               children: [
-                IconButton(
-                    onPressed: onClose,
-                    tooltip: 'Rời bài tập',
-                    icon: const Icon(Icons.close)),
+                IconButton(onPressed: onClose, tooltip: 'Rời bài tập', icon: const Icon(Icons.close)),
                 AppGap.sm,
                 Expanded(
-                  child: Text('Câu ${currentIndex + 1} / $total',
-                      style: textTheme.titleSmall),
+                  child: Text('Câu ${currentIndex + 1} / $total', style: textTheme.titleSmall),
                 ),
                 // `Flexible` để hai con số xuống dòng khi người học phóng cỡ
                 // chữ, thay vì đẩy hàng tràn ra khỏi màn.
                 Flexible(
-                  child: Text('Đã trả lời $answered',
+                  child: Text(correct == null ? 'Đã trả lời $answered' : 'Đúng $correct / $answered',
                       textAlign: TextAlign.end, style: textTheme.bodySmall),
                 ),
               ],

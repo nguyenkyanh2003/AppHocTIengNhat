@@ -111,6 +111,32 @@ export const createSrsRepository = ({
       ]);
     },
 
+    /**
+     * Số thẻ đến hạn trước [until], gộp theo ngày lịch ở [timeZone], dạng
+     * `[{ _id: 'YYYY-MM-DD', count }]`. Thẻ quá hạn mang ngày cũ của nó; service
+     * dồn chúng vào hôm nay.
+     */
+    countDueByDay({ userId, itemType, until, timeZone }) {
+      return model.aggregate([
+        { $match: { user: toObjectId(userId), ...typeFilter(itemType), next_review: { $lt: until } } },
+        {
+          $group: {
+            _id: { $dateToString: { format: '%Y-%m-%d', date: '$next_review', timezone: timeZone } },
+            count: { $sum: 1 },
+          },
+        },
+      ]);
+    },
+
+    /** Số thẻ **chưa** đến hạn lúc [after] mà sẽ đến hạn trước hoặc đúng [until]. */
+    countDueBetween({ userId, itemType, after, until }) {
+      return model.countDocuments({
+        user: userId,
+        ...typeFilter(itemType),
+        next_review: { $gt: after, $lte: until },
+      });
+    },
+
     /** Số thẻ theo từng hộp, dạng `[{ _id: box, count }]`. */
     countByBox({ userId, itemType }) {
       return model.aggregate([

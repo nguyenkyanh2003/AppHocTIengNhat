@@ -19,7 +19,7 @@ export const createJlptRepository = ({ JLPT: examModel = JLPT, LearningHistory: 
   findLatestResults({ userId, examIds }) {
     return historyModel
       .find({ user: userId, exam: { $in: examIds } })
-      .select('exam score is_passed taken_at createdAt')
+      .select('exam score max_score is_passed taken_at createdAt')
       .lean();
   },
 

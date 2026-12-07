@@ -80,6 +80,23 @@ test('nộp bài: lần đầu 201, gửi lại đúng lượt cũ 200, cả hai
   assert.deepEqual(again.body, { data: RESULT });
 });
 
+test('chế độ Luyện: chấm một câu bọc trong `data`; mã sai dạng 400 mà không gọi service', async () => {
+  const QUESTION = '507f1f77bcf86cd799439012';
+  const ANSWER = '507f1f77bcf86cd799439013';
+  const CHECK = { question_id: QUESTION, answer_id: ANSWER, is_correct: true, correct_answer_id: ANSWER, explanation: null };
+  const { calls, fake } = recording({ check: CHECK });
+  const app = buildApp({ service: fake });
+
+  const response = await request(app).post(`/api/exercise/check/${ID}`).send({ question_id: QUESTION, answer_id: ANSWER });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.body, { data: CHECK });
+  assert.equal((await request(app).post(`/api/exercise/check/${ID}`).send({ question_id: 'q1', answer_id: ANSWER })).status, 400);
+  assert.equal((await request(app).post(`/api/exercise/check/${ID}`).send({ question_id: QUESTION })).status, 400);
+  assert.equal((await request(app).post('/api/exercise/check/abc').send({ question_id: QUESTION, answer_id: ANSWER })).status, 400);
+  assert.deepEqual(calls, [['check', { id: ID, questionId: QUESTION, answerId: ANSWER }]]);
+});
+
 test('lịch sử là trang kết quả của chính mình; xem lại một kết quả theo id', async () => {
   const { calls, fake } = recording({ history: { items: [RESULT], total: 1, page: 1, limit: 20 }, result: RESULT });
   const app = buildApp({ service: fake });
