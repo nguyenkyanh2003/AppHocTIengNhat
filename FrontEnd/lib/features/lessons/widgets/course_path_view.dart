@@ -1,22 +1,23 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
-import '../../../app/theme/calm_colors.dart';
+import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../models/course_checkpoint.dart';
 import '../models/course_path.dart';
 import '../models/lesson.dart';
-import '../models/lesson_study_step.dart';
+import 'course_path_rows.dart';
 
-/// Lộ trình một trình độ, vẽ thành một con đường dọc.
+/// Lộ trình một trình độ (bản thiết kế Japanese Cozy): một câu nói còn bao xa,
+/// một dải mốc cả trình độ, rồi các chương bốn bài gập/mở được.
 ///
-/// Mỗi bài là một chặng trên một đường kẻ liền: đoạn đường phía trên một chặng
-/// đã xong được tô, nên người học thấy đường đầy dần lên thay vì phải đọc một
-/// con số phần trăm. Chỉ **một** chặng là khối có nền — chặng nên học tiếp — để
-/// câu "giờ học gì" được trả lời trước mọi câu khác.
-///
-/// Các chặng còn lại là chữ trên nền trang, không phải thẻ: ba mươi thẻ cùng cỡ
-/// xếp dọc thì không thẻ nào còn nổi.
-class CoursePathView extends StatelessWidget {
+/// Chỉ chương đang học (và chương có chặng ôn đang chờ) mở sẵn: người học thấy
+/// ngay việc tiếp theo, các chương khác thu lại thành một hàng chữ Hán — đã xong
+/// thì là con dấu đất nung, chưa học thì là vòng nét đứt.
+class CoursePathView extends StatefulWidget {
   const CoursePathView({
     super.key,
     required this.path,
@@ -33,390 +34,296 @@ class CoursePathView extends StatelessWidget {
   final ValueChanged<CourseCheckpoint>? onOpenCheckpoint;
 
   @override
-  Widget build(BuildContext context) {
-    // Chặng ôn đứng ngay sau bài cuối nhóm của nó.
-    final checkpointAfter = onOpenCheckpoint == null
+  State<CoursePathView> createState() => _CoursePathViewState();
+}
+
+/// Một chương: nhóm [checkpointEvery] bài liền nhau, kèm chặng ôn của nhóm.
+class _Chapter {
+  const _Chapter(this.number, this.steps, this.checkpoint);
+
+  final int number;
+  final List<CourseStep> steps;
+  final CourseCheckpoint? checkpoint;
+
+  bool get hasCurrent => steps.any((step) => step.isCurrent);
+  int get doneCount => steps.where((step) => step.isDone).length;
+}
+
+class _CoursePathViewState extends State<CoursePathView> {
+  late Set<int> _open = _defaultOpen();
+
+  @override
+  void didUpdateWidget(CoursePathView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.path.level != widget.path.level) _open = _defaultOpen();
+  }
+
+  List<_Chapter> get _chapters {
+    final checkpoints = widget.onOpenCheckpoint == null
         ? const <String, CourseCheckpoint>{}
-        : {for (final checkpoint in path.checkpoints) checkpoint.key: checkpoint};
+        : {for (final checkpoint in widget.path.checkpoints) checkpoint.key: checkpoint};
+    final steps = widget.path.steps;
+    return [
+      for (var start = 0; start < steps.length; start += checkpointEvery)
+        () {
+          final group = steps.skip(start).take(checkpointEvery).toList();
+          return _Chapter(start ~/ checkpointEvery + 1, group, checkpoints[group.last.lesson.id]);
+        }(),
+    ];
+  }
+
+  Set<int> _defaultOpen() {
+    final chapters = _chapters;
+    final open = {
+      for (final chapter in chapters)
+        if (chapter.hasCurrent || (chapter.checkpoint?.isReady ?? false)) chapter.number,
+    };
+    // Đã xong cả trình độ: mở chương cuối để thấy chặng ôn cuối cùng.
+    if (open.isEmpty && chapters.isNotEmpty) open.add(chapters.last.number);
+    return open;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final chapters = _chapters;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _PathHeader(path: widget.path, checkpoints: [for (final c in chapters) c.checkpoint]),
+        const SizedBox(height: 18),
+        for (final chapter in chapters) ...[
+          _ChapterCard(
+            chapter: chapter,
+            open: _open.contains(chapter.number),
+            onToggle: () => setState(() {
+              if (!_open.remove(chapter.number)) _open.add(chapter.number);
+            }),
+            onOpen: widget.onOpen,
+            onOpenCheckpoint: widget.onOpenCheckpoint,
+          ),
+          const SizedBox(height: 12),
+        ],
+        const SizedBox(height: AppSpacing.xs),
+        Center(child: CozyTextLink(label: 'Tìm bài theo chủ đề', onPressed: widget.onBrowseAll)),
+      ],
+    );
+  }
+}
+
+/// "Còn 6 bài và 2 chặng ôn là xong N5", dải mốc và chỗ người học đang đứng.
+class _PathHeader extends StatelessWidget {
+  const _PathHeader({required this.path, required this.checkpoints});
+
+  final CoursePath path;
+  final List<CourseCheckpoint?> checkpoints;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final lessonsLeft = path.total - path.doneCount;
+    final reviewsLeft = checkpoints.where((c) => c != null && !c.isDone).length;
+    final reviewsDone = checkpoints.where((c) => c?.isDone ?? false).length;
+    final reviewsTotal = checkpoints.whereType<CourseCheckpoint>().length;
+    final left = [
+      if (lessonsLeft > 0) '$lessonsLeft bài',
+      if (reviewsLeft > 0) '$reviewsLeft chặng ôn',
+    ];
+    final headline = left.isEmpty ? 'Đã học xong ${path.level}' : 'Còn ${left.join(' và ')}\nlà xong ${path.level}';
+    final current = path.current?.lesson.order;
+    final small = AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w700, color: colors.textSecondary);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Header(path: path, onBrowseAll: onBrowseAll),
-        AppGap.lg,
-        for (final (index, step) in path.steps.indexed) ...[
-          _Step(
-            step: step,
-            isFirst: index == 0,
-            isLast: index == path.steps.length - 1 && !checkpointAfter.containsKey(step.lesson.id),
-            afterDone: index > 0 && path.steps[index - 1].isDone,
-            onOpen: () => onOpen(step.lesson),
-          ),
-          if (checkpointAfter[step.lesson.id] case final checkpoint?)
-            _CheckpointStep(
-              checkpoint: checkpoint,
-              isLast: index == path.steps.length - 1,
-              onOpen: () => onOpenCheckpoint!(checkpoint),
+        Semantics(
+          header: true,
+          child: Text(headline,
+              style: AppTypography.ui(
+                  size: AppTypography.headline, weight: FontWeight.w800, color: colors.textPrimary, height: 1.25)),
+        ),
+        const SizedBox(height: 10),
+        Semantics(
+          label: 'Đã qua ${path.doneCount} trên ${path.total} bài'
+              '${reviewsTotal == 0 ? '' : ' và $reviewsDone trên $reviewsTotal chặng ôn'}',
+          child: ExcludeSemantics(child: _MilestoneStrip(path: path, checkpoints: checkpoints)),
+        ),
+        if (path.steps.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          ExcludeSemantics(
+            // Wrap, không Row: chữ phóng to thì ba nhãn xuống dòng thay vì tràn.
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: AppSpacing.sm,
+              children: [
+                Text('Bài ${path.steps.first.lesson.order}', style: small),
+                if (current != null) Text('Bạn đang ở Bài $current', style: small),
+                Text('Bài ${path.steps.last.lesson.order}', style: small),
+              ],
             ),
+          ),
         ],
       ],
     );
   }
 }
 
-/// Chặng ôn: một mốc nhỏ hơn trên cùng đường kẻ, ôn lại từ của nhóm bài vừa qua.
-///
-/// Chặng sẵn sàng có viền đất nung để được nhìn thấy, nhưng không có nền như
-/// bài đang học: câu "giờ học gì" vẫn chỉ có một câu trả lời.
-class _CheckpointStep extends StatelessWidget {
-  const _CheckpointStep({required this.checkpoint, required this.isLast, required this.onOpen});
+/// Mỗi bài một vạch (bài đang học cao hơn, màu cát), mỗi chặng ôn một hình thoi.
+class _MilestoneStrip extends StatelessWidget {
+  const _MilestoneStrip({required this.path, required this.checkpoints});
 
-  final CourseCheckpoint checkpoint;
-  final bool isLast;
-  final VoidCallback onOpen;
+  final CoursePath path;
+  final List<CourseCheckpoint?> checkpoints;
 
   @override
   Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final allDone = checkpoint.state != CheckpointState.upcoming;
-
-    final (state, meta) = switch (checkpoint.state) {
-      CheckpointState.done => ('đã qua', 'Đã qua · ôn lại lúc nào cũng được'),
-      CheckpointState.ready => ('nên ôn bây giờ', 'Đã học xong nhóm bài · $checkpointQuestions câu chọn nghĩa'),
-      CheckpointState.upcoming => ('nên làm sau bài ${checkpoint.lastOrder}', 'Nên làm sau bài ${checkpoint.lastOrder}'),
-    };
-    final (fill, border, ink) = switch (checkpoint.state) {
-      CheckpointState.done => (calm.green, calm.green, calm.onGreen),
-      CheckpointState.ready => (calm.card, calm.today, calm.today),
-      CheckpointState.upcoming => (calm.card, calm.cardBorder, calm.textSecondary),
-    };
-
-    Widget segment({required bool visible}) => Expanded(
-          child: visible
-              ? Align(
-                  child: SizedBox(
-                    width: 2,
-                    height: double.infinity,
-                    child: ColoredBox(color: allDone ? calm.sage : calm.cardBorder),
-                  ),
-                )
-              : const SizedBox.shrink(),
-        );
-
-    return Semantics(
-      button: true,
-      label: 'Chặng ôn ${checkpoint.rangeLabel}, $state',
-      excludeSemantics: true,
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              width: 36,
-              child: Column(
-                children: [
-                  segment(visible: true),
-                  Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: fill,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: border, width: checkpoint.isReady ? 3 : 2),
-                    ),
-                    child: Icon(checkpoint.isDone ? Icons.check : Icons.replay_rounded, size: 14, color: ink),
-                  ),
-                  segment(visible: !isLast),
-                ],
+    final colors = context.colors;
+    final children = <Widget>[];
+    for (final (index, step) in path.steps.indexed) {
+      if (index > 0) children.add(const SizedBox(width: 4));
+      children.add(Expanded(
+        child: Container(
+          height: step.isCurrent ? 12 : 8,
+          decoration: BoxDecoration(
+            color: step.isDone
+                ? AppColors.progress
+                : step.isCurrent
+                    ? colors.sand
+                    : colors.border,
+            borderRadius: BorderRadius.circular(3),
+          ),
+        ),
+      ));
+      final isChapterEnd = (index + 1) % checkpointEvery == 0 || index == path.steps.length - 1;
+      final checkpoint = isChapterEnd ? checkpoints.elementAtOrNull(index ~/ checkpointEvery) : null;
+      if (checkpoint != null) {
+        children.add(Padding(
+          padding: const EdgeInsets.only(left: 6, right: 2),
+          child: Transform.rotate(
+            angle: math.pi / 4,
+            child: Container(
+              width: 9,
+              height: 9,
+              decoration: BoxDecoration(
+                color: checkpoint.isDone ? AppColors.progress : colors.border,
+                borderRadius: BorderRadius.circular(2),
               ),
             ),
-            AppGap.sm,
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                child: Material(
-                  color: Colors.transparent,
-                  clipBehavior: Clip.antiAlias,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: AppRadius.mdAll,
-                    side: checkpoint.isReady ? BorderSide(color: calm.today, width: 1.5) : BorderSide.none,
-                  ),
-                  child: InkWell(
-                    onTap: onOpen,
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.md),
+          ),
+        ));
+      }
+    }
+    return SizedBox(height: 14, child: Row(children: children));
+  }
+}
+
+/// Một chương: đầu chương bấm được để gập/mở.
+class _ChapterCard extends StatelessWidget {
+  const _ChapterCard({
+    required this.chapter,
+    required this.open,
+    required this.onToggle,
+    required this.onOpen,
+    required this.onOpenCheckpoint,
+  });
+
+  final _Chapter chapter;
+  final bool open;
+  final VoidCallback onToggle;
+  final ValueChanged<Lesson> onOpen;
+  final ValueChanged<CourseCheckpoint>? onOpenCheckpoint;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final steps = chapter.steps;
+    final range = steps.length == 1
+        ? 'Bài ${steps.first.lesson.order}'
+        : 'Bài ${steps.first.lesson.order}–${steps.last.lesson.order}';
+    final status = chapter.doneCount == steps.length
+        ? 'Xong'
+        : chapter.doneCount > 0 || chapter.hasCurrent
+            ? '${chapter.doneCount}/${steps.length} bài'
+            : 'Sắp tới';
+
+    return Material(
+      color: chapter.hasCurrent ? colors.surface : colors.surfaceVariant,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: colors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            button: true,
+            expanded: open,
+            label: 'Chương ${chapter.number}, $range, $status',
+            excludeSemantics: true,
+            child: InkWell(
+              onTap: onToggle,
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 60),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: 14),
+                child: Row(
+                  children: [
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text('Ôn lại ${checkpoint.rangeLabel}',
-                              style: textTheme.titleSmall?.copyWith(color: calm.textPrimary, fontWeight: FontWeight.w700)),
-                          AppGap.xs,
-                          Text(meta, style: textTheme.bodySmall?.copyWith(color: calm.textSecondary)),
+                          Text(range,
+                              style: AppTypography.ui(
+                                  size: AppTypography.caption, weight: FontWeight.w700, color: colors.textSecondary)),
+                          const SizedBox(height: 2),
+                          Text('Chương ${chapter.number}',
+                              style: AppTypography.ui(size: 17, weight: FontWeight.w800, color: colors.textPrimary)),
                         ],
                       ),
                     ),
-                  ),
+                    const SizedBox(width: AppSpacing.sm),
+                    ConstrainedBox(
+                      // Ghi chú ngắn nằm sát mép phải; chữ phóng to thì xuống dòng trong khung này.
+                      constraints: const BoxConstraints(maxWidth: 112),
+                      child: Text(status,
+                          textAlign: TextAlign.end,
+                          style: AppTypography.ui(size: 13, weight: FontWeight.w700, color: colors.textSecondary)),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    AnimatedRotation(
+                      turns: open ? 0.25 : 0,
+                      duration: MediaQuery.of(context).disableAnimations ? Duration.zero : AppDurations.normal,
+                      child: LineIcon(CozyIcon.chevronRight, size: 20, strokeWidth: 2, color: colors.textSecondary),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Trình độ, số bài đã xong và đường dẫn sang danh sách đầy đủ.
-class _Header extends StatelessWidget {
-  const _Header({required this.path, required this.onBrowseAll});
-
-  final CoursePath path;
-  final VoidCallback onBrowseAll;
-
-  @override
-  Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                path.isFinished
-                    ? 'Đã học xong ${path.level}'
-                    : 'Lộ trình ${path.level}',
-                style: textTheme.headlineSmall,
+          ),
+          if (open)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final step in steps) ...[
+                    if (step.isCurrent)
+                      CurrentLessonCard(step: step, onOpen: () => onOpen(step.lesson))
+                    else
+                      PathLessonRow(step: step, onOpen: () => onOpen(step.lesson)),
+                    const SizedBox(height: AppSpacing.xs),
+                  ],
+                  if (chapter.checkpoint case final checkpoint?)
+                    CheckpointRow(
+                      checkpoint: checkpoint,
+                      number: chapter.number,
+                      onOpen: () => onOpenCheckpoint!(checkpoint),
+                    ),
+                ],
               ),
-            ),
-            Flexible(
-              child: Text(
-                '${path.doneCount}/${path.total} bài',
-                textAlign: TextAlign.end,
-                style: textTheme.bodySmall,
-              ),
-            ),
-          ],
-        ),
-        AppGap.md,
-        ClipRRect(
-          borderRadius: AppRadius.pillAll,
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(end: path.progress),
-            duration: reduceMotion ? Duration.zero : AppDurations.slow,
-            curve: Curves.easeOutCubic,
-            builder: (context, value, _) => LinearProgressIndicator(
-              value: value,
-              minHeight: 8,
-              backgroundColor: calm.cardBorder,
-              valueColor: AlwaysStoppedAnimation(calm.sage),
-            ),
-          ),
-        ),
-        AppGap.sm,
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton(
-            onPressed: onBrowseAll,
-            child: const Text('Tìm bài theo chủ đề'),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Một chặng: đường kẻ, mốc, rồi tên bài.
-class _Step extends StatelessWidget {
-  const _Step({
-    required this.step,
-    required this.isFirst,
-    required this.isLast,
-    required this.afterDone,
-    required this.onOpen,
-  });
-
-  final CourseStep step;
-  final bool isFirst;
-  final bool isLast;
-
-  /// Chặng ngay trước đã xong, nên nửa đường phía trên mốc này được tô.
-  final bool afterDone;
-
-  final VoidCallback onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = switch (step.state) {
-      CourseStepState.done => 'đã xong',
-      CourseStepState.current => 'đang học',
-      CourseStepState.todo => 'chưa học',
-    };
-
-    return Semantics(
-      button: true,
-      label: 'Bài ${step.lesson.order}: ${step.lesson.displayTitle}, $label',
-      excludeSemantics: true,
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Rail(
-              step: step,
-              isFirst: isFirst,
-              isLast: isLast,
-              afterDone: afterDone,
-            ),
-            AppGap.sm,
-            Expanded(child: _Body(step: step, onOpen: onOpen)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Đường kẻ dọc và mốc của một chặng.
-class _Rail extends StatelessWidget {
-  const _Rail({
-    required this.step,
-    required this.isFirst,
-    required this.isLast,
-    required this.afterDone,
-  });
-
-  final CourseStep step;
-  final bool isFirst;
-  final bool isLast;
-  final bool afterDone;
-
-  static const double _width = 36;
-  static const double _node = 28;
-  static const double _line = 2;
-
-  @override
-  Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
-
-    Widget segment({required bool visible, required bool filled}) => Expanded(
-          child: visible
-              ? Align(
-                  child: SizedBox(
-                    width: _line,
-                    height: double.infinity,
-                    child: ColoredBox(
-                        color: filled ? calm.sage : calm.cardBorder),
-                  ),
-                )
-              : const SizedBox.shrink(),
-        );
-
-    return SizedBox(
-      width: _width,
-      child: Column(
-        children: [
-          segment(visible: !isFirst, filled: afterDone),
-          _Node(step: step, size: _node),
-          segment(visible: !isLast, filled: step.isDone),
+            )
+          else
+            ExcludeSemantics(child: CollapsedChapterMarks(steps: steps, checkpoint: chapter.checkpoint)),
         ],
-      ),
-    );
-  }
-}
-
-/// Mốc của một chặng: dấu tích khi đã xong, vòng đất nung ở chặng đang học,
-/// vòng rỗng kèm số bài khi chưa học.
-class _Node extends StatelessWidget {
-  const _Node({required this.step, required this.size});
-
-  final CourseStep step;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
-    final textTheme = Theme.of(context).textTheme;
-
-    final (fill, border, ink) = switch (step.state) {
-      CourseStepState.done => (calm.green, calm.green, calm.onGreen),
-      // Cùng vòng đất nung với ô "hôm nay" trên lịch tuần ở Trang chủ.
-      CourseStepState.current => (calm.card, calm.today, calm.today),
-      CourseStepState.todo => (calm.card, calm.cardBorder, calm.textSecondary),
-    };
-
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: fill,
-        shape: BoxShape.circle,
-        border: Border.all(color: border, width: step.isCurrent ? 3 : 2),
-      ),
-      child: step.isDone
-          ? Icon(Icons.check, size: 16, color: ink)
-          : Text(
-              '${step.lesson.order}',
-              style: textTheme.labelMedium
-                  ?.copyWith(color: ink, fontWeight: FontWeight.w700),
-            ),
-    );
-  }
-}
-
-/// Tên bài và dòng phụ của một chặng.
-class _Body extends StatelessWidget {
-  const _Body({required this.step, required this.onOpen});
-
-  final CourseStep step;
-  final VoidCallback onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final minutes = estimateLessonMinutes(step.lesson);
-    final meta = step.isCurrent
-        ? 'Học tiếp · $minutes phút'
-        : '${step.lesson.level} · $minutes phút';
-
-    final content = Padding(
-      padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md, vertical: AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            step.lesson.displayTitle,
-            style: textTheme.titleMedium?.copyWith(
-                color: step.isCurrent ? calm.onHero : calm.textPrimary),
-          ),
-          AppGap.xs,
-          Text(
-            meta,
-            style: textTheme.bodySmall?.copyWith(
-                color:
-                    step.isCurrent ? calm.onHeroMuted : calm.textSecondary),
-          ),
-        ],
-      ),
-    );
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: Material(
-        // Chỉ chặng đang học có nền; các chặng khác là chữ trên nền trang.
-        color: step.isCurrent ? calm.hero : Colors.transparent,
-        clipBehavior: Clip.antiAlias,
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
-        child: InkWell(onTap: onOpen, child: content),
       ),
     );
   }

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Ô tên đăng nhập và mật khẩu.
+import '../../../app/theme/app_tokens.dart';
+import 'auth_header.dart';
+
+/// Ô tên đăng nhập và mật khẩu, kiểu dòng kẻ vở trong thẻ học.
 class LoginFormFields extends StatelessWidget {
   const LoginFormFields({
     super.key,
@@ -20,19 +23,15 @@ class LoginFormFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Tên đăng nhập
         TextFormField(
           controller: usernameController,
           keyboardType: TextInputType.text,
           textInputAction: TextInputAction.next,
           autofillHints: const [AutofillHints.username],
-          enableInteractiveSelection: true,
-          decoration: const InputDecoration(
-            labelText: 'Tên đăng nhập',
-            hintText: 'Nhập tên đăng nhập',
-            prefixIcon: Icon(Icons.person_outline),
-          ),
+          style: authFieldText(context),
+          decoration: authFieldDecoration(context, label: 'Tên đăng nhập'),
           validator: (value) {
             if (value == null || value.trim().isEmpty) {
               return 'Vui lòng nhập tên đăng nhập';
@@ -43,28 +42,22 @@ class LoginFormFields extends StatelessWidget {
             return null;
           },
         ),
-
-        const SizedBox(height: 16),
-
-        // Mật khẩu
+        const SizedBox(height: 18),
         TextFormField(
           controller: passwordController,
           obscureText: obscurePassword,
           textInputAction: TextInputAction.done,
           autofillHints: const [AutofillHints.password],
           onFieldSubmitted: (_) => handleLogin(),
-          decoration: InputDecoration(
-            labelText: 'Mật khẩu',
-            hintText: 'Nhập mật khẩu',
-            prefixIcon: const Icon(Icons.lock_outline),
-            suffixIcon: IconButton(
+          style: authFieldText(context),
+          decoration: authFieldDecoration(
+            context,
+            label: 'Mật khẩu',
+            suffix: IconButton(
               tooltip: obscurePassword ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
-              icon: Icon(
-                obscurePassword ? Icons.visibility_off : Icons.visibility,
-              ),
-              onPressed: () {
-                togglePassword();
-              },
+              icon: Icon(obscurePassword ? Icons.visibility_off : Icons.visibility, size: 20),
+              color: context.colors.textSecondary,
+              onPressed: togglePassword,
             ),
           ),
           // Chỉ bắt buộc nhập, không kiểm độ dài: tài khoản cũ đặt mật khẩu

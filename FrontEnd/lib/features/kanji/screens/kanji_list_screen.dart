@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/paged_list_view.dart';
 import '../models/kanji.dart';
 import '../models/kanji_radical.dart';
@@ -45,27 +48,25 @@ class _KanjiListScreenState extends State<KanjiListScreen> {
     final provider = context.watch<KanjiProvider>();
     return AppScaffold(
       title: 'Kanji',
+      actions: [
+        IconButton(
+          tooltip: 'Tìm bằng viết tay',
+          icon: const LineIcon(CozyIcon.brush, size: 22),
+          onPressed: () => context.push('/kanji/handwriting?level=${provider.selectedLevel ?? 'N5'}'),
+        ),
+      ],
       body: ContentWidthLimit(
         child: Column(
           children: [
             _searchBar(provider),
-            SizedBox(
-              height: 60,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.md, AppSpacing.xl, 0),
-                children: [
-                  _LevelChip(
-                      label: 'Tất cả',
-                      selected: provider.selectedLevel == null,
-                      onTap: () => provider.filterByLevel(null)),
-                  for (final level in _levels)
-                    _LevelChip(
-                      label: level,
-                      selected: provider.selectedLevel == level,
-                      onTap: () => provider.filterByLevel(level),
-                    ),
-                ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
+              child: CozySegmentTabs<String?>(
+                expand: true,
+                semanticLabel: 'Cấp độ',
+                options: [(null, 'Tất cả'), for (final level in _levels) (level, level)],
+                selected: provider.selectedLevel,
+                onChanged: provider.filterByLevel,
               ),
             ),
             if (provider.showsRadicalGrid)
@@ -80,8 +81,7 @@ class _KanjiListScreenState extends State<KanjiListScreen> {
                 ),
               )
             else ...[
-              if (provider.selectedRadical case final radical?)
-                KanjiRadicalHeader(radical: radical),
+              if (provider.selectedRadical case final radical?) KanjiRadicalHeader(radical: radical),
               Expanded(
                 child: AsyncView<List<Kanji>>(
                   state: provider.kanjis,
@@ -91,7 +91,7 @@ class _KanjiListScreenState extends State<KanjiListScreen> {
                   emptyIcon: Icons.search_off,
                   builder: (context, kanjis) => PagedListView<Kanji>(
                     items: kanjis,
-                    padding: const EdgeInsets.all(AppSpacing.xl),
+                    padding: AppSpacing.page,
                     hasMore: provider.hasMore,
                     isLoadingMore: provider.isLoadingMore,
                     loadMoreError: provider.loadMoreError,
@@ -110,68 +110,33 @@ class _KanjiListScreenState extends State<KanjiListScreen> {
   /// Tìm khi bấm Enter (không tìm theo từng phím gõ); xoá ô là về danh sách.
   Widget _searchBar(KanjiProvider provider) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-      child: Container(
-        decoration: BoxDecoration(
-          color: context.colors.surface,
-          borderRadius: AppRadius.lgAll,
-          border: Border.all(color: context.colors.border),
-        ),
-        child: TextField(
-          controller: _searchController,
-          textInputAction: TextInputAction.search,
-          decoration: InputDecoration(
-            hintText: 'Tìm kiếm Kanji...',
-            hintStyle: TextStyle(color: context.colors.textDisabled),
-            prefixIcon: Icon(Icons.search, color: context.colors.textSecondary),
-            suffixIcon: _searchController.text.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: 'Xoá từ khoá',
-                    icon: Icon(Icons.clear, color: context.colors.textSecondary),
-                    onPressed: () {
-                      _searchController.clear();
-                      setState(() {});
-                      provider.search('');
-                    },
-                  ),
-            border: InputBorder.none,
-            contentPadding: AppSpacing.page,
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 0),
+      child: TextField(
+        controller: _searchController,
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          hintText: 'Tìm kiếm Kanji...',
+          prefixIcon: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: LineIcon(CozyIcon.search, size: 22, color: context.colors.textSecondary),
           ),
-          onChanged: (value) {
-            setState(() {});
-            if (value.isEmpty && provider.searchQuery.isNotEmpty) provider.search('');
-          },
-          onSubmitted: provider.search,
+          suffixIcon: _searchController.text.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: 'Xoá từ khoá',
+                  icon: const LineIcon(CozyIcon.close, size: 20),
+                  onPressed: () {
+                    _searchController.clear();
+                    setState(() {});
+                    provider.search('');
+                  },
+                ),
         ),
-      ),
-    );
-  }
-}
-
-class _LevelChip extends StatelessWidget {
-  const _LevelChip({required this.label, required this.selected, required this.onTap});
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: AppSpacing.sm),
-      child: FilterChip(
-        label: Text(label),
-        selected: selected,
-        onSelected: (_) => onTap(),
-        backgroundColor: context.colors.surface,
-        selectedColor: AppColors.kanjiCoral.withValues(alpha: 0.2),
-        labelStyle: TextStyle(
-          color: selected ? context.colors.readable(AppColors.kanjiCoral) : context.colors.textSecondary,
-          fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-        ),
-        side: BorderSide(color: selected ? AppColors.kanjiCoral : context.colors.border, width: selected ? 2 : 1),
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
+        onChanged: (value) {
+          setState(() {});
+          if (value.isEmpty && provider.searchQuery.isNotEmpty) provider.search('');
+        },
+        onSubmitted: provider.search,
       ),
     );
   }

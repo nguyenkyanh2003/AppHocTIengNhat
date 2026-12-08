@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
-import '../../../app/theme/calm_colors.dart';
 import '../../../core/state/view_state.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/cozy_done.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/yuzu_mascot.dart';
 import '../models/hanviet.dart';
 
-/// Cuối lượt: số câu đúng, các câu sai để xem lại, nút đưa từ sai vào lịch ôn,
-/// và nút làm lượt mới.
+/// Cuối lượt: Yuzu giữa vầng cát, số câu đúng, các câu sai để xem lại (câu bẫy
+/// viền màu đất), nút đưa từ sai vào lịch ôn và hai lối đi tiếp.
 class HanvietQuizSummary extends StatelessWidget {
   const HanvietQuizSummary({
     super.key,
@@ -16,6 +19,8 @@ class HanvietQuizSummary extends StatelessWidget {
     required this.total,
     required this.missed,
     required this.onRestart,
+    this.level,
+    this.onDone,
     this.reviewable = 0,
     this.reviewAdd = const ViewState.idle(),
     this.onAddToReview,
@@ -25,6 +30,8 @@ class HanvietQuizSummary extends StatelessWidget {
   final int total;
   final List<HanvietQuestion> missed;
   final VoidCallback onRestart;
+  final String? level;
+  final VoidCallback? onDone;
 
   /// Số câu sai đưa được vào lịch ôn (câu bẫy không có thẻ ôn).
   final int reviewable;
@@ -33,50 +40,42 @@ class HanvietQuizSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
     final perfect = missed.isEmpty;
+    final traps = missed.where((question) => question.isTrap).length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: YuzuMascot(
-            size: 120,
-            mood: perfect ? YuzuMood.happy : YuzuMood.curious,
-            semanticLabel: perfect ? 'Mèo Yuzu chúc mừng bạn' : 'Mèo Yuzu cùng bạn xem lại',
-          ),
+        DoneHero(
+          pose: perfect ? YuzuPose.cheer : YuzuPose.sit,
+          stamp: perfect ? '橋' : null,
+          height: 220,
+          semanticLabel: perfect ? 'Mèo Yuzu chúc mừng bạn' : 'Mèo Yuzu cùng bạn xem lại',
         ),
-        AppGap.md,
-        Text(
-          '$correct/$total câu đúng',
-          textAlign: TextAlign.center,
-          style: AppTypography.heroDisplay(size: 28).copyWith(color: calm.textPrimary),
-        ),
-        AppGap.xs,
-        Text(
-          perfect ? 'Âm Hán Việt không lừa được bạn câu nào.' : 'Xem lại mấy từ dưới đây rồi làm thêm một lượt nhé.',
-          textAlign: TextAlign.center,
-          style: AppTypography.ui(size: 15, color: calm.textSecondary, height: 1.4),
-        ),
+        DoneHeadline(
+            kicker: level == null ? 'Cầu Hán Việt' : 'Cầu Hán Việt · $level', title: '$correct/$total câu đúng'),
+        DoneNote(perfect
+            ? 'Âm Hán Việt không lừa được bạn câu nào.'
+            : traps > 0
+                ? 'Có $traps câu bẫy — nghĩa Hán Việt quen tai nhưng tiếng Nhật dùng khác.'
+                : 'Xem lại mấy từ dưới đây rồi làm thêm một lượt nhé.'),
         if (!perfect) ...[
-          AppGap.lg,
+          const SizedBox(height: AppSpacing.xl),
+          const SectionLabel('Cần xem lại'),
+          const SizedBox(height: 10),
           for (final question in missed) _MissedRow(question: question),
           if (reviewable > 0 && onAddToReview != null) ...[
-            AppGap.sm,
+            const SizedBox(height: AppSpacing.xs),
             _AddToReview(count: reviewable, state: reviewAdd, onAdd: onAddToReview!),
           ],
         ],
-        AppGap.lg,
-        FilledButton.icon(
-          onPressed: onRestart,
-          style: FilledButton.styleFrom(
-            backgroundColor: calm.green,
-            foregroundColor: calm.onGreen,
-            minimumSize: const Size.fromHeight(52),
-            shape: const RoundedRectangleBorder(borderRadius: AppRadius.buttonAll),
-          ),
-          icon: const Icon(Icons.refresh_rounded),
-          label: const Text('Làm lượt mới'),
+        const SizedBox(height: AppSpacing.xl),
+        DoneActions(
+          primary: 'Làm lượt mới',
+          primaryIcon: CozyIcon.undo,
+          onPrimary: onRestart,
+          secondary: onDone == null ? null : 'Xong',
+          onSecondary: onDone,
         ),
       ],
     );
@@ -90,32 +89,33 @@ class _MissedRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      padding: AppSpacing.page,
-      decoration: BoxDecoration(
-        color: question.isTrap ? calm.reminder : calm.card,
-        borderRadius: AppRadius.lgAll,
-        border: question.isTrap ? null : Border.all(color: calm.cardBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: AppSpacing.sm,
-            crossAxisAlignment: WrapCrossAlignment.end,
-            children: [
-              Text(question.word, style: AppTypography.japaneseDisplay(size: 22, color: calm.textPrimary)),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text(question.hanviet,
-                    style: AppTypography.ui(size: 13, weight: FontWeight.w700, color: calm.textSecondary, letterSpacing: 0.4)),
-              ),
-            ],
-          ),
-          Text(question.explanation, style: AppTypography.ui(size: 14, color: calm.textPrimary, height: 1.45)),
-        ],
+    final colors = context.colors;
+    final trap = question.isTrap;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: CozyPanel(
+        radius: 18,
+        borderColor: trap ? colors.clay : null,
+        borderWidth: trap ? 1.5 : 1,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: AppSpacing.md,
+              runSpacing: AppSpacing.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(question.word,
+                    style: AppTypography.japaneseDisplay(size: 24, weight: FontWeight.w700, color: colors.textPrimary)),
+                HanVietTag(question.hanviet, size: 12),
+                if (trap) const SoftPill('Bẫy', outlined: true),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(question.explanation, style: AppTypography.ui(size: 14, color: colors.textPrimary, height: 1.5)),
+          ],
+        ),
       ),
     );
   }
@@ -131,45 +131,36 @@ class _AddToReview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
+    final colors = context.colors;
 
     if (state.valueOrNull case final added?) {
       return Semantics(
         liveRegion: true,
         child: Row(
           children: [
-            Icon(Icons.event_available_rounded, color: calm.green, size: 22),
-            AppGap.sm,
+            LineIcon(CozyIcon.check, size: 20, strokeWidth: 2.6, color: colors.readable(colors.ok)),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text('Đã thêm $added từ vào lịch ôn. Gặp lại từ ngày mai.',
-                  style: AppTypography.ui(size: 14, weight: FontWeight.w700, color: calm.textPrimary, height: 1.4)),
+                  style: AppTypography.ui(size: 14, weight: FontWeight.w700, color: colors.textPrimary, height: 1.4)),
             ),
           ],
         ),
       );
     }
 
-    final loading = state.isLoading;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        OutlinedButton.icon(
-          onPressed: loading ? null : onAdd,
-          style: OutlinedButton.styleFrom(
-            foregroundColor: calm.textPrimary,
-            side: BorderSide(color: calm.cardBorder),
-            minimumSize: const Size.fromHeight(48),
-            shape: const RoundedRectangleBorder(borderRadius: AppRadius.buttonAll),
-            textStyle: AppTypography.ui(size: 15, weight: FontWeight.w700),
-          ),
-          icon: loading
-              ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.event_repeat_rounded),
-          label: Text(count == 1 ? 'Ôn lại từ này trong lịch ôn' : 'Ôn lại $count từ này trong lịch ôn'),
+        CozyOutlineButton(
+          label: count == 1 ? 'Ôn lại từ này trong lịch ôn' : 'Ôn lại $count từ này trong lịch ôn',
+          leadingIcon: CozyIcon.plus,
+          height: 48,
+          onPressed: state.isLoading ? null : onAdd,
         ),
         if (state.errorOrNull case final error?) ...[
-          AppGap.xs,
-          Text(error, style: AppTypography.ui(size: 13, color: context.colors.error, height: 1.4)),
+          const SizedBox(height: AppSpacing.xs),
+          Text(error, style: AppTypography.ui(size: 13, color: colors.readable(colors.error), height: 1.4)),
         ],
       ],
     );

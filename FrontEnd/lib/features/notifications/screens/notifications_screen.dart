@@ -7,6 +7,7 @@ import '../../../shared/widgets/app_dialog.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../models/notification.dart';
 import '../providers/notification_provider.dart';
 import '../widgets/notification_tile.dart';
@@ -92,14 +93,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         child: Column(
           children: [
             Padding(
-              padding: AppSpacing.page,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: NotificationFilterBar(
-                  selected: provider.filter,
-                  unreadCount: provider.unreadCount,
-                  onSelected: (filter) => provider.load(filter: filter),
-                ),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.md),
+              child: NotificationFilterBar(
+                selected: provider.filter,
+                unreadCount: provider.unreadCount,
+                onSelected: (filter) => provider.load(filter: filter),
               ),
             ),
             Expanded(
@@ -144,13 +142,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               children: [
                 IconButton(
                   tooltip: 'Trang trước',
-                  icon: const Icon(Icons.chevron_left),
+                  icon: const LineIcon(CozyIcon.back, size: 22),
                   onPressed: page.page > 1 ? () => provider.load(page: page.page - 1) : null,
                 ),
                 Text('Trang ${page.page} / ${page.totalPages}'),
                 IconButton(
                   tooltip: 'Trang sau',
-                  icon: const Icon(Icons.chevron_right),
+                  icon: const LineIcon(CozyIcon.chevronRight, size: 22),
                   onPressed: page.page < page.totalPages ? () => provider.load(page: page.page + 1) : null,
                 ),
               ],

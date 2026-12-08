@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../widgets/auth_header.dart';
+
 import '../../../app/theme/app_tokens.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/reset_password_form.dart';
@@ -101,14 +103,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Nhập mật khẩu mới',
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          'Link khôi phục chỉ dùng được một lần và hết hạn sau 1 giờ.',
-          style: Theme.of(context).textTheme.bodyMedium,
+        const AuthHeader(
+          title: 'Nhập mật khẩu mới',
+          subtitle: 'Link khôi phục chỉ dùng được một lần và hết hạn sau 1 giờ.',
         ),
         const SizedBox(height: AppSpacing.xl),
         ResetPasswordForm(

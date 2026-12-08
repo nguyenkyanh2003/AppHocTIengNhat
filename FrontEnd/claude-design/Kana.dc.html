@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bảng chữ cái</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&amp;family=Nunito+Sans:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: {{c.bg}}; color: {{c.ink}}; font-family: 'Nunito Sans', sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+  <header style="flex-shrink: 0; padding: 20px 20px 0; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 8px">
+      <a href="Hub.dc.html" aria-label="Quay lại" style="width: 44px; height: 44px; margin-left: -10px; display: flex; align-items: center; justify-content: center; color: {{c.ink}}; border-radius: 12px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+      </a>
+      <span style="flex: 1; font-size: 16px; font-weight: 800">Bảng chữ cái</span>
+      <div role="tablist" aria-label="Bảng chữ" style="display: flex; padding: 3px; border-radius: 12px; background: {{c.sub}}; border: 1px solid {{c.line}}">
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+          <button role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}" style="min-height: 36px; padding: 0 12px; border-radius: 9px; border: 0; background: {{t.bg}}; color: {{t.fg}}; font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 13px; cursor: pointer">{{t.name}}</button>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 15px; font-weight: 800">Đã thuộc {{learned}}<span style="color: {{c.ink2}}; font-weight: 700">/46 chữ</span></span>
+        <div role="img" aria-label="Đã thuộc {{learned}} trên 46 chữ" style="height: 6px; border-radius: 999px; background: {{c.line}}; overflow: hidden"><div style="width: {{pct}}; height: 100%; background: {{c.sage}}; border-radius: 999px"></div></div>
+      </div>
+      <a href="Practice.dc.html" style="min-height: 44px; padding: 0 14px; border-radius: 12px; background: {{c.tint}}; color: {{c.ink}}; text-decoration: none; font-weight: 800; font-size: 13px; display: flex; align-items: center">Luyện hàng {{nextRow}}</a>
+    </div>
+  </header>
+
+  <main style="flex: 1; min-height: 0; overflow: hidden; padding: 14px 16px 0; display: flex; flex-direction: column; gap: 5px">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="11">
+      <div style="display: flex; align-items: center; gap: 6px">
+        <span style="width: 30px; flex-shrink: 0; font-size: 12px; font-weight: 800; color: {{c.ink2}}; text-align: center">{{r.name}}</span>
+        <div style="flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px">
+          <sc-for list="{{r.cells}}" as="k" hint-placeholder-count="5">
+            <sc-if value="{{k.has}}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{k.pick}}" aria-label="{{k.ch}} — {{k.ro}}{{k.state}}" style="height: 50px; box-sizing: border-box; border-radius: 12px; border: {{k.bw}} {{k.bs}} {{k.bc}}; background: {{k.bg}}; color: {{k.fg}}; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; cursor: pointer; font-family: 'Nunito Sans', sans-serif">
+                <span lang="ja" style="font-family: 'Noto Sans JP', sans-serif; font-size: 22px; line-height: 26px; font-weight: 500">{{k.ch}}</span>
+                <span style="font-size: 10px; line-height: 12px; font-weight: 700; color: {{c.ink2}}">{{k.ro}}</span>
+              </button>
+            </sc-if>
+            <sc-if value="{{k.empty}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true"></span></sc-if>
+          </sc-for>
+        </div>
+        <span aria-label="{{r.doneLabel}}" style="width: 18px; flex-shrink: 0; color: {{r.mark}}; display: flex; justify-content: center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+        </span>
+      </div>
+    </sc-for>
+  </main>
+
+  <section aria-label="Chi tiết chữ {{sel.ch}}" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 12px 20px 24px; border-radius: 26px 26px 0 0; background: {{c.card}}; border-top: 1px solid {{c.line}}; box-shadow: 0 -10px 30px rgba(63,69,61,0.08); display: flex; flex-direction: column; gap: 14px; transform: translateY({{sheetY}}); transition: transform 360ms cubic-bezier(.2,.8,.2,1)">
+    <div aria-hidden="true" style="align-self: center; width: 40px; height: 4px; border-radius: 999px; background: {{c.line}}"></div>
+    <div style="display: flex; gap: 16px; align-items: center">
+      <div style="position: relative; width: 112px; height: 112px; flex-shrink: 0; box-sizing: border-box; border-radius: 16px; background: {{c.sub}}; border: 1.5px solid {{c.line}}; display: flex; align-items: center; justify-content: center">
+        <span aria-hidden="true" style="position: absolute; left: 50%; top: 8px; bottom: 8px; border-left: 1.5px dashed {{c.line}}"></span>
+        <span aria-hidden="true" style="position: absolute; top: 50%; left: 8px; right: 8px; border-top: 1.5px dashed {{c.line}}"></span>
+        <span lang="ja" style="position: relative; font-family: 'Noto Sans JP', sans-serif; font-size: 76px; line-height: 1; font-weight: 500">{{sel.ch}}</span>
+      </div>
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 32px; line-height: 36px; font-weight: 900">{{sel.ro}}</span>
+        <p style="margin: 0; font-size: 14px; line-height: 20px; color: {{selTipColor}}">{{sel.tip}}</p>
+      </div>
+      <button onClick="{{close}}" aria-label="Đóng" style="align-self: flex-start; width: 44px; height: 44px; margin: -6px -10px 0 0; border: 0; background: transparent; color: {{c.ink2}}; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+    <div style="display: flex; gap: 10px">
+      <button aria-label="Nghe chữ {{sel.ch}}" style="width: 54px; height: 54px; border-radius: 16px; border: 1.5px solid {{c.line}}; background: transparent; color: {{c.pri}}; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
+      </button>
+      <button style="flex: 1; min-height: 54px; border-radius: 16px; border: 0; background: {{c.pri}}; color: {{c.onPri}}; font-family: 'Nunito Sans', sans-serif; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"></path></svg>Tập viết chữ này</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Giao diện"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { kata: false, sel: 'く', open: true }; }
+  renderVals() {
+    const T = {
+      l: {bg:'#F3EBDD',card:'#FFFCF6',sub:'#F6F0E4',line:'#EADFCC',ink:'#3F453D',ink2:'#66665E',pri:'#56705A',onPri:'#FFFCF6',sage:'#829B83',tint:'#E4EBDF',sand:'#D5B18C',clay:'#C98773',ok:'#6E9A6F',bad:'#C25B4A',faint:'#C9BEAA'},
+      d: {bg:'#1E211D',card:'#282C27',sub:'#242823',line:'#3E453D',ink:'#EEE9DE',ink2:'#B8B3A7',pri:'#A9C7A6',onPri:'#1E211D',sage:'#829B83',tint:'#2E382D',sand:'#D5B18C',clay:'#C98773',ok:'#8DB98E',bad:'#E3907F',faint:'#59605A'}
+    };
+    const c = this.props.dark ? T.d : T.l;
+    const H = ['あいうえお','かきくけこ','さしすせそ','たちつてと','なにぬねの','はひふへほ','まみむめも','や_ゆ_よ','らりるれろ','わ___を','ん____'];
+    const K = ['アイウエオ','カキクケコ','サシスセソ','タチツテト','ナニヌネノ','ハヒフヘホ','マミムメモ','ヤ_ユ_ヨ','ラリルレロ','ワ___ヲ','ン____'];
+    const R = [['a','i','u','e','o'],['ka','ki','ku','ke','ko'],['sa','shi','su','se','so'],['ta','chi','tsu','te','to'],['na','ni','nu','ne','no'],['ha','hi','fu','he','ho'],['ma','mi','mu','me','mo'],['ya','','yu','','yo'],['ra','ri','ru','re','ro'],['wa','','','','wo'],['n','','','','']];
+    const names = ['a','ka','sa','ta','na','ha','ma','ya','ra','wa','n'];
+    const TIPS = { 'く': 'Như cái mỏ chim cu đang kêu “cu… cu” → ku.', 'し': 'Cái lưỡi câu: câu được “shi”… cá → shi.', 'つ': 'Một con sóng cong: tsunami → tsu.', 'へ': 'Mái nhà nhọn hé ra → he.', 'あ': 'Người dang tay kêu “A!” khi gặp chữ đầu tiên.' };
+    const kata = this.state.kata;
+    const src = kata ? K : H;
+    const learnedSet = kata ? '' : 'あいうえおかきくけこさしす';
+    let learned = 0, roOf = {};
+    const rows = src.map((row, ri) => {
+      const chars = row.split('');
+      let have = 0, got = 0;
+      const cells = chars.map((ch, ci) => {
+        if (ch === '_') return { has: false, empty: true };
+        have++;
+        const isL = learnedSet.indexOf(ch) >= 0;
+        if (isL) { got++; learned++; }
+        const ro = R[ri][ci];
+        roOf[ch] = ro;
+        const isSel = this.state.open && this.state.sel === ch;
+        return { has: true, empty: false, ch, ro,
+          state: isL ? ', đã thuộc' : ', chưa học',
+          bw: isSel ? '2px' : '1.5px', bs: isL || isSel ? 'solid' : 'dashed',
+          bc: isSel ? c.pri : c.line, bg: isL ? c.card : 'transparent', fg: isL ? c.ink : c.ink2,
+          pick: () => this.setState({ sel: ch, open: true }) };
+      });
+      while (cells.length < 5) cells.push({ has: false, empty: true });
+      const full = have > 0 && got === have;
+      return { name: names[ri], cells, mark: full ? c.sage : 'transparent', doneLabel: full ? 'Đã thuộc cả hàng' : '' };
+    });
+    const selCh = this.state.sel;
+    const sel = { ch: selCh, ro: roOf[selCh] || '', tip: TIPS[selCh] || 'Chưa có mẹo cho chữ này. Bạn tự viết một mẹo trong phần Tập viết nhé.' };
+    return {
+      c, rows, learned, sel, selTipColor: TIPS[selCh] ? c.ink : c.ink2,
+      pct: Math.round(learned / 46 * 100) + '%',
+      nextRow: kata ? 'a' : 'sa',
+      sheetY: this.state.open ? '0%' : '105%',
+      close: () => this.setState({ open: false }),
+      tabs: [{ name: 'Hiragana', k: false }, { name: 'Katakana', k: true }].map((t) => ({ ...t, sel: t.k === kata, bg: t.k === kata ? c.card : 'transparent', fg: t.k === kata ? c.ink : c.ink2,
+        pick: () => this.setState({ kata: t.k, sel: t.k ? 'ク' : 'く' }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -6,6 +6,8 @@ import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../models/offline_cache.dart';
 import '../providers/offline_mode_provider.dart';
 import '../widgets/offline_mode_widgets.dart';
@@ -57,26 +59,23 @@ class _OfflineModeBody extends StatelessWidget {
       children: [
         if (busy) const LinearProgressIndicator(),
         OfflineStatusCard(enabled: status.enabled, onChanged: busy ? null : provider.setEnabled),
-        const SizedBox(height: 20),
-        const Text(
-          'Dữ liệu đã tải',
-          style: TextStyle(fontSize: AppTypography.subtitle, fontWeight: FontWeight.bold),
-        ),
+        const SizedBox(height: AppSpacing.xl),
+        const SectionLabel('Dữ liệu đã tải'),
         const SizedBox(height: AppSpacing.sm),
         OfflineCacheInfoCard(status: status),
         const SizedBox(height: AppSpacing.lg),
-        FilledButton.icon(
+        CozyPrimaryButton(
+          label: 'Tải nội dung để học ngoại tuyến',
+          height: 50,
+          fontSize: AppTypography.body,
           onPressed: busy ? null : () => _download(context),
-          icon: const Icon(Icons.download),
-          label: const Text('Tải nội dung để học ngoại tuyến'),
         ),
-        const SizedBox(height: 10),
-        OutlinedButton.icon(
+        const SizedBox(height: AppSpacing.sm),
+        CozyOutlineButton(
+          label: 'Đồng bộ cache ngay',
           onPressed: canUseCache ? () => _report(context, provider.sync()) : null,
-          icon: const Icon(Icons.sync),
-          label: const Text('Đồng bộ cache ngay'),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpacing.sm),
         TextButton.icon(
           onPressed: canUseCache ? () => _clear(context) : null,
           icon: Icon(Icons.delete_outline, color: context.colors.error),
@@ -86,7 +85,7 @@ class _OfflineModeBody extends StatelessWidget {
         Text(
           'Cache chỉ lưu nội dung học tập như bài học, từ vựng, Kanji và ngữ pháp. Dữ liệu đăng nhập không được lưu trong cache này.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: context.colors.textSecondary),
+          style: AppTypography.ui(size: AppTypography.caption, color: context.colors.textSecondary, height: 1.5),
         ),
       ],
     );

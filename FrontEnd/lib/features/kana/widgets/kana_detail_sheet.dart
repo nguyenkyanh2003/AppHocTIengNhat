@@ -3,12 +3,17 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
-import '../../../app/theme/calm_colors.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/pronounce.dart';
+import '../../kanji/widgets/kanji_stroke_canvas.dart';
 import '../models/kana.dart';
+import '../models/kana_mnemonics.dart';
 
-/// Chạm một ô của bảng: chữ to, cách đọc, chữ cùng âm ở bảng kia, và ba việc
-/// làm được với nó — nghe, tập viết, luyện cả hàng.
+/// Chạm một ô của bảng: tấm giấy trượt lên với chữ to trong ô vở, cách đọc,
+/// chữ cùng âm ở bảng kia, mẹo nhớ — và việc làm được với nó: nghe, tập viết,
+/// luyện cả hàng.
 Future<void> showKanaDetail(
   BuildContext context, {
   required Kana kana,
@@ -20,7 +25,8 @@ Future<void> showKanaDetail(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: CalmColors.of(context).background,
+      backgroundColor: context.colors.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
       builder: (_) => KanaDetailSheet(kana: kana, script: script, learned: learned, onPracticeRow: onPracticeRow),
     );
 
@@ -40,83 +46,118 @@ class KanaDetailSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
+    final colors = context.colors;
     final character = kana.of(script);
     final other = script == KanaScript.hiragana ? KanaScript.katakana : KanaScript.hiragana;
     // Âm ghép là hai chữ: tập viết từng chữ ở ô của chúng.
     final writable = character.runes.length == 1;
+    final mnemonic = kanaMnemonic(character);
+
+    void practiceRow() {
+      Navigator.of(context).pop();
+      onPracticeRow();
+    }
 
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.xl),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 96,
-                  height: 96,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: calm.card,
-                    borderRadius: AppRadius.lgAll,
-                    border: Border.all(color: calm.cardBorder),
+                Semantics(
+                  label: 'Chữ $character',
+                  excludeSemantics: true,
+                  child: Container(
+                    width: 112,
+                    height: 112,
+                    decoration: BoxDecoration(
+                      color: colors.surfaceVariant,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: colors.border, width: 1.5),
+                    ),
+                    child: CustomPaint(
+                      painter: KanjiGridPainter(color: colors.border),
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(character,
+                              textScaler: TextScaler.noScaling,
+                              style: AppTypography.japaneseDisplay(size: 76, color: colors.textPrimary)
+                                  .copyWith(height: 1)),
+                        ),
+                      ),
+                    ),
                   ),
-                  child: Text(character,
-                      textScaler: TextScaler.noScaling,
-                      style: AppTypography.japaneseDisplay(size: 56, color: calm.textPrimary).copyWith(height: 1.1)),
                 ),
-                AppGap.lg,
+                const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(kana.romaji, style: AppTypography.ui(size: 24, weight: FontWeight.w800, color: calm.textPrimary)),
-                      AppGap.xs,
-                      Text('${other.label}: ${kana.of(other)}',
-                          style: AppTypography.ui(size: 14, color: calm.textSecondary)),
-                      AppGap.xs,
-                      Text(learned ? 'Đã thuộc' : 'Chưa thuộc',
+                      Text(kana.romaji,
                           style: AppTypography.ui(
-                              size: 13, weight: FontWeight.w800, color: learned ? calm.green : calm.textSecondary)),
+                              size: 32, weight: FontWeight.w900, color: colors.textPrimary, height: 1.1)),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          SoftPill(learned ? 'Đã thuộc' : 'Chưa thuộc', outlined: !learned),
+                          Text('${other.label}: ${kana.of(other)}',
+                              style: AppTypography.ui(size: 13, weight: FontWeight.w700, color: colors.textSecondary)),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        mnemonic ?? 'Chưa có mẹo cho chữ này. Nhìn kỹ hình chữ rồi tập viết vài lần là nhớ.',
+                        semanticsLabel: mnemonic == null ? null : 'Mẹo nhớ: $mnemonic',
+                        style: AppTypography.ui(
+                            size: AppTypography.bodySmall,
+                            color: mnemonic == null ? colors.textSecondary : colors.textPrimary,
+                            height: 1.45),
+                      ),
                     ],
                   ),
                 ),
               ],
             ),
-            AppGap.xl,
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
+            const SizedBox(height: 18),
+            Row(
               children: [
-                FilledButton.icon(
-                  onPressed: () => pronounce(context, text: character, hint: 'Cách đọc Latin ở trên vẫn đọc theo được.'),
-                  style: FilledButton.styleFrom(backgroundColor: calm.green, foregroundColor: calm.onGreen),
-                  icon: const Icon(Icons.volume_up_rounded),
-                  label: const Text('Nghe'),
+                CozySquareButton(
+                  icon: CozyIcon.speaker,
+                  tooltip: 'Nghe',
+                  size: 54,
+                  color: colors.primary,
+                  onPressed: () =>
+                      pronounce(context, text: character, hint: 'Cách đọc Latin ở trên vẫn đọc theo được.'),
                 ),
-                if (writable)
-                  OutlinedButton.icon(
-                    onPressed: () {
-                      // Lấy router trước khi đóng tấm này: sau `pop` context của nó đang rời cây.
-                      final router = GoRouter.of(context);
-                      Navigator.of(context).pop();
-                      router.push('/kana/${Uri.encodeComponent(character)}/write');
-                    },
-                    icon: const Icon(Icons.draw_outlined),
-                    label: const Text('Tập viết'),
-                  ),
-                OutlinedButton.icon(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                    onPracticeRow();
-                  },
-                  icon: const Icon(Icons.quiz_outlined),
-                  label: const Text('Luyện hàng này'),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: writable
+                      ? CozyPrimaryButton(
+                          label: 'Tập viết',
+                          leadingIcon: CozyIcon.pencil,
+                          height: 54,
+                          onPressed: () {
+                            // Lấy router trước khi đóng tấm này: sau `pop` context của nó đang rời cây.
+                            final router = GoRouter.of(context);
+                            Navigator.of(context).pop();
+                            router.push('/kana/${Uri.encodeComponent(character)}/write');
+                          },
+                        )
+                      : CozyPrimaryButton(label: 'Luyện hàng này', height: 54, onPressed: practiceRow),
                 ),
               ],
             ),
+            if (writable) ...[
+              const SizedBox(height: 8),
+              Center(child: CozyTextLink(label: 'Luyện hàng này', onPressed: practiceRow)),
+            ],
           ],
         ),
       ),

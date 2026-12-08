@@ -111,7 +111,7 @@ class _Summary extends StatelessWidget {
         .where((tx) => tx.status == 'completed')
         .fold<num>(0, (sum, tx) => sum + tx.amount);
     return Card(
-      color: AppColors.success,
+      color: context.colors.tint,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Row(
@@ -139,10 +139,10 @@ class _Stat extends StatelessWidget {
         Text(
           value,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: AppTypography.body, fontWeight: FontWeight.bold, color: AppColors.ink),
+          style: AppTypography.heroDisplay(size: AppTypography.body, color: context.colors.textPrimary),
         ),
         const SizedBox(height: AppSpacing.xs),
-        Text(label, style: const TextStyle(fontSize: AppTypography.caption, color: AppColors.ink)),
+        Text(label, style: AppTypography.ui(size: AppTypography.caption, color: context.colors.textSecondary)),
       ],
     );
   }

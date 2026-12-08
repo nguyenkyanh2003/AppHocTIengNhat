@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../models/lesson.dart';
 import '../models/lesson_video.dart';
 import '../providers/lesson_provider.dart';
@@ -57,7 +59,7 @@ class _LessonTranscriptEditorScreenState extends State<LessonTranscriptEditorScr
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(detail.lesson.displayTitle, style: Theme.of(context).textTheme.titleLarge),
+                  Text(detail.lesson.displayTitle, style: AppTypography.heroDisplay(size: 24, color: context.colors.textPrimary)),
                   AppGap.md,
                   _VideoChoice(videos: videos, selected: index, onSelected: (value) => setState(() => _videoIndex = value)),
                   AppGap.lg,
@@ -88,7 +90,7 @@ class _VideoChoice extends StatelessWidget {
       children: [
         for (var index = 0; index < videos.length; index++)
           ChoiceChip(
-            avatar: videos[index].transcript.isEmpty ? null : const Icon(Icons.check_circle_outline),
+            avatar: videos[index].transcript.isEmpty ? null : const LineIcon(CozyIcon.check, size: 18),
             label: Text(switch (sceneNumber(videos, index)) {
               final number? => 'Cảnh $number: ${videos[index].title}',
               null => videos[index].title,

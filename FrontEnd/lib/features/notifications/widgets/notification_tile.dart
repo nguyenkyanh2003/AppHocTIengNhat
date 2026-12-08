@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../models/notification.dart';
 
 /// Một thông báo trong danh sách: chưa đọc thì nền nhấn và tiêu đề đậm. Nút
@@ -29,41 +31,54 @@ class NotificationTile extends StatelessWidget {
     final type = notification.type;
     final badgeIcon = notification.badgeIcon;
 
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      color: unread ? context.colors.primarySoft : null,
-      child: ListTile(
-        key: ValueKey('notification-${notification.id}'),
-        onTap: onOpen,
-        leading: CircleAvatar(
-          backgroundColor: type.color.withValues(alpha: 0.15),
-          // Thông báo huy hiệu hiện đúng biểu tượng của huy hiệu đó.
-          child: badgeIcon != null
-              ? ExcludeSemantics(child: Text(badgeIcon, style: const TextStyle(fontSize: AppTypography.title)))
-              : Icon(type.icon, color: context.colors.readable(type.color), size: 20),
-        ),
-        title: Text(
-          notification.title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontWeight: unread ? FontWeight.bold : FontWeight.normal),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: AppSpacing.xs),
-            Text(notification.message, maxLines: 2, overflow: TextOverflow.ellipsis),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              '${type.label} · ${timeAgo(notification.createdAt, DateTime.now())}',
-              style: textTheme.bodySmall,
+    final colors = context.colors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: CozyPanel(
+        radius: 18,
+        padding: EdgeInsets.zero,
+        // Chưa đọc: nền sương và viền sage, như mẩu giấy mới kẹp vào sổ.
+        color: unread ? colors.tint : null,
+        borderColor: unread ? colors.primary.withValues(alpha: 0.35) : null,
+        child: ListTile(
+          key: ValueKey('notification-${notification.id}'),
+          onTap: onOpen,
+          leading: Container(
+            width: 40,
+            height: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Color.alphaBlend(type.color.withValues(alpha: 0.15), colors.surface),
+              borderRadius: BorderRadius.circular(12),
             ),
-          ],
-        ),
-        trailing: IconButton(
-          tooltip: 'Xoá thông báo',
-          icon: const Icon(Icons.delete_outline),
-          onPressed: busy ? null : onDelete,
+            // Thông báo huy hiệu hiện đúng biểu tượng của huy hiệu đó.
+            child: badgeIcon != null
+                ? ExcludeSemantics(child: Text(badgeIcon, style: const TextStyle(fontSize: AppTypography.title)))
+                : Icon(type.icon, color: colors.readable(type.color), size: 20),
+          ),
+          title: Text(
+            notification.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontWeight: unread ? FontWeight.w800 : FontWeight.w600),
+          ),
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: AppSpacing.xs),
+              Text(notification.message, maxLines: 2, overflow: TextOverflow.ellipsis),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                '${type.label} · ${timeAgo(notification.createdAt, DateTime.now())}',
+                style: textTheme.bodySmall,
+              ),
+            ],
+          ),
+          trailing: IconButton(
+            tooltip: 'Xoá thông báo',
+            icon: Icon(Icons.delete_outline, color: colors.textSecondary),
+            onPressed: busy ? null : onDelete,
+          ),
         ),
       ),
     );
@@ -85,18 +100,18 @@ class NotificationFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: AppSpacing.sm,
-      children: [
+    return CozySegmentTabs<NotificationFilter>(
+      expand: true,
+      semanticLabel: 'Lọc thông báo',
+      options: [
         for (final filter in NotificationFilter.values)
-          ChoiceChip(
-            label: Text(filter == NotificationFilter.unread && unreadCount > 0
-                ? '${filter.label} ($unreadCount)'
-                : filter.label),
-            selected: filter == selected,
-            onSelected: (_) => onSelected(filter),
+          (
+            filter,
+            filter == NotificationFilter.unread && unreadCount > 0 ? '${filter.label} ($unreadCount)' : filter.label,
           ),
       ],
+      selected: selected,
+      onChanged: onSelected,
     );
   }
 }

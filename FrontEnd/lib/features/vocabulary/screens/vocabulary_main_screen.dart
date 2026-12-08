@@ -3,8 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/pronounce.dart';
 import '../../flashcards/providers/flashcard_provider.dart';
 import '../../flashcards/widgets/add_to_flashcard_dialog.dart';
@@ -29,14 +32,12 @@ class VocabularyMainScreen extends StatefulWidget {
   State<VocabularyMainScreen> createState() => _VocabularyMainScreenState();
 }
 
-class _VocabularyMainScreenState extends State<VocabularyMainScreen>
-    with SingleTickerProviderStateMixin {
+class _VocabularyMainScreenState extends State<VocabularyMainScreen> with SingleTickerProviderStateMixin {
   static const _setsTab = 0;
   static const _lookupTab = 1;
   static const _decksTab = 2;
 
-  late final TabController _tabController =
-      TabController(length: 3, vsync: this)..addListener(() => setState(() {}));
+  late final TabController _tabController = TabController(length: 3, vsync: this)..addListener(() => setState(() {}));
 
   @override
   void initState() {
@@ -60,8 +61,7 @@ class _VocabularyMainScreenState extends State<VocabularyMainScreen>
   /// Làm mới đúng tab đang mở, không nạp lại cả hai.
   Future<void> _refreshCurrentTab() => switch (_tabController.index) {
         _setsTab => context.read<VocabularySetProvider>().loadSets(),
-        _lookupTab =>
-          context.read<VocabularyProvider>().loadVocabularies(refresh: true),
+        _lookupTab => context.read<VocabularyProvider>().loadVocabularies(refresh: true),
         _ => context.read<FlashcardProvider>().loadDecks(),
       };
 
@@ -117,7 +117,7 @@ class _VocabularyMainScreenState extends State<VocabularyMainScreen>
       floatingActionButton: _tabController.index == _decksTab
           ? FloatingActionButton.extended(
               onPressed: _createDeck,
-              icon: const Icon(Icons.add),
+              icon: const LineIcon(CozyIcon.plus, size: 20, strokeWidth: 2.2),
               label: const Text('Tạo bộ thẻ'),
             )
           : null,
@@ -165,18 +165,18 @@ class _VocabularyListTab extends StatelessWidget {
                 ),
                 child: SizedBox(
                   width: double.infinity,
-                  child: FilledButton.icon(
+                  child: CozyPrimaryButton(
+                    label: 'Học Flashcard (${items.length} từ)',
+                    leadingIcon: CozyIcon.cards,
+                    height: 48,
+                    fontSize: AppTypography.body,
                     onPressed: () => context.push(
                       Uri(
                         path: '/vocabulary/study',
-                        queryParameters: provider.selectedLevel == null
-                            ? null
-                            : {'level': provider.selectedLevel},
+                        queryParameters: provider.selectedLevel == null ? null : {'level': provider.selectedLevel},
                       ).toString(),
                       extra: items,
                     ),
-                    icon: const Icon(Icons.play_arrow_rounded),
-                    label: Text('Học Flashcard (${items.length} từ)'),
                   ),
                 ),
               ),

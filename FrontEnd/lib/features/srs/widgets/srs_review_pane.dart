@@ -1,7 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
-import '../../../app/theme/calm_colors.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../models/srs_card.dart';
@@ -64,74 +65,89 @@ class SrsReviewPane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
+    final colors = context.colors;
 
     return Column(
       children: [
         ContentPane(
-          padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg),
+          padding: const EdgeInsets.fromLTRB(20, AppSpacing.sm, 20, 0),
           child: SrsSessionProgress(handled: handled, queued: queued, due: due),
         ),
         Expanded(
           child: SingleChildScrollView(
             child: ContentPane(
-              padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
+              padding: const EdgeInsets.fromLTRB(24, 14, 24, AppSpacing.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // Hộp ôn cuộn theo thẻ: trên máy thấp, hàng nút chấm ghim ở đáy
+                  // vẫn còn chỗ.
+                  if (!card.unavailable) ...[
+                    SrsBoxStrip(box: card.progress.box),
+                    const SizedBox(height: 14),
+                  ],
                   Stack(
                     alignment: Alignment.topCenter,
                     children: [
-                      SrsFlashcard(
-                          card: card, revealed: revealed, onReveal: onReveal),
+                      // Hai tờ thẻ lót nghiêng nhẹ phía sau: một xấp thẻ thật.
+                      Positioned.fill(left: 16, right: 16, top: 16, child: _Sheet(angle: 2.5, color: colors)),
+                      Positioned.fill(left: 8, right: 8, top: 8, bottom: 6, child: _Sheet(angle: -1.5, color: colors)),
+                      SrsFlashcard(card: card, revealed: revealed, onReveal: onReveal),
                       Padding(
                         padding: const EdgeInsets.only(top: AppSpacing.sm),
-                        child: SrsGradeFlash(
-                            token: gradeToken, remembered: lastRemembered),
+                        child: SrsGradeFlash(token: gradeToken, remembered: lastRemembered),
                       ),
                     ],
                   ),
                   if (actionError case final message?) ...[
                     AppGap.md,
-                    ErrorStateView(
-                        message: message,
-                        compact: true,
-                        onRetry: onRetryAction),
+                    ErrorStateView(message: message, compact: true, onRetry: onRetryAction),
                   ],
                 ],
               ),
             ),
           ),
         ),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: calm.background,
-            border: Border(top: BorderSide(color: calm.cardBorder)),
-          ),
-          child: ContentPane(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (undo case final undo?) ...[undo, AppGap.sm],
-                SrsAnswerBar(
-                  progress: card.progress,
-                  revealed: revealed,
-                  unavailable: card.unavailable,
-                  busy: busy,
-                  onReveal: onReveal,
-                  onAnswer: onAnswer,
-                  onSkip: onSkip,
-                  onRemove: onRemove,
-                ),
-              ],
-            ),
+        ContentPane(
+          padding: const EdgeInsets.fromLTRB(20, AppSpacing.sm, 20, AppSpacing.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (undo case final undo?) ...[undo, const SizedBox(height: 10)],
+              SrsAnswerBar(
+                progress: card.progress,
+                revealed: revealed,
+                unavailable: card.unavailable,
+                busy: busy,
+                onReveal: onReveal,
+                onAnswer: onAnswer,
+                onSkip: onSkip,
+                onRemove: onRemove,
+              ),
+            ],
           ),
         ),
       ],
     );
   }
+}
+
+class _Sheet extends StatelessWidget {
+  const _Sheet({required this.angle, required this.color});
+
+  final double angle;
+  final AppThemeColors color;
+
+  @override
+  Widget build(BuildContext context) => Transform.rotate(
+        angle: angle * math.pi / 180,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: color.surfaceVariant,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: color.border),
+          ),
+        ),
+      );
 }

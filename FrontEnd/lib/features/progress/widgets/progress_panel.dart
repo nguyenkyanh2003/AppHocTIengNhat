@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
-import '../../../app/theme/calm_colors.dart';
 
 /// Khung một khối số liệu trên các màn Tiến độ: giấy kem có viền mảnh, không
 /// bóng đổ — cùng chất liệu với thẻ ở Trang chủ.
@@ -14,12 +13,12 @@ class ProgressPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
+    final colors = context.colors;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: calm.card,
-        borderRadius: AppRadius.lgAll,
-        border: Border.all(color: calm.cardBorder),
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: colors.border),
       ),
       child: Padding(padding: padding, child: child),
     );
@@ -35,10 +34,10 @@ class ProgressSectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
+    final colors = context.colors;
     final heading = Semantics(
       header: true,
-      child: Text(title, style: AppTypography.ui(size: AppTypography.title, weight: FontWeight.w800, color: calm.textPrimary)),
+      child: Text(title, style: AppTypography.ui(size: 17, weight: FontWeight.w800, color: colors.textPrimary)),
     );
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -65,20 +64,20 @@ class ProgressEmptyPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
+    final colors = context.colors;
     return ProgressPanel(
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         children: [
-          Icon(icon, size: 48, color: calm.textSecondary),
+          Icon(icon, size: 48, color: colors.textSecondary),
           AppGap.md,
           Text(title,
               textAlign: TextAlign.center,
-              style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w700, color: calm.textPrimary)),
+              style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w700, color: colors.textPrimary)),
           AppGap.xs,
           Text(message,
               textAlign: TextAlign.center,
-              style: AppTypography.ui(size: AppTypography.bodySmall, color: calm.textSecondary)),
+              style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary)),
         ],
       ),
     );

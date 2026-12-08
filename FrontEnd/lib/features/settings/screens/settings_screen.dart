@@ -58,69 +58,75 @@ class SettingsScreen extends StatelessWidget {
         builder: (context, padding) => ListView(
           padding: padding,
           children: [
-            SettingsSectionHeader(title: l10n.accountInfo),
-            SettingsUserInfoTile(user: user),
-            // Đổi mật khẩu là một cài đặt tài khoản, nên nó ở đây chứ không
-            // phải một ô ngang hàng với "Hồ sơ" trên trang hub Tài khoản.
-            SettingsMenuTile(
-              icon: Icons.lock_outline,
-              title: 'Đổi mật khẩu',
-              onTap: () => context.push('/change-password'),
-            ),
-            SettingsSectionHeader(title: l10n.notifications),
-            SettingsMenuTile(
-              icon: Icons.local_fire_department_outlined,
-              title: l10n.dailyGoalAndReminder,
-              onTap: () => showStreakSettingsSheet(context),
-            ),
-            SettingsMenuTile(
-              icon: Icons.notifications_outlined,
-              title: 'Thông báo, âm thanh, rung',
-              subtitle: _notificationSummary(settings),
-              onTap: () => context.push('/notification-settings'),
-            ),
-            SettingsSectionHeader(title: l10n.languageInterface),
-            _DropdownTile<String>(
-              title: l10n.language,
-              value: settings.language,
-              items: [
-                DropdownMenuItem(value: 'vi', child: Text(l10n.vietnamese)),
-                DropdownMenuItem(value: 'en', child: Text(l10n.english)),
-                DropdownMenuItem(value: 'ja', child: Text(l10n.japanese)),
-              ],
-              onChanged: (value) {
-                if (value != null) _changeLanguage(context, value);
-              },
-            ),
-            // Giao diện do máy quyết định và đổi ngay, kể cả khi mất mạng.
-            _DropdownTile<ThemeMode>(
-              title: l10n.interface,
-              value: themeMode,
-              items: [
-                DropdownMenuItem(value: ThemeMode.light, child: Text(l10n.light)),
-                DropdownMenuItem(value: ThemeMode.dark, child: Text(l10n.dark)),
-                DropdownMenuItem(value: ThemeMode.system, child: Text(l10n.auto)),
-              ],
-              onChanged: (value) {
-                if (value != null) _changeTheme(context, value);
-              },
-            ),
-            SettingsSectionHeader(title: l10n.other),
-            SettingsMenuTile(
-              icon: Icons.help_outline,
-              title: l10n.helpFeedback,
-              onTap: () => showSettingsHelpDialog(context),
-            ),
-            SettingsMenuTile(
-              icon: Icons.privacy_tip_outlined,
-              title: l10n.privacyPolicy,
-              onTap: () => showSettingsPrivacyDialog(context),
-            ),
-            SettingsMenuTile(
-              icon: Icons.info_outline,
-              title: l10n.aboutApp,
-              onTap: () => showSettingsAboutDialog(context),
-            ),
+            SettingsGroup(title: l10n.accountInfo, children: [
+              SettingsUserInfoTile(user: user),
+              // Đổi mật khẩu là một cài đặt tài khoản, nên nó ở đây chứ không
+              // phải một ô ngang hàng với "Hồ sơ" trên trang hub Tài khoản.
+              SettingsMenuTile(
+                icon: Icons.lock_outline,
+                title: 'Đổi mật khẩu',
+                onTap: () => context.push('/change-password'),
+              ),
+            ]),
+            SettingsGroup(title: l10n.notifications, children: [
+              SettingsMenuTile(
+                icon: Icons.local_fire_department_outlined,
+                title: l10n.dailyGoalAndReminder,
+                onTap: () => showStreakSettingsSheet(context),
+              ),
+              SettingsMenuTile(
+                icon: Icons.notifications_outlined,
+                title: 'Thông báo, âm thanh, rung',
+                subtitle: _notificationSummary(settings),
+                onTap: () => context.push('/notification-settings'),
+              ),
+            ]),
+            SettingsGroup(title: l10n.languageInterface, children: [
+              SettingsDropdownTile<String>(
+                icon: Icons.translate,
+                title: l10n.language,
+                value: settings.language,
+                items: [
+                  DropdownMenuItem(value: 'vi', child: Text(l10n.vietnamese)),
+                  DropdownMenuItem(value: 'en', child: Text(l10n.english)),
+                  DropdownMenuItem(value: 'ja', child: Text(l10n.japanese)),
+                ],
+                onChanged: (value) {
+                  if (value != null) _changeLanguage(context, value);
+                },
+              ),
+              // Giao diện do máy quyết định và đổi ngay, kể cả khi mất mạng.
+              SettingsDropdownTile<ThemeMode>(
+                icon: Icons.contrast,
+                title: l10n.interface,
+                value: themeMode,
+                items: [
+                  DropdownMenuItem(value: ThemeMode.light, child: Text(l10n.light)),
+                  DropdownMenuItem(value: ThemeMode.dark, child: Text(l10n.dark)),
+                  DropdownMenuItem(value: ThemeMode.system, child: Text(l10n.auto)),
+                ],
+                onChanged: (value) {
+                  if (value != null) _changeTheme(context, value);
+                },
+              ),
+            ]),
+            SettingsGroup(title: l10n.other, children: [
+              SettingsMenuTile(
+                icon: Icons.help_outline,
+                title: l10n.helpFeedback,
+                onTap: () => showSettingsHelpDialog(context),
+              ),
+              SettingsMenuTile(
+                icon: Icons.privacy_tip_outlined,
+                title: l10n.privacyPolicy,
+                onTap: () => showSettingsPrivacyDialog(context),
+              ),
+              SettingsMenuTile(
+                icon: Icons.info_outline,
+                title: l10n.aboutApp,
+                onTap: () => showSettingsAboutDialog(context),
+              ),
+            ]),
           ],
         ),
       ),
@@ -131,22 +137,5 @@ class SettingsScreen extends StatelessWidget {
     if (!settings.notificationsEnabled) return 'Đang tắt';
     final extras = [if (settings.soundEnabled) 'âm thanh', if (settings.vibrateEnabled) 'rung'];
     return extras.isEmpty ? 'Đang bật, không kêu, không rung' : 'Đang bật, có ${extras.join(' và ')}';
-  }
-}
-
-class _DropdownTile<T> extends StatelessWidget {
-  const _DropdownTile({required this.title, required this.value, required this.items, required this.onChanged});
-
-  final String title;
-  final T value;
-  final List<DropdownMenuItem<T>> items;
-  final ValueChanged<T?> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      title: Text(title),
-      trailing: DropdownButton<T>(value: value, items: items, onChanged: onChanged),
-    );
   }
 }

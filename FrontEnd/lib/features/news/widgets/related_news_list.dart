@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
-import '../models/news.dart';
+
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../models/news.dart';
 
-/// Danh sách tin liên quan cuối bài.
+/// Tin liên quan cuối bài: mỗi tin một thẻ giấy — tiêu đề, cấp độ và thời
+/// gian, ảnh nhỏ bên phải nếu có. Xếp dọc để đọc tiếp liền mạch với bài.
 class RelatedNewsList extends StatelessWidget {
   const RelatedNewsList({super.key, required this.items, required this.onOpen});
 
@@ -12,75 +15,57 @@ class RelatedNewsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Ảnh 100, đệm và khoảng cách 20, cộng ba dòng chữ theo cỡ chữ của máy.
-    final lineHeight =
-        MediaQuery.textScalerOf(context).scale(AppTypography.caption) * 1.6;
-    return SizedBox(
-      height: 120 + lineHeight * 3,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: items.length,
-        itemBuilder: (context, index) {
-          final news = items[index];
-          return GestureDetector(
+    final colors = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (index, news) in items.indexed) ...[
+          if (index > 0) const SizedBox(height: 8),
+          CozyPanel(
+            radius: 14,
+            padding: const EdgeInsets.all(12),
             onTap: () => onOpen(news),
-            child: Container(
-              width: 160,
-              margin: const EdgeInsets.only(right: 12),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                color: context.colors.surfaceVariant,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (news.imageUrl != null)
-                    ClipRRect(
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(12),
-                        topRight: Radius.circular(12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        news.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.japaneseDisplay(size: 15, color: colors.textPrimary).copyWith(height: 1.5),
                       ),
-                      child: Image.network(
-                        news.imageUrl!,
-                        height: 100,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
+                      const SizedBox(height: 4),
+                      Text(
+                        [if (news.level != null) news.level!, news.timeAgo].join(' · '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w700, color: colors.textSecondary),
                       ),
-                    ),
-                  Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          news.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: AppTypography.caption,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          news.timeAgo,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: AppTypography.caption,
-                            color: context.colors.textSecondary,
-                          ),
-                        ),
-                      ],
+                    ],
+                  ),
+                ),
+                if (news.imageUrl case final url?) ...[
+                  const SizedBox(width: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.network(
+                      url,
+                      width: 64,
+                      height: 64,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) =>
+                          SizedBox.square(dimension: 64, child: ColoredBox(color: colors.surfaceVariant)),
                     ),
                   ),
                 ],
-              ),
+              ],
             ),
-          );
-        },
-      ),
+          ),
+        ],
+      ],
     );
   }
 }

@@ -67,6 +67,19 @@ abstract final class AppColors {
   static const Color darkOnPrimary = Color(0xFF1B2A1D);
   static const Color darkError = Color(0xFFF0A898);
 
+  // Bổ sung của bản thiết kế Japanese Cozy (2026-12-08).
+  /// Nền sương nhạt: ô nhấn, nhãn cấp độ, ô "đang chọn" không viền.
+  static const Color tint = Color(0xFFE4EBDF);
+  static const Color darkTint = Color(0xFF2E382D);
+
+  /// Nét đứt của thứ chưa tới lượt (bài chưa mở, chữ chưa học).
+  static const Color faint = Color(0xFFC9BEAA);
+  static const Color darkFaint = Color(0xFF59605A);
+
+  /// Vòng đúng / gạch sai ở chế độ tối: sáng hơn để nổi trên than rêu.
+  static const Color darkSuccess = Color(0xFF8DB98E);
+  static const Color darkErrorMark = Color(0xFFE3907F);
+
   // Màu nhận diện từng mảng nội dung: cùng độ dịu như đất, lá, gốm, để các thẻ
   // đứng cạnh nhau không chọi. Làm chữ thì đi qua `context.colors.readable`.
   static const Color vocabulary = Color(0xFFC98773);
@@ -84,6 +97,14 @@ abstract final class AppColors {
   /// (Warm Sand). Cả hai đủ sáng để chữ mực đậm ([ink]) đọc rõ trên nền.
   static const Color streak = Color(0xFFC98773);
   static const Color xp = Color(0xFFD5B18C);
+
+  /// Hai màu dữ liệu của trang Tiến độ: chàm cho XP từng ngày, nghệ cho thẻ
+  /// đến hạn. Tách hẳn khỏi sage của nút bấm để cột số liệu không trông như
+  /// một nút; bản tối sáng hơn để giữ tương phản trên nền than.
+  static const Color chartXp = Color(0xFF2F6AA8);
+  static const Color darkChartXp = Color(0xFF5B90C8);
+  static const Color chartDue = Color(0xFFB8862F);
+  static const Color darkChartDue = Color(0xFFC29235);
 
   /// Băng bảo vệ chuỗi: xanh sương, tách khỏi đất nung của chuỗi để ngày "được
   /// băng che" không bị đọc nhầm thành ngày đã học trên lịch.
@@ -141,6 +162,10 @@ abstract final class AppColors {
     Color(0xFF6E9572),
     Color(0xFFA8C9A6),
   ];
+
+  /// Icon kem trên khung màu nhận diện (ô của trang hub). Giữ nguyên ở cả hai
+  /// chế độ vì khung màu không đổi; tên mục ngay dưới mới là phần mang nghĩa.
+  static const Color onIdentity = Color(0xFFFFFCF6);
 
   /// Chữ hoặc icon đặt trên nền đặc [fill]: trắng khi đủ tương phản, không thì
   /// chữ tối. Màu lục, vàng, cam với chữ trắng chỉ đạt khoảng 2:1.
@@ -340,9 +365,17 @@ abstract final class AppPalette {
 
   /// Màu mèo Yuzu (vẽ bằng code): thân trắng kem, đốm đất nung và nâu sẫm, khăn
   /// sage, má hồng phấn.
-  static const Color yuzuFur = Color(0xFFFBF5EA);
-  static const Color yuzuPatchDark = Color(0xFF5A4636);
-  static const Color yuzuCheek = Color(0xFFE3B3A3);
+  static const Color yuzuFur = Color(0xFFFBF6EC);
+  static const Color yuzuPatchOrange = Color(0xFFDB9A66);
+  static const Color yuzuPatchDark = Color(0xFF3B3632);
+  static const Color yuzuLine = Color(0xFF3F453D);
+  static const Color yuzuCheek = Color(0xFFE8B4A0);
+  static const Color yuzuNose = Color(0xFFC98773);
+  static const Color yuzuScarf = Color(0xFF829B83);
+  static const Color yuzuScarfShade = Color(0xFF6E8A70);
+  static const Color yuzuInnerEar = Color(0xFFF0B7A6);
+  static const Color yuzuMouth = Color(0xFFE07F7F);
+  static const Color yuzuSparkle = Color(0xFFF2C46D);
 
   /// Màu chữ Hán đại diện từng ô ở "Góc học tập" (ô trắng ngà). Cùng độ dịu
   /// để tám ô đứng cạnh nhau không thành bảng màu sặc sỡ.

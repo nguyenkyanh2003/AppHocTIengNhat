@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
-import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../models/flashcard_deck.dart';
 import '../providers/flashcard_provider.dart';
@@ -71,12 +71,11 @@ class _EditFlashcardCardScreenState extends State<EditFlashcardCardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const sideTitle = TextStyle(fontSize: AppTypography.body, fontWeight: FontWeight.bold);
     const gap = SizedBox(height: AppSpacing.sm);
     const section = SizedBox(height: AppSpacing.xl);
 
     return AppScaffold(
-      title: _isEditing ? 'Sửa Thẻ' : 'Thêm Thẻ Mới',
+      title: _isEditing ? 'Sửa thẻ' : 'Thêm thẻ mới',
       body: ContentWidthLimit(
         child: Form(
           key: _formKey,
@@ -87,7 +86,7 @@ class _EditFlashcardCardScreenState extends State<EditFlashcardCardScreen> {
                 'Tạo thẻ flashcard giống Quizlet: Mặt trước thường là từ/câu hỏi, mặt sau là nghĩa/đáp án.',
               ),
               section,
-              const Text('Mặt trước', style: sideTitle),
+              const SectionLabel('Mặt trước'),
               gap,
               TextFormField(
                 controller: _frontController,
@@ -110,9 +109,7 @@ class _EditFlashcardCardScreenState extends State<EditFlashcardCardScreen> {
                 maxLength: 200,
               ),
               section,
-              const Divider(thickness: 2),
-              section,
-              const Text('Mặt sau', style: sideTitle),
+              const SectionLabel('Mặt sau'),
               gap,
               TextFormField(
                 controller: _backController,
@@ -144,7 +141,7 @@ class _EditFlashcardCardScreenState extends State<EditFlashcardCardScreen> {
               ),
               section,
               FlashcardSubmitButton(
-                label: _isEditing ? 'Lưu Thay Đổi' : 'Thêm Thẻ',
+                label: _isEditing ? 'Lưu thay đổi' : 'Thêm thẻ',
                 loading: context.watch<FlashcardProvider>().isSaving,
                 onPressed: _saveCard,
               ),

@@ -189,8 +189,10 @@ void main() {
 
     // Đang ở tháng hiện tại nên không tới được tháng sau; ngày sớm nhất trong
     // lịch cũng thuộc tháng 9 nên không có gì để lùi về.
-    final next = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.chevron_right));
-    final previous = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.chevron_left));
+    IconButton button(String tooltip) =>
+        tester.widget<IconButton>(find.ancestor(of: find.byTooltip(tooltip), matching: find.byType(IconButton)));
+    final next = button('Tháng sau');
+    final previous = button('Tháng trước');
     expect(next.onPressed, isNull);
     expect(previous.onPressed, isNull);
   });

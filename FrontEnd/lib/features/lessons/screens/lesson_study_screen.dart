@@ -6,13 +6,15 @@ import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/app_dialog.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../../streaks/providers/streak_provider.dart';
 import '../models/lesson.dart';
+import '../models/lesson_emblem.dart';
 import '../models/lesson_study_step.dart';
 import '../providers/lesson_progress_provider.dart';
 import '../providers/lesson_provider.dart';
 import '../providers/lesson_study_session.dart';
-import '../widgets/lesson_action_button.dart';
 import '../widgets/study/study_finish_step.dart';
 import '../widgets/study/study_progress_header.dart';
 import '../widgets/study/study_recap_card.dart';
@@ -48,6 +50,7 @@ class _LessonStudyScreenState extends State<LessonStudyScreen> {
   Widget build(BuildContext context) {
     final lessons = context.watch<LessonProvider>();
     return Scaffold(
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: AsyncView<LessonDetail>(
           state: lessons.detailOf(widget.lessonId),
@@ -175,6 +178,8 @@ class _StudyBodyState extends State<_StudyBody> {
 
   Widget _finish(LessonStudySession session) => StudyFinishStep(
         completion: session.completion,
+        kicker: 'Bài ${session.detail.lesson.order} · ${session.detail.lesson.displayTitle}',
+        stamp: lessonEmblem(session.detail.lesson),
         xpEarned: _xpEarned,
         learnedWords: session.learnedCount,
         totalWords: session.detail.words.length,
@@ -208,30 +213,25 @@ class _StudyBodyState extends State<_StudyBody> {
                 ? 'Hoàn thành bài học'
                 : 'Tiếp tục';
 
-    return Material(
-      elevation: AppElevation.medium,
-      child: ContentPane(
-        maxWidth: _contentWidth(session),
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(
-          children: [
-            if (session.index > 0) ...[
-              IconButton.outlined(
-                onPressed: session.back,
-                tooltip: 'Bước trước',
-                icon: const Icon(Icons.arrow_back),
-              ),
-              AppGap.md,
-            ],
-            Expanded(
-              child: LessonActionButton(
-                label: label,
-                icon: nextIsFinish ? Icons.flag : null,
-                onPressed: session.canContinue ? () => _continue(session) : null,
-              ),
-            ),
+    return ContentPane(
+      maxWidth: _contentWidth(session),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, AppSpacing.xl),
+      child: Row(
+        children: [
+          if (session.index > 0) ...[
+            CozySquareButton(icon: CozyIcon.arrowLeft, tooltip: 'Bước trước', onPressed: session.back),
+            const SizedBox(width: AppSpacing.md),
           ],
-        ),
+          Expanded(
+            child: CozyPrimaryButton(
+              label: label,
+              height: 56,
+              trailingIcon: nextIsFinish || !session.canContinue ? null : CozyIcon.arrowRight,
+              leadingIcon: nextIsFinish ? CozyIcon.flag : null,
+              onPressed: session.canContinue ? () => _continue(session) : null,
+            ),
+          ),
+        ],
       ),
     );
   }

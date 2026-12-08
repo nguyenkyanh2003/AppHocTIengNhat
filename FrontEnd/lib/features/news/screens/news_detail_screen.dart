@@ -2,9 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../providers/news_provider.dart';
+import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/async_view.dart';
+import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_controls.dart';
 import '../models/news.dart';
+import '../models/news_reading.dart';
 import '../widgets/news_article_view.dart';
+import '../widgets/news_reader_body.dart';
+import '../widgets/word_lookup_sheet.dart';
 
 class NewsDetailScreen extends StatefulWidget {
   final String newsId;
@@ -16,6 +22,9 @@ class NewsDetailScreen extends StatefulWidget {
 }
 
 class _NewsDetailScreenState extends State<NewsDetailScreen> {
+  /// Cỡ chữ bài đọc: nhỏ / vừa / lớn (18 · 20 · 23 so với chữ thường 18).
+  static const _fontScales = [1.0, 1.12, 1.28];
+  int _fontStep = 0;
   @override
   void initState() {
     super.initState();
@@ -46,25 +55,53 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
     if (mounted) await _load();
   }
 
+  Future<void> _lookup(ReadingSegment segment) {
+    final provider = context.read<NewsProvider>();
+    final word = segment.word;
+    return showWordLookup(
+      context,
+      segment: segment,
+      inReview: word != null && provider.isInReview(word.id),
+      onAddToReview: provider.addToReview,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<NewsProvider>();
-    // Bài có ảnh bìa làm thanh tiêu đề; lúc đang tải hay lỗi thì cần thanh
-    // tiêu đề thường để còn nút quay lại.
+    // Đang tải hay lỗi thì cần thanh trên riêng để còn nút quay lại; có bài
+    // thì bài tự dựng thanh trên của nó (cỡ chữ, lưu bài).
     return Scaffold(
-      appBar: provider.detailState.hasData ? null : AppBar(title: const Text('Chi tiết tin tức')),
-      body: AsyncView<News>(
-        state: provider.detailState,
-        onRetry: _load,
-        builder: (context, news) {
-          return NewsArticleView(
-            news: news,
-            related: provider.related,
-            bookmarked: provider.isBookmarked(news.id),
-            onToggleBookmark: () => provider.toggleBookmark(news.id),
-            onOpenRelated: _openRelated,
-          );
-        },
+      backgroundColor: context.colors.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            if (!provider.detailState.hasData)
+              const ContentWidthLimit(child: CozyTopBar(title: 'Chi tiết tin tức')),
+            Expanded(
+              child: AsyncView<News>(
+                state: provider.detailState,
+                onRetry: _load,
+                builder: (context, news) => NewsArticleView(
+                  news: news,
+                  related: provider.related,
+                  bookmarked: provider.isBookmarked(news.id),
+                  onToggleBookmark: () => provider.toggleBookmark(news.id),
+                  onOpenRelated: _openRelated,
+                  reading: provider.readingState,
+                  actions: ReaderActions(
+                    furigana: provider.furigana,
+                    onToggleFurigana: provider.toggleFurigana,
+                    onLookup: _lookup,
+                    onRetry: provider.retryReading,
+                    fontScale: _fontScales[_fontStep],
+                    onCycleFontSize: () => setState(() => _fontStep = (_fontStep + 1) % _fontScales.length),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

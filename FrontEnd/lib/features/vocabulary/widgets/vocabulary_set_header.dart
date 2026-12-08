@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
-import '../../../shared/widgets/chunky_card.dart';
+import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/level_badge.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../models/vocabulary_set.dart';
 
 /// Đầu màn một bộ từ vựng: cấp, tiến độ, nút học và các nút đánh dấu.
@@ -22,13 +25,17 @@ class VocabularySetHeader extends StatelessWidget {
   final VoidCallback onMarkAllLearned;
   final VoidCallback onUnmarkAll;
 
+  /// Quá số này thì mỗi từ một đoạn sẽ quá mảnh, dùng thanh liền.
+  static const _maxSegments = 30;
+
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
     final done = set.isCompleted;
-    final barColor = done ? AppColors.success : AppColors.accent;
+    final progressLabel = 'Đã học ${set.learnedCount} trên ${set.wordCount} từ';
 
-    return ChunkyCard(
+    return CozyPanel(
+      radius: 22,
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,65 +45,59 @@ class VocabularySetHeader extends StatelessWidget {
               LevelBadge(set.level),
               if (set.section != null) ...[
                 AppGap.sm,
-                Text(set.section!, style: textTheme.labelLarge),
-              ],
-              const Spacer(),
-              Text(
-                '${set.learnedCount}/${set.wordCount}',
-                style: textTheme.titleLarge?.copyWith(color: context.colors.readable(barColor)),
-              ),
+                Expanded(child: SectionLabel(set.section!)),
+              ] else
+                const Spacer(),
+              if (done)
+                const HankoStamp('済', size: 40)
+              else
+                Text(
+                  '${set.learnedCount}/${set.wordCount}',
+                  style: AppTypography.heroDisplay(size: AppTypography.headline, color: colors.textPrimary),
+                ),
             ],
           ),
           AppGap.md,
           Text(
             done
-                ? 'Tuyệt vời! Bạn đã học hết bộ này 🎉'
+                ? 'Bạn đã học hết bộ này.'
                 : set.learnedCount == 0
                     ? 'Bắt đầu với ${set.wordCount} từ mới'
                     : 'Còn ${set.wordCount - set.learnedCount} từ chưa học',
-            style: textTheme.titleMedium,
+            style: AppTypography.ui(size: AppTypography.title, weight: FontWeight.w800, color: colors.textPrimary),
           ),
-          AppGap.sm,
-          ClipRRect(
-            borderRadius: AppRadius.pillAll,
-            child: LinearProgressIndicator(
-              value: set.progress,
-              minHeight: AppSpacing.md,
-              color: context.colors.readable(barColor),
-              backgroundColor: context.colors.surfaceVariant,
-            ),
-          ),
+          AppGap.md,
+          if (set.wordCount > 0 && set.wordCount <= _maxSegments)
+            SegmentBar(total: set.wordCount, done: set.learnedCount, semanticLabel: progressLabel)
+          else
+            SoftProgressBar(value: set.progress, semanticLabel: progressLabel),
           AppGap.xl,
           SizedBox(
             width: double.infinity,
-            child: FilledButton.icon(
+            child: CozyPrimaryButton(
+              label: done ? 'Ôn lại bằng flashcard' : 'Học bằng flashcard',
+              leadingIcon: CozyIcon.cards,
               onPressed: onStudy,
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-              ),
-              icon: const Icon(Icons.style_rounded),
-              label:
-                  Text(done ? 'Ôn lại bằng flashcard' : 'Học bằng flashcard'),
             ),
           ),
           AppGap.md,
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               if (!done)
-                OutlinedButton.icon(
+                CozyOutlineButton(
+                  label: 'Đã thuộc cả bộ',
+                  leadingIcon: CozyIcon.check,
+                  height: 44,
                   onPressed: isMarking ? null : onMarkAllLearned,
-                  icon: const Icon(Icons.done_all_rounded),
-                  label: const Text('Đã thuộc cả bộ'),
                 ),
               if (set.learnedCount > 0)
                 TextButton.icon(
                   onPressed: isMarking ? null : onUnmarkAll,
-                  style: TextButton.styleFrom(
-                    foregroundColor: context.colors.textSecondary,
-                  ),
-                  icon: const Icon(Icons.undo_rounded),
+                  style: TextButton.styleFrom(foregroundColor: colors.textSecondary),
+                  icon: LineIcon(CozyIcon.undo, size: 18, color: colors.textSecondary),
                   label: const Text('Bỏ đánh dấu cả bộ'),
                 ),
               if (isMarking)
@@ -109,11 +110,10 @@ class VocabularySetHeader extends StatelessWidget {
                 ),
             ],
           ),
-          AppGap.sm,
+          AppGap.md,
           Text(
-            'Mẹo: chạm vòng tròn bên phải mỗi từ để đánh dấu hoặc bỏ đánh dấu '
-            'riêng từ đó.',
-            style: textTheme.bodySmall,
+            'Mẹo: chạm ô tròn bên phải mỗi từ để đánh dấu hoặc bỏ đánh dấu riêng từ đó.',
+            style: AppTypography.ui(size: AppTypography.caption + 1, color: colors.textSecondary, height: 1.5),
           ),
         ],
       ),

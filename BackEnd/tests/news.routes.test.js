@@ -65,3 +65,26 @@ test('GET /:id/related trả danh sách kèm tổng; mặc định 5 bài, tối
   assert.deepEqual(calls, [['related', { id: ID, limit: 5 }]]);
   assert.equal((await request(app).get(`/api/news/${ID}/related?limit=50`)).status, 400);
 });
+
+test('GET /:id/reading trả chế độ đọc `{ data }`; id sai dạng là 400, bài không có là 404', async () => {
+  const reading = { title: [], blocks: [], words: {}, kanji: {} };
+  const calls = [];
+  const readingService = {
+    async reading(id) {
+      calls.push(id);
+      if (id !== ID) throw ApiError.notFound('Không tìm thấy tin tức.');
+      return reading;
+    },
+  };
+  const app = () => {
+    const server = express();
+    server.use('/api/news', createNewsRoutes({ service: {}, reading: readingService }));
+    server.use(errorHandler);
+    return server;
+  };
+
+  assert.deepEqual((await request(app()).get(`/api/news/${ID}/reading`)).body, { data: reading });
+  assert.equal((await request(app()).get('/api/news/abc/reading')).status, 400);
+  assert.equal((await request(app()).get('/api/news/507f1f77bcf86cd799439099/reading')).status, 404);
+  assert.deepEqual(calls, [ID, '507f1f77bcf86cd799439099']);
+});

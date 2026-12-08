@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/calm_colors.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 
 /// Một số liệu kèm biểu tượng, dùng trong các lưới thống kê.
 class ProgressStatTile extends StatelessWidget {
@@ -26,13 +27,13 @@ class ProgressStatTile extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: calm.card,
-        borderRadius: AppRadius.mdAll,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: calm.cardBorder),
       ),
       child: Row(
         children: [
           // Màu nhận diện chỉ ở biểu tượng; số và nhãn giữ màu chữ.
-          Icon(icon, color: context.colors.readable(color, on: calm.card), size: 26),
+          IconSquare(icon, color: color, size: 40),
           AppGap.md,
           Expanded(
             child: Column(
@@ -98,15 +99,7 @@ class ProgressShareBar extends StatelessWidget {
           ],
         ),
         AppGap.xs,
-        ClipRRect(
-          borderRadius: AppRadius.pillAll,
-          child: LinearProgressIndicator(
-            value: ratio.clamp(0.0, 1.0),
-            minHeight: 8,
-            backgroundColor: calm.cardBorder,
-            valueColor: AlwaysStoppedAnimation<Color>(color),
-          ),
-        ),
+        SoftProgressBar(value: ratio.clamp(0.0, 1.0), fill: color),
       ],
     );
   }

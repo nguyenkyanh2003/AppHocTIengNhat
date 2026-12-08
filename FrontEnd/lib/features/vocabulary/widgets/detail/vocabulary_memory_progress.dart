@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../models/vocabulary.dart';
+import '../../../../shared/widgets/cozy_marks.dart';
 import 'detail_section.dart';
 
 /// Mức ghi nhớ của từ theo hộp SRS (Leitner 1–5): mỗi lần ôn đúng từ lên một
@@ -45,25 +46,7 @@ class VocabularyMemoryProgress extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              for (var index = 0; index < maxBox; index++) ...[
-                if (index > 0) AppGap.xs,
-                Expanded(
-                  child: AnimatedContainer(
-                    duration: AppDurations.normal,
-                    height: AppSpacing.sm,
-                    decoration: BoxDecoration(
-                      color: index < box
-                          ? AppColors.success
-                          : context.colors.surfaceVariant,
-                      borderRadius: AppRadius.pillAll,
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
+          SegmentBar(total: maxBox, done: box, gap: AppSpacing.xs, semanticLabel: 'Hộp ghi nhớ $box trên $maxBox'),
           AppGap.md,
           Text(
             learned

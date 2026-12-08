@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mascot Yuzu</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: {{px}}; height: {{px}}; display: flex; align-items: center; justify-content: center">
+  <sc-if value="{{isSit}}" hint-placeholder-val="{{ true }}">
+    <svg width="100%" height="100%" viewBox="0 0 200 200" role="img" aria-label="Mèo Yuzu ngồi, mắt nhắm, quàng khăn xanh">
+      <defs>
+        <clipPath id="yzSitBody"><ellipse cx="100" cy="146" rx="50" ry="44"></ellipse></clipPath>
+        <clipPath id="yzSitHead"><circle cx="100" cy="82" r="42"></circle></clipPath>
+      </defs>
+      <path d="M138 170 C184 172 192 128 166 112" fill="none" stroke="#3B3632" stroke-width="12" stroke-linecap="round"></path>
+      <ellipse cx="100" cy="146" rx="50" ry="44" fill="#FBF6EC"></ellipse>
+      <g clip-path="url(#yzSitBody)">
+        <circle cx="152" cy="150" r="30" fill="#DB9A66"></circle>
+        <circle cx="58" cy="176" r="16" fill="#3B3632"></circle>
+      </g>
+      <ellipse cx="100" cy="146" rx="50" ry="44" fill="none" stroke="#3F453D" stroke-width="3"></ellipse>
+      <ellipse cx="84" cy="187" rx="13" ry="7" fill="#FBF6EC" stroke="#3F453D" stroke-width="3"></ellipse>
+      <ellipse cx="116" cy="187" rx="13" ry="7" fill="#FBF6EC" stroke="#3F453D" stroke-width="3"></ellipse>
+      <path d="M64 66 L66 28 L94 46 Z" fill="#DB9A66" stroke="#3F453D" stroke-width="3" stroke-linejoin="round"></path>
+      <path d="M136 66 L134 28 L106 46 Z" fill="#3B3632" stroke="#3F453D" stroke-width="3" stroke-linejoin="round"></path>
+      <circle cx="100" cy="82" r="42" fill="#FBF6EC"></circle>
+      <g clip-path="url(#yzSitHead)">
+        <path d="M54 74 C58 48 82 38 100 41 C92 56 78 68 54 78 Z" fill="#DB9A66"></path>
+        <path d="M146 76 C144 50 126 39 106 40 C112 56 128 66 146 80 Z" fill="#3B3632"></path>
+      </g>
+      <circle cx="100" cy="82" r="42" fill="none" stroke="#3F453D" stroke-width="3"></circle>
+      <circle cx="75" cy="99" r="6" fill="#E8B4A0" opacity="0.7"></circle>
+      <circle cx="125" cy="99" r="6" fill="#E8B4A0" opacity="0.7"></circle>
+      <path d="M77 87 q7 6 14 0" fill="none" stroke="#3F453D" stroke-width="3" stroke-linecap="round"></path>
+      <path d="M109 87 q7 6 14 0" fill="none" stroke="#3F453D" stroke-width="3" stroke-linecap="round"></path>
+      <path d="M96 95 h8 l-4 4 z" fill="#C98773" stroke="#C98773" stroke-width="1.5" stroke-linejoin="round"></path>
+      <path d="M100 99 q-4 6 -9 4 M100 99 q4 6 9 4" fill="none" stroke="#3F453D" stroke-width="2.2" stroke-linecap="round"></path>
+      <path d="M118 128 L128 160 L112 158 L106 132 Z" fill="#829B83" stroke="#3F453D" stroke-width="3" stroke-linejoin="round"></path>
+      <path d="M62 114 C84 128 116 128 138 114 L140 126 C118 142 82 142 60 126 Z" fill="#829B83" stroke="#3F453D" stroke-width="3" stroke-linejoin="round"></path>
+    </svg>
+  </sc-if>
+
+  <sc-if value="{{isSleep}}" hint-placeholder-val="{{ false }}">
+    <svg width="100%" height="100%" viewBox="0 0 200 200" role="img" aria-label="Mèo Yuzu cuộn tròn ngủ">
+      <defs>
+        <clipPath id="yzSlBody"><ellipse cx="116" cy="146" rx="64" ry="38"></ellipse></clipPath>
+        <clipPath id="yzSlHead"><circle cx="64" cy="134" r="34"></circle></clipPath>
+      </defs>
+      <ellipse cx="116" cy="146" rx="64" ry="38" fill="#FBF6EC"></ellipse>
+      <g clip-path="url(#yzSlBody)">
+        <circle cx="138" cy="112" r="34" fill="#DB9A66"></circle>
+        <circle cx="180" cy="150" r="20" fill="#3B3632"></circle>
+      </g>
+      <ellipse cx="116" cy="146" rx="64" ry="38" fill="none" stroke="#3F453D" stroke-width="3"></ellipse>
+      <path d="M176 160 C166 190 96 192 70 176" fill="none" stroke="#3B3632" stroke-width="11" stroke-linecap="round"></path>
+      <path d="M40 116 L38 84 L62 102 Z" fill="#DB9A66" stroke="#3F453D" stroke-width="3" stroke-linejoin="round"></path>
+      <path d="M70 102 L92 86 L90 118 Z" fill="#3B3632" stroke="#3F453D" stroke-width="3" stroke-linejoin="round"></path>
+      <circle cx="64" cy="134" r="34" fill="#FBF6EC"></circle>
+      <g clip-path="url(#yzSlHead)">
+        <path d="M26 128 C28 106 46 98 60 100 C54 112 44 122 26 132 Z" fill="#DB9A66"></path>
+      </g>
+      <circle cx="64" cy="134" r="34" fill="none" stroke="#3F453D" stroke-width="3"></circle>
+      <path d="M46 136 q6 4 12 0" fill="none" stroke="#3F453D" stroke-width="3" stroke-linecap="round"></path>
+      <path d="M70 136 q6 4 12 0" fill="none" stroke="#3F453D" stroke-width="3" stroke-linecap="round"></path>
+      <path d="M61 145 h6 l-3 3 z" fill="#C98773" stroke="#C98773" stroke-width="1.5" stroke-linejoin="round"></path>
+      <circle cx="44" cy="148" r="5" fill="#E8B4A0" opacity="0.7"></circle>
+      <circle cx="84" cy="148" r="5" fill="#E8B4A0" opacity="0.7"></circle>
+      <path d="M94 116 C104 130 104 152 96 168 L84 164 C92 150 92 132 84 122 Z" fill="#829B83" stroke="#3F453D" stroke-width="3" stroke-linejoin="round"></path>
+      <path d="M104 74 h10 l-10 12 h10" fill="none" stroke="#829B83" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M122 54 h7 l-7 9 h7" fill="none" stroke="#829B83" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+  </sc-if>
+
+  <sc-if value="{{isPeek}}" hint-placeholder-val="{{ false }}">
+    <svg width="100%" height="100%" viewBox="0 0 200 200" role="img" aria-label="Mèo Yuzu ló đầu chào">
+      <defs>
+        <clipPath id="yzPkHead"><circle cx="100" cy="122" r="44"></circle></clipPath>
+      </defs>
+      <path d="M62 104 L64 64 L94 84 Z" fill="#DB9A66" stroke="#3F453D" stroke-width="3" stroke-linejoin="round"></path>
+      <path d="M138 104 L136 64 L106 84 Z" fill="#3B3632" stroke="#3F453D" stroke-width="3" stroke-linejoin="round"></path>
+      <circle cx="100" cy="122" r="44" fill="#FBF6EC"></circle>
+      <g clip-path="url(#yzPkHead)">
+        <path d="M52 112 C56 86 82 76 100 79 C92 94 78 106 52 116 Z" fill="#DB9A66"></path>
+        <path d="M148 114 C146 88 126 77 106 78 C112 94 128 104 148 118 Z" fill="#3B3632"></path>
+      </g>
+      <circle cx="100" cy="122" r="44" fill="none" stroke="#3F453D" stroke-width="3"></circle>
+      <ellipse cx="83" cy="124" rx="5" ry="6" fill="#3F453D"></ellipse>
+      <ellipse cx="117" cy="124" rx="5" ry="6" fill="#3F453D"></ellipse>
+      <circle cx="85" cy="122" r="1.6" fill="#FBF6EC"></circle>
+      <circle cx="119" cy="122" r="1.6" fill="#FBF6EC"></circle>
+      <circle cx="73" cy="139" r="6" fill="#E8B4A0" opacity="0.7"></circle>
+      <circle cx="127" cy="139" r="6" fill="#E8B4A0" opacity="0.7"></circle>
+      <path d="M96 135 h8 l-4 4 z" fill="#C98773" stroke="#C98773" stroke-width="1.5" stroke-linejoin="round"></path>
+      <path d="M100 139 q-4 6 -9 4 M100 139 q4 6 9 4" fill="none" stroke="#3F453D" stroke-width="2.2" stroke-linecap="round"></path>
+      <ellipse cx="72" cy="170" rx="16" ry="10" fill="#FBF6EC" stroke="#3F453D" stroke-width="3"></ellipse>
+      <ellipse cx="128" cy="170" rx="16" ry="10" fill="#FBF6EC" stroke="#3F453D" stroke-width="3"></ellipse>
+      <path d="M66 166 v6 M72 165 v7 M78 166 v6 M122 166 v6 M128 165 v7 M134 166 v6" stroke="#3F453D" stroke-width="1.6" stroke-linecap="round"></path>
+    </svg>
+  </sc-if>
+
+  <sc-if value="{{isBack}}" hint-placeholder-val="{{ false }}">
+    <svg width="100%" height="100%" viewBox="0 0 200 200" role="img" aria-label="Mèo Yuzu ngồi quay lưng, ngước nhìn trời">
+      <defs>
+        <clipPath id="yzBkBody"><ellipse cx="100" cy="148" rx="50" ry="44"></ellipse></clipPath>
+        <clipPath id="yzBkHead"><circle cx="100" cy="84" r="40"></circle></clipPath>
+      </defs>
+      <path d="M142 176 C188 178 194 128 164 116" fill="none" stroke="#3B3632" stroke-width="12" stroke-linecap="round"></path>
+      <ellipse cx="100" cy="148" rx="50" ry="44" fill="#FBF6EC"></ellipse>
+      <g clip-path="url(#yzBkBody)">
+        <circle cx="62" cy="126" r="36" fill="#DB9A66"></circle>
+        <circle cx="142" cy="176" r="24" fill="#3B3632"></circle>
+      </g>
+      <ellipse cx="100" cy="148" rx="50" ry="44" fill="none" stroke="#3F453D" stroke-width="3"></ellipse>
+      <path d="M86 160 q14 10 28 0" fill="none" stroke="#3F453D" stroke-width="2" stroke-linecap="round" opacity="0.35"></path>
+      <g transform="rotate(-6 100 84)">
+        <path d="M66 70 L66 30 L92 48 Z" fill="#DB9A66" stroke="#3F453D" stroke-width="3" stroke-linejoin="round"></path>
+        <path d="M134 70 L134 30 L108 48 Z" fill="#3B3632" stroke="#3F453D" stroke-width="3" stroke-linejoin="round"></path>
+        <circle cx="100" cy="84" r="40" fill="#FBF6EC"></circle>
+        <g clip-path="url(#yzBkHead)">
+          <path d="M56 96 C54 62 74 44 100 44 C100 70 88 92 56 104 Z" fill="#DB9A66"></path>
+          <path d="M144 92 C146 64 128 46 106 44 C108 66 122 86 144 98 Z" fill="#3B3632"></path>
+        </g>
+        <circle cx="100" cy="84" r="40" fill="none" stroke="#3F453D" stroke-width="3"></circle>
+        <path d="M60 84 l-14 -2 M60 90 l-13 3 M140 84 l14 -2 M140 90 l13 3" stroke="#3F453D" stroke-width="1.6" stroke-linecap="round" opacity="0.7"></path>
+      </g>
+      <path d="M62 116 C84 128 116 128 138 116 L140 128 C118 142 82 142 60 128 Z" fill="#829B83" stroke="#3F453D" stroke-width="3" stroke-linejoin="round"></path>
+      <path d="M100 128 L90 158 L102 154 Z M100 128 L112 156 L100 154 Z" fill="#6E8A70" stroke="#3F453D" stroke-width="2.4" stroke-linejoin="round"></path>
+      <circle cx="100" cy="130" r="5.5" fill="#829B83" stroke="#3F453D" stroke-width="2.4"></circle>
+    </svg>
+  </sc-if>
+
+  <sc-if value="{{isCheer}}" hint-placeholder-val="{{ false }}">
+    <svg width="100%" height="100%" viewBox="0 0 200 200" role="img" aria-label="Mèo Yuzu giơ tay vui mừng">
+      <defs>
+        <clipPath id="yzChBody"><ellipse cx="100" cy="148" rx="48" ry="42"></ellipse></clipPath>
+        <clipPath id="yzChHead"><circle cx="100" cy="84" r="42"></circle></clipPath>
+      </defs>
+      <path d="M138 172 C184 174 192 130 166 114" fill="none" stroke="#3B3632" stroke-width="12" stroke-linecap="round"></path>
+      <ellipse cx="100" cy="148" rx="48" ry="42" fill="#FBF6EC"></ellipse>
+      <g clip-path="url(#yzChBody)">
+        <circle cx="150" cy="152" r="30" fill="#DB9A66"></circle>
+        <circle cx="58" cy="178" r="16" fill="#3B3632"></circle>
+      </g>
+      <ellipse cx="100" cy="148" rx="48" ry="42" fill="none" stroke="#3F453D" stroke-width="3"></ellipse>
+      <ellipse cx="84" cy="188" rx="13" ry="7" fill="#FBF6EC" stroke="#3F453D" stroke-width="3"></ellipse>
+      <ellipse cx="116" cy="188" rx="13" ry="7" fill="#FBF6EC" stroke="#3F453D" stroke-width="3"></ellipse>
+      <path d="M58 132 C44 118 40 100 46 88" fill="none" stroke="#3F453D" stroke-width="15" stroke-linecap="round"></path>
+      <path d="M58 132 C44 118 40 100 46 88" fill="none" stroke="#FBF6EC" stroke-width="9" stroke-linecap="round"></path>
+      <path d="M142 132 C156 118 160 100 154 88" fill="none" stroke="#3F453D" stroke-width="15" stroke-linecap="round"></path>
+      <path d="M142 132 C156 118 160 100 154 88" fill="none" stroke="#FBF6EC" stroke-width="9" stroke-linecap="round"></path>
+      <path d="M64 68 L66 28 L94 46 Z" fill="#DB9A66" stroke="#3F453D" stroke-width="3" stroke-linejoin="round"></path>
+      <path d="M136 68 L134 28 L106 46 Z" fill="#3B3632" stroke="#3F453D" stroke-width="3" stroke-linejoin="round"></path>
+      <path d="M70 58 L70 38 L84 48 Z" fill="#F0B7A6"></path>
+      <circle cx="100" cy="84" r="42" fill="#FBF6EC"></circle>
+      <g clip-path="url(#yzChHead)">
+        <path d="M54 76 C58 50 82 40 100 43 C92 58 78 70 54 80 Z" fill="#DB9A66"></path>
+        <path d="M146 78 C144 52 126 41 106 42 C112 58 128 68 146 82 Z" fill="#3B3632"></path>
+      </g>
+      <circle cx="100" cy="84" r="42" fill="none" stroke="#3F453D" stroke-width="3"></circle>
+      <path d="M77 90 q7 -8 14 0" fill="none" stroke="#3F453D" stroke-width="3" stroke-linecap="round"></path>
+      <path d="M109 90 q7 -8 14 0" fill="none" stroke="#3F453D" stroke-width="3" stroke-linecap="round"></path>
+      <circle cx="74" cy="100" r="6" fill="#E8B4A0" opacity="0.8"></circle>
+      <circle cx="126" cy="100" r="6" fill="#E8B4A0" opacity="0.8"></circle>
+      <path d="M96 96 h8 l-4 4 z" fill="#C98773" stroke="#C98773" stroke-width="1.5" stroke-linejoin="round"></path>
+      <path d="M92 103 q8 12 16 0 z" fill="#E07F7F" stroke="#3F453D" stroke-width="2.2" stroke-linejoin="round"></path>
+      <path d="M58 92 l-14 -3 M58 98 l-14 2 M142 92 l14 -3 M142 98 l14 2" stroke="#3F453D" stroke-width="1.6" stroke-linecap="round" opacity="0.7"></path>
+      <path d="M62 116 C84 128 116 128 138 116 L140 128 C118 142 82 142 60 128 Z" fill="#829B83" stroke="#3F453D" stroke-width="3" stroke-linejoin="round"></path>
+      <path d="M118 130 L128 160 L112 158 L106 134 Z" fill="#829B83" stroke="#3F453D" stroke-width="3" stroke-linejoin="round"></path>
+      <path d="M30 70 l4 -10 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 z" fill="#F2C46D"><animate attributeName="opacity" values="0.2;1;0.2" dur="1.6s" repeatCount="indefinite"></animate></path>
+      <path d="M166 58 l3 -7 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 z" fill="#F2C46D"><animate attributeName="opacity" values="1;0.2;1" dur="1.6s" repeatCount="indefinite"></animate></path>
+    </svg>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"pose":{"editor":"enum","options":["sit","sleep","peek","back","cheer"],"default":"sit"},"size":{"editor":"int","default":200,"min":64,"max":400,"unit":"px"},"$preview":{"width":240,"height":240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const pose = this.props.pose ?? 'sit';
+    const size = this.props.size ?? 240;
+    return { px: size + 'px', isSit: pose === 'sit', isSleep: pose === 'sleep', isPeek: pose === 'peek', isBack: pose === 'back', isCheer: pose === 'cheer' };
+  }
+}
+</script>
+</body>
+</html>

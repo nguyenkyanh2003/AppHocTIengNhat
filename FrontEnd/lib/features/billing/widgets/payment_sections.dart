@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../models/payment_plan.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import 'payment_faq_item.dart';
 
 /// Đầu trang chọn gói.
@@ -11,21 +12,19 @@ class PaymentHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      color: AppColors.primary.withValues(alpha: 0.1),
+    final colors = context.colors;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 0),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.workspace_premium, size: 64, color: context.colors.primary),
-          const SizedBox(height: AppSpacing.lg),
-          const Text(
-            'Chọn Gói Phù Hợp',
-            style: TextStyle(fontSize: AppTypography.headline, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: AppSpacing.sm),
+          const SectionLabel('Gói dịch vụ'),
+          const SizedBox(height: AppSpacing.xs),
+          Text('Chọn gói phù hợp', style: AppTypography.heroDisplay(size: AppTypography.headline, color: colors.textPrimary)),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             'Mở khóa tất cả tính năng học tập',
-            style: TextStyle(fontSize: AppTypography.body, color: context.colors.textSecondary),
+            style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary),
           ),
         ],
       ),
@@ -40,33 +39,34 @@ class PaymentCurrentPlan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.all(AppSpacing.lg),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.info, color: context.colors.primary),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Gói Hiện Tại',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: context.colors.primary),
-                ),
-                Text(
-                  'Bạn đang sử dụng: Gói Cơ Bản (Miễn phí)',
-                  style: TextStyle(fontSize: AppTypography.caption, color: context.colors.textSecondary),
-                ),
-              ],
+    final colors = context.colors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: CozyPanel(
+        color: colors.surfaceVariant,
+        radius: 16,
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          children: [
+            const IconSquare(Icons.info_outline),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Gói hiện tại',
+                    style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w800, color: colors.textPrimary),
+                  ),
+                  Text(
+                    'Bạn đang sử dụng: Gói Cơ Bản (Miễn phí)',
+                    style: AppTypography.ui(size: AppTypography.caption, color: colors.textSecondary),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -79,26 +79,32 @@ class PaymentFaqSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Padding(
-      padding: EdgeInsets.all(AppSpacing.lg),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Câu Hỏi Thường Gặp',
-            style: TextStyle(fontSize: AppTypography.subtitle, fontWeight: FontWeight.bold),
-          ),
-          SizedBox(height: AppSpacing.md),
-          PaymentFaqItem(
-            question: 'Yêu cầu được xử lý như thế nào?',
-            answer: 'Yêu cầu sẽ ở trạng thái chờ cho đến khi quản trị viên xác nhận.',
-          ),
-          PaymentFaqItem(
-            question: 'Tôi có thể kiểm tra ở đâu?',
-            answer: 'Bạn có thể xem trạng thái trong phần lịch sử giao dịch.',
-          ),
-          PaymentFaqItem(
-            question: 'Ứng dụng đã thanh toán tự động chưa?',
-            answer: 'Chưa. Phiên bản đồ án hiện tạo yêu cầu để quản trị viên duyệt, không tự động thu tiền.',
+          SectionLabel('Câu hỏi thường gặp'),
+          SizedBox(height: AppSpacing.sm),
+          CozyPanel(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                PaymentFaqItem(
+                  question: 'Yêu cầu được xử lý như thế nào?',
+                  answer: 'Yêu cầu sẽ ở trạng thái chờ cho đến khi quản trị viên xác nhận.',
+                ),
+                Divider(indent: AppSpacing.lg, endIndent: AppSpacing.lg),
+                PaymentFaqItem(
+                  question: 'Tôi có thể kiểm tra ở đâu?',
+                  answer: 'Bạn có thể xem trạng thái trong phần lịch sử giao dịch.',
+                ),
+                Divider(indent: AppSpacing.lg, endIndent: AppSpacing.lg),
+                PaymentFaqItem(
+                  question: 'Ứng dụng đã thanh toán tự động chưa?',
+                  answer: 'Chưa. Phiên bản đồ án hiện tạo yêu cầu để quản trị viên duyệt, không tự động thu tiền.',
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -111,7 +117,7 @@ Future<bool> confirmPaymentPlan(BuildContext context, PaymentPlan plan) async {
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: const Text('Xác Nhận Đăng Ký'),
+      title: const Text('Xác nhận đăng ký'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -131,7 +137,7 @@ Future<bool> confirmPaymentPlan(BuildContext context, PaymentPlan plan) async {
         ),
         ElevatedButton(
           onPressed: () => Navigator.pop(dialogContext, true),
-          child: const Text('Xác Nhận'),
+          child: const Text('Xác nhận'),
         ),
       ],
     ),

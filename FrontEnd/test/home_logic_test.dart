@@ -2,9 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:apphoctiengnnhat/features/home/models/next_lesson.dart';
 import 'package:apphoctiengnnhat/features/home/services/home_service.dart';
-import 'package:apphoctiengnnhat/features/home/widgets/home_greeting.dart';
-import 'package:apphoctiengnnhat/features/home/widgets/home_goal_card.dart';
-import 'package:apphoctiengnnhat/features/home/widgets/next_lesson_card.dart';
+import 'package:apphoctiengnnhat/features/home/screens/home_screen.dart';
+import 'package:apphoctiengnnhat/features/home/widgets/home_header.dart';
+import 'package:apphoctiengnnhat/features/home/widgets/tonight_plan_card.dart';
+import 'package:apphoctiengnnhat/features/streaks/models/user_streak.dart';
 import 'package:apphoctiengnnhat/features/lessons/models/lesson.dart';
 
 Lesson _lesson(String id, int order) => Lesson.fromJson({
@@ -87,23 +88,49 @@ void main() {
     });
   });
 
-  test('lời chào theo buổi', () {
-    expect(greetingPeriod(DateTime(2026, 9, 27, 6)), GreetingPeriod.morning);
-    expect(greetingPeriod(DateTime(2026, 9, 27, 11)), GreetingPeriod.afternoon);
-    expect(greetingPeriod(DateTime(2026, 9, 27, 18)), GreetingPeriod.evening);
-    expect(greetingPeriod(DateTime(2026, 9, 27, 2)), GreetingPeriod.evening);
+  test('lời chào theo buổi và thứ', () {
+    expect(homeKicker(DateTime(2026, 12, 7, 6)), 'Sáng thứ Hai');
+    expect(homeKicker(DateTime(2026, 12, 8, 12)), 'Trưa thứ Ba');
+    expect(homeKicker(DateTime(2026, 12, 12, 15)), 'Chiều thứ Bảy');
+    expect(homeKicker(DateTime(2026, 12, 13, 21)), 'Tối Chủ nhật');
+    expect(homeKicker(DateTime(2026, 12, 7, 2)), 'Tối thứ Hai', reason: 'sau nửa đêm vẫn là buổi tối');
+    expect(tonightPeriod(DateTime(2026, 12, 7, 20)), 'Tối nay');
+    expect(tonightPeriod(DateTime(2026, 12, 7, 8)), 'Sáng nay');
   });
 
-  test('số hàng nghìn dùng dấu chấm', () {
-    expect(formatThousands(24), '24');
-    expect(formatThousands(1073), '1.073');
-    expect(formatThousands(1234567), '1.234.567');
-    expect(formatThousands(0), '0');
-  });
+  group('tình huống Trang chủ', () {
+    NextLesson path({int done = 0, bool inProgress = false}) => NextLesson(
+        level: 'N5', lesson: null, inProgress: inProgress, completedInLevel: done, totalInLevel: 12);
+    UserStreak streak({int xp = 0, int days = 0, int today = 0}) => UserStreak(
+          id: 's',
+          userId: 'u',
+          currentStreak: days,
+          longestStreak: days,
+          totalXP: xp,
+          level: 1,
+          activityDates: const [],
+          xpHistory: const [],
+          xpToNextLevel: 100,
+          dailyGoal: DailyGoalProgress(todayXp: today),
+        );
 
-  test('tên bài bỏ tiền tố "Tình huống:"', () {
-    expect(lessonDisplayTitle('Tình huống: Hỏi đường'), 'Hỏi đường');
-    expect(lessonDisplayTitle('Bài học khác'), 'Bài học khác');
+    test('chưa tải xong: coi như có việc, không chào nhầm người mới', () {
+      expect(tonightMode(streak: null, next: path(), dueCount: 0), TonightMode.plan);
+      expect(tonightMode(streak: streak(), next: null, dueCount: 0), TonightMode.plan);
+      expect(tonightMode(streak: streak(), next: path(), dueCount: null), TonightMode.plan);
+    });
+
+    test('chưa có XP, chưa học bài, không thẻ đến hạn: người mới', () {
+      expect(tonightMode(streak: streak(), next: path(), dueCount: 0), TonightMode.newcomer);
+      expect(tonightMode(streak: streak(), next: path(inProgress: true), dueCount: 0), TonightMode.plan);
+      expect(tonightMode(streak: streak(xp: 30, days: 2), next: path(done: 1), dueCount: 0), TonightMode.plan);
+    });
+
+    test('đủ mục tiêu và hết thẻ: xong hôm nay; còn thẻ thì vẫn có việc', () {
+      final reached = streak(xp: 200, days: 4, today: 20);
+      expect(tonightMode(streak: reached, next: path(done: 3), dueCount: 0), TonightMode.done);
+      expect(tonightMode(streak: reached, next: path(done: 3), dueCount: 5), TonightMode.plan);
+    });
   });
 
   test('từ của ngày: đổi theo ngày, giữ nguyên trong ngày', () {

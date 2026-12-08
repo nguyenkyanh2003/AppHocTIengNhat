@@ -3,11 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
-import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/models/xp_reward.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/xp_reward_note.dart';
 import '../models/exercise.dart';
 import '../providers/exercise_provider.dart';
@@ -67,44 +68,23 @@ class _ResultView extends StatelessWidget {
   Widget build(BuildContext context) {
     final exercise = result.exercise;
     return Scaffold(
+      backgroundColor: context.colors.background,
       body: ContentWidthLimit(
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [result.passed ? AppColors.success : AppColors.error, context.colors.background],
-            ),
-          ),
-          child: SafeArea(
-            child: Column(
-              children: [
-                Padding(
-                  padding: AppSpacing.page,
-                  child: Row(
-                    children: [
-                      IconButton(
-                        tooltip: 'Về trang chủ',
-                        icon: Icon(Icons.close, color: context.colors.textPrimary),
-                        onPressed: () => context.go('/home'),
-                      ),
-                      Expanded(
-                        child: Text(
-                          'Kết quả làm bài',
-                          style: TextStyle(
-                            fontSize: AppTypography.title,
-                            fontWeight: FontWeight.bold,
-                            color: context.colors.textPrimary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(AppSpacing.xl),
+        child: SafeArea(
+          child: Column(
+            children: [
+              CozyTopBar(
+                title: 'Kết quả làm bài',
+                leading: CozyIcon.close,
+                leadingTooltip: 'Về trang chủ',
+                onLeading: () => context.go('/home'),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: ContentPane(
+                    padding: const EdgeInsets.fromLTRB(20, AppSpacing.sm, 20, AppSpacing.xl),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         ExerciseResultCard(
                           isPassed: result.passed,
@@ -112,6 +92,7 @@ class _ResultView extends StatelessWidget {
                           correctCount: result.correctAnswers,
                           totalQuestions: result.totalQuestions,
                           timeSpent: result.timeSpent,
+                          title: exercise?.title,
                         ),
                         if (reward case final reward?) ...[
                           AppGap.lg,
@@ -123,59 +104,23 @@ class _ResultView extends StatelessWidget {
                           ExerciseAnswerReview(exercise: exercise, result: result),
                         ],
                         const SizedBox(height: AppSpacing.xl),
-                        const _ResultActions(),
+                        CozyPrimaryButton(label: 'Về trang chủ', onPressed: () => context.go('/home')),
+                        const SizedBox(height: 10),
+                        // Màn làm bài đã được thay bằng màn này, nên quay lại là về danh sách.
+                        CozyOutlineButton(
+                          label: 'Danh sách bài tập',
+                          height: 54,
+                          onPressed: () => Navigator.pop(context),
+                        ),
                       ],
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
-    );
-  }
-}
-
-class _ResultActions extends StatelessWidget {
-  const _ResultActions();
-
-  @override
-  Widget build(BuildContext context) {
-    const shape = RoundedRectangleBorder(borderRadius: AppRadius.mdAll);
-    return Column(
-      children: [
-        SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: ElevatedButton.icon(
-            onPressed: () => context.go('/home'),
-            icon: const Icon(Icons.home),
-            label: const Text('Về trang chủ'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              shape: shape,
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: OutlinedButton.icon(
-            // Màn làm bài đã được thay bằng màn này, nên quay lại là về danh sách.
-            onPressed: () => Navigator.pop(context),
-            icon: const Icon(Icons.list),
-            label: const Text('Danh sách bài tập'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: context.colors.primary,
-              side: BorderSide(color: context.colors.primary, width: 2),
-              shape: shape,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

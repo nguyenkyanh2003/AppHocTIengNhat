@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/app_tokens.dart';
-import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_quiz.dart';
 import '../models/exercise.dart';
 
-/// Đầu màn làm bài: nút rời bài, vị trí câu đang mở, và số câu đã trả lời.
+/// Đầu màn làm bài: nút rời bài, tên bài và chế độ, vị trí câu đang mở, số câu
+/// đã trả lời, và một hàng ô — mỗi câu một ô.
 ///
-/// Hai con số nói hai việc khác nhau — người học có thể đang ở câu 7 mà mới trả
-/// lời 3 câu. Phần trăm trước đây nói lại đúng thứ thanh chạy đã vẽ, nên bỏ.
+/// Ở chế độ Luyện ô của câu đã chấm có dấu đúng/sai, nên người học thấy cả
+/// đường đi của mình chứ không chỉ một con số. Ở chế độ Thi ô chỉ cho biết câu
+/// nào đã trả lời — chưa chấm thì chưa lộ đúng sai.
 ///
 /// Nút rời bài nằm ở đây, cùng chỗ với đầu màn học bài (`StudyProgressHeader`):
-/// màn làm bài không dựng `AppBar`, nên trước đó trên web và desktop không có
-/// lối ra nào ngoài nút Back của trình duyệt.
+/// màn làm bài không dựng `AppBar`.
 class ExerciseProgressBar extends StatelessWidget {
   const ExerciseProgressBar({
     super.key,
@@ -20,6 +20,7 @@ class ExerciseProgressBar extends StatelessWidget {
     required this.currentIndex,
     required this.onClose,
     this.correct,
+    this.verdicts,
   });
 
   final Exercise exercise;
@@ -33,58 +34,23 @@ class ExerciseProgressBar extends StatelessWidget {
   /// Số câu đúng đã chấm ở chế độ Luyện; `null` ở chế độ Thi (chưa chấm gì).
   final int? correct;
 
+  /// Kết quả chấm từng câu theo thứ tự đề (Luyện); `null` ở ô chưa chấm.
+  final List<bool?>? verdicts;
+
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    final textTheme = Theme.of(context).textTheme;
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
-    final answered = userAnswers.length;
-    final total = exercise.questions.length;
-    final progress = total > 0 ? answered / total : 0.0;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        border: Border(bottom: BorderSide(color: colors.border)),
-      ),
-      // Viền dưới trải hết cửa sổ, nội dung thì thẳng cột với câu hỏi.
-      child: ContentPane(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.sm, AppSpacing.lg, AppSpacing.md),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                IconButton(onPressed: onClose, tooltip: 'Rời bài tập', icon: const Icon(Icons.close)),
-                AppGap.sm,
-                Expanded(
-                  child: Text('Câu ${currentIndex + 1} / $total', style: textTheme.titleSmall),
-                ),
-                // `Flexible` để hai con số xuống dòng khi người học phóng cỡ
-                // chữ, thay vì đẩy hàng tràn ra khỏi màn.
-                Flexible(
-                  child: Text(correct == null ? 'Đã trả lời $answered' : 'Đúng $correct / $answered',
-                      textAlign: TextAlign.end, style: textTheme.bodySmall),
-                ),
-              ],
-            ),
-            AppGap.sm,
-            ClipRRect(
-              borderRadius: AppRadius.pillAll,
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(end: progress),
-                duration: reduceMotion ? Duration.zero : AppDurations.normal,
-                curve: Curves.easeOutCubic,
-                builder: (context, value, _) => LinearProgressIndicator(
-                  value: value,
-                  minHeight: 8,
-                  backgroundColor: colors.surfaceVariant,
-                  valueColor: AlwaysStoppedAnimation(colors.primary),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+    final questions = exercise.questions;
+    final practice = correct != null;
+    return QuizHeader(
+      title: exercise.title,
+      pill: practice ? 'Luyện' : 'Thi',
+      index: currentIndex,
+      total: questions.length,
+      onClose: onClose,
+      closeTooltip: 'Rời bài tập',
+      status: practice ? 'Đúng $correct / ${userAnswers.length}' : 'Đã trả lời ${userAnswers.length}',
+      verdicts: verdicts,
+      answered: [for (final question in questions) userAnswers.containsKey(question.id)],
     );
   }
 }

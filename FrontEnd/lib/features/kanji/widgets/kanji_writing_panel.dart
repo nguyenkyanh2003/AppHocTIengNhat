@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/yuzu_mascot.dart';
 import '../models/stroke_matcher.dart';
 import '../providers/kanji_writing_provider.dart';
@@ -14,15 +16,16 @@ class WritingModeSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<KanjiWritingProvider>();
-    return SegmentedButton<WritingMode>(
-      showSelectedIcon: false,
-      segments: const [
-        ButtonSegment(value: WritingMode.trace, label: Text('Tô theo')),
-        ButtonSegment(value: WritingMode.guided, label: Text('Gợi ý')),
-        ButtonSegment(value: WritingMode.free, label: Text('Tự viết')),
+    return CozySegmentTabs<WritingMode>(
+      expand: true,
+      semanticLabel: 'Mức luyện viết',
+      options: const [
+        (WritingMode.trace, 'Tô theo'),
+        (WritingMode.guided, 'Gợi ý'),
+        (WritingMode.free, 'Tự viết'),
       ],
-      selected: {provider.mode},
-      onSelectionChanged: (selection) => provider.setMode(selection.first),
+      selected: provider.mode,
+      onChanged: provider.setMode,
     );
   }
 }
@@ -66,18 +69,20 @@ class WritingActions extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: OutlinedButton.icon(
+          child: CozyOutlineButton(
+            label: 'Gợi ý nét',
+            leadingIcon: CozyIcon.eye,
+            height: 48,
             onPressed: provider.isHinting ? null : provider.showHint,
-            icon: const Icon(Icons.lightbulb_outline_rounded, size: 18),
-            label: const Text('Gợi ý nét'),
           ),
         ),
         AppGap.md,
         Expanded(
-          child: OutlinedButton.icon(
+          child: CozyOutlineButton(
+            label: 'Viết lại',
+            leadingIcon: CozyIcon.undo,
+            height: 48,
             onPressed: provider.done == 0 ? null : provider.restart,
-            icon: const Icon(Icons.restart_alt_rounded, size: 18),
-            label: const Text('Viết lại'),
           ),
         ),
       ],
@@ -126,14 +131,15 @@ class WritingResult extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: OutlinedButton(onPressed: provider.restart, child: const Text('Viết lại')),
+              child: CozyOutlineButton(label: 'Viết lại', height: 48, onPressed: provider.restart),
             ),
             if (next != null) ...[
               AppGap.md,
               Expanded(
-                child: FilledButton(
+                child: CozyPrimaryButton(
+                  label: next == WritingMode.guided ? 'Thử mức Gợi ý' : 'Thử Tự viết',
+                  height: 48,
                   onPressed: () => provider.setMode(next),
-                  child: Text(next == WritingMode.guided ? 'Thử mức Gợi ý' : 'Thử Tự viết'),
                 ),
               ),
             ],

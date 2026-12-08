@@ -7,6 +7,7 @@ import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_controls.dart';
 import '../../streaks/providers/streak_provider.dart';
 import '../models/dashboard.dart';
 import '../models/timeline_chart.dart';
@@ -164,11 +165,11 @@ class _UserStatisticsScreenState extends State<UserStatisticsScreen> {
                     const _Heading('Phân tích chi tiết'),
                     ProgressLevelBreakdown(breakdown: dashboard.breakdown),
                     AppGap.xl,
-                    OutlinedButton.icon(
+                    CozyOutlineButton(
+                      label: 'Xuất dữ liệu học tập',
                       onPressed: () => context.push('/export'),
-                      icon: const Icon(Icons.download),
-                      label: const Text('Xuất dữ liệu học tập'),
                     ),
+                    AppGap.xl,
                   ],
                 ),
               ),

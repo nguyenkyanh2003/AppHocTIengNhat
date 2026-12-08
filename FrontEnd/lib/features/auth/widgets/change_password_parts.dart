@@ -2,56 +2,41 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 
-/// Đầu trang màn Đổi mật khẩu.
+/// Đầu trang màn Đổi mật khẩu: lời nhắc nhỏ trên tờ giấy, khoá trong ô sage.
 class ChangePasswordHeader extends StatelessWidget {
   const ChangePasswordHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(32),
-      decoration: const BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(32),
-          bottomRight: Radius.circular(32),
+    final colors = context.colors;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.lg, AppSpacing.xl, 0),
+      child: CozyPanel(
+        radius: 22,
+        child: Row(
+          children: [
+            const IconSquare(Icons.lock_outline, size: 48),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Bảo mật tài khoản',
+                    style: AppTypography.heroDisplay(size: AppTypography.subtitle, color: colors.textPrimary),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Đổi mật khẩu thường xuyên để bảo vệ tài khoản của bạn',
+                    style: AppTypography.ui(size: AppTypography.bodySmall - 1, color: colors.textSecondary, height: 1.4),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-      ),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.lock_outline,
-              size: 48,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Bảo mật tài khoản',
-            style: TextStyle(
-              fontSize: AppTypography.title,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Đổi mật khẩu thường xuyên để bảo vệ tài khoản của bạn',
-            style: TextStyle(
-              fontSize: AppTypography.bodySmall,
-              color: Colors.white.withValues(alpha: 0.9),
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
       ),
     );
   }
@@ -100,7 +85,7 @@ class PasswordRequirements extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.05),
+        color: context.colors.surfaceVariant,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -128,7 +113,7 @@ class PasswordRequirements extends StatelessWidget {
           Icon(
             isMet ? Icons.check_circle : Icons.circle_outlined,
             size: 16,
-            color: isMet ? AppColors.success : context.colors.textSecondary,
+            color: isMet ? context.colors.readable(AppColors.success) : context.colors.textSecondary,
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -136,7 +121,7 @@ class PasswordRequirements extends StatelessWidget {
               text,
               style: TextStyle(
                 fontSize: AppTypography.caption,
-                color: isMet ? AppColors.success : context.colors.textSecondary,
+                color: isMet ? context.colors.readable(AppColors.success) : context.colors.textSecondary,
               ),
             ),
           ),

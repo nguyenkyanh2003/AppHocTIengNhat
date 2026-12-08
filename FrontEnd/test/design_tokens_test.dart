@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   /// Ngưỡng chỉ được phép giảm. Khi dọn xong thêm màn nào thì hạ số này xuống
   /// đúng con số mới, đừng để nguyên.
-  const maxHardcodedFontSize = 43;
+  const maxHardcodedFontSize = 8;
 
   /// Module đang đóng băng — chưa dọn, không chặn.
   const frozenDirs = ['lib/features/study_groups', 'lib/features/chat'];

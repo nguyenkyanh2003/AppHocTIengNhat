@@ -5,6 +5,7 @@ import '../models/report.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/async_view.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/paged_list_view.dart';
 
 class MyReportsScreen extends StatefulWidget {
@@ -34,7 +35,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
           emptyTitle: 'Bạn chưa gửi báo cáo nào',
           builder: (context, reports) => PagedListView<Report>(
             items: reports,
-            padding: const EdgeInsets.all(16),
+            padding: AppSpacing.page,
             hasMore: provider.hasMore,
             isLoadingMore: provider.isLoadingMore,
             loadMoreError: provider.loadMoreError,
@@ -51,131 +52,117 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
     Report report,
     ReportProvider provider,
   ) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: ExpansionTile(
-        title: Text(
-          report.title,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        subtitle: Text(
-          _getTypeLabel(report.type),
-          style: TextStyle(
-            fontSize: AppTypography.caption,
-            color: context.colors.readable(_getTypeColor(report.type)),
-          ),
-        ),
-        trailing: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: _getStatusColor(report.status).withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(4),
-          ),
-          child: Text(
-            _getStatusLabel(report.status),
-            style: TextStyle(
-              fontSize: AppTypography.caption,
-              fontWeight: FontWeight.bold,
-              color: context.colors.readable(_getStatusColor(report.status)),
+    final colors = context.colors;
+    final status = _getStatusColor(report.status);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: CozyPanel(
+        padding: EdgeInsets.zero,
+        radius: 18,
+        child: Theme(
+          // Đường kẻ mặc định của ExpansionTile khi mở thừa trong thẻ có viền.
+          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            tilePadding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
+            childrenPadding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            iconColor: colors.primary,
+            collapsedIconColor: colors.textSecondary,
+            title: Text(
+              report.title,
+              style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w800, color: colors.textPrimary),
             ),
-          ),
-        ),
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildDetailRow('Mô tả:', report.description),
-                const SizedBox(height: 12),
-                _buildDetailRow('Mức độ:', _getPriorityLabel(report.priority)),
-                const SizedBox(height: 12),
-                _buildDetailRow(
-                  'Ngày gửi:',
-                  '${report.createdAt.day}/${report.createdAt.month}/${report.createdAt.year}',
-                ),
-                if (report.adminResponse != null) ...[
-                  const SizedBox(height: 16),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
                     decoration: BoxDecoration(
-                      color: AppColors.success.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(8),
+                      color: status.withValues(alpha: colors.isDark ? 0.22 : 0.14),
+                      borderRadius: AppRadius.pillAll,
                     ),
+                    child: Text(
+                      _getStatusLabel(report.status),
+                      style: AppTypography.ui(
+                        size: AppTypography.caption,
+                        weight: FontWeight.w800,
+                        color: colors.readable(status),
+                      ),
+                    ),
+                  ),
+                  Text(
+                    _getTypeLabel(report.type),
+                    style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w600, color: colors.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+            children: [
+              Text(
+                report.description,
+                style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textPrimary, height: 1.55),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                'Mức độ ${_getPriorityLabel(report.priority).toLowerCase()} · '
+                'Gửi ngày ${report.createdAt.day}/${report.createdAt.month}/${report.createdAt.year}',
+                style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w600, color: colors.textSecondary),
+              ),
+              if (report.adminResponse != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                SizedBox(
+                  width: double.infinity,
+                  child: CozyPanel(
+                    color: colors.tint,
+                    borderColor: colors.primary.withValues(alpha: 0.3),
+                    radius: 14,
+                    padding: const EdgeInsets.all(AppSpacing.md),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        const SectionLabel('Phản hồi từ quản trị viên'),
+                        const SizedBox(height: AppSpacing.xs),
                         Text(
-                          'Phản hồi từ Admin:',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: context.colors.readable(AppColors.success),
-                          ),
+                          report.adminResponse ?? '',
+                          style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textPrimary, height: 1.5),
                         ),
-                        const SizedBox(height: 8),
-                        Text(report.adminResponse ?? ''),
                       ],
                     ),
                   ),
-                ],
+                ),
               ],
-            ),
+            ],
           ),
-        ],
+        ),
       ),
-    );
-  }
-
-  Widget _buildDetailRow(String label, String value) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(value),
-        ),
-      ],
     );
   }
 
   String _getTypeLabel(String type) {
     switch (type) {
       case 'bug':
-        return '🐛 Lỗi ứng dụng';
+        return 'Lỗi ứng dụng';
       case 'suggestion':
-        return '💡 Gợi ý cải thiện';
+        return 'Gợi ý cải thiện';
       case 'content':
-        return '📚 Vấn đề nội dung';
+        return 'Vấn đề nội dung';
       default:
-        return '❓ Khác';
-    }
-  }
-
-  Color _getTypeColor(String type) {
-    switch (type) {
-      case 'bug':
-        return AppColors.error;
-      case 'suggestion':
-        return AppColors.primary;
-      case 'content':
-        return AppColors.warning;
-      default:
-        return AppColors.neutral;
+        return 'Khác';
     }
   }
 
   String _getPriorityLabel(String priority) {
     switch (priority) {
       case 'low':
-        return '🟢 Thấp';
+        return 'Thấp';
       case 'medium':
-        return '🟡 Trung bình';
+        return 'Trung bình';
       case 'high':
-        return '🔴 Cao';
+        return 'Cao';
       default:
         return priority;
     }

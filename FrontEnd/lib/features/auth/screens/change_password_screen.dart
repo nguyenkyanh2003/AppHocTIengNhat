@@ -7,7 +7,6 @@ import '../providers/auth_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../../app/theme/app_tokens.dart';
-import '../../../app/theme/app_typography.dart';
 import '../widgets/password_form_field.dart';
 import '../widgets/change_password_parts.dart';
 
@@ -25,9 +24,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   final _confirmPasswordController = TextEditingController();
 
   bool _isLoading = false;
-  static final _fieldBorder = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(12),
-  );
   String? _errorMessage;
 
   @override
@@ -123,7 +119,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         labelText: 'Mật khẩu hiện tại',
                         hintText: 'Nhập mật khẩu hiện tại',
                         prefixIcon: Icons.lock_outline,
-                        border: _fieldBorder,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Vui lòng nhập mật khẩu hiện tại';
@@ -139,7 +134,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         labelText: 'Mật khẩu mới',
                         hintText: 'Nhập mật khẩu mới',
                         prefixIcon: Icons.lock,
-                        border: _fieldBorder,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Vui lòng nhập mật khẩu mới';
@@ -162,7 +156,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         labelText: 'Xác nhận mật khẩu mới',
                         hintText: 'Nhập lại mật khẩu mới',
                         prefixIcon: Icons.lock_clock,
-                        border: _fieldBorder,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Vui lòng xác nhận mật khẩu mới';
@@ -205,33 +198,13 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         width: double.infinity,
                         child: ElevatedButton(
                           onPressed: _isLoading ? null : _changePassword,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            disabledBackgroundColor:
-                                AppColors.primary.withValues(alpha: 0.5),
-                          ),
+                          style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(54)),
                           child: _isLoading
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                        Colors.white),
-                                  ),
+                              ? SizedBox.square(
+                                  dimension: 20,
+                                  child: CircularProgressIndicator(strokeWidth: 2.4, color: context.colors.onAction),
                                 )
-                              : const Text(
-                                  'Đổi mật khẩu',
-                                  style: TextStyle(
-                                    fontSize: AppTypography.body,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
+                              : const Text('Đổi mật khẩu'),
                         ),
                       ),
                     ],

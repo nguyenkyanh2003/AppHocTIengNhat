@@ -7,6 +7,8 @@ import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../models/notebook.dart';
 import '../providers/notebook_provider.dart';
 import '../widgets/notebook_type_badge.dart';
@@ -47,10 +49,10 @@ class _NotebookDetailScreenState extends State<NotebookDetailScreen> {
           // Lưu xong provider tự cập nhật chi tiết đang mở, nên không cần tải lại.
           IconButton(
             tooltip: 'Sửa ghi chú',
-            icon: const Icon(Icons.edit),
+            icon: const LineIcon(CozyIcon.pencil, size: 22),
             onPressed: () => context.push('/notebook/${widget.noteId}/edit'),
           ),
-          IconButton(tooltip: 'Xóa ghi chú', icon: const Icon(Icons.delete), onPressed: _confirmDelete),
+          IconButton(tooltip: 'Xóa ghi chú', icon: const Icon(Icons.delete_outline), onPressed: _confirmDelete),
         ],
       ],
       body: ContentWidthLimit(
@@ -98,6 +100,7 @@ class _NoteView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final updated = note.updatedAt;
     final time = '${updated.day}/${updated.month}/${updated.year} '
         '${updated.hour}:${updated.minute.toString().padLeft(2, '0')}';
@@ -107,39 +110,34 @@ class _NoteView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           NotebookTypeBadge(type: note.type),
-          const SizedBox(height: AppSpacing.lg),
-          Text(note.title, style: const TextStyle(fontSize: AppTypography.headline, fontWeight: FontWeight.bold)),
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              Icon(Icons.access_time, size: 16, color: context.colors.textSecondary),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text(
-                  'Cập nhật: $time',
-                  style: TextStyle(fontSize: AppTypography.caption, color: context.colors.textSecondary),
-                ),
-              ),
-            ],
+          const SizedBox(height: AppSpacing.md),
+          Text(note.title, style: AppTypography.heroDisplay(size: AppTypography.headline, color: colors.textPrimary)),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'Cập nhật: $time',
+            style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w600, color: colors.textSecondary),
           ),
-          const SizedBox(height: AppSpacing.xl),
-          Container(
+          const SizedBox(height: AppSpacing.lg),
+          // Nội dung đặt trên tờ giấy riêng, dòng thưa như trang sổ tay.
+          SizedBox(
             width: double.infinity,
-            padding: AppSpacing.page,
-            decoration: BoxDecoration(color: context.colors.surfaceVariant, borderRadius: AppRadius.mdAll),
-            child: Text(note.content, style: const TextStyle(fontSize: AppTypography.body, height: 1.5)),
+            child: CozyPanel(
+              radius: 18,
+              padding: const EdgeInsets.all(AppSpacing.lg + 2),
+              child: SelectableText(
+                note.content,
+                style: AppTypography.ui(size: AppTypography.body, color: colors.textPrimary, height: 1.7),
+              ),
+            ),
           ),
           if (note.tags.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xl),
-            const Text('Thẻ', style: TextStyle(fontSize: AppTypography.subtitle, fontWeight: FontWeight.bold)),
-            const SizedBox(height: AppSpacing.md),
+            const SectionLabel('Thẻ'),
+            const SizedBox(height: AppSpacing.sm),
             Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
-              children: [
-                for (final tag in note.tags)
-                  Chip(label: Text(tag), backgroundColor: AppColors.primary.withValues(alpha: 0.1)),
-              ],
+              children: [for (final tag in note.tags) SoftPill('#$tag', outlined: true)],
             ),
           ],
         ],

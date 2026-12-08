@@ -161,9 +161,6 @@ class _HelpReportDialogState extends State<_HelpReportDialog> {
           hintText: widget.hint,
           errorText: _error,
           errorMaxLines: 3,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
         ),
       ),
       actions: [

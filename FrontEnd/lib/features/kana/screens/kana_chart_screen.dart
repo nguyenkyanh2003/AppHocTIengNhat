@@ -4,16 +4,16 @@ import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
-import '../../../app/theme/calm_colors.dart';
-import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_controls.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../models/kana.dart';
 import '../models/kana_progress.dart';
 import '../providers/kana_chart_provider.dart';
 import '../services/kana_progress_service.dart';
 import '../widgets/kana_detail_sheet.dart';
+import '../widgets/kana_chart_progress.dart';
 import '../widgets/kana_grid.dart';
 import '../widgets/kana_script_toggle.dart';
 
@@ -60,35 +60,41 @@ class _ChartView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
+    final colors = context.colors;
     final chart = context.watch<KanaChartProvider>();
 
-    return AppScaffold(
-      title: 'Bảng chữ cái',
-      backgroundColor: calm.background,
-      body: AsyncView<KanaProgress>(
-        state: chart.progress,
-        onRetry: () => chart.load(userKey),
-        builder: (context, progress) {
-          final next = progress.nextRow(chart.script);
-          return Column(
-            children: [
-              Expanded(
-                child: ListView(
+    return Scaffold(
+      backgroundColor: colors.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            const ContentWidthLimit(child: CozyTopBar(title: 'Bảng chữ cái')),
+            Expanded(
+              child: AsyncView<KanaProgress>(
+                state: chart.progress,
+                onRetry: () => chart.load(userKey),
+                builder: (context, progress) => ListView(
                   children: [
                     ContentPane(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, AppSpacing.xl),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           KanaScriptToggle(selected: chart.script, onChanged: chart.setScript),
-                          AppGap.md,
+                          const SizedBox(height: 14),
+                          KanaChartProgress(
+                            progress: progress,
+                            script: chart.script,
+                            onPractice: (row) => _practice(context, row),
+                          ),
+                          const SizedBox(height: 10),
                           Text(
                             'Chạm một chữ để nghe, tập viết hoặc luyện cả hàng. Đọc đúng '
-                            '${KanaProgress.learnedStreak} lần liền khi luyện là chữ đó xanh lên.',
-                            style: AppTypography.ui(size: 13, color: calm.textSecondary, height: 1.4),
+                            '${KanaProgress.learnedStreak} lần liền khi luyện là chữ đó được tô đậm.',
+                            style: AppTypography.ui(size: 13, color: colors.textSecondary, height: 1.4),
                           ),
                           for (final section in kanaChart) ...[
-                            AppGap.xl,
+                            const SizedBox(height: 22),
                             KanaSectionGrid(
                               section: section,
                               script: chart.script,
@@ -109,30 +115,9 @@ class _ChartView extends StatelessWidget {
                   ],
                 ),
               ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: calm.background,
-                  border: Border(top: BorderSide(color: calm.cardBorder)),
-                ),
-                child: ContentPane(
-                  child: FilledButton(
-                    onPressed: () => _practice(context, next),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: calm.green,
-                      foregroundColor: calm.onGreen,
-                      minimumSize: const Size.fromHeight(52),
-                      shape: const RoundedRectangleBorder(borderRadius: AppRadius.buttonAll),
-                      textStyle: AppTypography.ui(size: 16, weight: FontWeight.w700),
-                    ),
-                    child: Text(next == null
-                        ? 'Thuộc cả bảng rồi · luyện lại từ đầu'
-                        : 'Luyện hàng ${next.labelOf(chart.script)}'),
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -4,7 +4,8 @@ import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../models/kanji.dart';
 
-/// Cách đọc của chữ: Âm Hán (onyomi) và Âm Kun (kunyomi), mỗi loại một dòng.
+/// Cách đọc của chữ: Âm On (onyomi) và Âm Kun (kunyomi) đặt cạnh nhau, mỗi
+/// loại một ô, cách nhau bằng đường kẻ mảnh.
 class KanjiReadingsCard extends StatelessWidget {
   const KanjiReadingsCard({super.key, required this.kanji});
 
@@ -13,38 +14,40 @@ class KanjiReadingsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final rows = [
-      if (kanji.onyomi.isNotEmpty) ('Âm Hán', kanji.onyomi.join('・')),
+    final cells = [
+      if (kanji.onyomi.isNotEmpty) ('Âm On', kanji.onyomi.join('・')),
       if (kanji.kunyomi.isNotEmpty) ('Âm Kun', kanji.kunyomi.join('・')),
     ];
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
       decoration: kanjiSectionDecoration(context),
-      child: Column(
-        children: [
-          for (final (index, (label, value)) in rows.indexed)
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              decoration: BoxDecoration(
-                border: index == rows.length - 1 ? null : Border(bottom: BorderSide(color: colors.border)),
-              ),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 72,
-                    child: Text(label,
-                        style: AppTypography.ui(size: 13, weight: FontWeight.w800, color: colors.textSecondary)),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (index, (label, value)) in cells.indexed)
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    border: index == cells.length - 1 ? null : Border(right: BorderSide(color: colors.border)),
                   ),
-                  Expanded(
-                    child: Text(value,
-                        style: AppTypography.japaneseBody(color: colors.textPrimary).copyWith(height: 1.4)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label,
+                          style: AppTypography.ui(
+                              size: AppTypography.caption, weight: FontWeight.w800, color: colors.textSecondary)),
+                      const SizedBox(height: 2),
+                      Text(value,
+                          style: AppTypography.japaneseDisplay(size: 22, color: colors.textPrimary)
+                              .copyWith(fontWeight: FontWeight.w500, height: 1.4)),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -53,6 +56,6 @@ class KanjiReadingsCard extends StatelessWidget {
 /// Khối nội dung của trang Kanji: giấy trắng ngà, viền mảnh, không bóng.
 BoxDecoration kanjiSectionDecoration(BuildContext context) => BoxDecoration(
       color: context.colors.surface,
-      borderRadius: AppRadius.lgAll,
+      borderRadius: BorderRadius.circular(18),
       border: Border.all(color: context.colors.border),
     );

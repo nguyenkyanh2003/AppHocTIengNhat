@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../app/theme/app_typography.dart';
 import '../../../core/state/view_state.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/cozy_done.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/yuzu_mascot.dart';
 import '../models/srs_card.dart';
 import '../models/srs_progress.dart';
@@ -36,126 +41,68 @@ class SrsSessionSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
     final remaining = stats.valueOrNull?.dueCount ?? 0;
+    final body = AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary, height: 1.45);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (undo case final undo?) ...[undo, AppGap.sm],
-        if (tally.isEmpty)
-          Icon(
-            Icons.event_available,
-            size: 56,
-            color: context.colors.readable(AppColors.success),
-          )
-        else
-          const Center(
-            child: YuzuMascot(
-                size: 120, semanticLabel: 'Mèo Yuzu chúc mừng bạn'),
-          ),
-        AppGap.md,
-        Text(
-          tally.isEmpty ? 'Không có thẻ nào đến hạn' : 'Xong phiên ôn tập',
-          style: textTheme.titleLarge,
-          textAlign: TextAlign.center,
-        ),
         if (tally.isEmpty) ...[
-          AppGap.sm,
+          const Center(
+            child: YuzuMascot(pose: YuzuPose.sleep, size: 150, semanticLabel: 'Mèo Yuzu đang ngủ: chưa có thẻ nào'),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          const DoneHeadline(title: 'Không có thẻ nào đến hạn'),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             'Đánh dấu "Đã học" ở một từ vựng, hoặc "Thêm vào ôn tập" ở một chữ Kanji, '
             'để đưa nó vào lịch ôn.',
-            style: textTheme.bodySmall,
+            style: body,
             textAlign: TextAlign.center,
           ),
         ] else ...[
-          AppGap.lg,
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              _Count(
-                  label: 'Nhớ',
-                  value: tally.remembered,
-                  color: AppColors.success),
-              _Count(
-                  label: 'Chưa nhớ',
-                  value: tally.forgotten,
-                  color: AppColors.error),
-              _Count(
-                  label: 'Bỏ qua',
-                  value: tally.skipped,
-                  color: context.colors.textSecondary),
-              if (tally.reset > 0)
-                _Count(
-                    label: 'Đặt lại',
-                    value: tally.reset,
-                    color: AppColors.info),
-              if (tally.removed > 0)
-                _Count(
-                    label: 'Đã xoá',
-                    value: tally.removed,
-                    color: AppColors.warning),
-            ],
-          ),
+          const DoneHero(pose: YuzuPose.cheer, stamp: '復', height: 240),
+          const DoneHeadline(kicker: 'Ôn tập hôm nay', title: 'Xong phiên ôn tập'),
+          const SizedBox(height: 18),
+          DoneStatRow(stats: [
+            DoneStat('${tally.remembered}', 'Nhớ'),
+            DoneStat('${tally.forgotten}', 'Chưa nhớ'),
+            DoneStat('${tally.skipped}', 'Bỏ qua'),
+            if (tally.reset > 0) DoneStat('${tally.reset}', 'Đặt lại'),
+            if (tally.removed > 0) DoneStat('${tally.removed}', 'Đã xoá'),
+          ]),
         ],
         if (stats.valueOrNull case final value?) ...[
-          AppGap.xl,
-          Text('Thẻ theo hộp', style: textTheme.titleSmall),
-          AppGap.sm,
-          for (var box = 1; box <= SrsProgress.maxBox; box++)
-            _BoxRow(
-                box: box,
-                count: value.byBox[box] ?? 0,
-                total: value.totalCards),
+          const SizedBox(height: AppSpacing.xl),
+          const SectionLabel('Thẻ theo hộp'),
+          const SizedBox(height: AppSpacing.sm),
+          CozyPanel(
+            radius: 18,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: 10),
+            child: Column(
+              children: [
+                for (var box = 1; box <= SrsProgress.maxBox; box++)
+                  _BoxRow(box: box, count: value.byBox[box] ?? 0, total: value.totalCards),
+              ],
+            ),
+          ),
           if (!value.forecast.isEmpty) ...[
-            AppGap.xl,
+            const SizedBox(height: AppSpacing.xl),
             SrsForecastView(forecast: value.forecast),
           ],
         ],
-        AppGap.xl,
+        const SizedBox(height: AppSpacing.xl),
         if (remaining > 0) ...[
-          Text(
-            'Còn $remaining thẻ đến hạn bạn đã bỏ qua.',
-            style: textTheme.bodyMedium,
-            textAlign: TextAlign.center,
-          ),
-          AppGap.sm,
-          FilledButton.icon(
-            onPressed: onRestart,
-            icon: const Icon(Icons.replay),
-            label: const Text('Mở phiên mới'),
-          ),
-          AppGap.sm,
-        ],
-        OutlinedButton(onPressed: onDone, child: const Text('Về trang ôn tập')),
+          Text('Còn $remaining thẻ đến hạn bạn đã bỏ qua.', style: body, textAlign: TextAlign.center),
+          const SizedBox(height: AppSpacing.sm),
+          CozyPrimaryButton(label: 'Mở phiên mới', leadingIcon: CozyIcon.undo, onPressed: onRestart),
+          const SizedBox(height: 10),
+          CozyOutlineButton(label: 'Về trang ôn tập', height: 54, onPressed: onDone),
+        ] else
+          CozyPrimaryButton(label: 'Về trang ôn tập', onPressed: onDone),
       ],
-    );
-  }
-}
-
-class _Count extends StatelessWidget {
-  const _Count({required this.label, required this.value, required this.color});
-
-  final String label;
-  final int value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Chip(
-      avatar: CircleAvatar(
-        backgroundColor: color,
-        child: Text(
-          '$value',
-          style: Theme.of(context)
-              .textTheme
-              .labelSmall
-              ?.copyWith(color: Colors.white),
-        ),
-      ),
-      label: Text(label),
     );
   }
 }
@@ -169,28 +116,20 @@ class _BoxRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
+    final style = AppTypography.ui(size: 13, weight: FontWeight.w700, color: colors.textSecondary);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
+          SizedBox(width: 64, child: Text('Hộp $box', style: style)),
+          Expanded(child: SoftProgressBar(value: total == 0 ? 0 : count / total, fill: AppColors.progress)),
           SizedBox(
-              width: 64, child: Text('Hộp $box', style: textTheme.bodySmall)),
-          Expanded(
-            child: ClipRRect(
-              borderRadius: AppRadius.pillAll,
-              child: LinearProgressIndicator(
-                value: total == 0 ? 0 : count / total,
-                minHeight: AppSpacing.sm,
-                backgroundColor: context.colors.surfaceVariant,
-                color: AppColors.success,
-              ),
-            ),
+            width: 40,
+            child: Text('$count',
+                textAlign: TextAlign.end,
+                style: AppTypography.ui(size: 13, weight: FontWeight.w800, color: colors.textPrimary)),
           ),
-          SizedBox(
-              width: 40,
-              child: Text('$count',
-                  textAlign: TextAlign.end, style: textTheme.bodySmall)),
         ],
       ),
     );

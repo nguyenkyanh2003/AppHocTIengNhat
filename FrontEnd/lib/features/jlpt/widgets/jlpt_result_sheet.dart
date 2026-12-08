@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
-import '../../../app/theme/calm_colors.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/xp_reward_note.dart';
 import '../models/jlpt_models.dart';
 import '../providers/jlpt_exam_provider.dart';
@@ -16,6 +17,8 @@ void showJlptResultSheet(BuildContext context, JLPTExamProvider provider) {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    backgroundColor: context.colors.background,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
     builder: (sheetContext) => JlptResultView(
       result: result,
       onClose: () => Navigator.pop(sheetContext),
@@ -32,7 +35,6 @@ class JlptResultView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
     final missing = [
       for (final part in result.parts)
         if (!part.available) part.label,
@@ -40,13 +42,13 @@ class JlptResultView extends StatelessWidget {
     final belowMin = result.belowMin;
 
     return SingleChildScrollView(
-      padding: AppSpacing.page,
+      padding: const EdgeInsets.fromLTRB(20, AppSpacing.lg, 20, AppSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Verdict(result: result),
           if (belowMin.isNotEmpty && result.totalScore >= result.passMark) ...[
-            AppGap.md,
+            const SizedBox(height: AppSpacing.md),
             _Note(
               icon: Icons.info_outline,
               text: 'Tổng đã đủ điểm đỗ, nhưng ${_names(belowMin.map((part) => part.label))} '
@@ -54,7 +56,7 @@ class JlptResultView extends StatelessWidget {
             ),
           ],
           if (!result.complete && missing.isNotEmpty) ...[
-            AppGap.md,
+            const SizedBox(height: AppSpacing.md),
             _Note(
               icon: Icons.headphones_outlined,
               text: 'Đề này chưa có phần ${_names(missing)}, nên điểm tính trên ${result.maxScore} '
@@ -62,22 +64,32 @@ class JlptResultView extends StatelessWidget {
             ),
           ],
           if (result.xp case final xp?) ...[
-            AppGap.lg,
+            const SizedBox(height: AppSpacing.lg),
             XpRewardNote(reward: xp, subject: 'đề này'),
           ],
-          AppGap.xl,
-          Text('Từng phần', style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w800, color: calm.textPrimary)),
-          AppGap.md,
-          for (final part in result.parts) ...[
-            _PartBar(part: part),
-            AppGap.lg,
-          ],
+          const SizedBox(height: AppSpacing.xl),
+          const SectionLabel('Từng phần'),
+          const SizedBox(height: 10),
+          CozyPanel(
+            radius: 20,
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 18, AppSpacing.lg, AppSpacing.xs),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final part in result.parts) ...[
+                  _PartBar(part: part),
+                  const SizedBox(height: 18),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
           Text(
             'Điểm quy đổi tỉ lệ theo số câu đúng nên chỉ để ước lượng: kỳ thi thật dùng điểm quy chuẩn.',
-            style: AppTypography.ui(size: AppTypography.caption, color: calm.textSecondary),
+            style: AppTypography.ui(size: AppTypography.caption, color: context.colors.textSecondary, height: 1.45),
           ),
-          AppGap.xl,
-          FilledButton(onPressed: onClose, child: const Text('Đóng')),
+          const SizedBox(height: AppSpacing.xl),
+          CozyPrimaryButton(label: 'Đóng', height: 56, onPressed: onClose),
         ],
       ),
     );
@@ -90,7 +102,7 @@ String _names(Iterable<String> labels) {
   return '${list.sublist(0, list.length - 1).join(', ')} và ${list.last}';
 }
 
-/// Đạt hay chưa, tổng điểm to, và điểm đỗ ngay dưới.
+/// Đạt hay chưa: điểm tổng thật to, con dấu 合 khi đỗ, điểm đỗ ngay dưới.
 class _Verdict extends StatelessWidget {
   const _Verdict({required this.result});
 
@@ -98,8 +110,8 @@ class _Verdict extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
-    final tone = result.passed ? calm.green : calm.today;
+    final colors = context.colors;
+    final tone = colors.readable(result.passed ? colors.ok : colors.clay);
     final minima = {
       for (final part in result.parts)
         if (part.available) part.min,
@@ -113,39 +125,55 @@ class _Verdict extends StatelessWidget {
       excludeSemantics: true,
       child: Column(
         children: [
+          const SectionLabel('Kết quả thi thử'),
+          const SizedBox(height: AppSpacing.md),
           Row(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Icon(result.passed ? Icons.check_circle : Icons.flag_outlined, color: tone),
-              AppGap.sm,
               Flexible(
-                child: Text(
-                  result.passed ? 'Đạt' : 'Chưa đạt',
-                  style: AppTypography.ui(size: AppTypography.title, weight: FontWeight.w800, color: tone),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text.rich(
+                    TextSpan(children: [
+                      TextSpan(
+                        text: '${result.totalScore}',
+                        style:
+                            AppTypography.ui(size: 56, weight: FontWeight.w900, color: colors.textPrimary, height: 1),
+                      ),
+                      TextSpan(
+                        text: ' / ${result.maxScore}',
+                        style: AppTypography.ui(
+                            size: AppTypography.title, weight: FontWeight.w700, color: colors.textSecondary),
+                      ),
+                    ]),
+                  ),
                 ),
               ),
+              if (result.passed) ...[
+                const SizedBox(width: AppSpacing.lg),
+                const HankoStamp('合', size: 56),
+              ],
             ],
           ),
-          AppGap.sm,
-          Text.rich(
-            TextSpan(children: [
-              TextSpan(
-                text: '${result.totalScore}',
-                style: AppTypography.ui(size: AppTypography.display + 8, weight: FontWeight.w800, color: calm.textPrimary),
-              ),
-              TextSpan(
-                text: ' / ${result.maxScore}',
-                style: AppTypography.ui(size: AppTypography.title, weight: FontWeight.w700, color: calm.textSecondary),
-              ),
-            ]),
-            textAlign: TextAlign.center,
+          const SizedBox(height: AppSpacing.md),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: tone, width: 1.5),
+            ),
+            child: Text(
+              result.passed ? 'Đạt' : 'Chưa đạt',
+              style: AppTypography.ui(size: 15, weight: FontWeight.w800, color: tone),
+            ),
           ),
-          AppGap.xs,
+          const SizedBox(height: AppSpacing.sm),
           Text(
             'Đỗ từ ${result.passMark} điểm'
             '${minima.isEmpty ? '' : ', mỗi phần từ ${minima.join(' hoặc ')} điểm'}.',
             textAlign: TextAlign.center,
-            style: AppTypography.ui(size: AppTypography.bodySmall, color: calm.textSecondary),
+            style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary, height: 1.4),
           ),
         ],
       ),
@@ -161,21 +189,21 @@ class _Note extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(color: calm.card, borderRadius: AppRadius.mdAll, border: Border.all(color: calm.cardBorder)),
-      child: Padding(
-        padding: AppSpacing.card,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, size: 20, color: calm.textSecondary),
-            AppGap.sm,
-            Expanded(
-              child: Text(text, style: AppTypography.ui(size: AppTypography.bodySmall, color: calm.textPrimary)),
-            ),
-          ],
-        ),
+    final colors = context.colors;
+    return CozyPanel(
+      radius: 16,
+      padding: const EdgeInsets.all(14),
+      color: colors.surfaceVariant,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 20, color: colors.textSecondary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(text,
+                style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textPrimary, height: 1.45)),
+          ),
+        ],
       ),
     );
   }
@@ -191,10 +219,10 @@ class _PartBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
+    final colors = context.colors;
     final score = part.score;
     final below = part.available && !part.reachedMin;
-    final fill = below ? calm.today : calm.green;
+    final fill = below ? colors.clay : AppColors.progress;
     final status = !part.available
         ? 'Đề không có phần này'
         : below
@@ -212,14 +240,14 @@ class _PartBar extends StatelessWidget {
             alignment: WrapAlignment.spaceBetween,
             spacing: AppSpacing.md,
             children: [
-              Text(part.label, style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w700, color: calm.textPrimary)),
+              Text(part.label, style: AppTypography.ui(size: 15, weight: FontWeight.w800, color: colors.textPrimary)),
               Text(
                 part.available ? '$score / ${part.max}' : '—',
-                style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w800, color: calm.textPrimary),
+                style: AppTypography.ui(size: 15, weight: FontWeight.w800, color: colors.textPrimary),
               ),
             ],
           ),
-          AppGap.xs,
+          const SizedBox(height: AppSpacing.sm),
           SizedBox(
             height: _barHeight,
             child: LayoutBuilder(builder: (context, constraints) {
@@ -227,9 +255,11 @@ class _PartBar extends StatelessWidget {
               final ratio = part.max == 0 || score == null ? 0.0 : (score / part.max).clamp(0.0, 1.0);
               final floor = part.max == 0 ? 0.0 : part.min / part.max;
               return Stack(
+                clipBehavior: Clip.none,
                 children: [
                   Positioned.fill(
-                    child: DecoratedBox(decoration: BoxDecoration(color: calm.cardBorder, borderRadius: AppRadius.pillAll)),
+                    child: DecoratedBox(
+                        decoration: BoxDecoration(color: colors.surfaceVariant, borderRadius: AppRadius.pillAll)),
                   ),
                   Positioned(
                     left: 0,
@@ -242,22 +272,22 @@ class _PartBar extends StatelessWidget {
                   if (part.available)
                     Positioned(
                       left: (width * floor - 1).clamp(0.0, width - 2),
-                      top: 0,
-                      bottom: 0,
+                      top: -2,
+                      bottom: -2,
                       width: 2,
-                      child: ColoredBox(color: calm.textPrimary),
+                      child: ColoredBox(color: colors.textPrimary),
                     ),
                 ],
               );
             }),
           ),
-          AppGap.xs,
+          const SizedBox(height: 6),
           Text(
             status,
             style: AppTypography.ui(
               size: AppTypography.caption,
-              weight: below ? FontWeight.w700 : FontWeight.w500,
-              color: below ? context.colors.readable(calm.today) : calm.textSecondary,
+              weight: below ? FontWeight.w800 : FontWeight.w500,
+              color: below ? colors.readable(colors.clay) : colors.textSecondary,
             ),
           ),
         ],

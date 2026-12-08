@@ -135,6 +135,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: context.colors.background,
       body: ContentWidthLimit(
         child: AsyncView<Exercise>(
           state: context.watch<ExerciseProvider>().detailOf(widget.exerciseId),
@@ -189,6 +190,9 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                 currentIndex: _currentQuestionIndex,
                 correct: _practice
                     ? exercise.questions.where((q) => provider.checkOf(q.id).valueOrNull?.isCorrect ?? false).length
+                    : null,
+                verdicts: _practice
+                    ? [for (final q in exercise.questions) provider.checkOf(q.id).valueOrNull?.isCorrect]
                     : null,
                 onClose: _leave),
             Expanded(

@@ -26,13 +26,13 @@ class NotebookTypeBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-      decoration: BoxDecoration(color: type.color.withValues(alpha: 0.1), borderRadius: AppRadius.pillAll),
+      decoration: BoxDecoration(color: type.color.withValues(alpha: context.colors.isDark ? 0.2 : 0.12), borderRadius: AppRadius.pillAll),
       child: Text(
         type.label,
-        style: TextStyle(
-          fontSize: AppTypography.caption,
+        style: AppTypography.ui(
+          size: AppTypography.caption,
+          weight: FontWeight.w800,
           color: context.colors.readable(type.color),
-          fontWeight: FontWeight.w500,
         ),
       ),
     );

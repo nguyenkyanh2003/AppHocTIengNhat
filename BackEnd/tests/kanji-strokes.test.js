@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   KANJIVG_RELEASE,
   compactKanjiVg,
+  componentsOf,
   kanjiVgFileName,
   kanjiVgUrl,
   radicalOf,
@@ -53,10 +54,12 @@ test('bộ thủ là phần tử của nhóm kvg:radical="general"', () => {
 });
 
 test('SVG rút gọn: mỗi nét một path, kèm bộ thủ và nguồn', () => {
-  const { svg, strokeCount, radical } = compactKanjiVg(KYUU);
+  const { svg, strokeCount, radical, parts } = compactKanjiVg(KYUU);
 
   assert.equal(strokeCount, 3);
   assert.equal(radical, '亻');
+  assert.deepEqual(parts, ['亻', '木']);
+  assert.match(svg, /data-parts="亻 木"/);
   assert.match(svg, /^<svg [^>]*viewBox="0 0 109 109"/);
   assert.match(svg, /data-radical="亻"/);
   assert.match(svg, /data-source="KanjiVG r\d+ \(CC BY-SA 3\.0\)"/);
@@ -67,4 +70,26 @@ test('SVG rút gọn: mỗi nét một path, kèm bộ thủ và nguồn', () =>
 
 test('file không có nét nào thì báo lỗi thay vì lưu chữ trống', () => {
   assert.throws(() => compactKanjiVg('<svg></svg>'), /không có nét/);
+});
+
+test('thành phần cấp một: theo thứ tự KanjiVG, gộp nhóm không tên, thành phần tách đôi chỉ tính một lần', () => {
+  assert.deepEqual(componentsOf(KYUU), ['亻', '木']);
+
+  // 衛: 行 tách đôi bao quanh phần giữa; phần giữa là nhóm không tên chứa 韋.
+  const EI = `<g id="kvg:StrokePaths_885b"><g id="kvg:0885b" kvg:element="衛">
+    <g id="kvg:0885b-g1" kvg:element="行" kvg:part="1"><g kvg:element="彳"></g></g>
+    <g id="kvg:0885b-g2"><g id="kvg:0885b-g3" kvg:element="韋"></g></g>
+    <g id="kvg:0885b-g4" kvg:element="行" kvg:part="2"></g>
+  </g></g>`;
+  assert.deepEqual(componentsOf(EI), ['行', '韋']);
+
+  // 林 = 木 + 木: hai thành phần giống nhau vẫn là hai.
+  const RIN = `<g id="kvg:06797" kvg:element="林"><g kvg:element="木"></g><g kvg:element="木"></g></g>`;
+  assert.deepEqual(componentsOf(RIN), ['木', '木']);
+});
+
+test('chữ đơn (一, 人) không có phép cộng nào', () => {
+  assert.deepEqual(componentsOf('<g id="kvg:04e00" kvg:element="一"><path d="M1,1"/></g>'), []);
+  assert.deepEqual(componentsOf('<g id="kvg:04eba" kvg:element="人"><g kvg:element="丿"></g></g>'), []);
+  assert.doesNotMatch(compactKanjiVg('<g kvg:element="一"><path d="M1,1L2,2"/></g>').svg, /data-parts/);
 });

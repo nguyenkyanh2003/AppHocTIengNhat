@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../models/offline_cache.dart';
 
 /// Thẻ bật/tắt dùng nội dung đã tải khi mất mạng.
@@ -13,35 +14,36 @@ class OfflineStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = enabled ? AppColors.warning : AppColors.success;
-    return Card(
-      color: color.withValues(alpha: 0.1),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Row(
-          children: [
-            Icon(enabled ? Icons.wifi_off : Icons.wifi, size: 42, color: color),
-            const SizedBox(width: AppSpacing.lg),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    enabled ? 'Dự phòng ngoại tuyến đang bật' : 'Đang ưu tiên dữ liệu trực tuyến',
-                    style: const TextStyle(fontSize: AppTypography.subtitle, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    enabled
-                        ? 'Khi mất mạng, ứng dụng dùng nội dung đã tải về.'
-                        : 'Bật để dùng cache nếu máy chủ không truy cập được.',
-                  ),
-                ],
-              ),
+    final colors = context.colors;
+    return CozyPanel(
+      radius: 22,
+      color: enabled ? colors.tint : null,
+      borderColor: enabled ? colors.primary.withValues(alpha: 0.35) : null,
+      child: Row(
+        children: [
+          IconSquare(enabled ? Icons.wifi_off_rounded : Icons.wifi_rounded, size: 48),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  enabled ? 'Dự phòng ngoại tuyến đang bật' : 'Đang ưu tiên dữ liệu trực tuyến',
+                  style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w800, color: colors.textPrimary),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  enabled
+                      ? 'Khi mất mạng, ứng dụng dùng nội dung đã tải về.'
+                      : 'Bật để dùng cache nếu máy chủ không truy cập được.',
+                  style: AppTypography.ui(size: AppTypography.bodySmall - 1, color: colors.textSecondary, height: 1.4),
+                ),
+              ],
             ),
-            Switch(value: enabled, onChanged: onChanged),
-          ],
-        ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Switch(value: enabled, onChanged: onChanged),
+        ],
       ),
     );
   }
@@ -55,17 +57,18 @@ class OfflineCacheInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return CozyPanel(
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
           ListTile(
-            leading: const Icon(Icons.inventory_2_outlined),
+            leading: const IconSquare(Icons.inventory_2_outlined),
             title: Text('${status.items} gói nội dung'),
             subtitle: Text(_formatBytes(status.bytes)),
           ),
-          const Divider(height: 1),
+          const Divider(indent: 64),
           ListTile(
-            leading: const Icon(Icons.schedule),
+            leading: const IconSquare(Icons.schedule),
             title: const Text('Đồng bộ gần nhất'),
             subtitle: Text(_formatDate(status.lastSync)),
           ),

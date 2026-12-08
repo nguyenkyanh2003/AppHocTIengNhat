@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
-import '../../../app/theme/calm_colors.dart';
+import '../../../shared/widgets/cozy_done.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/yuzu_mascot.dart';
 import '../models/kana_quiz.dart';
 
-/// Cuối lượt luyện mặt chữ: số câu đúng, hàng vừa luyện đã thuộc mấy chữ, các
-/// chữ còn đọc sai, và hai lối đi tiếp.
+/// Cuối lượt luyện mặt chữ — cùng khoảnh khắc "xong rồi" với các phiên học
+/// khác: Yuzu giữa vầng cát (thuộc cả hàng thì đóng dấu chữ đầu hàng), số câu
+/// đúng, hàng vừa luyện đã thuộc mấy chữ, các chữ còn đọc nhầm, hai lối đi tiếp.
 class KanaPracticeSummary extends StatelessWidget {
   const KanaPracticeSummary({
     super.key,
@@ -34,7 +37,7 @@ class KanaPracticeSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
+    final colors = context.colors;
     final rowDone = rowLearned == rowSize;
     // Cùng một chữ có thể sai hai lần trong lượt: liệt kê mỗi chữ một lần.
     final missedOnce = {for (final question in missed) question.character: question.kana.romaji};
@@ -42,59 +45,53 @@ class KanaPracticeSummary extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: YuzuMascot(
-            size: 120,
-            mood: missed.isEmpty ? YuzuMood.happy : YuzuMood.curious,
-            semanticLabel: missed.isEmpty ? 'Mèo Yuzu chúc mừng bạn' : 'Mèo Yuzu cùng bạn xem lại',
-          ),
+        DoneHero(
+          pose: missed.isEmpty ? YuzuPose.cheer : YuzuPose.sit,
+          stamp: rowDone ? rowLabel : null,
+          height: 220,
+          semanticLabel: missed.isEmpty ? 'Mèo Yuzu chúc mừng bạn' : 'Mèo Yuzu cùng bạn xem lại',
         ),
-        AppGap.md,
-        Text('$correct/$total câu đúng',
-            textAlign: TextAlign.center,
-            style: AppTypography.heroDisplay(size: 28).copyWith(color: calm.textPrimary)),
-        AppGap.xs,
-        Text(
-          rowDone ? 'Đã thuộc cả hàng $rowLabel.' : 'Hàng $rowLabel: đã thuộc $rowLearned/$rowSize chữ.',
-          textAlign: TextAlign.center,
-          style: AppTypography.ui(size: 15, color: calm.textSecondary, height: 1.4),
-        ),
+        DoneHeadline(kicker: 'Luyện hàng $rowLabel', title: '$correct/$total câu đúng'),
+        DoneNote(rowDone ? 'Đã thuộc cả hàng $rowLabel.' : 'Hàng $rowLabel: đã thuộc $rowLearned/$rowSize chữ.'),
         if (missedOnce.isNotEmpty) ...[
-          AppGap.lg,
-          Text('Còn đọc nhầm', style: AppTypography.ui(size: 15, weight: FontWeight.w800, color: calm.textPrimary)),
-          AppGap.sm,
+          const SizedBox(height: AppSpacing.xl),
+          const SectionLabel('Còn đọc nhầm'),
+          const SizedBox(height: 10),
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             children: [
               for (final MapEntry(key: character, value: romaji) in missedOnce.entries)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-                  decoration: BoxDecoration(color: calm.reminder, borderRadius: AppRadius.mdAll),
-                  child: Text('$character  $romaji',
-                      style: AppTypography.ui(size: 16, weight: FontWeight.w700, color: calm.textPrimary)),
+                CozyPanel(
+                  radius: 14,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  child: Text.rich(
+                    TextSpan(children: [
+                      TextSpan(
+                          text: '$character  ',
+                          style: AppTypography.japaneseDisplay(
+                              size: 22, weight: FontWeight.w700, color: colors.textPrimary)),
+                      TextSpan(text: romaji),
+                    ]),
+                    style: AppTypography.ui(
+                        size: AppTypography.body, weight: FontWeight.w700, color: colors.textSecondary),
+                  ),
                 ),
             ],
           ),
         ],
         if (saveError != null) ...[
-          AppGap.md,
-          Text(saveError!, style: AppTypography.ui(size: 13, color: context.colors.error, height: 1.4)),
+          const SizedBox(height: AppSpacing.md),
+          Text(saveError!, style: AppTypography.ui(size: 13, color: colors.readable(colors.error), height: 1.4)),
         ],
-        AppGap.xl,
-        FilledButton.icon(
-          onPressed: onAgain,
-          style: FilledButton.styleFrom(
-            backgroundColor: calm.green,
-            foregroundColor: calm.onGreen,
-            minimumSize: const Size.fromHeight(52),
-            shape: const RoundedRectangleBorder(borderRadius: AppRadius.buttonAll),
-          ),
-          icon: const Icon(Icons.refresh_rounded),
-          label: Text(rowDone ? 'Luyện hàng tiếp theo' : 'Luyện lại hàng này'),
+        const SizedBox(height: AppSpacing.xl),
+        DoneActions(
+          primary: rowDone ? 'Luyện hàng tiếp theo' : 'Luyện lại hàng này',
+          primaryIcon: rowDone ? CozyIcon.arrowRight : CozyIcon.undo,
+          onPrimary: onAgain,
+          secondary: 'Về bảng chữ cái',
+          onSecondary: onDone,
         ),
-        AppGap.sm,
-        OutlinedButton(onPressed: onDone, child: const Text('Về bảng chữ cái')),
       ],
     );
   }

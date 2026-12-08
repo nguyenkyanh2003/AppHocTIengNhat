@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
-import '../../../shared/widgets/chunky_card.dart';
+import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../models/vocabulary_set.dart';
 
 /// Thẻ một bộ từ vựng: biểu tượng chủ đề, tên bộ và tiến độ đã học.
@@ -51,55 +53,55 @@ class VocabularySetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
     final levelColor = AppColors.jlptLevels[set.level] ?? AppColors.vocabulary;
+    final done = set.isCompleted;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: ChunkyCard(
+      child: CozyPanel(
         onTap: onTap,
-        padding: AppSpacing.page,
+        radius: 18,
+        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.sm, AppSpacing.md),
         child: Row(
           children: [
-            CircleAvatar(
-              radius: AppSpacing.xl,
-              backgroundColor: levelColor.withValues(alpha: 0.15),
-              foregroundColor: context.colors.readable(levelColor),
-              child: Icon(set.isCompleted ? Icons.check_rounded : _icon),
-            ),
-            AppGap.lg,
+            // Bộ đã học xong được "đóng dấu" như trang sổ đã ôn hết.
+            if (done)
+              const SizedBox.square(dimension: 48, child: Center(child: HankoStamp('済', size: 40)))
+            else
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: levelColor.withValues(alpha: colors.isDark ? 0.22 : 0.12),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(_icon, size: 24, color: colors.readable(levelColor)),
+              ),
+            AppGap.md,
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     set.displayTitle,
-                    style: textTheme.titleMedium,
+                    style: AppTypography.ui(
+                        size: AppTypography.body, weight: FontWeight.w800, color: colors.textPrimary),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   AppGap.xs,
                   Text(
                     '${set.learnedCount}/${set.wordCount} từ đã học',
-                    style: textTheme.bodySmall,
+                    style: AppTypography.ui(size: AppTypography.caption + 1, color: colors.textSecondary),
                   ),
                   AppGap.sm,
-                  ClipRRect(
-                    borderRadius: AppRadius.pillAll,
-                    child: LinearProgressIndicator(
-                      value: set.progress,
-                      minHeight: AppSpacing.sm,
-                      color: set.isCompleted
-                          ? AppColors.success
-                          : AppColors.accent,
-                      backgroundColor: context.colors.surfaceVariant,
-                    ),
-                  ),
+                  SoftProgressBar(value: set.progress, fill: done ? colors.ok : colors.primary, height: 6),
                 ],
               ),
             ),
-            AppGap.sm,
-            Icon(Icons.chevron_right, color: context.colors.textDisabled),
+            AppGap.xs,
+            LineIcon(CozyIcon.chevronRight, size: 20, color: colors.textDisabled),
           ],
         ),
       ),

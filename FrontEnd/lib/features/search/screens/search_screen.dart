@@ -6,6 +6,7 @@ import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../models/search_result.dart';
 import '../providers/search_provider.dart';
 import '../services/search_service.dart';
@@ -77,14 +78,17 @@ class _SearchViewState extends State<_SearchView> {
                 onChanged: provider.updateQuery,
                 decoration: InputDecoration(
                   hintText: 'Tìm từ vựng, Kanji, bài học, ngữ pháp, tin tức…',
-                  prefixIcon: const Icon(Icons.search),
+                  prefixIcon: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: LineIcon(CozyIcon.search, size: 22, color: context.colors.textSecondary),
+                  ),
                   suffixIcon: ValueListenableBuilder<TextEditingValue>(
                     valueListenable: _controller,
                     builder: (context, value, _) => value.text.isEmpty
                         ? const SizedBox.shrink()
                         : IconButton(
                             tooltip: 'Xoá từ khoá',
-                            icon: const Icon(Icons.clear),
+                            icon: const LineIcon(CozyIcon.close, size: 20),
                             onPressed: () => _clear(provider),
                           ),
                   ),

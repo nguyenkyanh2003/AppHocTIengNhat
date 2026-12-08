@@ -161,7 +161,7 @@ test('mọi trường repository dùng đều có trong model', () => {
     [Exercise, ['type']],
     [LessonProgress, ['user', 'lesson', 'last_studied_at', 'is_completed', 'completed_at']],
     [Lesson, ['level']],
-    [LearningHistory, ['taken_at', 'duration']],
+    [LearningHistory, ['user', 'exam', 'score', 'max_score', 'is_passed', 'taken_at', 'updatedAt', 'duration', 'section_scores.moji_goi']],
     [User, ['createdAt', 'LanDangNhapCuoi', 'TrinhDo']],
   ];
 
@@ -170,4 +170,22 @@ test('mọi trường repository dùng đều có trong model', () => {
       assert.ok(model.schema.path(field), `${model.modelName}.${field} không có trong model`);
     }
   }
+});
+
+test('đề JLPT gần nhất: lọc đúng user, xếp theo lần nộp mới nhất, kèm cấp và các phần của đề', async () => {
+  const calls = [];
+  const row = { score: 100 };
+  const chain = {
+    sort: (arg) => (calls.push(['sort', arg]), chain),
+    select: (arg) => (calls.push(['select', arg]), chain),
+    populate: (...args) => (calls.push(['populate', ...args]), chain),
+    lean: async () => row,
+  };
+  const history = { findOne: (filter) => (calls.push(['findOne', filter]), chain) };
+
+  assert.equal(await repositoryWith({ LearningHistory: history }).findLatestJlptResult(USER_ID), row);
+  assert.deepEqual(calls[0], ['findOne', { user: USER_ID }]);
+  assert.deepEqual(calls.find(([name]) => name === 'sort'), ['sort', { updatedAt: -1 }]);
+  assert.deepEqual(calls.find(([name]) => name === 'populate'), ['populate', 'exam', 'title level sections']);
+  assert.match(calls.find(([name]) => name === 'select')[1], /section_scores/);
 });

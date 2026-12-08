@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
-import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../providers/report_provider.dart';
 import '../widgets/report_form_parts.dart';
 
@@ -10,10 +11,10 @@ class CreateReportScreen extends StatefulWidget {
   const CreateReportScreen({super.key});
 
   static const types = {
-    'bug': '🐛 Lỗi ứng dụng',
-    'suggestion': '💡 Gợi ý cải thiện',
-    'content': '📚 Vấn đề nội dung',
-    'other': '❓ Khác',
+    'bug': 'Lỗi ứng dụng',
+    'suggestion': 'Gợi ý cải thiện',
+    'content': 'Vấn đề nội dung',
+    'other': 'Khác',
   };
 
   @override
@@ -70,17 +71,16 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<ReportProvider>();
     const section = SizedBox(height: AppSpacing.xl);
-    const border = OutlineInputBorder(borderRadius: AppRadius.mdAll);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: AppSpacing.page,
       child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const ReportFieldLabel('Loại báo cáo'),
-            DropdownButton<String>(
+            DropdownButtonFormField<String>(
               value: _selectedType,
               isExpanded: true,
               items: [
@@ -99,7 +99,7 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
             const ReportFieldLabel('Tiêu đề'),
             TextFormField(
               controller: _titleController,
-              decoration: const InputDecoration(hintText: 'Nhập tiêu đề báo cáo', border: border),
+              decoration: const InputDecoration(hintText: 'Nhập tiêu đề báo cáo'),
               validator: (value) => value == null || value.isEmpty ? 'Vui lòng nhập tiêu đề' : null,
             ),
             section,
@@ -107,7 +107,7 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
             TextFormField(
               controller: _descriptionController,
               maxLines: 6,
-              decoration: const InputDecoration(hintText: 'Mô tả chi tiết vấn đề...', border: border),
+              decoration: const InputDecoration(hintText: 'Mô tả chi tiết vấn đề...'),
               validator: (value) {
                 if (value == null || value.isEmpty) return 'Vui lòng nhập mô tả';
                 if (value.length < 10) return 'Mô tả phải có ít nhất 10 ký tự';
@@ -117,16 +117,11 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
             const SizedBox(height: AppSpacing.xxl),
             SizedBox(
               width: double.infinity,
-              height: 56,
-              child: ElevatedButton.icon(
-                onPressed: provider.isSubmitting ? null : _submitReport,
-                icon: provider.isSubmitting
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.send),
-                label: Text(
-                  provider.isSubmitting ? 'Đang gửi...' : 'Gửi báo cáo',
-                  style: const TextStyle(fontSize: AppTypography.body),
-                ),
+              child: CozyPrimaryButton(
+                label: 'Gửi báo cáo',
+                trailingIcon: CozyIcon.arrowRight,
+                busy: provider.isSubmitting,
+                onPressed: _submitReport,
               ),
             ),
             const SizedBox(height: AppSpacing.lg),

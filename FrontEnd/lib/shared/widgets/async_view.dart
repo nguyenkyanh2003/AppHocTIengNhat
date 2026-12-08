@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_tokens.dart';
+import '../../app/theme/app_typography.dart';
 import '../../core/state/view_state.dart';
+import 'yuzu_mascot.dart';
 
 /// Hiển thị một [ViewState] với đủ bốn nhánh: đang tải, lỗi, rỗng, có dữ liệu.
 ///
@@ -73,6 +75,10 @@ class AsyncView<T> extends StatelessWidget {
 }
 
 /// Trạng thái rỗng dùng chung.
+///
+/// Có đủ chỗ thì Yuzu cuộn tròn ngủ làm minh hoạ — "chưa có gì ở đây", nhẹ
+/// nhàng như các màn theo bản thiết kế. Khối thấp (một phần trong trang cuộn,
+/// tab hẹp) quay về [icon] nhỏ để không tràn.
 class EmptyStateView extends StatelessWidget {
   const EmptyStateView({
     super.key,
@@ -87,35 +93,59 @@ class EmptyStateView extends StatelessWidget {
   final IconData icon;
   final Widget? action;
 
+  /// Chiều cao tối thiểu để vẽ Yuzu thay cho icon.
+  static const double _mascotMinHeight = 300;
+
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Center(
-      child: Padding(
-        padding: AppSpacing.page,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 56, color: context.colors.textDisabled),
-            AppGap.lg,
-            Text(
-              title,
-              style: textTheme.titleMedium,
-              textAlign: TextAlign.center,
+    final colors = context.colors;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final roomy = constraints.maxHeight >= _mascotMinHeight;
+        final content = Center(
+          child: Padding(
+            padding: AppSpacing.page,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (roomy)
+                  const ExcludeSemantics(
+                    child: YuzuMascot(pose: YuzuPose.sleep, size: 96, semanticLabel: 'Yuzu đang ngủ'),
+                  )
+                else
+                  Icon(icon, size: 44, color: colors.textDisabled),
+                AppGap.lg,
+                Text(
+                  title,
+                  style: AppTypography.ui(
+                      size: AppTypography.subtitle, weight: FontWeight.w800, color: colors.textPrimary),
+                  textAlign: TextAlign.center,
+                ),
+                if (message != null) ...[
+                  AppGap.sm,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 340),
+                    child: Text(
+                      message!,
+                      style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary, height: 1.5),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ],
+                if (action != null) ...[AppGap.xl, action!],
+              ],
             ),
-            if (message != null) ...[
-              AppGap.sm,
-              Text(
-                message!,
-                style: textTheme.bodySmall,
-                textAlign: TextAlign.center,
-              ),
-            ],
-            if (action != null) ...[AppGap.lg, action!],
-          ],
-        ),
-      ),
+          ),
+        );
+        if (!constraints.hasBoundedHeight) return content;
+        // Chữ phóng to trên màn thấp: cuộn được thay vì tràn, vẫn căn giữa khi đủ chỗ.
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: content,
+          ),
+        );
+      },
     );
   }
 }
@@ -151,8 +181,7 @@ class ErrorStateView extends StatelessWidget {
             Icon(Icons.error_outline, color: context.colors.error),
             AppGap.md,
             Expanded(child: Text(message, style: textTheme.bodyMedium)),
-            if (onRetry != null)
-              TextButton(onPressed: onRetry, child: const Text('Thử lại')),
+            if (onRetry != null) TextButton(onPressed: onRetry, child: const Text('Thử lại')),
           ],
         ),
       );

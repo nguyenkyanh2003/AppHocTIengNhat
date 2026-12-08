@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../shared/widgets/async_view.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../../vocabulary/models/vocabulary.dart';
 import '../models/flashcard_deck.dart';
 
@@ -18,31 +21,30 @@ FlashcardFace faceOfVocabulary(Vocabulary word) => (
       backSubtext: word.examples.isNotEmpty ? word.examples.first.sentence : null,
     );
 
-/// Thanh tiến độ mảnh trên đầu màn học thẻ: phần thẻ đã nhớ trong phiên.
+/// Tiến độ phiên dưới thanh trên: mỗi thẻ một đoạn (đoạn sage là thẻ đã nhớ,
+/// đoạn cát là thẻ đang học); bộ quá dài thì thành một thanh liền.
 class FlashcardStudyProgress extends StatelessWidget {
-  const FlashcardStudyProgress({super.key, required this.value});
+  const FlashcardStudyProgress({super.key, required this.known, required this.total});
 
-  /// 0–1.
-  final double value;
+  final int known;
+  final int total;
+
+  static const int maxSegments = 30;
 
   @override
   Widget build(BuildContext context) {
+    final label = 'Đã nhớ $known trên $total thẻ';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-      child: ClipRRect(
-        borderRadius: AppRadius.pillAll,
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(end: value),
-          duration: AppDurations.slow,
-          curve: Curves.easeOutCubic,
-          builder: (context, animated, _) => LinearProgressIndicator(
-            value: animated,
-            minHeight: 6,
-            backgroundColor: context.colors.border,
-            valueColor: const AlwaysStoppedAnimation<Color>(AppColors.progress),
-          ),
-        ),
-      ),
+      padding: const EdgeInsets.fromLTRB(20, AppSpacing.sm, 20, 0),
+      child: total <= maxSegments
+          ? SegmentBar(
+              total: total,
+              done: known,
+              current: known < total ? known : null,
+              height: 6,
+              semanticLabel: label,
+            )
+          : SoftProgressBar(value: total == 0 ? 0 : known / total, height: 6, semanticLabel: label),
     );
   }
 }
@@ -53,17 +55,10 @@ class FlashcardStudyEmpty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.inbox_rounded, size: 56, color: context.colors.textDisabled),
-          const SizedBox(height: AppSpacing.lg),
-          Text('Không có từ vựng để học', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: AppSpacing.xl),
-          ElevatedButton(onPressed: () => Navigator.pop(context), child: const Text('Quay lại')),
-        ],
-      ),
+    return EmptyStateView(
+      title: 'Không có từ vựng để học',
+      message: 'Chọn một bộ khác, hoặc thêm thẻ vào bộ này trước.',
+      action: CozyOutlineButton(label: 'Quay lại', height: 48, onPressed: () => Navigator.pop(context)),
     );
   }
 }

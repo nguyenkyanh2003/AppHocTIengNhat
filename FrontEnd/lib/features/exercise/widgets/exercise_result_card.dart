@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
-import '../../../app/theme/app_tokens.dart';
-import '../../../app/theme/app_typography.dart';
 
-/// Điểm, số câu đúng và thời gian của một lần làm bài.
+import '../../../shared/widgets/cozy_done.dart';
+import '../../../shared/widgets/yuzu_mascot.dart';
+
+/// Điểm, số câu đúng và thời gian của một lần làm bài — cùng khoảnh khắc
+/// "xong rồi" với phiên học bài: Yuzu, vầng cát, rồi điểm số.
+///
+/// Đạt thì Yuzu reo và con dấu 合 (đỗ) đóng xuống; chưa đạt thì Yuzu ngồi yên,
+/// không đóng dấu — kết quả nói thật, nhưng không trách.
 class ExerciseResultCard extends StatelessWidget {
   const ExerciseResultCard({
     super.key,
@@ -11,6 +16,7 @@ class ExerciseResultCard extends StatelessWidget {
     required this.correctCount,
     required this.totalQuestions,
     required this.timeSpent,
+    this.title,
   });
 
   final bool isPassed;
@@ -19,106 +25,31 @@ class ExerciseResultCard extends StatelessWidget {
   final int totalQuestions;
   final int timeSpent;
 
+  /// Tên bài tập, làm dòng nhãn trên câu kết luận.
+  final String? title;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: isPassed ? AppColors.successStrong : AppColors.errorStrong,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: (isPassed ? AppColors.success : AppColors.error)
-                .withValues(alpha: 0.3),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Icon(
-            isPassed ? Icons.emoji_events : Icons.refresh,
-            color: Colors.white,
-            size: 80,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            isPassed ? 'Chúc mừng! Bạn đã đạt' : 'Chưa đạt',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: AppTypography.headline,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '${score.toStringAsFixed(0)} điểm',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 48,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _buildStatItem(
-                  Icons.check_circle,
-                  'Đúng',
-                  '$correctCount',
-                ),
-                Container(width: 1, height: 40, color: Colors.white30),
-                _buildStatItem(
-                  Icons.cancel,
-                  'Sai',
-                  '${totalQuestions - correctCount}',
-                ),
-                Container(width: 1, height: 40, color: Colors.white30),
-                _buildStatItem(
-                  Icons.timer,
-                  'Thời gian',
-                  _formatTime(timeSpent),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatItem(IconData icon, String label, String value) {
-    return Expanded(
-      child: Column(
-        children: [
-          Icon(icon, color: Colors.white, size: 24),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: AppTypography.subtitle,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: AppTypography.caption,
-            ),
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DoneHero(
+          pose: isPassed ? YuzuPose.cheer : YuzuPose.sit,
+          stamp: isPassed ? '合' : null,
+          height: 240,
+          semanticLabel: isPassed ? 'Mèo Yuzu chúc mừng bạn' : 'Mèo Yuzu ngồi cạnh bạn',
+        ),
+        DoneHeadline(
+          kicker: title,
+          title: isPassed ? 'Chúc mừng! Bạn đã đạt' : 'Chưa đạt — làm lại nhé',
+        ),
+        const SizedBox(height: 18),
+        DoneStatRow(stats: [
+          DoneStat(score.toStringAsFixed(0), 'điểm'),
+          DoneStat('$correctCount/$totalQuestions', 'câu đúng'),
+          DoneStat(_formatTime(timeSpent), 'thời gian'),
+        ]),
+      ],
     );
   }
 

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
+import '../../../shared/widgets/cozy_controls.dart';
 
 /// Backend chưa có khái niệm bạn bè nên màn này không có dữ liệu thật để hiện.
 ///
@@ -19,9 +21,11 @@ class FriendLeaderboardScreen extends StatelessWidget {
         title: 'Chưa có tính năng kết bạn',
         message: 'Hiện ứng dụng có bảng xếp hạng chung cho mọi người học.',
         icon: Icons.group_outlined,
-        action: FilledButton(
+        action: CozyPrimaryButton(
+          label: 'Xem bảng xếp hạng chung',
+          height: 48,
+          fontSize: AppTypography.body,
           onPressed: () => context.go('/leaderboard'),
-          child: const Text('Xem bảng xếp hạng chung'),
         ),
       ),
     );

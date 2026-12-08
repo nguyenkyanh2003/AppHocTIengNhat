@@ -2,19 +2,30 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/state/paged_list.dart';
 import '../../../core/state/view_state.dart';
+import '../../vocabulary/services/vocabulary_service.dart';
 import '../models/news.dart';
+import '../models/news_reading.dart';
 import '../services/news_service.dart';
 
-/// Danh sách tin (dùng chung cho trang tin và băng tin ở trang chủ) và bài đang đọc.
+/// Danh sách tin (dùng chung cho trang tin và băng tin ở trang chủ) và bài đang
+/// đọc, kèm bản đọc chạm-để-tra của bài đó.
 class NewsProvider extends ChangeNotifier {
-  NewsProvider({NewsService? service}) : _service = service ?? NewsService();
+  NewsProvider({NewsService? service, VocabularyService? vocabulary})
+      : _service = service ?? NewsService(),
+        _vocabulary = vocabulary ?? VocabularyService();
 
   final NewsService _service;
+  final VocabularyService _vocabulary;
   late final _list = PagedList<News>(onChanged: _notify);
 
   ViewState<News> _detail = const ViewState.idle();
   List<News> _related = const [];
+  ViewState<NewsReading> _reading = const ViewState.idle();
   int _detailGeneration = 0;
+  bool _furigana = true;
+
+  /// Từ đã đưa vào lịch ôn trong phiên, để nút trong tấm tra từ hiện "Đã thêm".
+  final Set<String> _inReview = {};
 
   /// Tin yêu thích chỉ giữ trong phiên — chưa có API lưu.
   final Set<String> _bookmarks = {};
@@ -31,6 +42,11 @@ class NewsProvider extends ChangeNotifier {
   ViewState<News> get detailState => _detail;
   List<News> get related => _related;
 
+  /// Bản đọc của bài đang mở. Lỗi hay chưa có thì bài vẫn đọc bằng HTML gốc.
+  ViewState<NewsReading> get readingState => _reading;
+  bool get furigana => _furigana;
+  bool isInReview(String vocabularyId) => _inReview.contains(vocabularyId);
+
   bool isBookmarked(String newsId) => _bookmarks.contains(newsId);
   List<News> get bookmarkedNews => newsList.where((news) => isBookmarked(news.id)).toList();
 
@@ -42,11 +58,12 @@ class NewsProvider extends ChangeNotifier {
   /// Tải lại đúng bộ lọc đang hiện; chưa tải lần nào thì tải tin mới nhất.
   Future<void> refresh() => _list.state is ViewIdle ? load() : _list.reload();
 
-  /// Bài hiện ngay khi tải xong; tin liên quan là phần phụ tải sau, hỏng thì khối
-  /// đó ẩn đi chứ bài vẫn đọc được.
+  /// Bài hiện ngay khi tải xong; bản đọc và tin liên quan là phần phụ tải sau.
+  /// Tin liên quan hỏng thì khối đó ẩn đi; bản đọc hỏng thì bài đọc bằng HTML gốc.
   Future<void> loadDetail(String id) async {
     final generation = ++_detailGeneration;
     _detail = const ViewState.loading();
+    _reading = const ViewState.idle();
     _related = const [];
     _notify();
 
@@ -56,10 +73,46 @@ class NewsProvider extends ChangeNotifier {
     _notify();
     if (!detail.hasData) return;
 
-    final related = await ViewState.guard(() => _service.related(id));
-    if (generation != _detailGeneration) return;
-    _related = related.valueOrNull ?? const [];
+    await Future.wait([
+      _loadReading(id, generation),
+      ViewState.guard(() => _service.related(id)).then((related) {
+        if (generation != _detailGeneration) return;
+        _related = related.valueOrNull ?? const [];
+        _notify();
+      }),
+    ]);
+  }
+
+  /// Thử lại riêng bản đọc của bài đang mở.
+  Future<void> retryReading() async {
+    final id = _detail.valueOrNull?.id;
+    if (id == null || _reading.isLoading) return;
+    await _loadReading(id, _detailGeneration);
+  }
+
+  Future<void> _loadReading(String id, int generation) async {
+    _reading = const ViewState.loading();
     _notify();
+    final reading = await ViewState.guard(() => _service.reading(id));
+    if (generation != _detailGeneration) return;
+    _reading = reading;
+    _notify();
+  }
+
+  void toggleFurigana() {
+    _furigana = !_furigana;
+    _notify();
+  }
+
+  /// Đưa một từ gặp trong bài vào lịch ôn. Trả về `false` khi chưa thêm được
+  /// (mất mạng, chưa đăng nhập) để tấm tra từ báo lại.
+  Future<bool> addToReview(String vocabularyId) async {
+    if (_inReview.contains(vocabularyId)) return true;
+    final added = await ViewState.guard(() => _vocabulary.markAsLearned(vocabularyId));
+    if (added.errorOrNull != null) return false;
+    _inReview.add(vocabularyId);
+    _notify();
+    return true;
   }
 
   void toggleBookmark(String newsId) {

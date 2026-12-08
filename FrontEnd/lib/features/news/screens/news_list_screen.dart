@@ -6,6 +6,8 @@ import '../../../core/state/view_state.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/paged_list_view.dart';
 import '../models/news.dart';
 import '../providers/news_provider.dart';
@@ -67,7 +69,7 @@ class _NewsListScreenState extends State<NewsListScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.all(AppSpacing.sm),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.sm),
               child: TextField(
                 controller: _searchController,
                 onChanged: (_) {
@@ -76,32 +78,32 @@ class _NewsListScreenState extends State<NewsListScreen> {
                 },
                 decoration: InputDecoration(
                   hintText: 'Tìm kiếm tin tức...',
-                  prefixIcon: const Icon(Icons.search),
+                  prefixIcon: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: LineIcon(CozyIcon.search, size: 20),
+                  ),
                   suffixIcon: _searchController.text.isEmpty
                       ? null
                       : IconButton(
-                          icon: const Icon(Icons.clear),
+                          tooltip: 'Xoá tìm kiếm',
+                          icon: const LineIcon(CozyIcon.close, size: 18),
                           onPressed: () {
                             _searchController.clear();
                             setState(() {});
                             _load();
                           },
                         ),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
-                  filled: true,
-                  fillColor: context.colors.surfaceVariant,
                 ),
               ),
             ),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-              child: Row(
-                children: [
-                  _LevelChip(label: 'Tất cả', selected: _selectedLevel == null, onTap: () => _selectLevel(null)),
-                  for (final level in _levels)
-                    _LevelChip(label: level, selected: _selectedLevel == level, onTap: () => _selectLevel(level)),
-                ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
+              child: CozySegmentTabs<String?>(
+                expand: true,
+                semanticLabel: 'Lọc theo cấp độ',
+                options: [(null, 'Tất cả'), for (final level in _levels) (level, level)],
+                selected: _selectedLevel,
+                onChanged: _selectLevel,
               ),
             ),
             Expanded(
@@ -116,7 +118,7 @@ class _NewsListScreenState extends State<NewsListScreen> {
                   // Tin đã lưu lọc trên danh sách đang có, nên không có trang sau.
                   child: PagedListView<News>(
                     items: items,
-                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.xl),
                     hasMore: !_showBookmarks && provider.hasMore,
                     isLoadingMore: !_showBookmarks && provider.isLoadingMore,
                     loadMoreError: _showBookmarks ? null : provider.loadMoreError,
@@ -128,32 +130,6 @@ class _NewsListScreenState extends State<NewsListScreen> {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _LevelChip extends StatelessWidget {
-  const _LevelChip({required this.label, required this.selected, required this.onTap});
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: AppSpacing.sm),
-      child: FilterChip(
-        label: Text(label),
-        selected: selected,
-        onSelected: (_) => onTap(),
-        backgroundColor: context.colors.surfaceVariant,
-        selectedColor: AppColors.primary,
-        labelStyle: TextStyle(
-          color: selected ? Colors.white : context.colors.textPrimary,
-          fontWeight: FontWeight.w500,
         ),
       ),
     );

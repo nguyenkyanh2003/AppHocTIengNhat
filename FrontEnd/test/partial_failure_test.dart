@@ -14,7 +14,7 @@ import 'package:apphoctiengnnhat/app/app_providers.dart';
 import 'package:apphoctiengnnhat/app/localization/app_localizations.dart';
 import 'package:apphoctiengnnhat/app/theme/app_theme.dart';
 import 'package:apphoctiengnnhat/features/exercise/services/exercise_service.dart';
-import 'package:apphoctiengnnhat/features/home/widgets/home_goal_card.dart';
+import 'package:apphoctiengnnhat/features/home/widgets/home_stat_tiles.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/lesson_detail_screen.dart';
 import 'package:apphoctiengnnhat/features/progress/screens/learning_history_screen.dart';
 import 'package:apphoctiengnnhat/features/progress/screens/user_statistics_screen.dart';
@@ -266,13 +266,15 @@ void main() {
       supportedLocales: const [Locale('vi', 'VN')],
       locale: const Locale('vi', 'VN'),
       home: const Scaffold(
-        body: HomeGoalCard(streak: null),
+        body: HomeStatTiles(goal: null, path: null),
       ),
     ));
     await tester.pump();
 
-    expect(find.text('—'), findsNWidgets(3), reason: 'vòng mục tiêu, chuỗi ngày và XP');
-    expect(find.textContaining('0'), findsNothing);
+    expect(find.textContaining(RegExp(r'^—'), findRichText: true), findsNWidgets(2),
+        reason: 'mục tiêu XP và lộ trình');
+    expect(find.textContaining(RegExp(r'^0'), findRichText: true), findsNothing);
+    expect(find.bySemanticsLabel('Mục tiêu hôm nay: đang tải'), findsOneWidget);
   });
 
   test('Bài tập: một cấp lỗi thì báo lỗi, không lặng lẽ thiếu bài', () async {

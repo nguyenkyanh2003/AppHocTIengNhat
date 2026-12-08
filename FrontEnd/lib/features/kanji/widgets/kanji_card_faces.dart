@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
-import '../../../shared/widgets/level_badge.dart';
+import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../models/kanji.dart';
 
 /// Mặt trước thẻ Kanji: chỉ có chữ — người học tự nhớ âm đọc và nghĩa.
@@ -12,19 +13,22 @@ class KanjiCardFront extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final colors = context.colors;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (kanji.level != null) LevelBadge(kanji.level!),
-        AppGap.lg,
-        Text(kanji.character, style: theme.textTheme.displayLarge, textAlign: TextAlign.center),
-        AppGap.xl,
+        if (kanji.level != null) SoftPill(kanji.level!),
+        const SizedBox(height: AppSpacing.md),
+        Text(kanji.character,
+            textAlign: TextAlign.center,
+            style: AppTypography.japaneseDisplay(size: 92, weight: FontWeight.w700, color: colors.textPrimary)
+                .copyWith(height: 1.2)),
+        const SizedBox(height: AppSpacing.lg),
         Text(
           'Nhớ âm đọc và nghĩa rồi chạm để lật thẻ',
-          style: theme.textTheme.bodySmall,
           textAlign: TextAlign.center,
+          style: AppTypography.ui(size: 13, weight: FontWeight.w700, color: colors.textSecondary),
         ),
       ],
     );
@@ -40,59 +44,66 @@ class KanjiCardBack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
     final example = kanji.examples.isEmpty ? null : kanji.examples.first;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(kanji.character, style: textTheme.headlineLarge, textAlign: TextAlign.center),
+        Text(kanji.character,
+            textAlign: TextAlign.center,
+            style: AppTypography.japaneseDisplay(size: 56, weight: FontWeight.w700, color: colors.textPrimary)
+                .copyWith(height: 1.2)),
         if (kanji.hanviet?.isNotEmpty ?? false) ...[
-          AppGap.xs,
-          Text(kanji.hanviet!.toUpperCase(), style: textTheme.labelLarge),
+          const SizedBox(height: AppSpacing.xs),
+          Center(child: HanVietTag(kanji.hanviet!)),
         ],
-        AppGap.md,
-        if (kanji.onyomi.isNotEmpty)
-          _Reading(label: 'Âm Hán', value: kanji.onyomi.join('、'), color: AppColors.primary),
-        if (kanji.kunyomi.isNotEmpty)
-          _Reading(label: 'Âm Kun', value: kanji.kunyomi.join('、'), color: AppColors.success),
+        const SizedBox(height: AppSpacing.md),
+        if (kanji.onyomi.isNotEmpty) _Reading(label: 'Âm Hán', value: kanji.onyomi.join('、')),
+        if (kanji.kunyomi.isNotEmpty) _Reading(label: 'Âm Kun', value: kanji.kunyomi.join('、')),
         if (kanji.meaning?.isNotEmpty ?? false) ...[
-          AppGap.md,
-          Text(kanji.meaning!, style: textTheme.titleLarge, textAlign: TextAlign.center),
+          const SizedBox(height: AppSpacing.sm),
+          Text(kanji.meaning!,
+              textAlign: TextAlign.center,
+              style: AppTypography.ui(size: 22, weight: FontWeight.w700, color: colors.textPrimary, height: 1.27)),
         ],
         if (example != null) ...[
-          AppGap.lg,
-          const Divider(),
-          AppGap.sm,
-          Text('${example.word}（${example.hiragana}）', style: textTheme.bodyLarge, textAlign: TextAlign.center),
-          Text(example.meaning, style: textTheme.bodySmall, textAlign: TextAlign.center),
+          const SizedBox(height: 18),
+          DashedRule(color: colors.border),
+          const SizedBox(height: 14),
+          Text('${example.word}（${example.hiragana}）',
+              style: AppTypography.japaneseDisplay(size: 18, weight: FontWeight.w400, color: colors.textPrimary)
+                  .copyWith(height: 1.55)),
+          Text(example.meaning,
+              style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary, height: 1.43)),
         ],
       ],
     );
   }
 }
 
+/// Một dòng âm đọc: nhãn nhỏ viết hoa bên trái, âm đọc tiếng Nhật bên phải.
 class _Reading extends StatelessWidget {
-  const _Reading({required this.label, required this.value, required this.color});
+  const _Reading({required this.label, required this.value});
 
   final String label;
   final String value;
-  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: AppRadius.smAll),
-            child: Text(label, style: textTheme.labelMedium?.copyWith(color: context.colors.readable(color))),
+          Text(label,
+              style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w800, color: colors.textSecondary)),
+          const SizedBox(width: AppSpacing.sm),
+          Flexible(
+            child: Text(value,
+                style: AppTypography.japaneseDisplay(size: 17, weight: FontWeight.w500, color: colors.textPrimary)),
           ),
-          AppGap.sm,
-          Flexible(child: Text(value, style: textTheme.titleMedium)),
         ],
       ),
     );

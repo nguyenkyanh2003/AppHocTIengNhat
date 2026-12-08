@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 
-/// Nhãn đậm trên mỗi ô của form báo cáo.
+/// Nhãn nhỏ viết hoa trên mỗi ô của form báo cáo.
 class ReportFieldLabel extends StatelessWidget {
   const ReportFieldLabel(this.text, {super.key});
 
@@ -12,8 +14,8 @@ class ReportFieldLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Text(text, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.body)),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: SectionLabel(text),
     );
   }
 }
@@ -22,29 +24,19 @@ class ReportFieldLabel extends StatelessWidget {
 class ReportPriorityPicker extends StatelessWidget {
   const ReportPriorityPicker({super.key, required this.selected, required this.onSelected});
 
-  static const priorities = {'low': '🟢 Thấp', 'medium': '🟡 Trung bình', 'high': '🔴 Cao'};
+  static const priorities = {'low': 'Thấp', 'medium': 'Trung bình', 'high': 'Cao'};
 
   final String selected;
   final ValueChanged<String> onSelected;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        for (final (index, MapEntry(key: value, value: label)) in priorities.entries.indexed) ...[
-          if (index > 0) const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: ElevatedButton(
-              onPressed: () => onSelected(value),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: selected == value ? AppColors.primary : context.colors.border,
-                foregroundColor: selected == value ? Colors.white : context.colors.textPrimary,
-              ),
-              child: Text(label),
-            ),
-          ),
-        ],
-      ],
+    return CozySegmentTabs<String>(
+      expand: true,
+      semanticLabel: 'Mức độ ưu tiên',
+      options: [for (final MapEntry(key: value, value: label) in priorities.entries) (value, label)],
+      selected: selected,
+      onChanged: onSelected,
     );
   }
 }
@@ -61,10 +53,13 @@ class ReportErrorBox extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: AppColors.error.withValues(alpha: 0.1),
-        border: Border.all(color: context.colors.error),
-        borderRadius: AppRadius.smAll,
+        border: Border.all(color: context.colors.error.withValues(alpha: 0.5)),
+        borderRadius: AppRadius.mdAll,
       ),
-      child: Text(message, style: TextStyle(color: context.colors.error)),
+      child: Text(
+        message,
+        style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w600, color: context.colors.error),
+      ),
     );
   }
 }

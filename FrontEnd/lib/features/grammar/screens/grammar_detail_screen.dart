@@ -44,7 +44,7 @@ class _GrammarDetailScreenState extends State<GrammarDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      title: 'Ngữ Pháp',
+      title: 'Ngữ pháp',
       body: ContentWidthLimit(
         child: AsyncView<Grammar>(
           state: context.watch<GrammarProvider>().detailState,

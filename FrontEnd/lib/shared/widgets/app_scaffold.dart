@@ -37,6 +37,7 @@ class AppScaffold extends StatefulWidget {
     this.automaticallyImplyLeading = true,
     this.backgroundColor,
     this.appBar,
+    this.chromeless = false,
   });
 
   final String title;
@@ -59,6 +60,11 @@ class AppScaffold extends StatefulWidget {
   /// thông báo). Có giá trị thì [title], [actions], [onRefresh], [leading],
   /// [bottom] không được dùng.
   final PreferredSizeWidget? appBar;
+
+  /// Không có thanh trên cùng: màn tự dựng đầu trang trong [body] (các màn
+  /// theo bản thiết kế Japanese Cozy — đầu trang liền với nền giấy). [title]
+  /// khi đó chỉ còn là nhãn cho trình đọc màn hình.
+  final bool chromeless;
 
   @override
   State<AppScaffold> createState() => _AppScaffoldState();
@@ -88,6 +94,19 @@ class _AppScaffoldState extends State<AppScaffold> {
           icon: const Icon(Icons.refresh),
         ),
     ];
+
+    if (widget.chromeless) {
+      return Scaffold(
+        backgroundColor: widget.backgroundColor,
+        body: Semantics(
+          label: widget.title,
+          container: true,
+          explicitChildNodes: true,
+          child: SafeArea(child: widget.body),
+        ),
+        floatingActionButton: widget.floatingActionButton,
+      );
+    }
 
     return Scaffold(
       backgroundColor: widget.backgroundColor,

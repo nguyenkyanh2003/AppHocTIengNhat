@@ -1,54 +1,93 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../../srs/models/srs_progress.dart';
 
-/// Nút đưa chữ vào lịch ôn. Đã có thẻ thì hiện "Đã thêm" kèm lần ôn tới, và
-/// bấm lại để gỡ.
-class KanjiReviewButton extends StatelessWidget {
-  const KanjiReviewButton({
+/// Thanh dưới trang chi tiết Kanji: "Tập viết" và nút đưa chữ vào lịch ôn.
+///
+/// Chữ đã có thẻ thì nút thành "Đã thêm vào ôn tập" (bấm lại để gỡ) và phía
+/// trên hiện hộp đang đứng cùng lần ôn tới.
+class KanjiDetailActions extends StatelessWidget {
+  const KanjiDetailActions({
     super.key,
     required this.progress,
     required this.saving,
-    required this.onPressed,
+    required this.onToggleReview,
+    required this.onWrite,
   });
 
   /// Thẻ ôn của người đang xem; `null` khi chữ chưa có trong lịch ôn.
   final SrsProgress? progress;
   final bool saving;
-  final VoidCallback onPressed;
+  final VoidCallback onToggleReview;
+  final VoidCallback onWrite;
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final current = progress;
-    final icon = saving
-        ? const SizedBox.square(dimension: AppSpacing.lg, child: CircularProgressIndicator(strokeWidth: 2))
-        : Icon(current == null ? Icons.add_task : Icons.check_circle);
-
-    if (current == null) {
-      return SizedBox(
-        width: double.infinity,
-        child: FilledButton.icon(
-          onPressed: saving ? null : onPressed,
-          icon: icon,
-          label: const Text('Thêm vào ôn tập'),
-        ),
-      );
-    }
-
+    // Khe dưới của Scaffold cho chiều cao tự do; ContentPane căn giữa nên sẽ
+    // giãn hết cỡ nếu không bó lại bằng một Column co.
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        OutlinedButton.icon(
-          onPressed: saving ? null : onPressed,
-          icon: icon,
-          label: const Text('Đã thêm vào ôn tập'),
-        ),
-        AppGap.xs,
-        Text(
-          'Hộp ${current.box}/${SrsProgress.maxBox} · lần ôn tới ${_formatDate(current.nextReview)}',
-          style: Theme.of(context).textTheme.bodySmall,
-          textAlign: TextAlign.center,
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.background,
+            border: Border(top: BorderSide(color: colors.border)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: ContentPane(
+              maxWidth: AppContentWidth.reading,
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (current != null) ...[
+                    Text(
+                      'Hộp ${current.box}/${SrsProgress.maxBox} · lần ôn tới ${_formatDate(current.nextReview)}',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.ui(size: AppTypography.caption, color: colors.textSecondary),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  Row(
+                    children: [
+                      Expanded(
+                        flex: 10,
+                        child: CozyOutlineButton(label: 'Tập viết', leadingIcon: CozyIcon.pencil, onPressed: onWrite),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        flex: 14,
+                        child: current == null
+                            ? CozyPrimaryButton(
+                                label: 'Thêm vào ôn tập',
+                                leadingIcon: CozyIcon.plus,
+                                height: 52,
+                                fontSize: 15,
+                                busy: saving,
+                                onPressed: onToggleReview,
+                              )
+                            : CozyOutlineButton(
+                                label: 'Đã thêm vào ôn tập',
+                                leadingIcon: CozyIcon.check,
+                                foreground: colors.primaryStrong,
+                                onPressed: saving ? null : onToggleReview,
+                              ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ],
     );

@@ -70,6 +70,13 @@ Future<void> _fill(WidgetTester tester) async {
   await tester.pump();
 }
 
+/// Bước 1 → bước 2 của màn đăng ký.
+Future<void> _next(WidgetTester tester) async {
+  await tester.ensureVisible(find.text('Tiếp tục'));
+  await tester.tap(find.text('Tiếp tục'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUp(() {
     FlutterSecureStorage.setMockInitialValues({});
@@ -86,7 +93,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(YuzuMascot), findsOneWidget);
-    expect(find.text('Chào mừng trở lại!'), findsOneWidget);
+    expect(find.textContaining('Chào buổi'), findsOneWidget);
   });
 
   testWidgets('đăng ký hỏi trình độ và gửi đúng mức đã chọn lên server',
@@ -101,15 +108,17 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(YuzuMascot), findsOneWidget);
-      expect(find.text('Trình độ hiện tại'), findsOneWidget);
+      expect(find.text('1/2'), findsOneWidget);
 
       await _fill(tester);
-      await tester.ensureVisible(find.text('N3'));
-      await tester.tap(find.text('N3'));
+      await _next(tester);
+      expect(find.text('2/2'), findsOneWidget);
+      expect(find.bySemanticsLabel('Trình độ hiện tại'), findsOneWidget);
+      await tester.ensureVisible(find.text('Trung cấp'));
+      await tester.tap(find.text('Trung cấp'));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Đăng ký'));
-      await tester.tap(find.widgetWithText(FilledButton, 'Đăng ký'));
+      await tester.tap(find.text('Bắt đầu từ N3'));
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 60));
       }
@@ -118,6 +127,44 @@ void main() {
     expect(backend.registrations, hasLength(1));
     expect(backend.registrations.single['trinhDo'], 'N3',
         reason: 'API đăng ký nhận trình độ từ trước; màn đăng ký phải gửi nó');
+  });
+
+  testWidgets('đăng ký hai bước: lùi từ bước trình độ về thẻ học, chữ đã gõ còn nguyên', (tester) async {
+    tester.view.physicalSize = const Size(500, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_app(const RegisterScreen()));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Tiếp tục'));
+    await tester.tap(find.text('Tiếp tục'));
+    await tester.pumpAndSettle();
+    expect(find.text('1/2'), findsOneWidget, reason: 'thẻ học chưa hợp lệ thì chưa sang bước trình độ');
+
+    await _fill(tester);
+    await _next(tester);
+    expect(find.textContaining('Bạn đang ở đâu'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Về bước trước'));
+    await tester.pumpAndSettle();
+    expect(find.text('1/2'), findsOneWidget);
+    expect(find.text('hocvien'), findsOneWidget);
+  });
+
+  testWidgets('bước trình độ không tràn ở bề rộng 320 khi chữ phóng to gấp đôi', (tester) async {
+    tester.view.physicalSize = const Size(320, 900);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await tester.pumpWidget(_app(const RegisterScreen()));
+    await tester.pumpAndSettle();
+    await _fill(tester);
+    await _next(tester);
+
+    expect(find.text('2/2'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('mặc định là N5 nên không ai bị chặn ở câu hỏi trình độ',
@@ -131,8 +178,8 @@ void main() {
       await tester.pumpWidget(_app(const RegisterScreen()));
       await tester.pumpAndSettle();
       await _fill(tester);
-      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Đăng ký'));
-      await tester.tap(find.widgetWithText(FilledButton, 'Đăng ký'));
+      await _next(tester);
+      await tester.tap(find.text('Bắt đầu từ N5'));
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 60));
       }

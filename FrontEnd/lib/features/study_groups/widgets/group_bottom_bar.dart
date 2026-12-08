@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/study_group_provider.dart';
 import '../../../app/theme/app_tokens.dart';
+import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../models/study_group.dart';
 
 /// Nút tham gia, rời hoặc xoá nhóm ở cuối màn.
@@ -21,89 +24,39 @@ class GroupBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+    final Widget button;
     if (isMember) {
-      if (isCreator) {
-        return Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: context.colors.surface,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.12),
-                blurRadius: 4,
-                offset: const Offset(0, -2),
-              ),
-            ],
-          ),
-          child: ElevatedButton.icon(
-            onPressed: () => _confirmDeleteGroup(context, group.id),
-            icon: const Icon(Icons.delete),
-            label: const Text('Xóa nhóm'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              padding: const EdgeInsets.symmetric(vertical: 12),
-            ),
-          ),
-        );
-      } else {
-        return Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: context.colors.surface,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.12),
-                blurRadius: 4,
-                offset: const Offset(0, -2),
-              ),
-            ],
-          ),
-          child: ElevatedButton.icon(
-            onPressed: () => _confirmLeaveGroup(context, group.id),
-            icon: const Icon(Icons.exit_to_app),
-            label: const Text('Rời nhóm'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.orange,
-              padding: const EdgeInsets.symmetric(vertical: 12),
-            ),
-          ),
-        );
-      }
+      button = isCreator
+          ? CozyOutlineButton(
+              label: 'Xóa nhóm',
+              foreground: colors.error,
+              onPressed: () => _confirmDeleteGroup(context, group.id),
+            )
+          : CozyOutlineButton(
+              label: 'Rời nhóm',
+              foreground: colors.error,
+              onPressed: () => _confirmLeaveGroup(context, group.id),
+            );
+    } else if (group.isFull()) {
+      button = const CozyPrimaryButton(label: 'Nhóm đã đầy', onPressed: null, height: 50, fontSize: AppTypography.body);
     } else {
-      if (group.isFull()) {
-        return Container(
-          padding: const EdgeInsets.all(16),
-          child: ElevatedButton(
-            onPressed: null,
-            style: ElevatedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-            ),
-            child: const Text('Nhóm đã đầy'),
-          ),
-        );
-      }
-      return Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: context.colors.surface,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.12),
-              blurRadius: 4,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: ElevatedButton.icon(
-          onPressed: () => _joinGroup(context, group.id),
-          icon: const Icon(Icons.add),
-          label: const Text('Tham gia nhóm'),
-          style: ElevatedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-          ),
-        ),
+      button = CozyPrimaryButton(
+        label: 'Tham gia nhóm',
+        leadingIcon: CozyIcon.plus,
+        height: 50,
+        fontSize: AppTypography.body,
+        onPressed: () => _joinGroup(context, group.id),
       );
     }
+    return Container(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.md),
+      decoration: BoxDecoration(
+        color: colors.background,
+        border: Border(top: BorderSide(color: colors.border)),
+      ),
+      child: SafeArea(top: false, child: SizedBox(width: double.infinity, child: button)),
+    );
   }
 
   Future<void> _joinGroup(BuildContext context, String groupId) async {
@@ -125,7 +78,7 @@ class GroupBottomBar extends StatelessWidget {
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.errorStrong),
             child: const Text('Rời nhóm'),
           ),
         ],
@@ -156,7 +109,7 @@ class GroupBottomBar extends StatelessWidget {
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.errorStrong),
             child: const Text('Xóa'),
           ),
         ],

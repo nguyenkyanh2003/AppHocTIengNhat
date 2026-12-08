@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
-import '../models/leaderboard.dart';
-import '../../../app/theme/app_typography.dart';
+
 import '../../../app/theme/app_tokens.dart';
+import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../models/leaderboard.dart';
 
 /// Một dòng trên bảng xếp hạng.
+///
+/// Ba hạng đầu đeo huy chương tròn màu kim loại và viền thẻ cùng sắc; các hạng
+/// sau chỉ là số thứ tự nhạt, để mắt dừng ở đầu bảng.
 class LeaderboardItem extends StatelessWidget {
   const LeaderboardItem({
     super.key,
@@ -16,210 +21,144 @@ class LeaderboardItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isTopThree = entry.rank <= 3;
+    final colors = context.colors;
+    final medal = _medalColor(entry.rank);
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      elevation: isTopThree ? 4 : 1,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          gradient: isTopThree
-              ? LinearGradient(
-                  colors: _getRankGradient(entry.rank),
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                )
-              : null,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          // Điện thoại rất hẹp thì bỏ ảnh đại diện, nhường chỗ cho tên và số liệu.
-          child: LayoutBuilder(
-            builder: (context, constraints) => Row(
-              children: [
-                // Rank badge
-                Container(
-                  width: 50,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    color: isTopThree
-                        ? Colors.white.withValues(alpha: 0.3)
-                        : context.colors.surfaceVariant,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Center(
-                    child: Text(
-                      _getRankIcon(entry.rank),
-                      style: TextStyle(
-                        fontSize: isTopThree ? 28 : 20,
-                        fontWeight: FontWeight.bold,
-                        color: isTopThree
-                            ? _onMedal(entry.rank)
-                            : context.colors.textPrimary,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-
-                // Avatar
-                if (constraints.maxWidth >= _avatarMinWidth) ...[
-                  CircleAvatar(
-                    radius: 25,
-                    backgroundColor: isTopThree
-                        ? Colors.white.withValues(alpha: 0.3)
-                        : context.colors.border,
-                    child: entry.avatar != null
-                        ? ClipOval(
-                            child: Image.network(
-                              entry.avatar!,
-                              width: 50,
-                              height: 50,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Text(
-                                  entry.avatarInitial,
-                                  style: TextStyle(
-                                    fontSize: AppTypography.title,
-                                    fontWeight: FontWeight.bold,
-                                    color: isTopThree
-                                        ? _onMedal(entry.rank)
-                                        : context.colors.textSecondary,
-                                  ),
-                                );
-                              },
-                            ),
-                          )
-                        : Text(
-                            entry.avatarInitial,
-                            style: TextStyle(
-                              fontSize: AppTypography.title,
-                              fontWeight: FontWeight.bold,
-                              color: isTopThree
-                                  ? _onMedal(entry.rank)
-                                  : context.colors.textSecondary,
-                            ),
-                          ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                ],
-
-                // User info
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        entry.displayName,
-                        style: TextStyle(
-                          fontSize: AppTypography.body,
-                          fontWeight: FontWeight.bold,
-                          color: isTopThree
-                              ? _onMedal(entry.rank)
-                              : context.colors.textPrimary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 4),
-                      Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.xs,
-                        children: [
-                          _buildInfoChip(context, '🔥 ${entry.currentStreak}',
-                              entry.rank, isTopThree),
-                          _buildInfoChip(context, 'Lv.${entry.level}',
-                              entry.rank, isTopThree),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(width: AppSpacing.sm),
-
-                // XP
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm + 2),
+      child: CozyPanel(
+        radius: 18,
+        borderColor: medal?.withValues(alpha: 0.7),
+        borderWidth: medal == null ? 1 : 1.5,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
+        // Điện thoại rất hẹp thì bỏ ảnh đại diện, nhường chỗ cho tên và số liệu.
+        child: LayoutBuilder(
+          builder: (context, constraints) => Row(
+            children: [
+              SizedBox(width: 40, child: Center(child: _RankMark(rank: entry.rank, medal: medal))),
+              const SizedBox(width: AppSpacing.sm),
+              if (constraints.maxWidth >= _avatarMinWidth) ...[
+                _Avatar(entry: entry),
+                const SizedBox(width: AppSpacing.md),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${entry.totalXP}',
-                      style: TextStyle(
-                        fontSize: AppTypography.title,
-                        fontWeight: FontWeight.bold,
-                        color: isTopThree
-                            ? _onMedal(entry.rank)
-                            : context.colors.primary,
-                      ),
+                      entry.displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w800, color: colors.textPrimary),
                     ),
+                    const SizedBox(height: 2),
                     Text(
-                      'XP',
-                      style: TextStyle(
-                        fontSize: AppTypography.caption,
-                        color: isTopThree
-                            ? _onMedal(entry.rank).withValues(alpha: 0.7)
-                            : context.colors.textSecondary,
-                      ),
+                      '${entry.currentStreak} ngày liên tiếp · Cấp ${entry.level}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w600, color: colors.textSecondary),
                     ),
                   ],
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    '${entry.totalXP}',
+                    style: AppTypography.heroDisplay(size: AppTypography.subtitle, color: colors.primaryStrong),
+                  ),
+                  Text(
+                    'XP',
+                    style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w700, color: colors.textSecondary),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  /// Chữ trên thẻ huy chương: vàng và bạc rất sáng nên dùng mực đậm, đồng tối hơn nên dùng trắng.
-  Color _onMedal(int rank) => rank == 3 ? Colors.white : AppColors.ink;
+  static Color? _medalColor(int rank) => switch (rank) {
+        1 => AppColors.medalGold,
+        2 => AppColors.medalSilver,
+        3 => AppColors.medalBronze,
+        _ => null,
+      };
+}
 
-  Widget _buildInfoChip(
-      BuildContext context, String text, int rank, bool isTopThree) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: isTopThree
-            ? Colors.white.withValues(alpha: 0.2)
-            : context.colors.surfaceVariant,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: AppTypography.caption,
-          color: isTopThree ? _onMedal(rank) : context.colors.textPrimary,
-          fontWeight: FontWeight.w500,
+/// Huy chương tròn cho ba hạng đầu, số thứ tự nhạt cho các hạng sau.
+class _RankMark extends StatelessWidget {
+  const _RankMark({required this.rank, required this.medal});
+
+  final int rank;
+  final Color? medal;
+
+  @override
+  Widget build(BuildContext context) {
+    final medal = this.medal;
+    if (medal == null) {
+      return Text(
+        '$rank',
+        style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w800, color: context.colors.textDisabled),
+      );
+    }
+    // Nền kim loại giữ nguyên ở cả hai chế độ, nên chữ trên đó là mực cố định.
+    return Semantics(
+      label: 'Hạng $rank',
+      excludeSemantics: true,
+      child: SizedBox.square(
+        dimension: 34,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: medal,
+            border: Border.all(color: Color.lerp(medal, AppColors.ink, 0.25)!, width: 2),
+          ),
+          child: Center(
+            child: MediaQuery.withNoTextScaling(
+              child: Text(
+                '$rank',
+                style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w900, color: AppColors.ink),
+              ),
+            ),
+          ),
         ),
       ),
     );
   }
+}
 
-  String _getRankIcon(int rank) {
-    switch (rank) {
-      case 1:
-        return '🥇';
-      case 2:
-        return '🥈';
-      case 3:
-        return '🥉';
-      default:
-        return '#$rank';
-    }
-  }
+class _Avatar extends StatelessWidget {
+  const _Avatar({required this.entry});
 
-  List<Color> _getRankGradient(int rank) {
-    switch (rank) {
-      case 1:
-        return [AppColors.medalGold, AppColors.medalGoldEnd];
-      case 2:
-        return [AppColors.medalSilver, AppColors.medalSilverEnd];
-      case 3:
-        return [AppColors.medalBronze, AppColors.medalBronzeEnd];
-      default:
-        return [AppColors.neutral, AppColors.neutral];
-    }
+  final LeaderboardEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final initial = Text(
+      entry.avatarInitial,
+      style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w800, color: colors.primaryStrong),
+    );
+    final avatar = entry.avatar;
+    return CircleAvatar(
+      radius: 20,
+      backgroundColor: colors.tint,
+      child: avatar == null
+          ? initial
+          : ClipOval(
+              child: Image.network(
+                avatar,
+                width: 40,
+                height: 40,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => initial,
+              ),
+            ),
+    );
   }
 }

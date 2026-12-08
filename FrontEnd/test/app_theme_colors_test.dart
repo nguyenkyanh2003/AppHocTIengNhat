@@ -247,7 +247,9 @@ void main() {
       test('chế độ $name: viền mờ theo chữ, không còn màu thương hiệu', () {
         final side = theme().outlinedButtonTheme.style!.side!;
 
-        expect(side.resolve(const {})!.color, colors.primary);
+        // Bản thiết kế Japanese Cozy: nút phụ chỉ có viền màu kẻ, để màu sage
+        // thuộc về một mình nút chính.
+        expect(side.resolve(const {})!.color, colors.border);
         expect(side.resolve(const {WidgetState.disabled})!.color, colors.border);
         expect(side.resolve(const {WidgetState.disabled})!.width, 1.5);
       });

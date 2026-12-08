@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
-import '../../../shared/widgets/chunky_card.dart';
+import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../models/vocabulary.dart';
 
 /// Một từ trong bộ học: số thứ tự, mặt chữ, cách đọc, âm Hán-Việt, nghĩa và
@@ -33,68 +36,64 @@ class VocabularySetWordTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
     final learned = vocabulary.isLearned;
     final reading = vocabulary.hiragana;
     final hanviet = vocabulary.hanviet;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: ChunkyCard(
+      child: CozyPanel(
         onTap: onTap,
-        padding: AppSpacing.page,
+        radius: 18,
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.xs, AppSpacing.md),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _IndexBadge(index: index, learned: learned),
-            AppGap.lg,
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: SizedBox(
+                width: 26,
+                child: Text(
+                  '$index',
+                  style: AppTypography.ui(
+                      size: AppTypography.bodySmall, weight: FontWeight.w800, color: colors.textDisabled),
+                ),
+              ),
+            ),
+            AppGap.sm,
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(vocabulary.word, style: textTheme.headlineSmall),
+                  Text(
+                    vocabulary.word,
+                    style: AppTypography.japaneseDisplay(size: 26, weight: FontWeight.w600, color: colors.textPrimary),
+                  ),
                   if (reading.isNotEmpty && reading != vocabulary.word)
-                    Text(
-                      reading,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: context.colors.textSecondary,
-                      ),
-                    ),
+                    Text(reading, style: AppTypography.japaneseReading(color: colors.textSecondary)),
                   if (hanviet != null && hanviet.isNotEmpty) ...[
                     AppGap.xs,
-                    Text(
-                      hanviet.toUpperCase(),
-                      style: textTheme.labelMedium?.copyWith(
-                        color: context.colors.primary,
-                        letterSpacing: 1,
-                      ),
-                    ),
+                    HanVietTag(hanviet, size: 12, underline: 2),
                   ],
                   AppGap.sm,
-                  Text(vocabulary.meaning, style: textTheme.bodyLarge),
+                  Text(
+                    vocabulary.meaning,
+                    style: AppTypography.ui(size: AppTypography.body, color: colors.textPrimary, height: 1.4),
+                  ),
                 ],
               ),
             ),
-            AppGap.sm,
             Column(
               children: [
-                IconButton(
-                  onPressed: busy ? null : onToggleLearned,
-                  tooltip: learned ? 'Bỏ đánh dấu đã học' : 'Đánh dấu đã học',
-                  icon: Icon(
-                    learned
-                        ? Icons.check_circle_rounded
-                        : Icons.radio_button_unchecked_rounded,
-                    color: learned ? AppColors.success : context.colors.textDisabled,
-                  ),
-                ),
-                IconButton(
-                  onPressed: onAddToFlashcard,
+                _LearnedToggle(learned: learned, onPressed: busy ? null : onToggleLearned),
+                CozyIconButton(
+                  icon: CozyIcon.cards,
                   tooltip: 'Thêm vào bộ thẻ của tôi',
-                  icon: Icon(
-                    Icons.bookmark_add_outlined,
-                    color: context.colors.primary,
-                  ),
+                  color: colors.textSecondary,
+                  iconSize: 22,
+                  strokeWidth: 1.8,
+                  onPressed: onAddToFlashcard,
                 ),
               ],
             ),
@@ -105,26 +104,46 @@ class VocabularySetWordTile extends StatelessWidget {
   }
 }
 
-class _IndexBadge extends StatelessWidget {
-  const _IndexBadge({required this.index, required this.learned});
+/// Ô tròn đánh dấu đã học: rỗng viền mảnh, thuộc rồi thì tô sage kèm dấu tích.
+class _LearnedToggle extends StatelessWidget {
+  const _LearnedToggle({required this.learned, required this.onPressed});
 
-  final int index;
   final bool learned;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final color = learned ? AppColors.success : AppColors.vocabulary;
-
-    return CircleAvatar(
-      radius: AppSpacing.lg,
-      backgroundColor: color.withValues(alpha: 0.12),
-      foregroundColor: context.colors.readable(color),
-      child: Text(
-        '$index',
-        style: Theme.of(context)
-            .textTheme
-            .labelLarge
-            ?.copyWith(color: context.colors.readable(color), fontWeight: FontWeight.w700),
+    final colors = context.colors;
+    final tooltip = learned ? 'Bỏ đánh dấu đã học' : 'Đánh dấu đã học';
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        toggled: learned,
+        enabled: onPressed != null,
+        label: tooltip,
+        child: InkWell(
+          onTap: onPressed,
+          customBorder: const CircleBorder(),
+          child: SizedBox.square(
+            dimension: 44,
+            child: Center(
+              child: AnimatedContainer(
+                duration: AppDurations.fast,
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: learned ? colors.action : Colors.transparent,
+                  border: Border.all(color: learned ? colors.action : colors.textDisabled, width: 1.8),
+                ),
+                child: learned
+                    ? Center(child: LineIcon(CozyIcon.check, size: 16, strokeWidth: 2.6, color: colors.onAction))
+                    : null,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

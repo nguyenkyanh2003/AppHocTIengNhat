@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../../../app/theme/app_typography.dart';
 import '../models/user_streak.dart';
 
@@ -14,40 +15,35 @@ class XpLevelCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Card(
-      shape: const RoundedRectangleBorder(borderRadius: AppRadius.xlAll),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Text('⭐', style: TextStyle(fontSize: AppTypography.title)),
-                AppGap.sm,
-                Expanded(child: Text('Cấp ${streak.level}', style: theme.textTheme.titleMedium)),
-                Text(
-                  '${streak.totalXP} XP',
-                  style: AppTypography.heroDisplay(size: AppTypography.subtitle, color: AppColors.accent),
-                ),
-              ],
-            ),
-            AppGap.sm,
-            ClipRRect(
-              borderRadius: AppRadius.pillAll,
-              child: LinearProgressIndicator(
-                value: streak.xpProgress,
-                minHeight: AppSpacing.sm,
-                color: AppColors.accent,
-                backgroundColor: AppColors.accent.withValues(alpha: 0.15),
-                semanticsLabel: 'Tiến độ lên cấp',
+    return CozyPanel(
+      radius: 20,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              // 級 (cấp) cùng kiểu ký hiệu chữ Hán với 続 của chuỗi ngày.
+              ExcludeSemantics(
+                child: Text('級',
+                    textScaler: TextScaler.noScaling,
+                    style: AppTypography.japaneseDisplay(
+                        size: AppTypography.title,
+                        weight: FontWeight.w700,
+                        color: context.colors.readable(context.colors.clay))),
               ),
-            ),
-            AppGap.xs,
-            Text('Còn ${streak.xpToNextLevel} XP để lên cấp ${streak.level + 1}.',
-                style: theme.textTheme.bodySmall),
-          ],
-        ),
+              AppGap.sm,
+              Expanded(child: Text('Cấp ${streak.level}', style: theme.textTheme.titleMedium)),
+              Text(
+                '${streak.totalXP} XP',
+                style: AppTypography.heroDisplay(size: AppTypography.subtitle, color: context.colors.textPrimary),
+              ),
+            ],
+          ),
+          AppGap.sm,
+          SoftProgressBar(value: streak.xpProgress, fill: context.colors.chartXp, semanticLabel: 'Tiến độ lên cấp'),
+          AppGap.xs,
+          Text('Còn ${streak.xpToNextLevel} XP để lên cấp ${streak.level + 1}.', style: theme.textTheme.bodySmall),
+        ],
       ),
     );
   }

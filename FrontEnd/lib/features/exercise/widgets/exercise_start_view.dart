@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/level_badge.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../models/exercise.dart';
 
 /// Màn giới thiệu trước khi bắt đầu làm bài, kèm lựa chọn Luyện hay Thi.
@@ -34,14 +38,8 @@ class ExerciseStartView extends StatelessWidget {
     final description = exercise.description;
     final practice = mode == ExerciseMode.practice;
 
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AppColors.primary, AppColors.primaryDark],
-        ),
-      ),
+    return ColoredBox(
+      color: colors.background,
       child: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
@@ -53,15 +51,15 @@ class ExerciseStartView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      IconButton(
+                      CozyIconButton(
+                        icon: CozyIcon.close,
                         tooltip: 'Đóng',
-                        icon: const Icon(Icons.close, color: Colors.white),
                         onPressed: () => _close(context),
                       ),
                       const Spacer(),
-                      Container(
+                      CozyPanel(
+                        radius: 24,
                         padding: const EdgeInsets.all(AppSpacing.xl),
-                        decoration: BoxDecoration(color: colors.surface, borderRadius: AppRadius.xlAll),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -71,20 +69,12 @@ class ExerciseStartView extends StatelessWidget {
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 LevelBadge(exercise.level),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-                                  decoration: BoxDecoration(color: colors.primarySoft, borderRadius: AppRadius.mdAll),
-                                  child: Text(exercise.type,
-                                      style: textTheme.labelLarge
-                                          ?.copyWith(color: colors.primaryStrong, fontWeight: FontWeight.w700)),
-                                ),
+                                SoftPill(exercise.type),
                               ],
                             ),
                             AppGap.lg,
                             Text(exercise.title,
-                                style: textTheme.headlineSmall
-                                    ?.copyWith(color: colors.textPrimary, fontWeight: FontWeight.w700)),
+                                style: AppTypography.heroDisplay(size: AppTypography.headline, color: colors.textPrimary)),
                             if (description != null) ...[
                               AppGap.md,
                               Text(description, style: textTheme.bodyLarge?.copyWith(color: colors.textSecondary)),
@@ -115,14 +105,10 @@ class ExerciseStartView extends StatelessWidget {
                             AppGap.xl,
                             SizedBox(
                               width: double.infinity,
-                              child: FilledButton(
+                              child: CozyPrimaryButton(
+                                label: 'Bắt đầu làm bài',
+                                trailingIcon: CozyIcon.arrowRight,
                                 onPressed: startExercise,
-                                style: FilledButton.styleFrom(
-                                  minimumSize: const Size.fromHeight(54),
-                                  shape: const RoundedRectangleBorder(borderRadius: AppRadius.lgAll),
-                                  textStyle: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                                ),
-                                child: const Text('Bắt đầu làm bài'),
                               ),
                             ),
                           ],
@@ -251,11 +237,7 @@ class _InfoRow extends StatelessWidget {
 
     return Row(
       children: [
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          decoration: BoxDecoration(color: tone.withValues(alpha: 0.1), borderRadius: AppRadius.smAll),
-          child: Icon(icon, color: colors.readable(tone), size: 20),
-        ),
+        IconSquare(icon, color: tone),
         AppGap.md,
         Expanded(child: Text(label, style: textTheme.bodyMedium?.copyWith(color: colors.textSecondary))),
         AppGap.sm,

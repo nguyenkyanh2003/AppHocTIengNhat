@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../models/flashcard_deck.dart';
-import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/app_tokens.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../../../shared/widgets/line_icon.dart';
 import 'flashcard_deck_dialogs.dart';
 
 /// Một thẻ trong bộ.
@@ -21,123 +22,87 @@ class FlashcardCardItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: context.colors.surface,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: context.colors.textSecondary.withValues(alpha: 0.1),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => _showEditCardDialog(context, card),
-          borderRadius: BorderRadius.circular(12),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                // Number
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
+    final colors = context.colors;
+    final subtext = card.frontSubtext;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: CozyPanel(
+        onTap: () => _showEditCardDialog(context, card),
+        radius: 18,
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.xs, AppSpacing.md),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 26,
+              child: Text(
+                '${index + 1}',
+                style: AppTypography.ui(
+                    size: AppTypography.bodySmall, weight: FontWeight.w800, color: colors.textDisabled),
+              ),
+            ),
+            AppGap.sm,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    card.front,
+                    style: AppTypography.ui(
+                        size: AppTypography.subtitle, weight: FontWeight.w700, color: colors.textPrimary),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  child: Center(
-                    child: Text(
-                      '${index + 1}',
-                      style: TextStyle(
-                        color: context.colors.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  if (subtext != null && subtext.isNotEmpty)
+                    Text(
+                      subtext,
+                      style: AppTypography.japaneseReading(color: colors.textSecondary),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
+                  AppGap.xs,
+                  Text(
+                    card.back,
+                    style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textPrimary),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-                const SizedBox(width: 12),
-                // Content
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                ],
+              ),
+            ),
+            PopupMenuButton<String>(
+              tooltip: 'Tuỳ chọn thẻ',
+              icon: Icon(Icons.more_horiz, color: colors.textSecondary),
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: 'edit',
+                  child: Row(
                     children: [
-                      Text(
-                        card.front,
-                        style: const TextStyle(
-                          fontSize: AppTypography.body,
-                          fontWeight: FontWeight.bold,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      if (card.frontSubtext != null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          card.frontSubtext!,
-                          style: TextStyle(
-                            fontSize: AppTypography.caption,
-                            color: context.colors.textSecondary,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                      const SizedBox(height: 8),
-                      Text(
-                        card.back,
-                        style: TextStyle(
-                          fontSize: AppTypography.bodySmall,
-                          color: context.colors.textSecondary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      LineIcon(CozyIcon.pencil, size: 18, color: colors.textPrimary),
+                      AppGap.sm,
+                      const Text('Sửa'),
                     ],
                   ),
                 ),
-                // Actions
-                PopupMenuButton(
-                  icon: const Icon(Icons.more_vert),
-                  itemBuilder: (context) => [
-                    const PopupMenuItem(
-                      value: 'edit',
-                      child: Row(
-                        children: [
-                          Icon(Icons.edit),
-                          SizedBox(width: 8),
-                          Text('Sửa'),
-                        ],
-                      ),
-                    ),
-                    PopupMenuItem(
-                      value: 'delete',
-                      child: Row(
-                        children: [
-                          Icon(Icons.delete, color: context.colors.error),
-                          const SizedBox(width: 8),
-                          Text('Xóa',
-                              style: TextStyle(color: context.colors.error)),
-                        ],
-                      ),
-                    ),
-                  ],
-                  onSelected: (value) {
-                    if (value == 'edit') {
-                      _showEditCardDialog(context, card);
-                    } else if (value == 'delete') {
-                      showDeleteFlashcardDialog(context, card, deckId: deckId);
-                    }
-                  },
+                PopupMenuItem(
+                  value: 'delete',
+                  child: Row(
+                    children: [
+                      LineIcon(CozyIcon.close, size: 18, color: colors.error),
+                      AppGap.sm,
+                      Text('Xóa', style: TextStyle(color: colors.error)),
+                    ],
+                  ),
                 ),
               ],
+              onSelected: (value) {
+                if (value == 'edit') {
+                  _showEditCardDialog(context, card);
+                } else if (value == 'delete') {
+                  showDeleteFlashcardDialog(context, card, deckId: deckId);
+                }
+              },
             ),
-          ),
+          ],
         ),
       ),
     );

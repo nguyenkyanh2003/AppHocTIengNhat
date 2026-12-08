@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../shared/widgets/line_icon.dart';
 
 /// Ô tìm kiếm và bộ lọc cấp độ của màn từ vựng.
 class VocabularyFilterBar extends StatefulWidget {
@@ -54,11 +55,15 @@ class _VocabularyFilterBarState extends State<VocabularyFilterBar> {
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
               hintText: 'Tìm từ vựng, hiragana hoặc nghĩa...',
-              prefixIcon: const Icon(Icons.search),
+              prefixIcon: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: LineIcon(CozyIcon.search, size: 20),
+              ),
               suffixIcon: _controller.text.isEmpty
                   ? null
                   : IconButton(
-                      icon: const Icon(Icons.clear),
+                      icon: const LineIcon(CozyIcon.close, size: 18),
+                      tooltip: 'Xoá tìm kiếm',
                       onPressed: _clear,
                     ),
             ),

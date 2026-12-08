@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/level_badge.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../models/search_result.dart';
 
 /// Kết quả tìm kiếm chia theo nhóm. Server đã trả đúng thứ tự nhóm và xếp
@@ -14,12 +17,17 @@ class SearchResultList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final counts = <SearchResultType, int>{};
+    for (final result in results) {
+      counts[result.type] = (counts[result.type] ?? 0) + 1;
+    }
+
     final rows = <Widget>[];
     SearchResultType? section;
     for (final result in results) {
       if (result.type != section) {
         section = result.type;
-        rows.add(_SectionHeader(type: section));
+        rows.add(_SectionHeader(type: section, count: counts[section]!));
       }
       rows.add(SearchResultTile(result: result, onTap: () => onOpen(result)));
     }
@@ -32,20 +40,33 @@ class SearchResultList extends StatelessWidget {
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.type});
+  const _SectionHeader({required this.type, required this.count});
 
   final SearchResultType type;
+  final int count;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xs),
-      child: Row(
-        children: [
-          Icon(type.icon, size: 18, color: context.colors.readable(type.color)),
-          const SizedBox(width: AppSpacing.sm),
-          Text(type.label, style: Theme.of(context).textTheme.titleSmall),
-        ],
+    final colors = context.colors;
+    return Semantics(
+      header: true,
+      child: Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.sm),
+        child: Row(
+          children: [
+            Flexible(
+              child: Text(
+                type.label,
+                style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w800, color: colors.textPrimary),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              '$count',
+              style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w700, color: colors.textDisabled),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -60,24 +81,60 @@ class SearchResultTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final details = [result.subtitle, result.description]
         .whereType<String>()
         .where((text) => text.isNotEmpty)
         .join(' · ');
     final level = result.level;
+    // Từ vựng và kanji là chữ Nhật đứng làm tiêu điểm: đặt bằng mặt chữ Nhật,
+    // to hơn tiêu đề bài học hay tin tức vốn là câu tiếng Việt.
+    final japaneseTitle = result.type == SearchResultType.vocabulary || result.type == SearchResultType.kanji;
 
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: ListTile(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: CozyPanel(
         key: ValueKey('search-result-${result.type.key}-${result.id}'),
         onTap: onTap,
-        leading: CircleAvatar(
-          backgroundColor: result.type.color.withValues(alpha: 0.15),
-          child: Icon(result.type.icon, color: context.colors.readable(result.type.color), size: 20),
+        radius: 18,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
+        child: Row(
+          children: [
+            IconSquare(result.type.icon, color: result.type.color, size: 40),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    result.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: japaneseTitle
+                        ? AppTypography.japaneseDisplay(size: 20, weight: FontWeight.w600, color: colors.textPrimary)
+                            .copyWith(height: 1.3)
+                        : AppTypography.ui(size: AppTypography.body, weight: FontWeight.w800, color: colors.textPrimary),
+                  ),
+                  if (details.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      details,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.ui(size: AppTypography.bodySmall - 1, color: colors.textSecondary, height: 1.4),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (level != null) ...[
+              const SizedBox(width: AppSpacing.sm),
+              LevelBadge(level, compact: true),
+            ],
+            const SizedBox(width: AppSpacing.xs),
+            LineIcon(CozyIcon.chevronRight, size: 18, color: colors.textDisabled),
+          ],
         ),
-        title: Text(result.title, style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: details.isEmpty ? null : Text(details, maxLines: 2, overflow: TextOverflow.ellipsis),
-        trailing: level == null ? null : LevelBadge(level, compact: true),
       ),
     );
   }

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Học</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&amp;family=Nunito+Sans:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: {{c.bg}}; color: {{c.ink}}; font-family: 'Nunito Sans', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <main style="flex: 1; min-height: 0; overflow: hidden; padding: 24px 20px 0; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <h1 style="margin: 0; font-size: 28px; font-weight: 800">Học</h1>
+      <a href="Reader.dc.html" aria-label="Tìm kiếm" style="width: 44px; height: 44px; margin-right: -8px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: {{c.ink}}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+      </a>
+    </div>
+
+    <a href="Path.dc.html" style="position: relative; overflow: hidden; border-radius: 24px; background: {{c.pri}}; color: {{c.onPri}}; text-decoration: none; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+      <span aria-hidden="true" style="position: absolute; right: -6px; top: -14px; font-family: 'Noto Sans JP', sans-serif; font-weight: 900; font-size: 140px; line-height: 1; opacity: 0.12">家</span>
+      <span style="position: relative; font-size: 12px; font-weight: 800; letter-spacing: 0.5px; opacity: 0.9">LỘ TRÌNH N5 · 6/12 BÀI</span>
+      <span style="position: relative; font-size: 22px; line-height: 28px; font-weight: 800">Tiếp theo: Bài 7<br>Gia đình tôi</span>
+      <div aria-hidden="true" style="position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; margin: 2px 0 4px">
+        <sc-for list="{{segs}}" as="s" hint-placeholder-count="12"><span style="height: 6px; border-radius: 3px; background: {{c.onPri}}; opacity: {{s.op}}"></span></sc-for>
+      </div>
+      <span style="position: relative; align-self: flex-start; min-height: 44px; padding: 0 18px; border-radius: 14px; background: {{c.onPri}}; color: {{c.pri}}; font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 8px">Xem lộ trình
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+    </a>
+
+    <section aria-labelledby="g1" style="display: flex; flex-direction: column; gap: 8px">
+      <h2 id="g1" style="margin: 6px 2px 0; font-size: 13px; font-weight: 800; color: {{c.ink2}}; letter-spacing: 0.4px">KHO NỘI DUNG</h2>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{lib}}" as="it" hint-placeholder-count="4">
+          <a href="{{it.href}}" style="border-radius: 18px; background: {{c.card}}; border: 1px solid {{c.line}}; padding: 14px; text-decoration: none; color: {{c.ink}}; display: flex; flex-direction: column; gap: 10px; min-height: 104px; box-sizing: border-box">
+            <span style="width: 36px; height: 36px; border-radius: 11px; background: {{it.col}}; color: {{it.ic}}; display: flex; align-items: center; justify-content: center">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{it.path}}"></path></svg>
+            </span>
+            <span style="display: flex; flex-direction: column; gap: 1px">
+              <span style="font-size: 16px; font-weight: 800">{{it.name}}</span>
+              <span style="font-size: 12px; line-height: 16px; color: {{c.ink2}}; font-weight: 600">{{it.desc}}</span>
+            </span>
+          </a>
+        </sc-for>
+      </div>
+    </section>
+
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+      <section style="display: flex; flex-direction: column; gap: 8px">
+        <h2 style="margin: 6px 2px 0; font-size: 13px; font-weight: 800; color: {{c.ink2}}; letter-spacing: 0.4px">{{g.title}}</h2>
+        <div style="border-radius: 18px; background: {{c.card}}; border: 1px solid {{c.line}}; overflow: hidden">
+          <sc-for list="{{g.items}}" as="it" hint-placeholder-count="4">
+            <a href="{{it.href}}" style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px; text-decoration: none; color: {{c.ink}}; border-top: 1px solid {{it.sep}}">
+              <span style="width: 34px; height: 34px; border-radius: 10px; background: {{it.col}}; color: {{it.ic}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{it.path}}"></path></svg>
+              </span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+                <span style="font-size: 15px; font-weight: 800">{{it.name}}</span>
+                <span style="font-size: 12px; color: {{c.ink2}}; font-weight: 600">{{it.desc}}</span>
+              </span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: {{c.ink2}}"><path d="M9 5l7 7-7 7"></path></svg>
+            </a>
+          </sc-for>
+        </div>
+      </section>
+    </sc-for>
+  </main>
+
+  <nav aria-label="Điều hướng chính" style="flex-shrink: 0; height: 76px; box-sizing: border-box; padding: 8px 12px 14px; background: {{c.card}}; border-top: 1px solid {{c.line}}; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: {{c.ink2}}; font-size: 12px; font-weight: 700">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"></path></svg>Trang chủ</a>
+    <a href="Hub.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: {{c.pri}}; font-size: 12px; font-weight: 800">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"></path><path d="M5 17a3 3 0 0 1 3-3h11"></path></svg>Học</a>
+    <a href="Review.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: {{c.ink2}}; font-size: 12px; font-weight: 700">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="13" height="14" rx="2"></rect><path d="M8 3h11a2 2 0 0 1 2 2v12"></path></svg>Ôn tập</a>
+    <a href="Progress.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: {{c.ink2}}; font-size: 12px; font-weight: 700">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>Cá nhân</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Giao diện"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const T = {
+      l: {bg:'#F3EBDD',card:'#FFFCF6',sub:'#F6F0E4',line:'#EADFCC',ink:'#3F453D',ink2:'#66665E',pri:'#56705A',onPri:'#FFFCF6',sage:'#829B83',tint:'#E4EBDF',sand:'#D5B18C',clay:'#C98773',ok:'#6E9A6F',bad:'#C25B4A',faint:'#C9BEAA'},
+      d: {bg:'#1E211D',card:'#282C27',sub:'#242823',line:'#3E453D',ink:'#EEE9DE',ink2:'#B8B3A7',pri:'#A9C7A6',onPri:'#1E211D',sage:'#829B83',tint:'#2E382D',sand:'#D5B18C',clay:'#C98773',ok:'#8DB98E',bad:'#E3907F',faint:'#59605A'}
+    };
+    const c = this.props.dark ? T.d : T.l;
+    const P = {
+      book: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h11',
+      vocab: 'M6 3h12v18l-6-4-6 4z',
+      brush: 'M4 20c4 0 6-2 7-5l8-8a2.1 2.1 0 0 0-3-3l-8 8c-3 1-4 3-4 8z',
+      grammar: 'M4 6h16 M4 12h10 M4 18h13',
+      grid: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z',
+      pencil: 'M4 20l4-1 11-11-3-3L5 16z',
+      bridge: 'M3 17h18 M5 17v-4 M19 17v-4 M3 13c3-5 15-5 18 0',
+      target: 'M12 4a8 8 0 1 0 0.01 0z M12 9a3 3 0 1 0 0.01 0z',
+      news: 'M3 4h18v16H3z M7 8h10 M7 12h10 M7 16h6',
+      search: 'M11 4a7 7 0 1 0 0.01 0z M20 20l-4-4'
+    };
+    const id = (col) => ({ col, ic: '#FFFCF6' });
+    const neutral = { col: c.sub, ic: c.ink };
+    const lib = [
+      { name: 'Bài học', desc: '12 bài N5 theo chủ đề', path: P.book, href: 'Path.dc.html', ...id('#829B83') },
+      { name: 'Từ vựng', desc: 'Theo bài và chủ đề', path: P.vocab, href: 'Lesson.dc.html', ...id('#C98773') },
+      { name: 'Kanji', desc: 'Bộ thủ, âm Hán Việt, nét', path: P.brush, href: 'Kanji.dc.html', ...id('#B08550') },
+      { name: 'Ngữ pháp', desc: 'Mẫu câu kèm ví dụ', path: P.grammar, href: 'Lesson.dc.html', ...id('#5F8F86') }
+    ];
+    const mk = (arr) => arr.map((it, i) => ({ ...it, sep: i === 0 ? 'transparent' : c.line }));
+    const groups = [
+      { title: 'LUYỆN TẬP', items: mk([
+        { name: 'Bảng chữ cái', desc: 'Hiragana và Katakana', path: P.grid, href: 'Kana.dc.html', ...neutral },
+        { name: 'Bài tập', desc: 'Luyện hoặc thi theo từng bài', path: P.pencil, href: 'Practice.dc.html', ...neutral },
+        { name: 'Cầu Hán Việt', desc: 'Đoán nghĩa qua âm Hán Việt', path: P.bridge, href: 'Kanji.dc.html', ...neutral },
+        { name: 'JLPT', desc: 'Đề thi thử, chấm theo thang 180', path: P.target, href: 'Progress.dc.html', ...id('#6C7A99') }
+      ]) },
+      { title: 'ĐỌC VÀ TRA', items: mk([
+        { name: 'Tin tức', desc: 'Báo tiếng Nhật có furigana', path: P.news, href: 'Reader.dc.html', ...neutral },
+        { name: 'Tìm kiếm', desc: 'Tra từ, Kanji, mẫu câu', path: P.search, href: 'Reader.dc.html', ...neutral }
+      ]) }
+    ];
+    const segs = Array.from({ length: 12 }, (_, i) => ({ op: i < 6 ? '1' : i === 6 ? '0.6' : '0.25' }));
+    return { c, lib, groups, segs };
+  }
+}
+</script>
+</body>
+</html>

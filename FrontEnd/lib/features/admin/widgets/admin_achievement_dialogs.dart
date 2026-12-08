@@ -174,7 +174,6 @@ class _AchievementFormDialogState extends State<_AchievementFormDialog> {
         keyboardType: isNumber ? TextInputType.number : null,
         decoration: InputDecoration(
           labelText: label,
-          border: const OutlineInputBorder(),
         ),
       ),
     );
@@ -193,7 +192,6 @@ class _AchievementFormDialogState extends State<_AchievementFormDialog> {
         isExpanded: true,
         decoration: InputDecoration(
           labelText: label,
-          border: const OutlineInputBorder(),
         ),
         items: [
           for (final MapEntry(:key, value: text) in options.entries)

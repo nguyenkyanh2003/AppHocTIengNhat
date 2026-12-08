@@ -27,6 +27,12 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     required this.primarySoft,
     required this.error,
     required this.heatmapLevels,
+    required this.tint,
+    required this.faint,
+    required this.action,
+    required this.onAction,
+    required this.ok,
+    required this.bad,
   });
 
   final bool isDark;
@@ -55,6 +61,32 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
   /// Chữ và icon báo lỗi trên nền trung tính.
   final Color error;
 
+  /// Nền sương nhạt của ô nhấn, nhãn cấp độ (bản thiết kế: `tint`).
+  final Color tint;
+
+  /// Nét đứt của thứ chưa tới lượt: bài chưa mở, chữ chưa học.
+  final Color faint;
+
+  /// Nền nút hành động chính: sage đậm ban ngày, sage sáng ban đêm. Chữ trên
+  /// đó là [onAction].
+  final Color action;
+  final Color onAction;
+
+  /// Vòng tròn "đúng" và gạch "sai" của phản hồi chấm bài (nét, không làm chữ
+  /// nhỏ).
+  final Color ok;
+  final Color bad;
+
+  /// Cát ấm: XP, gạch chân âm Hán Việt, mục đang tới. Giống nhau ở hai chế độ.
+  Color get sand => AppColors.accent;
+
+  /// Đất nung: chuỗi ngày, con dấu bài đã xong. Giống nhau ở hai chế độ.
+  Color get clay => AppColors.streak;
+
+  /// Cột XP và cột thẻ đến hạn trên trang Tiến độ (xem [AppColors.chartXp]).
+  Color get chartXp => isDark ? AppColors.darkChartXp : AppColors.chartXp;
+  Color get chartDue => isDark ? AppColors.darkChartDue : AppColors.chartDue;
+
   static const light = AppThemeColors(
     isDark: false,
     background: AppColors.background,
@@ -69,6 +101,12 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     primarySoft: AppColors.primaryLight,
     error: AppColors.error,
     heatmapLevels: AppColors.heatmapLight,
+    tint: AppColors.tint,
+    faint: AppColors.faint,
+    action: AppColors.primary,
+    onAction: AppColors.surface,
+    ok: AppColors.success,
+    bad: AppColors.error,
   );
 
   static const dark = AppThemeColors(
@@ -85,6 +123,12 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     primarySoft: AppColors.darkPrimarySoft,
     error: AppColors.darkError,
     heatmapLevels: AppColors.heatmapDark,
+    tint: AppColors.darkTint,
+    faint: AppColors.darkFaint,
+    action: AppColors.darkPrimary,
+    onAction: AppColors.darkBackground,
+    ok: AppColors.darkSuccess,
+    bad: AppColors.darkErrorMark,
   );
 
   static AppThemeColors of(BuildContext context) =>

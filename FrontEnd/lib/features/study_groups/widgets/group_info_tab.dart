@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/async_view.dart';
+import '../../../shared/widgets/cozy_done.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../models/study_group.dart';
 import '../providers/study_group_provider.dart';
 
@@ -17,112 +20,52 @@ class GroupInfoTab extends StatelessWidget {
     final provider = context.watch<StudyGroupProvider>();
     final createdAt = group.createdAt;
 
+    final colors = context.colors;
+    final description = group.description;
+    final rows = [
+      if (createdAt != null) (Icons.calendar_today_outlined, 'Ngày tạo', _formatDate(createdAt)),
+      (Icons.person_outline, 'Người tạo', group.creatorName ?? group.creatorUsername ?? 'Không rõ'),
+      (Icons.people_outline, 'Số thành viên', '${group.memberCount}/${group.maxMembers}'),
+    ];
+
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.page,
       children: [
-        if (group.description != null && group.description!.isNotEmpty) ...[
-          const Text(
-            'Mô tả',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
+        if (description != null && description.isNotEmpty) ...[
+          const SectionLabel('Mô tả'),
+          const SizedBox(height: AppSpacing.sm),
           Text(
-            group.description!,
-            style: const TextStyle(fontSize: 14),
+            description,
+            style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textPrimary, height: 1.55),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.xl),
         ],
-        const Text(
-          'Thông tin nhóm',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        const SectionLabel('Thông tin nhóm'),
+        const SizedBox(height: AppSpacing.sm),
+        CozyPanel(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+          child: Column(
+            children: [
+              for (final (index, (icon, label, value)) in rows.indexed) ...[
+                if (index > 0) const Divider(),
+                _InfoRow(icon: icon, label: label, value: value),
+              ],
+            ],
+          ),
         ),
-        const SizedBox(height: 12),
-        if (createdAt != null) _buildInfoRow(context, Icons.calendar_today, 'Ngày tạo', _formatDate(createdAt)),
-        _buildInfoRow(context, Icons.person, 'Người tạo', group.creatorName ?? group.creatorUsername ?? 'Không rõ'),
-        _buildInfoRow(context, Icons.people, 'Số thành viên',
-            '${group.memberCount}/${group.maxMembers}'),
-        const SizedBox(height: 24),
-        const Text(
-          'Thống kê hoạt động',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.xl),
+        const SectionLabel('Thống kê hoạt động'),
+        const SizedBox(height: AppSpacing.sm),
         // Khối riêng: thống kê lỗi thì chỉ khối này báo lỗi, thông tin nhóm vẫn hiện.
         AsyncView<GroupStats>(
           state: provider.statsOf(group.id),
           compact: true,
           onRetry: () => provider.loadGroupDetail(group.id),
-          builder: (context, stats) => _buildStatsCard(context, stats),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildInfoRow(
-      BuildContext context, IconData icon, String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Icon(icon, size: 20, color: context.colors.textSecondary),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              label,
-              style:
-                  TextStyle(fontSize: 14, color: context.colors.textSecondary),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatsCard(BuildContext context, GroupStats stats) {
-    return Card(
-      elevation: 2,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _buildStatItem(context, 'Thành viên', '${stats.memberCount}', Icons.people),
-                _buildStatItem(context, 'Quản trị', '${stats.adminCount}', Icons.admin_panel_settings),
-                _buildStatItem(context, 'Hoạt động 24h', '${stats.activeMembers}', Icons.people_alt),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStatItem(
-      BuildContext context, String label, String value, IconData icon) {
-    return Column(
-      children: [
-        Icon(icon, size: 32, color: context.colors.readable(Colors.blue)),
-        const SizedBox(height: 8),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        Text(
-          label,
-          style: TextStyle(fontSize: 12, color: context.colors.textSecondary),
+          builder: (context, stats) => DoneStatRow(stats: [
+            DoneStat('${stats.memberCount}', 'Thành viên'),
+            DoneStat('${stats.adminCount}', 'Quản trị'),
+            DoneStat('${stats.activeMembers}', 'Hoạt động 24h'),
+          ]),
         ),
       ],
     );
@@ -130,5 +73,38 @@ class GroupInfoTab extends StatelessWidget {
 
   String _formatDate(DateTime date) {
     return '${date.day}/${date.month}/${date.year}';
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.icon, required this.label, required this.value});
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: colors.textSecondary),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(label, style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary)),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w700, color: colors.textPrimary),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

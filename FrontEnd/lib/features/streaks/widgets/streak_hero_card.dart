@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../models/user_streak.dart';
 
 /// Câu mô tả trạng thái hôm nay.
@@ -26,77 +27,56 @@ class StreakHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
 
-    return Card(
-      color: AppColors.streak,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadius.xlAll),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                // 続 (tiếp nối) thay emoji lửa: cùng kiểu ký hiệu chữ Hán với
-                // Góc học tập, và không đổi hình theo hệ điều hành như emoji.
-                ExcludeSemantics(
-                  child: Container(
-                    width: 56,
-                    height: 56,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.35),
-                      shape: BoxShape.circle,
+    return CozyPanel(
+      radius: 24,
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              // 続 (tiếp nối) thay emoji lửa: con dấu đất nung cùng kiểu chữ Hán
+              // với Góc học tập, và không đổi hình theo hệ điều hành như emoji.
+              ExcludeSemantics(
+                child: MediaQuery.withNoTextScaling(
+                  child: HankoStamp('続', size: 60, color: colors.clay, angle: -6),
+                ),
+              ),
+              AppGap.lg,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${streak.currentStreak} ngày liên tiếp',
+                      style: AppTypography.heroDisplay(size: AppTypography.headline, color: colors.textPrimary),
                     ),
-                    // Ký hiệu như một icon: không phóng theo cỡ chữ, để vừa vòng tròn.
-                    child: Text('続',
-                        textScaler: TextScaler.noScaling,
-                        style: AppTypography.japaneseDisplay(
-                            size: AppTypography.headline,
-                            weight: FontWeight.w700,
-                            color: AppColors.ink)),
-                  ),
-                ),
-                AppGap.md,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${streak.currentStreak} ngày liên tiếp',
-                        style: AppTypography.heroDisplay(
-                          size: AppTypography.headline,
-                          color: AppColors.ink,
-                        ),
-                      ),
-                      Text(
-                        'Kỷ lục ${streak.longestStreak} ngày · Đã học ${streak.totalActiveDays} ngày',
-                        style: textTheme.bodyMedium?.copyWith(color: AppColors.ink),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            AppGap.md,
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.35),
-                borderRadius: AppRadius.mdAll,
-              ),
-              child: Text(
-                streakStatusMessage(streak),
-                style: textTheme.bodyMedium?.copyWith(
-                  color: AppColors.ink,
-                  fontWeight: FontWeight.w600,
+                    AppGap.xs,
+                    Text(
+                      'Kỷ lục ${streak.longestStreak} ngày · Đã học ${streak.totalActiveDays} ngày',
+                      style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary),
+                    ),
+                  ],
                 ),
               ),
+            ],
+          ),
+          AppGap.lg,
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: streak.studiedToday ? colors.tint : colors.surfaceVariant,
+              borderRadius: AppRadius.mdAll,
             ),
-          ],
-        ),
+            child: Text(
+              streakStatusMessage(streak),
+              style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w700, color: colors.textPrimary),
+            ),
+          ),
+        ],
       ),
     );
   }

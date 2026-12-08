@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lộ trình N5</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&amp;family=Nunito+Sans:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: {{c.bg}}; color: {{c.ink}}; font-family: 'Nunito Sans', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <header style="flex-shrink: 0; padding: 20px 20px 0; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: center; gap: 8px">
+      <a href="Main.dc.html" aria-label="Quay lại" style="width: 44px; height: 44px; margin-left: -10px; display: flex; align-items: center; justify-content: center; color: {{c.ink}}; border-radius: 12px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+      </a>
+      <span style="font-size: 16px; font-weight: 800">Lộ trình</span>
+    </div>
+
+    <div role="tablist" aria-label="Cấp độ" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{vols}}" as="v" hint-placeholder-count="3">
+        <button role="tab" aria-selected="{{v.sel}}" style="min-height: 52px; border-radius: 14px; border: 1.5px solid {{v.border}}; background: {{v.bg}}; color: {{c.ink}}; font-family: 'Nunito Sans', sans-serif; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; padding: 8px 12px; cursor: pointer">
+          <span style="font-size: 15px; font-weight: 800">{{v.name}}</span>
+          <span style="font-size: 12px; font-weight: 700; color: {{c.ink2}}">{{v.meta}}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 800; letter-spacing: -0.2px">Còn 6 bài và 2 chặng ôn<br>là xong N5</h1>
+      <div role="img" aria-label="Đã qua 6 trên 12 bài và 1 trên 3 chặng ôn" style="display: flex; align-items: center; gap: 4px">
+        <sc-for list="{{nodes}}" as="n" hint-placeholder-count="15">
+          <sc-if value="{{n.isLesson}}" hint-placeholder-val="{{ true }}">
+            <span style="flex: 1; height: {{n.h}}; border-radius: 3px; background: {{n.bg}}"></span>
+          </sc-if>
+          <sc-if value="{{n.isReview}}" hint-placeholder-val="{{ false }}">
+            <span style="width: 9px; height: 9px; flex-shrink: 0; margin: 0 2px; transform: rotate(45deg); border-radius: 2px; background: {{n.bg}}"></span>
+          </sc-if>
+        </sc-for>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: {{c.ink2}}">
+        <span>Bài 1</span><span>Bạn đang ở Bài 7</span><span>Bài 12</span>
+      </div>
+    </div>
+  </header>
+
+  <main style="flex: 1; min-height: 0; overflow: hidden; padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 12px">
+    <sc-for list="{{chapters}}" as="ch" hint-placeholder-count="3">
+      <section style="border-radius: 20px; background: {{ch.bg}}; border: 1px solid {{c.line}}; overflow: hidden">
+        <button onClick="{{ch.toggle}}" aria-expanded="{{ch.open}}" style="width: 100%; min-height: 60px; padding: 14px 16px; background: transparent; border: 0; color: {{c.ink}}; font-family: 'Nunito Sans', sans-serif; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer">
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 12px; font-weight: 700; color: {{c.ink2}}">Chương {{ch.n}} · {{ch.range}}</span>
+            <span style="font-size: 17px; font-weight: 800">{{ch.title}}</span>
+          </div>
+          <span style="font-size: 13px; font-weight: 700; color: {{c.ink2}}">{{ch.status}}</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate({{ch.rot}}); transition: transform 240ms ease"><path d="M9 5l7 7-7 7"></path></svg>
+        </button>
+
+        <sc-if value="{{ch.collapsed}}" hint-placeholder-val="{{ true }}">
+          <div aria-hidden="true" style="display: flex; align-items: center; gap: 10px; padding: 0 16px 16px">
+            <sc-for list="{{ch.lessons}}" as="l" hint-placeholder-count="4">
+              <span style="width: 38px; height: 38px; box-sizing: border-box; border-radius: 50% 47% 52% 49%; border: 2px {{l.bStyle}} {{l.bColor}}; color: {{l.fg}}; display: flex; align-items: center; justify-content: center; font-family: 'Noto Sans JP', sans-serif; font-weight: 700; font-size: 18px; transform: rotate({{l.rot}})">{{l.k}}</span>
+            </sc-for>
+            <span style="width: 10px; height: 10px; margin-left: 4px; transform: rotate(45deg); border-radius: 2px; background: {{ch.revColor}}"></span>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ch.open}}" hint-placeholder-val="{{ false }}">
+          <ol style="list-style: none; margin: 0; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 4px">
+            <sc-for list="{{ch.lessons}}" as="l" hint-placeholder-count="4">
+              <li>
+                <sc-if value="{{l.cur}}" hint-placeholder-val="{{ false }}">
+                  <div style="border-radius: 16px; background: {{c.card}}; border: 2px solid {{c.pri}}; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+                    <div style="display: flex; align-items: center; gap: 12px">
+                      <span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 999px; background: {{c.pri}}; color: {{c.onPri}}; display: flex; align-items: center; justify-content: center; font-family: 'Noto Sans JP', sans-serif; font-weight: 700; font-size: 24px; flex-shrink: 0">{{l.k}}</span>
+                      <div style="flex: 1; min-width: 0">
+                        <div style="font-size: 12px; font-weight: 800; color: {{c.pri}}; letter-spacing: 0.3px">ĐANG HỌC · BÀI {{l.num}}</div>
+                        <div style="font-size: 18px; line-height: 24px; font-weight: 800">{{l.name}}</div>
+                      </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px">
+                      <div role="img" aria-label="Xong 3 trên 5 phần" style="flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px">
+                        <span style="height: 6px; border-radius: 3px; background: {{c.sage}}"></span>
+                        <span style="height: 6px; border-radius: 3px; background: {{c.sage}}"></span>
+                        <span style="height: 6px; border-radius: 3px; background: {{c.sage}}"></span>
+                        <span style="height: 6px; border-radius: 3px; background: {{c.line}}"></span>
+                        <span style="height: 6px; border-radius: 3px; background: {{c.line}}"></span>
+                      </div>
+                      <span style="font-size: 12px; font-weight: 700; color: {{c.ink2}}">3/5 phần</span>
+                    </div>
+                    <a href="Lesson.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 14px; background: {{c.pri}}; color: {{c.onPri}}; text-decoration: none; font-weight: 800; font-size: 16px">Học tiếp</a>
+                  </div>
+                </sc-if>
+                <sc-if value="{{l.plain}}" hint-placeholder-val="{{ true }}">
+                  <div style="min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 6px 4px">
+                    <span aria-hidden="true" style="width: 40px; height: 40px; box-sizing: border-box; border-radius: 50% 47% 52% 49%; border: 2px {{l.bStyle}} {{l.bColor}}; color: {{l.fg}}; display: flex; align-items: center; justify-content: center; font-family: 'Noto Sans JP', sans-serif; font-weight: 700; font-size: 19px; transform: rotate({{l.rot}}); flex-shrink: 0">{{l.k}}</span>
+                    <div style="flex: 1; min-width: 0">
+                      <div style="font-size: 12px; font-weight: 700; color: {{c.ink2}}">Bài {{l.num}}</div>
+                      <div style="font-size: 16px; font-weight: 700">{{l.name}}</div>
+                    </div>
+                    <span style="font-size: 13px; font-weight: 700; color: {{c.ink2}}">{{l.note}}</span>
+                  </div>
+                </sc-if>
+              </li>
+            </sc-for>
+            <li style="margin-top: 4px; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: {{c.sub}}; border: 1px dashed {{c.line}}">
+              <span aria-hidden="true" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: {{c.sand}}; flex-shrink: 0">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h12v20l-6-4.5L6 22z"></path></svg>
+              </span>
+              <div style="flex: 1; min-width: 0">
+                <div style="font-size: 15px; font-weight: 800">{{ch.revName}}</div>
+                <div style="font-size: 13px; color: {{c.ink2}}">10 câu · qua khi đúng từ 8 câu</div>
+              </div>
+              <span style="font-size: 13px; font-weight: 700; color: {{c.ink2}}">{{ch.revNote}}</span>
+            </li>
+          </ol>
+        </sc-if>
+      </section>
+    </sc-for>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Giao diện"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { open: { 1: false, 2: true, 3: false } }; }
+  renderVals() {
+    const T = {
+      l: {bg:'#F3EBDD',card:'#FFFCF6',sub:'#F6F0E4',line:'#EADFCC',ink:'#3F453D',ink2:'#66665E',pri:'#56705A',onPri:'#FFFCF6',sage:'#829B83',tint:'#E4EBDF',sand:'#D5B18C',clay:'#C98773',ok:'#6E9A6F',bad:'#C25B4A',faint:'#C9BEAA'},
+      d: {bg:'#1E211D',card:'#282C27',sub:'#242823',line:'#3E453D',ink:'#EEE9DE',ink2:'#B8B3A7',pri:'#A9C7A6',onPri:'#1E211D',sage:'#829B83',tint:'#2E382D',sand:'#D5B18C',clay:'#C98773',ok:'#8DB98E',bad:'#E3907F',faint:'#59605A'}
+    };
+    const c = this.props.dark ? T.d : T.l;
+    const CUR = 7;
+    const L = [['人','Chào hỏi'],['何','Đây là gì?'],['所','Ở đâu?'],['時','Mấy giờ rồi?'],['行','Đi lại'],['食','Ăn uống'],['家','Gia đình tôi'],['買','Mua sắm'],['天','Thời tiết'],['友','Bạn bè'],['休','Ngày nghỉ'],['道','Hỏi đường']];
+    const rots = ['-6deg','4deg','-3deg','7deg'];
+    const lesson = (i) => {
+      const num = i + 1, done = num < CUR, cur = num === CUR;
+      return { num, k: L[i][0], name: L[i][1], cur, plain: !cur,
+        bStyle: done ? 'solid' : 'dashed', bColor: done ? c.clay : c.faint, fg: done ? c.clay : c.ink2,
+        rot: done ? rots[i % 4] : '0deg', note: done ? 'Xong' : 'Sau Bài ' + (num - 1) };
+    };
+    const meta = [
+      { n: 1, title: 'Làm quen', status: 'Xong', revName: 'Chặng ôn 1', revNote: 'Đạt 9/10', revDone: true },
+      { n: 2, title: 'Đời sống hằng ngày', status: '2/4 bài', revName: 'Chặng ôn 2', revNote: 'Sau Bài 8', revDone: false },
+      { n: 3, title: 'Ra ngoài', status: 'Sắp tới', revName: 'Chặng ôn 3', revNote: 'Sau Bài 12', revDone: false }
+    ];
+    const chapters = meta.map((m) => {
+      const open = !!this.state.open[m.n];
+      const start = (m.n - 1) * 4;
+      return { ...m, open, collapsed: !open, range: 'Bài ' + (start + 1) + '–' + (start + 4),
+        bg: m.n === 2 ? c.card : c.sub, rot: open ? '90deg' : '0deg', revColor: m.revDone ? c.sage : c.line,
+        lessons: [0, 1, 2, 3].map((j) => lesson(start + j)),
+        toggle: () => this.setState({ open: { ...this.state.open, [m.n]: !open } }) };
+    });
+    const nodes = [];
+    for (let i = 1; i <= 12; i++) {
+      nodes.push({ isLesson: true, isReview: false, h: i === CUR ? '12px' : '8px', bg: i < CUR ? c.sage : i === CUR ? c.sand : c.line });
+      if (i % 4 === 0) nodes.push({ isLesson: false, isReview: true, bg: i < CUR ? c.sage : c.line });
+    }
+    const vols = [
+      { name: 'N5', meta: '6/12 bài', sel: true },
+      { name: 'N4', meta: '24 bài', sel: false },
+      { name: 'N3', meta: '24 bài', sel: false }
+    ].map((v) => ({ ...v, bg: v.sel ? c.card : 'transparent', border: v.sel ? c.pri : c.line }));
+    return { c, chapters, nodes, vols };
+  }
+}
+</script>
+</body>
+</html>

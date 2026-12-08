@@ -3,6 +3,7 @@ import '../providers/jlpt_exam_provider.dart';
 import '../models/jlpt_models.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/app_tokens.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 
 /// Các dòng của một phần thi gồm câu hỏi rời.
 List<Widget> buildJlptSection(BuildContext context, String title,
@@ -11,10 +12,9 @@ List<Widget> buildJlptSection(BuildContext context, String title,
   if (questions.isEmpty) return [];
   return [
     Padding(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xl, AppSpacing.lg, AppSpacing.sm),
       child: Text(title,
-          style: const TextStyle(
-              fontSize: AppTypography.subtitle, fontWeight: FontWeight.bold)),
+          style: AppTypography.heroDisplay(size: AppTypography.subtitle, color: context.colors.textPrimary)),
     ),
     ...questions.asMap().entries.map((entry) {
       final idx = entry.key;
@@ -26,14 +26,15 @@ List<Widget> buildJlptSection(BuildContext context, String title,
           provider.result != null && provider.solutions.length > solutionIdx;
       final solution = hasResult ? provider.solutions[solutionIdx] : null;
       final correctIdx = solution?.correctAnswer;
-      return Card(
-        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs + 2),
+        child: CozyPanel(
+          radius: 18,
+          padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('${idx + 1}. ${q.questionText}'),
+              Text('${idx + 1}. ${q.questionText}', style: AppTypography.japaneseBody(color: context.colors.textPrimary)),
               const SizedBox(height: 8),
               ...q.choices.asMap().entries.map((c) {
                 final cid = c.key;
@@ -68,7 +69,7 @@ List<Widget> buildJlptSection(BuildContext context, String title,
                                   ? Icons.cancel_outlined
                                   : Icons.radio_button_unchecked),
                           color: isCorrectChoice
-                              ? AppColors.success
+                              ? context.colors.readable(AppColors.success)
                               : (isUserChoice
                                   ? context.colors.error
                                   : context.colors.textSecondary),
@@ -127,14 +128,12 @@ List<Widget> buildJlptGroupSection(BuildContext context, String title,
   // Header với audio player widget (nếu có)
   widgets.add(
     Padding(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xl, AppSpacing.lg, AppSpacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
-              style: const TextStyle(
-                  fontSize: AppTypography.subtitle,
-                  fontWeight: FontWeight.bold)),
+              style: AppTypography.heroDisplay(size: AppTypography.subtitle, color: context.colors.textPrimary)),
           if (sectionAudio != null) audioBar(sectionAudio, sectionAudioName!),
         ],
       ),
@@ -148,26 +147,22 @@ List<Widget> buildJlptGroupSection(BuildContext context, String title,
 
     // Hiển thị nội dung nhóm (bài đọc) - KHÔNG hiện audio ở đây
     widgets.add(
-      Card(
-        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        color: context.colors.primarySoft,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+        child: CozyPanel(
+          radius: 18,
+          color: context.colors.surfaceVariant,
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Mondai ${group.mondai}',
-                style: const TextStyle(
-                    fontSize: AppTypography.body, fontWeight: FontWeight.bold),
-              ),
+              SectionLabel('Mondai ${group.mondai}'),
               if (group.groupContent != null &&
                   group.groupContent!.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Text(
                   group.groupContent!,
-                  style: const TextStyle(
-                      fontSize: AppTypography.bodySmall, height: 1.6),
+                  style: AppTypography.japaneseBody(color: context.colors.textPrimary),
                 ),
               ],
             ],
@@ -188,10 +183,11 @@ List<Widget> buildJlptGroupSection(BuildContext context, String title,
       final correctIdx = solution?.correctAnswer;
 
       widgets.add(
-        Card(
-          margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs + 2),
+          child: CozyPanel(
+            radius: 18,
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

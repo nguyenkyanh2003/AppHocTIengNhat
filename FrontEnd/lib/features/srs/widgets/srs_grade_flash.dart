@@ -51,9 +51,11 @@ class SrsGradeFlash extends StatelessWidget {
         children: [
           Icon(remembered ? Icons.check : Icons.refresh, size: 18, color: tint),
           AppGap.xs,
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(color: tint),
+          Flexible(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(color: tint),
+            ),
           ),
         ],
       ),

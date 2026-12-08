@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 
 import '../../../app/localization/app_localizations.dart';
 import '../../../app/theme/app_tokens.dart';
-import '../../../app/theme/calm_colors.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../auth/providers/auth_provider.dart';
@@ -18,20 +17,18 @@ import '../../quests/widgets/daily_quest_card.dart';
 import '../../srs/providers/srs_provider.dart';
 import '../../streaks/providers/streak_provider.dart';
 import '../providers/home_provider.dart';
-import '../widgets/home_app_bar.dart';
-import '../widgets/home_greeting.dart';
+import '../../streaks/models/user_streak.dart';
+import '../models/next_lesson.dart';
+import '../widgets/home_header.dart';
 import '../widgets/home_layout.dart';
-import '../widgets/home_goal_card.dart';
-import '../widgets/home_review_card.dart';
-import '../widgets/home_week_card.dart';
-import '../widgets/next_lesson_card.dart';
-import '../widgets/study_corner.dart';
+import '../widgets/home_stat_tiles.dart';
+import '../widgets/tonight_plan_card.dart';
 import '../widgets/word_of_day_card.dart';
 
-/// Trang chủ theo Japanese Cozy: lời chào kèm mèo Yuzu, mục tiêu hôm nay, lời
-/// nhắc ôn tập (khi có thẻ đến hạn), bài học tiếp theo, nhiệm vụ hôm nay, lịch
-/// tuần, góc học tập, từ mới hôm nay và tin tức mới — theo thứ tự đó, trên nền
-/// giấy kem.
+/// Trang chủ theo bản thiết kế Japanese Cozy (2026-12-08): lời chào kèm chuỗi
+/// ngày, thẻ "việc tối nay" với đúng một nút chính (ôn trước, học sau), hai ô
+/// mục tiêu XP và lộ trình, bốn lối tắt. Dưới nếp gấp là nhiệm vụ hôm nay, từ
+/// mới hôm nay và tin tức.
 ///
 /// Không có nút làm mới: kéo xuống để làm mới cả màn (kéo bằng chuột cũng được
 /// trên web, để desktop không mất đường làm mới).
@@ -80,78 +77,69 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
+    final colors = context.colors;
     final l10n = AppLocalizations.of(context);
     final home = context.watch<HomeProvider>();
     final user = context.watch<AuthProvider>().user;
     final streak = context.watch<StreakProvider>().currentStreak;
-    final dueCount = context.watch<SrsProvider>().dueCount ?? 0;
+    final due = context.watch<SrsProvider>().dueCount;
+    final dueCount = due ?? 0;
     final now = DateTime.now();
     final fullName = user?.fullName?.trim();
-    final name =
-        fullName == null || fullName.isEmpty ? user?.username : fullName;
+    final name = fullName == null || fullName.isEmpty ? user?.username : fullName;
     final word = home.wordOfDay;
+    final next = home.nextLesson.valueOrNull;
+    final mode = tonightMode(streak: streak, next: next, dueCount: due);
 
     return AppScaffold(
       title: l10n.appName,
-      backgroundColor: calm.background,
-      appBar: HomeAppBar(
-          unreadNotifications:
-              context.watch<NotificationProvider>().unreadCount),
+      backgroundColor: colors.background,
+      chromeless: true,
       body: RefreshIndicator(
         onRefresh: _refresh,
-        color: calm.green,
+        color: colors.primary,
         child: ScrollConfiguration(
-          behavior: ScrollConfiguration.of(context)
-              .copyWith(dragDevices: {...PointerDeviceKind.values}),
+          behavior: ScrollConfiguration.of(context).copyWith(dragDevices: {...PointerDeviceKind.values}),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             child: ContentPane(
               maxWidth: AppContentWidth.feed,
-              padding: const EdgeInsets.fromLTRB(
-                  HomeLayout.gutter, 8, HomeLayout.gutter, HomeLayout.section),
+              padding: const EdgeInsets.fromLTRB(HomeLayout.gutter, 28, HomeLayout.gutter, HomeLayout.section),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  HomeGreeting(name: name, now: now),
-                  const SizedBox(height: HomeLayout.block),
-                  HomeGoalCard(streak: streak),
-                  // Thẻ đến hạn là việc không chờ được (WaniKani, Anki cũng
-                  // đặt nó lên đầu): đứng ngay dưới mục tiêu, trước bài mới,
-                  // chứ không nằm thứ sáu dưới nếp gấp.
-                  if (dueCount > 0) ...[
-                    const SizedBox(height: HomeLayout.block),
-                    HomeReviewCard(dueCount: dueCount),
-                  ],
-                  const SizedBox(height: HomeLayout.block),
-                  NextLessonCard(state: home.nextLesson),
-                  const SizedBox(height: HomeLayout.block),
-                  const DailyQuestCard(),
-                  if (streak != null) ...[
-                    const SizedBox(height: HomeLayout.block),
-                    HomeWeekCard(streak: streak, now: now),
-                  ],
+                  HomeHeader(
+                    name: name,
+                    now: now,
+                    level: next?.level ?? user?.currentLevel,
+                    streakDays: streak?.currentStreak,
+                    isNewcomer: mode == TonightMode.newcomer,
+                    unreadNotifications: context.watch<NotificationProvider>().unreadCount,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  TonightPlanCard(
+                    mode: mode,
+                    period: tonightPeriod(now),
+                    dueCount: dueCount,
+                    lesson: next?.lesson,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  HomeStatTiles(goal: streak?.dailyGoal, path: next),
+                  const SizedBox(height: AppSpacing.lg),
+                  const HomeShortcuts(),
                   const SizedBox(height: HomeLayout.section),
-                  HomeSectionHeader(title: l10n.studyCorner),
-                  const StudyCorner(),
+                  const DailyQuestCard(),
                   // Không có từ nào (lỗi mạng, trình độ chưa có từ) thì bỏ cả mục
                   // chứ không hiện một từ mẫu.
                   if (word.isLoading || word.valueOrNull != null) ...[
                     const SizedBox(height: HomeLayout.section),
-                    HomeSectionHeader(
-                        title: l10n.wordOfDay,
-                        onSeeAll: () => context.push('/vocabulary')),
-                    if (word.valueOrNull case final value?)
-                      WordOfDayCard(word: value)
-                    else
-                      const WordOfDayPlaceholder(),
+                    HomeSectionHeader(title: l10n.wordOfDay, onSeeAll: () => context.push('/vocabulary')),
+                    if (word.valueOrNull case final value?) WordOfDayCard(word: value) else const WordOfDayPlaceholder(),
                   ],
                   NewsCarouselWidget(
                     header: Padding(
                       padding: const EdgeInsets.only(top: HomeLayout.section),
-                      child: HomeSectionHeader(
-                          title: l10n.latestNews,
-                          onSeeAll: () => context.push('/news')),
+                      child: HomeSectionHeader(title: l10n.latestNews, onSeeAll: () => context.push('/news')),
                     ),
                   ),
                 ],
@@ -163,3 +151,24 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
+
+/// Tình huống của Trang chủ, suy từ chuỗi ngày, lộ trình và số thẻ đến hạn.
+///
+/// Người mới: chưa có XP, chưa học bài nào, không có thẻ đến hạn. Xong hôm nay:
+/// đủ mục tiêu XP và không còn thẻ đến hạn. Chưa tải xong thì coi như có việc,
+/// để không chào "người mới" nhầm một người đã học lâu.
+TonightMode tonightMode({required UserStreak? streak, required NextLesson? next, required int? dueCount}) {
+  if (streak == null || next == null || dueCount == null) return TonightMode.plan;
+  final fresh = streak.totalXP == 0 && streak.currentStreak == 0 && next.completedInLevel == 0 && !next.inProgress;
+  if (fresh && dueCount == 0) return TonightMode.newcomer;
+  if (streak.dailyGoal.reached && dueCount == 0) return TonightMode.done;
+  return TonightMode.plan;
+}
+
+/// "Tối nay", "Sáng nay"… — chữ mở đầu thẻ việc hôm nay.
+String tonightPeriod(DateTime now) => switch (now.hour) {
+      >= 5 && < 11 => 'Sáng nay',
+      >= 11 && < 13 => 'Trưa nay',
+      >= 13 && < 18 => 'Chiều nay',
+      _ => 'Tối nay',
+    };

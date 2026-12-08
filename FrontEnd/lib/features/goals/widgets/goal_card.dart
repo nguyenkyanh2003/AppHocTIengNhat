@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../models/learning_goal.dart';
 
 String formatDate(DateTime date) => '${date.day}/${date.month}/${date.year}';
@@ -28,10 +32,11 @@ class GoalCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final unit = goal.type.unit;
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+    final colors = context.colors;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: CozyPanel(
+        radius: 20,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -41,24 +46,30 @@ class GoalCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(goal.title, style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-                      Text(goal.type.label, style: textTheme.bodySmall),
+                      SectionLabel(goal.type.label),
+                      AppGap.xs,
+                      Text(
+                        goal.title,
+                        style: AppTypography.ui(
+                            size: AppTypography.subtitle, weight: FontWeight.w800, color: colors.textPrimary),
+                      ),
                     ],
                   ),
                 ),
-                IconButton(tooltip: 'Sửa mục tiêu', icon: const Icon(Icons.edit_outlined), onPressed: onEdit),
-                IconButton(tooltip: 'Xoá mục tiêu', icon: const Icon(Icons.delete_outline), onPressed: onDelete),
+                CozyIconButton(
+                    icon: CozyIcon.pencil,
+                    tooltip: 'Sửa mục tiêu',
+                    iconSize: 20,
+                    color: colors.textSecondary,
+                    onPressed: onEdit),
+                IconButton(
+                    tooltip: 'Xoá mục tiêu',
+                    icon: Icon(Icons.delete_outline, color: colors.textSecondary),
+                    onPressed: onDelete),
               ],
             ),
             AppGap.md,
-            ClipRRect(
-              borderRadius: AppRadius.smAll,
-              child: LinearProgressIndicator(
-                value: goal.progress,
-                minHeight: 8,
-                color: goal.isCompleted ? AppColors.success : null,
-              ),
-            ),
+            SoftProgressBar(value: goal.progress, fill: goal.isCompleted ? colors.ok : colors.primary),
             AppGap.sm,
             // Màn hẹp không đủ chỗ cho cả số lẫn hạn trên một dòng: hạn xuống dòng.
             SizedBox(
@@ -82,10 +93,11 @@ class GoalCard extends StatelessWidget {
               AppGap.sm,
               Text(goal.type.howTo, style: textTheme.bodySmall),
               AppGap.md,
-              FilledButton.tonalIcon(
+              CozyOutlineButton(
+                label: goal.type.studyLabel,
+                height: 44,
+                fontSize: AppTypography.bodySmall,
                 onPressed: onStudy,
-                icon: const Icon(Icons.arrow_forward),
-                label: Text(goal.type.studyLabel),
               ),
             ],
           ],
@@ -110,7 +122,7 @@ class _Status extends StatelessWidget {
     if (goal.isCompleted) {
       return Text(
         completedAt == null ? 'Hoàn thành' : 'Hoàn thành ${formatDate(completedAt.toLocal())}',
-        style: style?.copyWith(color: AppColors.success, fontWeight: FontWeight.bold),
+        style: style?.copyWith(color: context.colors.readable(AppColors.success), fontWeight: FontWeight.bold),
       );
     }
     if (goal.isOverdue(now)) {

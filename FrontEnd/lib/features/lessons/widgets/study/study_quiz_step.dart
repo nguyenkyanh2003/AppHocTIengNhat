@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../app/theme/app_typography.dart';
-import '../../../../shared/widgets/chunky_card.dart';
+import '../../../../shared/widgets/cozy_marks.dart';
+import '../../../../shared/widgets/cozy_quiz.dart';
+import '../../../../shared/widgets/line_icon.dart';
 import '../../models/quick_quiz.dart';
 
-/// Kiểm tra nhanh cuối bài: nhìn từ, chọn nghĩa. Chọn xong là biết đúng sai
-/// ngay, kèm đáp án đúng — phản hồi tức thì là thứ giữ nhịp học.
+/// Kiểm tra nhanh cuối bài (và chặng ôn): nhìn từ, chọn nghĩa. Mỗi câu một tờ
+/// giấy; chọn xong là biết đúng sai ngay ngay trên phương án — phản hồi tức
+/// thì là thứ giữ nhịp học.
 class StudyQuizStep extends StatelessWidget {
   const StudyQuizStep({
     super.key,
@@ -21,15 +24,14 @@ class StudyQuizStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final answered = [for (var q = 0; q < questions.length; q++) answerOf(q)].whereType<int>().length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Chọn nghĩa đúng của mỗi từ. Đã trả lời $answered/${questions.length} câu.',
-            style: textTheme.bodyMedium?.copyWith(color: context.colors.textSecondary)),
-        AppGap.lg,
+            style: AppTypography.ui(size: 15, color: context.colors.textSecondary, height: 1.45)),
+        const SizedBox(height: AppSpacing.lg),
         for (var q = 0; q < questions.length; q++) ...[
           _QuestionCard(
             number: q + 1,
@@ -37,7 +39,7 @@ class StudyQuizStep extends StatelessWidget {
             chosen: answerOf(q),
             onChoose: (choice) => onAnswer(q, choice),
           ),
-          AppGap.lg,
+          const SizedBox(height: AppSpacing.lg),
         ],
       ],
     );
@@ -59,87 +61,48 @@ class _QuestionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
     final answered = chosen != null;
+    final correct = answered && question.isCorrect(chosen!);
+    final tone = colors.readable(correct ? colors.ok : colors.bad);
 
-    return ChunkyCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+    return CozyPanel(
+      radius: 22,
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Câu $number', style: textTheme.labelLarge?.copyWith(color: context.colors.textSecondary)),
-          AppGap.xs,
-          Text(question.word.word, style: AppTypography.japaneseDisplay(size: AppTypography.headline)),
-          Text(question.word.hiragana, style: AppTypography.japaneseReading(color: context.colors.textSecondary)),
-          AppGap.md,
-          for (var i = 0; i < question.choices.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: _Choice(
-                label: question.choices[i],
-                state: !answered
-                    ? _ChoiceState.open
-                    : question.isCorrect(i)
-                        ? _ChoiceState.correct
-                        : i == chosen
-                            ? _ChoiceState.wrong
-                            : _ChoiceState.dimmed,
-                onTap: answered ? null : () => onChoose(i),
-              ),
-            ),
-          if (answered)
-            Text(
-              question.isCorrect(chosen!) ? 'Chính xác!' : 'Chưa đúng — nghĩa đúng được tô xanh.',
-              style: textTheme.titleSmall?.copyWith(
-                color: question.isCorrect(chosen!) ? AppColors.success : context.colors.error,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-enum _ChoiceState { open, correct, wrong, dimmed }
-
-class _Choice extends StatelessWidget {
-  const _Choice({required this.label, required this.state, required this.onTap});
-
-  final String label;
-  final _ChoiceState state;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final (Color border, Color fill, IconData? icon) = switch (state) {
-      _ChoiceState.correct => (AppColors.success, AppColors.success.withValues(alpha: 0.12), Icons.check_circle),
-      _ChoiceState.wrong => (context.colors.error, AppColors.error.withValues(alpha: 0.1), Icons.cancel),
-      _ChoiceState.dimmed => (context.colors.border, context.colors.surface, null),
-      _ChoiceState.open => (context.colors.border, context.colors.surface, null),
-    };
-
-    return Material(
-      color: fill,
-      shape: RoundedRectangleBorder(borderRadius: AppRadius.mdAll, side: BorderSide(color: border, width: 2)),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadius.mdAll,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: state == _ChoiceState.dimmed ? context.colors.textDisabled : context.colors.textPrimary,
-                      ),
-                ),
-              ),
-              if (icon != null) Icon(icon, color: border),
-            ],
+          SectionLabel('Câu $number'),
+          const SizedBox(height: AppSpacing.xs),
+          Text(question.word.word,
+              style: AppTypography.japaneseDisplay(size: 34, color: colors.textPrimary).copyWith(height: 1.25)),
+          if (question.word.hiragana.isNotEmpty)
+            Text(question.word.hiragana, style: AppTypography.japaneseReading(color: colors.textSecondary)),
+          const SizedBox(height: 14),
+          QuizChoices(
+            choices: question.choices,
+            stateOf: (index) => QuizChoiceState.of(index: index, picked: chosen, answer: question.correctIndex),
+            onPick: answered ? null : onChoose,
           ),
-        ),
+          if (answered) ...[
+            const SizedBox(height: AppSpacing.md),
+            Semantics(
+              liveRegion: true,
+              child: Row(
+                children: [
+                  LineIcon(correct ? CozyIcon.check : CozyIcon.close, size: 16, strokeWidth: 2.8, color: tone),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      correct ? 'Chính xác!' : 'Chưa đúng — nghĩa đúng được tô xanh.',
+                      style: AppTypography.ui(size: 15, weight: FontWeight.w800, color: tone),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

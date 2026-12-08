@@ -24,7 +24,7 @@ void showGroupEditDialog(BuildContext context, StudyGroup group) {
       builder: (context, setState) => AlertDialog(
         title: Row(
           children: [
-            Icon(Icons.edit, color: context.colors.readable(Colors.blue[700]!)),
+            Icon(Icons.edit, color: context.colors.primary),
             const SizedBox(width: 8),
             const Text('Chỉnh sửa thông tin nhóm'),
           ],
@@ -67,35 +67,26 @@ void showGroupEditDialog(BuildContext context, StudyGroup group) {
               TextField(
                 autofocus: true,
                 controller: nameController,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Tên nhóm *',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  prefixIcon: const Icon(Icons.group),
+                  prefixIcon: Icon(Icons.group),
                 ),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: descController,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Mô tả',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  prefixIcon: const Icon(Icons.description),
+                  prefixIcon: Icon(Icons.description),
                 ),
                 maxLines: 3,
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 value: selectedLevel,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Cấp độ',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  prefixIcon: const Icon(Icons.school),
+                  prefixIcon: Icon(Icons.school),
                 ),
                 items: ['ALL', 'N5', 'N4', 'N3', 'N2', 'N1']
                     .map((level) => DropdownMenuItem(
@@ -113,12 +104,9 @@ void showGroupEditDialog(BuildContext context, StudyGroup group) {
               const SizedBox(height: 16),
               TextFormField(
                 initialValue: maxMembers.toString(),
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Số thành viên tối đa',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  prefixIcon: const Icon(Icons.people),
+                  prefixIcon: Icon(Icons.people),
                 ),
                 keyboardType: TextInputType.number,
                 onChanged: (value) {
@@ -180,8 +168,8 @@ void showGroupEditDialog(BuildContext context, StudyGroup group) {
               if (error == null) navigator.pop();
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue[700],
-              foregroundColor: Colors.white,
+              backgroundColor: context.colors.action,
+              foregroundColor: context.colors.onAction,
             ),
             child: const Text('Lưu thay đổi'),
           ),
@@ -236,11 +224,11 @@ class _GroupAvatarPicker extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(AppSpacing.xs),
                   decoration: BoxDecoration(
-                    color: Colors.blue[700],
+                    color: context.colors.action,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.camera_alt,
-                      size: 20, color: Colors.white),
+                  child: Icon(Icons.camera_alt,
+                      size: 20, color: context.colors.onAction),
                 ),
               ),
             ],

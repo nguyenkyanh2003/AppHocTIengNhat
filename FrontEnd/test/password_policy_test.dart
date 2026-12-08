@@ -73,12 +73,13 @@ void main() {
 
     await tester.enterText(_field('Mật khẩu'), '1234567');
     await tester.enterText(_field('Xác nhận mật khẩu'), '1234567');
-    await tester.tap(find.widgetWithText(FilledButton, 'Đăng ký'));
+    await tester.ensureVisible(find.text('Tiếp tục'));
+    await tester.tap(find.text('Tiếp tục'));
     await tester.pumpAndSettle();
     expect(find.text(_tooShort), findsOneWidget);
 
     await tester.enterText(_field('Mật khẩu'), '12345678');
-    await tester.tap(find.widgetWithText(FilledButton, 'Đăng ký'));
+    await tester.tap(find.text('Tiếp tục'));
     // Đợi hiệu ứng mờ dần của dòng lỗi cũ chạy xong.
     await tester.pumpAndSettle();
     expect(find.text(_tooShort), findsNothing);
@@ -91,8 +92,8 @@ void main() {
       await _pump(tester, '/login', const LoginScreen());
       await tester.enterText(find.byType(TextFormField).at(0), 'tai_khoan_cu');
       await tester.enterText(find.byType(TextFormField).at(1), 'abc');
-      await tester.ensureVisible(find.text('Đăng Nhập'));
-      await tester.tap(find.text('Đăng Nhập'));
+      await tester.ensureVisible(find.text('Vào học'));
+      await tester.tap(find.text('Vào học'));
       await tester.pumpAndSettle();
     }, () => MockClient((request) async {
       requests.add(request);
@@ -138,8 +139,10 @@ void main() {
       await tester.enterText(_field('Email'), 'moi@example.com');
       await tester.enterText(_field('Mật khẩu'), 'mat-khau-dai');
       await tester.enterText(_field('Xác nhận mật khẩu'), 'mat-khau-dai');
-      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Đăng ký'));
-      await tester.tap(find.widgetWithText(FilledButton, 'Đăng ký'));
+      await tester.ensureVisible(find.text('Tiếp tục'));
+      await tester.tap(find.text('Tiếp tục'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bắt đầu từ N5'));
       await tester.pumpAndSettle();
     }
 

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../theme/calm_colors.dart';
 import '../../features/auth/providers/auth_provider.dart';
+import '../../features/srs/providers/srs_provider.dart';
+import '../../shared/widgets/line_icon.dart';
 import '../theme/app_tokens.dart';
+import '../theme/app_typography.dart';
 import 'app_navigation.dart';
 
 /// Khung điều hướng chính, đổi hình dạng theo bề rộng **cửa sổ**.
@@ -57,8 +59,7 @@ class AppShell extends StatelessWidget {
         // Viền trên 1px tách thanh dưới khỏi nội dung, thay cho bóng đổ.
         bottomNavigationBar: DecoratedBox(
           decoration: BoxDecoration(
-            border: Border(
-                top: BorderSide(color: CalmColors.of(context).cardBorder)),
+            border: Border(top: BorderSide(color: context.colors.border)),
           ),
           child: NavigationBar(
             selectedIndex: index < 0 ? 0 : index,
@@ -71,8 +72,8 @@ class AppShell extends StatelessWidget {
             destinations: [
               for (final d in destinations)
                 NavigationDestination(
-                  icon: Icon(d.icon),
-                  selectedIcon: Icon(d.selectedIcon),
+                  icon: _NavIcon(destination: d, selected: false),
+                  selectedIcon: _NavIcon(destination: d, selected: true),
                   label: d.label,
                 ),
             ],
@@ -141,8 +142,8 @@ class _AdaptiveRail extends StatelessWidget {
               destinations: [
                 for (final d in destinations)
                   NavigationRailDestination(
-                    icon: Icon(d.icon),
-                    selectedIcon: Icon(d.selectedIcon),
+                    icon: _NavIcon(destination: d, selected: false),
+                    selectedIcon: _NavIcon(destination: d, selected: true),
                     label: Text(d.label),
                   ),
               ],
@@ -151,5 +152,50 @@ class _AdaptiveRail extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Icon nét mảnh của bản thiết kế cho các đích đến chính; đích đến khác (quản
+/// trị) giữ icon Material. Ôn tập mang số thẻ đến hạn.
+class _NavIcon extends StatelessWidget {
+  const _NavIcon({required this.destination, required this.selected});
+
+  final AppDestination destination;
+  final bool selected;
+
+  static final Map<String, LineIconData> _icons = {
+    '/home': CozyIcon.home,
+    '/study': CozyIcon.book,
+    '/review': CozyIcon.cards,
+    '/progress': CozyIcon.bars,
+    '/account': CozyIcon.person,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final line = _icons[destination.path];
+    final icon = line == null
+        ? Icon(selected ? destination.selectedIcon : destination.icon)
+        : LineIcon(line, strokeWidth: selected ? 2 : 1.8);
+    if (destination.path != '/review') return icon;
+    final due = _dueCount(context);
+    if (due == 0) return icon;
+    return Badge(
+      label: Text(due > 99 ? '99+' : '$due'),
+      backgroundColor: context.colors.clay,
+      textColor: AppColors.ink,
+      textStyle: AppTypography.ui(size: 11, weight: FontWeight.w800),
+      offset: const Offset(10, -6),
+      child: icon,
+    );
+  }
+
+  /// Màn thử không lắp `SrsProvider` thì coi như không có thẻ đến hạn.
+  static int _dueCount(BuildContext context) {
+    try {
+      return context.select<SrsProvider, int>((srs) => srs.dueCount ?? 0);
+    } on ProviderNotFoundException {
+      return 0;
+    }
   }
 }

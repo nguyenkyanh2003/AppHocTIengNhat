@@ -12,6 +12,7 @@ import 'package:apphoctiengnnhat/features/lessons/models/lesson.dart';
 import 'package:apphoctiengnnhat/features/lessons/providers/course_path_provider.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/course_path_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/services/course_path_service.dart';
+import 'package:apphoctiengnnhat/features/lessons/widgets/course_level_tabs.dart';
 
 Lesson _lesson(String id, int order, String title) => Lesson.fromJson({
       '_id': id,
@@ -84,21 +85,20 @@ void main() {
     final service = await _pump(tester, const Size(500, 1000));
 
     expect(service.levels, ['N5'], reason: 'hồ sơ chưa có trình độ thì mở N5');
-    expect(find.text('Lộ trình N5'), findsOneWidget);
-    expect(find.text('1/3 bài'), findsOneWidget);
+    expect(find.text('Còn 2 bài và 1 chặng ôn\nlà xong N5'), findsOneWidget);
+    expect(find.descendant(of: find.byType(CourseLevelTabs), matching: find.text('1/3 bài')), findsOneWidget,
+        reason: 'ô trình độ đang chọn ghi số bài đã xong');
+    expect(find.text('Bạn đang ở Bài 2'), findsOneWidget);
 
     expect(find.text('Chào hỏi'), findsOneWidget);
     expect(find.text('Hỏi đường'), findsOneWidget);
     expect(find.text('Đi chợ'), findsOneWidget);
 
-    // Chỉ chặng đang học mang nhãn "Học tiếp"; các chặng khác ghi trình độ.
-    expect(find.textContaining('Học tiếp ·'), findsOneWidget);
-
-    // Bài đã xong là dấu tích, bài chưa học là số thứ tự.
-    expect(find.byIcon(Icons.check), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
-    expect(find.text('3'), findsOneWidget);
-    expect(find.text('1'), findsNothing, reason: 'bài 1 đã xong nên là dấu tích');
+    // Chỉ bài đang học có nút "Học tiếp"; bài khác ghi đã xong hay nên học sau bài nào.
+    expect(find.text('Học tiếp'), findsOneWidget);
+    expect(find.text('ĐANG HỌC · BÀI 2'), findsOneWidget);
+    expect(find.text('Xong'), findsNWidgets(1));
+    expect(find.text('Sau Bài 2'), findsOneWidget);
   });
 
   testWidgets('chạm một chặng thì mở đúng bài đó', (tester) async {
@@ -117,7 +117,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(service.levels, ['N5', 'N4']);
-    expect(find.text('Lộ trình N4'), findsOneWidget);
+    expect(find.text('Còn 2 bài và 1 chặng ôn\nlà xong N4'), findsOneWidget);
     // Lộ trình luôn thuộc về một trình độ.
     expect(find.text('Mọi trình độ'), findsNothing);
   });

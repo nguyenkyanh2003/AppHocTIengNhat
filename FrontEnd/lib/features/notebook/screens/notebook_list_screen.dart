@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/paged_list_view.dart';
 import '../models/notebook.dart';
 import '../providers/notebook_provider.dart';
@@ -43,8 +43,8 @@ class _NotebookListScreenState extends State<NotebookListScreen> {
     return AppScaffold(
       title: 'Sổ tay',
       actions: [
-        IconButton(tooltip: 'Tìm ghi chú', icon: const Icon(Icons.search), onPressed: _showSearchDialog),
-        IconButton(tooltip: 'Lọc theo loại', icon: const Icon(Icons.filter_list), onPressed: _showFilterDialog),
+        IconButton(tooltip: 'Tìm ghi chú', icon: LineIcon(CozyIcon.search, size: 22), onPressed: _showSearchDialog),
+        IconButton(tooltip: 'Lọc theo loại', icon: const Icon(Icons.tune_rounded), onPressed: _showFilterDialog),
       ],
       body: ContentWidthLimit(
         child: Column(
@@ -80,8 +80,7 @@ class _NotebookListScreenState extends State<NotebookListScreen> {
       floatingActionButton: FloatingActionButton(
         tooltip: 'Tạo ghi chú',
         onPressed: () => context.push('/notebook/new'),
-        backgroundColor: AppTheme.notebookColor,
-        child: const Icon(Icons.add),
+        child: const LineIcon(CozyIcon.plus, size: 26),
       ),
     );
   }
@@ -124,7 +123,7 @@ class _NotebookListScreenState extends State<NotebookListScreen> {
           title: const Text('Tìm kiếm ghi chú'),
           content: TextField(
             controller: _searchController,
-            decoration: const InputDecoration(hintText: 'Nhập từ khóa...', prefixIcon: Icon(Icons.search)),
+            decoration: const InputDecoration(hintText: 'Nhập từ khóa...'),
             autofocus: true,
             onSubmitted: (_) => search(),
           ),
@@ -144,7 +143,7 @@ class _NotebookListScreenState extends State<NotebookListScreen> {
       builder: (dialogContext) {
         Widget option(String label, NoteType? type) => ListTile(
               title: Text(label),
-              trailing: provider.selectedType == type ? const Icon(Icons.check) : null,
+              trailing: provider.selectedType == type ? LineIcon(CozyIcon.check, size: 20, color: context.colors.primary) : null,
               onTap: () {
                 Navigator.pop(dialogContext);
                 provider.filterByType(type);

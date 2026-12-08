@@ -1,22 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
+import '../../features/home/models/next_lesson.dart';
+import '../../features/home/providers/home_provider.dart';
+import '../../features/lessons/models/lesson_emblem.dart';
 import '../../shared/widgets/content_pane.dart';
+import '../../shared/widgets/cozy_controls.dart';
+import '../../shared/widgets/cozy_marks.dart';
 import '../../shared/widgets/hub_tile.dart';
+import '../../shared/widgets/line_icon.dart';
 import '../theme/app_tokens.dart';
+import '../theme/app_typography.dart';
 import 'app_navigation.dart';
 
-/// Trang hub của một đích đến: lối đi chính, rồi các mục con gom theo nhóm.
+/// Trang hub của một đích đến (bản thiết kế Japanese Cozy): tiêu đề lớn, một
+/// thẻ sage đề cử, nhóm đầu là lưới hai cột, các nhóm sau là danh sách.
 ///
 /// Một màn hình duy nhất phục vụ mọi nhóm (`/study`, `/review`, `/account`,
-/// `/admin`) vì chúng chỉ khác nhau ở dữ liệu, không khác nhau ở bố cục.
+/// `/admin`) vì chúng chỉ khác nhau ở dữ liệu, không khác nhau ở bố cục. Mỗi hub
+/// có nhiều nhất một mục đề cử và các nhóm có tiêu đề, nhiều nhất bốn mục.
 ///
-/// Trước đây mọi mục là một ô cùng cỡ trong một lưới phẳng — hub Tài khoản có
-/// mười ô như vậy. Giới hạn bộ nhớ làm việc là bốn mục một nhóm, nên mỗi hub
-/// giờ có nhiều nhất một mục đề cử và các nhóm có tiêu đề.
-///
-/// Số cột tính từ **bề rộng vùng nội dung** (`LayoutBuilder`), không từ bề
-/// rộng cửa sổ — ở đây rail đã chiếm chỗ rồi.
+/// Số cột của lưới tính từ **bề rộng vùng nội dung** (`LayoutBuilder`), không từ
+/// bề rộng cửa sổ — ở đây rail đã chiếm chỗ rồi.
 class HubScreen extends StatelessWidget {
   const HubScreen({super.key, required this.destinationPath});
 
@@ -24,125 +30,98 @@ class HubScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final destination = AppNavigation.destinations(context)
-        .firstWhere((d) => d.path == destinationPath);
+    final destination = AppNavigation.destinations(context).firstWhere((d) => d.path == destinationPath);
+    final colors = context.colors;
     final footer = destination.footer;
     final featured = destination.featured;
-    final groups = destination.groups;
+    final groups = destination.groups.entries.toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text(destination.label)),
+      backgroundColor: colors.background,
       body: SafeArea(
-        top: false,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final padding = ContentPane.paddingFor(
-              constraints.maxWidth,
-              maxWidth: AppContentWidth.dashboard,
-            );
-            final usable = constraints.maxWidth - padding.horizontal;
-            final columns = usable ~/ 280 < 1 ? 1 : usable ~/ 280;
-            final grid = SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: columns,
-              mainAxisSpacing: AppSpacing.md,
-              crossAxisSpacing: AppSpacing.md,
-              // Chiều cao cố định thay cho tỉ lệ: tỉ lệ làm ô cao vống lên
-              // khi cột rộng ra, còn nội dung ô thì không đổi.
-              mainAxisExtent: _tileExtent(context),
-            );
-            final sides = padding.copyWith(top: 0, bottom: 0);
-            final slivers = <Widget>[];
-
-            // Khoảng trống phía trên khối kế tiếp: lề trang cho khối đầu, rồi
-            // một khoảng lớn giữa các nhóm. Tiêu đề nhóm nhận khoảng lớn đó và
-            // chỉ cách lưới của nó một khoảng nhỏ, nên nó đọc ra là thuộc về
-            // nhóm bên dưới chứ không lơ lửng giữa hai nhóm.
-            var top = padding.top;
-
-            if (featured != null) {
-              slivers.add(SliverPadding(
-                padding: sides.copyWith(top: top),
-                sliver:
-                    SliverToBoxAdapter(child: _FeatureTile(entry: featured)),
-              ));
-              top = AppSpacing.xl;
-            }
-
-            for (final group in groups.entries) {
-              if (group.key case final title?) {
-                slivers.add(SliverPadding(
-                  padding: sides.copyWith(top: top, bottom: AppSpacing.sm),
-                  sliver: SliverToBoxAdapter(child: _GroupHeader(title)),
-                ));
-                top = 0;
-              }
-              slivers.add(SliverPadding(
-                padding: sides.copyWith(top: top),
-                sliver: SliverGrid(
-                  gridDelegate: grid,
-                  delegate: SliverChildBuilderDelegate(
-                    (context, i) => _EntryTile(entry: group.value[i]),
-                    childCount: group.value.length,
-                  ),
-                ),
-              ));
-              top = AppSpacing.xl;
-            }
-
-            // Ô hành động (Đăng xuất) tách khỏi các mục điều hướng bằng một
-            // khoảng lớn, nhưng vẫn đúng kích thước một ô của lưới.
-            slivers.add(SliverPadding(
-              padding: padding.copyWith(
-                  top: footer == null ? 0 : AppSpacing.xxl),
-              sliver: footer == null
-                  ? const SliverToBoxAdapter(child: SizedBox.shrink())
-                  : SliverGrid(
-                      gridDelegate: grid,
-                      delegate: SliverChildListDelegate([footer(context)]),
+        child: SingleChildScrollView(
+          child: ContentPane(
+            maxWidth: AppContentWidth.reading,
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(destination.label,
+                            style: AppTypography.ui(size: 28, weight: FontWeight.w800, color: colors.textPrimary)),
+                      ),
                     ),
-            ));
-
-            return CustomScrollView(slivers: slivers);
-          },
+                    if (destinationPath == '/study')
+                      Padding(
+                        padding: const EdgeInsets.only(left: AppSpacing.sm),
+                        child: CozyIconButton(
+                          icon: CozyIcon.search,
+                          tooltip: 'Tìm kiếm',
+                          strokeWidth: 1.8,
+                          iconSize: 22,
+                          onPressed: () => context.push('/search'),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                if (featured != null) ...[
+                  _FeatureTile(entry: featured),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+                for (final (index, group) in groups.indexed) ...[
+                  if (group.key case final title?) ...[
+                    const SizedBox(height: 14),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      child: SectionLabel(title, size: 13),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                  if (index == 0) _EntryGrid(entries: group.value) else _EntryList(entries: group.value),
+                ],
+                if (footer != null) ...[
+                  const SizedBox(height: AppSpacing.xxl),
+                  footer(context),
+                ],
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-/// Chiều cao một ô hub.
-///
-/// Ô gồm hai phần: khung (biểu tượng 44px + lề) **không** giãn, và phần chữ
-/// (một dòng tiêu đề + tối đa hai dòng mô tả) **có** giãn theo cỡ chữ hệ
-/// thống. Cố định cả ô ở 92px làm nội dung tràn ngay khi người dùng phóng cỡ
-/// chữ lên, nên chỉ phần chữ được nhân theo `textScaler`.
-double _tileExtent(BuildContext context) {
-  const iconBox = 44.0;
-  const textBlock = 54.0; // 1 dòng titleMedium + 2 dòng bodySmall
-  final scaled = MediaQuery.textScalerOf(context).scale(textBlock);
-  final content = scaled > iconBox ? scaled : iconBox;
-  return content + AppSpacing.card.vertical + AppSpacing.sm;
-}
+/// Icon nét mảnh của bản thiết kế cho các mục quen thuộc.
+final Map<String, LineIconData> _lineIcons = {
+  '/lessons': CozyIcon.book,
+  '/roadmap': CozyIcon.book,
+  '/vocabulary': CozyIcon.bookmark,
+  '/kanji': CozyIcon.brush,
+  '/grammar': CozyIcon.grammar,
+  '/kana': CozyIcon.grid,
+  '/exercise': CozyIcon.pencil,
+  '/hanviet': CozyIcon.bridge,
+  '/jlpt': CozyIcon.target,
+  '/news': CozyIcon.news,
+  '/search': CozyIcon.search,
+  '/srs': CozyIcon.cards,
+  '/flashcards': CozyIcon.cards,
+  '/notebook': CozyIcon.pencil,
+  '/profile': CozyIcon.person,
+  '/notifications': CozyIcon.bell,
+  '/streak': CozyIcon.flag,
+  '/achievements': CozyIcon.ring,
+  '/study-groups': CozyIcon.person,
+};
 
-/// Tiêu đề một nhóm mục.
-class _GroupHeader extends StatelessWidget {
-  const _GroupHeader(this.title);
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      title,
-      style: Theme.of(context)
-          .textTheme
-          .titleSmall
-          ?.copyWith(color: context.colors.textSecondary),
-    );
-  }
-}
-
-/// Lối đi chính của hub.
+/// Thẻ đề cử. Ở hub Học, thẻ nói luôn bài nên học tiếp và tiến độ trình độ
+/// (cùng nguồn với Trang chủ, nên hai chỗ không bao giờ lệch).
 class _FeatureTile extends StatelessWidget {
   const _FeatureTile({required this.entry});
 
@@ -150,33 +129,106 @@ class _FeatureTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final next = entry.path == '/roadmap' ? _nextLesson(context) : null;
+    final lesson = next?.lesson;
     return HubFeatureTile(
-      label: entry.label,
+      label: lesson != null ? 'Tiếp theo: Bài ${lesson.order}\n${lesson.displayTitle}' : entry.label,
       subtitle: entry.subtitle,
       icon: entry.icon,
-      onTap: () => context.push(entry.path),
+      kicker: next == null ? null : 'Lộ trình ${next.level} · ${next.completedInLevel}/${next.totalInLevel} bài',
+      progress: next == null || next.totalInLevel > 24 ? null : (next.completedInLevel, next.totalInLevel),
+      emblem: switch (entry.path) {
+        '/roadmap' => lesson == null ? '道' : lessonEmblem(lesson),
+        '/srs' => '復',
+        _ => null,
+      },
+      cta: switch (entry.path) {
+        '/roadmap' => 'Xem lộ trình',
+        '/srs' => 'Bắt đầu ôn',
+        _ => 'Mở',
+      },
       trailing: entry.trailing?.call(context),
+      onTap: () => context.push(entry.path),
     );
+  }
+
+  /// Màn thử không lắp `HomeProvider` thì thẻ chỉ có nhãn.
+  static NextLesson? _nextLesson(BuildContext context) {
+    try {
+      return context.select<HomeProvider, NextLesson?>((home) => home.nextLesson.valueOrNull);
+    } on ProviderNotFoundException {
+      return null;
+    }
   }
 }
 
-/// Ô dẫn tới trang của một mục con.
-class _EntryTile extends StatelessWidget {
-  const _EntryTile({required this.entry});
+/// Nhóm đầu: lưới hai cột (bốn cột trên màn rộng) các ô có khung icon màu.
+class _EntryGrid extends StatelessWidget {
+  const _EntryGrid({required this.entries});
 
-  final AppNavEntry entry;
+  final List<AppNavEntry> entries;
 
   @override
-  Widget build(BuildContext context) {
-    return HubTile(
-      label: entry.label,
-      subtitle: entry.subtitle,
-      icon: entry.icon,
-      color: entry.color,
-      // `push`, không `go`: `go` thay cả ngăn xếp nên nút Back của Android ở
-      // trang con không còn gì để quay về và đóng luôn app.
-      onTap: () => context.push(entry.path),
-      trailing: entry.trailing?.call(context),
-    );
-  }
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 620 ? 4 : 2;
+        // Từng hàng cao bằng ô cao nhất của nó: chữ phóng to thì ô cao theo,
+        // không tràn, và hai ô cạnh nhau không lệch đáy.
+        return Column(
+          children: [
+            for (var start = 0; start < entries.length; start += columns) ...[
+              if (start > 0) const SizedBox(height: 10),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = start; i < start + columns; i++) ...[
+                      if (i > start) const SizedBox(width: 10),
+                      Expanded(child: i < entries.length ? _tile(context, entries[i]) : const SizedBox.shrink()),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ],
+        );
+      });
+
+  Widget _tile(BuildContext context, AppNavEntry entry) => HubTile(
+        label: entry.label,
+        subtitle: entry.subtitle,
+        icon: entry.icon,
+        lineIcon: _lineIcons[entry.path],
+        color: entry.color,
+        // `push`, không `go`: `go` thay cả ngăn xếp nên nút Back của Android ở
+        // trang con không còn gì để quay về và đóng app.
+        onTap: () => context.push(entry.path),
+        trailing: entry.trailing?.call(context),
+      );
+}
+
+/// Các nhóm sau: một thẻ giấy chứa các dòng ngăn bằng đường kẻ mảnh.
+class _EntryList extends StatelessWidget {
+  const _EntryList({required this.entries});
+
+  final List<AppNavEntry> entries;
+
+  @override
+  Widget build(BuildContext context) => CozyPanel(
+        radius: 18,
+        padding: EdgeInsets.zero,
+        child: Column(
+          children: [
+            for (final (index, entry) in entries.indexed)
+              HubListRow(
+                label: entry.label,
+                subtitle: entry.subtitle,
+                icon: entry.icon,
+                lineIcon: _lineIcons[entry.path],
+                divider: index > 0,
+                trailing: entry.trailing?.call(context),
+                onTap: () => context.push(entry.path),
+              ),
+          ],
+        ),
+      );
 }

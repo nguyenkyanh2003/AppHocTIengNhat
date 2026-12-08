@@ -2,7 +2,7 @@ import 'dart:ui';
 
 /// Nét viết của một chữ Kanji, đọc từ `stroke_order_svg` (SVG rút gọn từ
 /// KanjiVG: mỗi nét một `<path>` theo đúng thứ tự và hướng viết, khung 109 × 109,
-/// bộ thủ ở `data-radical`).
+/// bộ thủ ở `data-radical`, các thành phần cấp một ở `data-parts`).
 class KanjiStrokes {
   KanjiStrokes._(this.paths, this.points, this.radical);
 
@@ -22,6 +22,15 @@ class KanjiStrokes {
   final String? radical;
 
   int get count => paths.length;
+
+  /// Các thành phần cấp một của chữ (家 → 宀, 豕) đọc từ `data-parts`; rỗng khi
+  /// chữ đơn hoặc dữ liệu nạp trước khi có thuộc tính này. Chỉ đọc thuộc tính,
+  /// không dựng nét — trang chi tiết gọi được mà không tốn công vẽ.
+  static List<String> partsOf(String? svg) {
+    final raw = svg == null ? null : RegExp(r'data-parts="([^"]+)"').firstMatch(svg)?[1];
+    final parts = raw?.split(' ').where((part) => part.isNotEmpty).toList() ?? const <String>[];
+    return parts.length >= 2 ? parts : const [];
+  }
 
   /// `null` khi chữ chưa có dữ liệu nét hoặc dữ liệu hỏng — màn hình báo "chưa
   /// có dữ liệu nét" thay vì vẽ một chữ sai.

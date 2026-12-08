@@ -73,7 +73,6 @@ class _ExcelImportOptionsDialogState extends State<ExcelImportOptionsDialog> {
                 isExpanded: true,
                 decoration: const InputDecoration(
                   labelText: 'Bài học',
-                  border: OutlineInputBorder(borderRadius: AppRadius.mdAll),
                 ),
                 items: [
                   for (final lesson in widget.lessons)
@@ -90,7 +89,6 @@ class _ExcelImportOptionsDialogState extends State<ExcelImportOptionsDialog> {
               isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'Cấp độ',
-                border: OutlineInputBorder(borderRadius: AppRadius.mdAll),
               ),
               items: [
                 for (final level in ExcelImportOptionsDialog.levels)

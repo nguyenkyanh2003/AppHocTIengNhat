@@ -6,7 +6,10 @@ import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/app_dialog.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
+import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../models/learning_goal.dart';
 import '../providers/goal_provider.dart';
 import '../services/goal_service.dart';
@@ -95,7 +98,7 @@ class _GoalsViewState extends State<_GoalsView> {
           ? null
           : FloatingActionButton.extended(
               onPressed: () => _openForm(provider, snapshot),
-              icon: const Icon(Icons.add),
+              icon: const LineIcon(CozyIcon.plus, size: 22),
               label: const Text('Thêm mục tiêu'),
             ),
       body: ContentWidthLimit(
@@ -121,8 +124,24 @@ class _GoalsViewState extends State<_GoalsView> {
       // Chừa chỗ cho nút nổi để thẻ cuối không bị che.
       padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 96),
       children: [
-        Text('Đã đạt $done/${goals.length} mục tiêu', style: Theme.of(context).textTheme.titleMedium),
-        AppGap.md,
+        CozyPanel(
+          radius: 20,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Đã đạt $done/${goals.length} mục tiêu',
+                style: AppTypography.heroDisplay(size: AppTypography.subtitle, color: context.colors.textPrimary),
+              ),
+              AppGap.sm,
+              if (goals.length <= 30)
+                SegmentBar(total: goals.length, done: done, semanticLabel: 'Đã đạt $done trên ${goals.length} mục tiêu')
+              else
+                SoftProgressBar(value: done / goals.length, fill: context.colors.primary),
+            ],
+          ),
+        ),
+        AppGap.lg,
         for (final goal in goals)
           GoalCard(
             goal: goal,

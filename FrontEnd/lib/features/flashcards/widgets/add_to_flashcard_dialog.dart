@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../shared/widgets/cozy_marks.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
@@ -26,7 +28,11 @@ class AddToFlashcardDialog extends StatefulWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => AddToFlashcardDialog(
-        card: FlashcardCardDraft(front: front, back: back, frontSubtext: frontSubtext, backSubtext: backSubtext),
+        card: FlashcardCardDraft(
+            front: front,
+            back: back,
+            frontSubtext: frontSubtext,
+            backSubtext: backSubtext),
       ),
     );
   }
@@ -54,8 +60,9 @@ class _AddToFlashcardDialogState extends State<AddToFlashcardDialog> {
     super.dispose();
   }
 
-  Future<void> _addTo(String deckId) =>
-      _finish(context.read<FlashcardProvider>().addCard(deckId, widget.card), 'Đã thêm vào bộ flashcard!');
+  Future<void> _addTo(String deckId) => _finish(
+      context.read<FlashcardProvider>().addCard(deckId, widget.card),
+      'Đã thêm vào bộ flashcard!');
 
   Future<void> _addToNewDeck() async {
     final title = _newDeckTitle.text.trim();
@@ -80,7 +87,8 @@ class _AddToFlashcardDialogState extends State<AddToFlashcardDialog> {
     if (error == null) navigator.pop(true);
     messenger.showSnackBar(SnackBar(
       content: Text(error ?? done),
-      backgroundColor: error == null ? AppColors.successStrong : AppColors.errorStrong,
+      backgroundColor:
+          error == null ? AppColors.successStrong : AppColors.errorStrong,
     ));
   }
 
@@ -90,9 +98,11 @@ class _AddToFlashcardDialogState extends State<AddToFlashcardDialog> {
     return Container(
       decoration: BoxDecoration(
         color: context.colors.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+        borderRadius:
+            const BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
-      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.7),
+      constraints:
+          BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.7),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -100,7 +110,8 @@ class _AddToFlashcardDialogState extends State<AddToFlashcardDialog> {
             margin: const EdgeInsets.symmetric(vertical: AppSpacing.md),
             width: 40,
             height: 4,
-            decoration: BoxDecoration(color: context.colors.border, borderRadius: AppRadius.pillAll),
+            decoration: BoxDecoration(
+                color: context.colors.border, borderRadius: AppRadius.pillAll),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
@@ -110,7 +121,9 @@ class _AddToFlashcardDialogState extends State<AddToFlashcardDialog> {
                 const SizedBox(width: AppSpacing.md),
                 const Text(
                   'Thêm vào Flashcard',
-                  style: TextStyle(fontSize: AppTypography.title, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                      fontSize: AppTypography.title,
+                      fontWeight: FontWeight.bold),
                 ),
               ],
             ),
@@ -122,7 +135,8 @@ class _AddToFlashcardDialogState extends State<AddToFlashcardDialog> {
             child: provider.isSaving
                 ? const Center(child: CircularProgressIndicator())
                 : _creatingNew
-                    ? _NewDeckForm(controller: _newDeckTitle, onSubmit: _addToNewDeck)
+                    ? _NewDeckForm(
+                        controller: _newDeckTitle, onSubmit: _addToNewDeck)
                     : AsyncView<List<FlashcardDeck>>(
                         state: provider.decks,
                         onRetry: provider.loadDecks,
@@ -136,7 +150,8 @@ class _AddToFlashcardDialogState extends State<AddToFlashcardDialog> {
                         builder: (context, decks) => _DeckPicker(
                           decks: decks,
                           selectedId: _selectedDeckId,
-                          onSelect: (id) => setState(() => _selectedDeckId = _selectedDeckId == id ? null : id),
+                          onSelect: (id) => setState(() => _selectedDeckId =
+                              _selectedDeckId == id ? null : id),
                           onAdd: _addTo,
                         ),
                       ),
@@ -147,14 +162,18 @@ class _AddToFlashcardDialogState extends State<AddToFlashcardDialog> {
               child: Row(
                 children: [
                   Expanded(
-                    child: OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Hủy')),
+                    child: OutlinedButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Hủy')),
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: FilledButton.icon(
-                      onPressed: () => setState(() => _creatingNew = !_creatingNew),
+                      onPressed: () =>
+                          setState(() => _creatingNew = !_creatingNew),
                       icon: Icon(_creatingNew ? Icons.list : Icons.add),
-                      label: Text(_creatingNew ? 'Chọn bộ có sẵn' : 'Tạo bộ mới'),
+                      label:
+                          Text(_creatingNew ? 'Chọn bộ có sẵn' : 'Tạo bộ mới'),
                     ),
                   ),
                 ],
@@ -176,7 +195,8 @@ class _CardPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final subtext = card.frontSubtext;
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.sm),
+      margin: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xl, vertical: AppSpacing.sm),
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: context.colors.surfaceVariant,
@@ -189,16 +209,24 @@ class _CardPreview extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(card.front, style: const TextStyle(fontSize: AppTypography.subtitle, fontWeight: FontWeight.bold)),
+                Text(card.front,
+                    style: const TextStyle(
+                        fontSize: AppTypography.subtitle,
+                        fontWeight: FontWeight.bold)),
                 if (subtext != null)
-                  Text(subtext, style: TextStyle(fontSize: AppTypography.bodySmall, color: context.colors.textSecondary)),
+                  Text(subtext,
+                      style: TextStyle(
+                          fontSize: AppTypography.bodySmall,
+                          color: context.colors.textSecondary)),
               ],
             ),
           ),
           Icon(Icons.arrow_forward, color: context.colors.textDisabled),
           const SizedBox(width: AppSpacing.md),
           Expanded(
-            child: Text(card.back, style: const TextStyle(fontSize: AppTypography.body), textAlign: TextAlign.end),
+            child: Text(card.back,
+                style: const TextStyle(fontSize: AppTypography.body),
+                textAlign: TextAlign.end),
           ),
         ],
       ),
@@ -208,7 +236,11 @@ class _CardPreview extends StatelessWidget {
 
 /// Chạm một bộ để chọn, rồi bấm "Thêm" trên chính bộ đó.
 class _DeckPicker extends StatelessWidget {
-  const _DeckPicker({required this.decks, required this.selectedId, required this.onSelect, required this.onAdd});
+  const _DeckPicker(
+      {required this.decks,
+      required this.selectedId,
+      required this.onSelect,
+      required this.onAdd});
 
   final List<FlashcardDeck> decks;
   final String? selectedId;
@@ -221,20 +253,25 @@ class _DeckPicker extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       children: [
         for (final deck in decks)
-          Card(
-            margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-            color: deck.id == selectedId ? AppColors.primary.withValues(alpha: 0.1) : null,
-            child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: AppColors.primary.withValues(alpha: 0.2),
-                child: Icon(Icons.style, color: context.colors.primary),
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: CozyPanel(
+              padding: EdgeInsets.zero,
+              color: deck.id == selectedId ? context.colors.tint : null,
+              borderColor:
+                  deck.id == selectedId ? context.colors.primary : null,
+              child: ListTile(
+                leading: const IconSquare(Icons.style),
+                title: Text(deck.title,
+                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: Text('${deck.cardCount} thẻ'),
+                trailing: deck.id == selectedId
+                    ? FilledButton(
+                        onPressed: () => onAdd(deck.id),
+                        child: const Text('Thêm'))
+                    : const Icon(Icons.chevron_right),
+                onTap: () => onSelect(deck.id),
               ),
-              title: Text(deck.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text('${deck.cardCount} thẻ'),
-              trailing: deck.id == selectedId
-                  ? FilledButton(onPressed: () => onAdd(deck.id), child: const Text('Thêm'))
-                  : const Icon(Icons.chevron_right),
-              onTap: () => onSelect(deck.id),
             ),
           ),
       ],
@@ -255,14 +292,15 @@ class _NewDeckForm extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Tạo bộ flashcard mới', style: TextStyle(fontSize: AppTypography.body, fontWeight: FontWeight.bold)),
+          const Text('Tạo bộ flashcard mới',
+              style: TextStyle(
+                  fontSize: AppTypography.body, fontWeight: FontWeight.bold)),
           const SizedBox(height: AppSpacing.lg),
           TextField(
             controller: controller,
             decoration: const InputDecoration(
               labelText: 'Tên bộ flashcard *',
               hintText: 'Ví dụ: Từ vựng N5 yêu thích',
-              border: OutlineInputBorder(borderRadius: AppRadius.mdAll),
               prefixIcon: Icon(Icons.title),
             ),
             autofocus: true,
@@ -271,7 +309,10 @@ class _NewDeckForm extends StatelessWidget {
           const SizedBox(height: AppSpacing.lg),
           SizedBox(
             width: double.infinity,
-            child: FilledButton.icon(onPressed: onSubmit, icon: const Icon(Icons.check), label: const Text('Tạo và thêm thẻ')),
+            child: FilledButton.icon(
+                onPressed: onSubmit,
+                icon: const Icon(Icons.check),
+                label: const Text('Tạo và thêm thẻ')),
           ),
         ],
       ),

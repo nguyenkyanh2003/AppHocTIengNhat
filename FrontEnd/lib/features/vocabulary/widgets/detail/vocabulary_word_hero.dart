@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../shared/widgets/cozy_controls.dart';
+import '../../../../shared/widgets/cozy_marks.dart';
 import '../../../../shared/widgets/level_badge.dart';
+import '../../../../shared/widgets/line_icon.dart';
 import '../../models/vocabulary.dart';
 import 'detail_section.dart';
 
@@ -24,7 +27,6 @@ class VocabularyWordHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final reading = vocabulary.hiragana;
     final hanviet = vocabulary.hanviet;
 
@@ -40,7 +42,8 @@ class VocabularyWordHero extends StatelessWidget {
                 Flexible(
                   child: Text(
                     vocabulary.usageContext!,
-                    style: textTheme.labelMedium,
+                    style: AppTypography.ui(
+                  size: AppTypography.caption, weight: FontWeight.w700, color: context.colors.textSecondary),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -66,25 +69,18 @@ class VocabularyWordHero extends StatelessWidget {
               ),
             ),
           if (hanviet != null && hanviet.isNotEmpty) ...[
-            AppGap.xs,
-            Text(
-              hanviet.toUpperCase(),
-              textAlign: TextAlign.center,
-              style: textTheme.labelLarge?.copyWith(
-                color: context.colors.primary,
-                letterSpacing: 2,
-              ),
-            ),
+            AppGap.sm,
+            HanVietTag(hanviet.toUpperCase(), size: 15),
           ],
           AppGap.lg,
           _SpeakButton(onPressed: onSpeak),
           AppGap.xl,
-          const Divider(height: 1),
+          const DashedRule(),
           AppGap.xl,
           Text(
             vocabulary.meaning,
             textAlign: TextAlign.center,
-            style: textTheme.headlineSmall,
+            style: AppTypography.heroDisplay(size: AppTypography.title, color: context.colors.textPrimary),
           ),
           AppGap.xl,
           _LearnedButton(
@@ -108,16 +104,17 @@ class _SpeakButton extends StatelessWidget {
   /// thì nhãn dồn lên khối chữ bao ngoài và trình đọc màn hình gặp nút không tên.
   @override
   Widget build(BuildContext context) {
-    return IconButton.filledTonal(
+    final colors = context.colors;
+    return IconButton(
       tooltip: 'Nghe phát âm',
       onPressed: onPressed,
-      iconSize: AppSpacing.xxl,
       style: IconButton.styleFrom(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        backgroundColor: context.colors.primarySoft,
-        foregroundColor: context.colors.primary,
+        fixedSize: const Size.square(60),
+        backgroundColor: colors.tint,
+        foregroundColor: colors.primaryStrong,
+        side: BorderSide(color: colors.primary.withValues(alpha: 0.35), width: 1.5),
       ),
-      icon: const Icon(Icons.volume_up_rounded),
+      icon: const LineIcon(CozyIcon.speakerLoud, size: 28, strokeWidth: 2),
     );
   }
 }
@@ -138,30 +135,22 @@ class _LearnedButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final onTap = busy ? null : onPressed;
-    const padding = EdgeInsets.symmetric(vertical: AppSpacing.md);
-
-    final button = learned
-        ? FilledButton.icon(
-            onPressed: onTap,
-            style: FilledButton.styleFrom(
-              foregroundColor: Colors.white,
-              backgroundColor: AppColors.successStrong,
-              padding: padding,
+    return SizedBox(
+      width: double.infinity,
+      child: learned
+          ? CozyPrimaryButton(
+              label: 'Đã học · đang trong lịch ôn tập',
+              leadingIcon: CozyIcon.check,
+              height: 50,
+              fontSize: AppTypography.body,
+              onPressed: onTap,
+            )
+          : CozyOutlineButton(
+              label: 'Chưa học · bấm để đánh dấu',
+              leadingIcon: CozyIcon.ring,
+              height: 50,
+              onPressed: onTap,
             ),
-            icon: const Icon(Icons.check_circle_rounded),
-            label: const Text('Đã học · đang trong lịch ôn tập'),
-          )
-        : OutlinedButton.icon(
-            onPressed: onTap,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: context.colors.textSecondary,
-              side: BorderSide(color: context.colors.border, width: 1.5),
-              padding: padding,
-            ),
-            icon: const Icon(Icons.radio_button_unchecked_rounded),
-            label: const Text('Chưa học · bấm để đánh dấu'),
-          );
-
-    return SizedBox(width: double.infinity, child: button);
+    );
   }
 }

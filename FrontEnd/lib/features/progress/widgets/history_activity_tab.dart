@@ -6,6 +6,7 @@ import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/calm_colors.dart';
 import '../../../shared/widgets/async_view.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../../streaks/models/user_streak.dart';
 import '../../streaks/providers/streak_provider.dart';
 import '../models/xp_activity.dart';
@@ -122,15 +123,7 @@ class _ActivityTile extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
-                borderRadius: AppRadius.mdAll,
-              ),
-              child:
-                  Icon(icon, color: context.colors.readable(color), size: 24),
-            ),
+            IconSquare(icon, color: color, size: 40),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(

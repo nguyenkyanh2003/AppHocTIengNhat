@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../models/user_streak.dart';
 
 /// Mười lần nhận XP gần nhất.
@@ -19,28 +20,25 @@ class XpHistoryCard extends StatelessWidget {
     if (history.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
 
-    return Card(
-      shape: const RoundedRectangleBorder(borderRadius: AppRadius.xlAll),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Lịch sử XP', style: theme.textTheme.titleMedium),
-            AppGap.sm,
-            for (final entry in history.take(_shown))
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                title: Text(entry.reason),
-                subtitle: Text(_relative(entry.earnedAt)),
-                trailing: Text(
-                  '+${entry.amount}',
-                  style: theme.textTheme.titleSmall?.copyWith(color: AppColors.success),
-                ),
+    return CozyPanel(
+      radius: 20,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SectionLabel('Lịch sử XP'),
+          AppGap.sm,
+          for (final entry in history.take(_shown))
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              title: Text(entry.reason),
+              subtitle: Text(_relative(entry.earnedAt)),
+              trailing: Text(
+                '+${entry.amount}',
+                style: theme.textTheme.titleSmall?.copyWith(color: context.colors.readable(AppColors.success)),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

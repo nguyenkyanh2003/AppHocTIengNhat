@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
-import '../../../app/theme/calm_colors.dart';
 import '../models/kana.dart';
 
-/// Hiragana hay Katakana. Hai ô cao theo chữ, không dùng `SegmentedButton` cao
-/// cố định, để phóng cỡ chữ hệ thống không làm nhãn tràn khỏi nút.
+/// Hiragana hay Katakana: bộ chọn dạng viên trên nền giấy, ô đang chọn nổi
+/// lên màu giấy sáng. Hai ô chia đều và cao theo chữ, nên phóng cỡ chữ hệ
+/// thống thì nhãn xuống dòng chứ không tràn khỏi nút.
 class KanaScriptToggle extends StatelessWidget {
   const KanaScriptToggle({super.key, required this.selected, required this.onChanged});
 
@@ -15,19 +15,31 @@ class KanaScriptToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        for (final (index, script) in KanaScript.values.indexed) ...[
-          if (index > 0) AppGap.sm,
-          Expanded(child: _ScriptTile(script: script, selected: script == selected, onTap: () => onChanged(script))),
-        ],
-      ],
+    final colors = context.colors;
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: colors.surfaceVariant,
+        borderRadius: AppRadius.mdAll,
+        border: Border.all(color: colors.border),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final script in KanaScript.values)
+              Expanded(
+                child: _ScriptTab(script: script, selected: script == selected, onTap: () => onChanged(script)),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
 
-class _ScriptTile extends StatelessWidget {
-  const _ScriptTile({required this.script, required this.selected, required this.onTap});
+class _ScriptTab extends StatelessWidget {
+  const _ScriptTab({required this.script, required this.selected, required this.onTap});
 
   final KanaScript script;
   final bool selected;
@@ -35,31 +47,37 @@ class _ScriptTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
-
+    final colors = context.colors;
     return Semantics(
       button: true,
       inMutuallyExclusiveGroup: true,
       selected: selected,
-      child: Material(
-        color: selected ? calm.green : calm.card,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.pillAll,
-          side: BorderSide(color: selected ? calm.green : calm.cardBorder),
+      child: AnimatedContainer(
+        duration: AppDurations.fast,
+        decoration: BoxDecoration(
+          color: selected ? colors.surface : colors.surfaceVariant,
+          borderRadius: BorderRadius.circular(9),
+          boxShadow: selected ? [BoxShadow(color: colors.border, blurRadius: 0, spreadRadius: 1)] : null,
         ),
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
-              child: Center(
-                child: Text(
-                  '${script.label} ${script.native}',
-                  textAlign: TextAlign.center,
-                  style: AppTypography.ui(
-                      size: 14, weight: FontWeight.w800, color: selected ? calm.onGreen : calm.textPrimary),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(9),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 40),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 6),
+                child: Center(
+                  child: Text(
+                    '${script.label} ${script.native}',
+                    textAlign: TextAlign.center,
+                    style: AppTypography.ui(
+                      size: 13,
+                      weight: selected ? FontWeight.w800 : FontWeight.w700,
+                      color: selected ? colors.textPrimary : colors.textSecondary,
+                    ),
+                  ),
                 ),
               ),
             ),

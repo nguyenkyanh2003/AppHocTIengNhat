@@ -27,6 +27,7 @@ class KanaPracticeProvider extends ChangeNotifier {
   int? _picked;
   int _correct = 0;
   final List<KanaQuestion> _missed = [];
+  final List<bool> _verdicts = [];
   String? _saveError;
   bool _disposed = false;
 
@@ -40,6 +41,9 @@ class KanaPracticeProvider extends ChangeNotifier {
   int get correctCount => _correct;
   List<KanaQuestion> get missed => List.unmodifiable(_missed);
   bool get isFinished => _questions.hasData && _index >= total;
+
+  /// Kết quả từng câu theo thứ tự lượt; `null` ở câu chưa trả lời — cho hàng ô ở đầu phiên.
+  List<bool?> get verdicts => [..._verdicts, for (var i = _verdicts.length; i < total; i++) null];
 
   /// Lưu tiến độ lỗi ở một câu nào đó; lượt vẫn làm tiếp được.
   String? get saveError => _saveError;
@@ -62,6 +66,7 @@ class KanaPracticeProvider extends ChangeNotifier {
     _correct = 0;
     _missed.clear();
     _saveError = null;
+    _verdicts.clear();
     _questions = const ViewState.loading();
     _notify();
 
@@ -79,6 +84,7 @@ class KanaPracticeProvider extends ChangeNotifier {
     if (question == null || _picked != null) return;
     _picked = choice;
     final correct = choice == question.answer;
+    _verdicts.add(correct);
     if (correct) {
       _correct++;
     } else {

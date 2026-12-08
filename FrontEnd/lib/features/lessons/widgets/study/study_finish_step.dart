@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
-import '../../../../app/theme/app_typography.dart';
 import '../../../../core/state/view_state.dart';
-import '../../../../shared/widgets/count_up_text.dart';
-import '../../../../shared/widgets/yuzu_mascot.dart';
+import '../../../../shared/widgets/cozy_controls.dart';
+import '../../../../shared/widgets/cozy_done.dart';
+import '../../../../shared/widgets/line_icon.dart';
 import '../../models/lesson_progress.dart';
 import '../lesson_action_button.dart';
 import 'study_recap_card.dart';
@@ -33,7 +33,15 @@ class StudyFinishStep extends StatelessWidget {
     required this.onExercises,
     required this.onDone,
     this.recap = const StudyRecapCard(),
+    this.kicker,
+    this.stamp,
   });
+
+  /// Dòng nhãn trên câu chúc ("Bài 7 · Gia đình tôi").
+  final String? kicker;
+
+  /// Chữ Hán đại diện của bài, đóng thành con dấu.
+  final String? stamp;
 
   final ViewState<LessonProgress> completion;
 
@@ -52,6 +60,12 @@ class StudyFinishStep extends StatelessWidget {
   /// "Bài này có gì" — rỗng thì không dựng gì.
   final StudyRecapCard recap;
 
+  List<DoneStat> get stats => [
+        if (totalWords > 0) DoneStat('$learnedWords/$totalWords', 'từ đã nhớ'),
+        if (totalKanji > 0) DoneStat('$learnedKanji/$totalKanji', 'chữ Hán đã nhớ'),
+        if (quizTotal > 0) DoneStat('$quizCorrect/$quizTotal', 'câu đúng'),
+      ];
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -69,42 +83,25 @@ class StudyFinishStep extends StatelessWidget {
       ViewData() => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Center(
-              child: YuzuMascot(
-                  size: 132, semanticLabel: 'Mèo Yuzu chúc mừng bạn'),
-            ),
-            AppGap.md,
-            Text(
-              'Hoàn thành bài học!',
-              textAlign: TextAlign.center,
-              style: AppTypography.heroDisplay(size: AppTypography.display, color: context.colors.textPrimary),
-            ),
-            AppGap.xl,
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: AppSpacing.md,
-              runSpacing: AppSpacing.md,
-              children: [
-                if (xpEarned != null)
-                  _Stat(value: '+$xpEarned', count: xpEarned, label: 'XP', color: AppColors.xp),
-                if (totalWords > 0) _Stat(value: '$learnedWords/$totalWords', label: 'từ đã nhớ', color: AppColors.success),
-                if (totalKanji > 0)
-                  _Stat(value: '$learnedKanji/$totalKanji', label: 'chữ Hán đã nhớ', color: AppColors.kanji),
-                if (quizTotal > 0) _Stat(value: '$quizCorrect/$quizTotal', label: 'câu đúng', color: AppColors.primary),
-              ],
-            ),
+            DoneHero(stamp: stamp),
+            DoneHeadline(kicker: kicker, title: 'Xong rồi. Hôm nay ổn lắm.', xp: xpEarned),
+            if (stats.isNotEmpty) ...[
+              const SizedBox(height: 18),
+              DoneStatRow(stats: stats),
+            ],
             if (!recap.isEmpty) ...[
               AppGap.xl,
               recap,
             ],
-            const SizedBox(height: AppSpacing.xxl),
-            LessonActionButton(label: 'Làm bài tập của bài này', icon: Icons.edit_note, onPressed: onExercises),
-            AppGap.md,
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg)),
-              onPressed: onDone,
-              child: const Text('Về trang bài học'),
+            const SizedBox(height: AppSpacing.xl),
+            CozyOutlineButton(
+              label: 'Làm bài tập của bài này',
+              leadingIcon: CozyIcon.pencil,
+              height: 56,
+              onPressed: onExercises,
             ),
+            const SizedBox(height: 10),
+            CozyPrimaryButton(label: 'Về trang bài học', height: 56, onPressed: onDone),
           ],
         ),
       _ => Column(
@@ -115,52 +112,5 @@ class StudyFinishStep extends StatelessWidget {
           ],
         ),
     };
-  }
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat(
-      {required this.value,
-      required this.label,
-      required this.color,
-      this.count});
-
-  final String value;
-  final String label;
-  final Color color;
-
-  /// Có giá trị thì số chạy từ 0 lên; chỉ khối XP dùng, để đỉnh có đúng một
-  /// thứ chuyển động.
-  final int? count;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 132,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: AppRadius.lgAll,
-        border: Border.all(color: color, width: 2),
-      ),
-      child: Column(
-        children: [
-          if (count case final count?)
-            CountUpText(
-              value: count,
-              prefix: '+',
-              style: AppTypography.heroDisplay(
-                  size: AppTypography.headline,
-                  color: context.colors.textPrimary),
-            )
-          else
-            Text(value,
-                style: AppTypography.heroDisplay(
-                    size: AppTypography.headline,
-                    color: context.colors.textPrimary)),
-          Text(label, style: Theme.of(context).textTheme.labelLarge),
-        ],
-      ),
-    );
   }
 }

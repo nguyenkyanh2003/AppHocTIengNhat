@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Chọn trình độ</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&amp;family=Nunito+Sans:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: {{c.bg}}; color: {{c.ink}}; font-family: 'Nunito Sans', sans-serif; display: flex; flex-direction: column; overflow: hidden; padding: 20px 22px 24px">
+  <div style="display: flex; align-items: center; gap: 8px">
+    <a href="Login.dc.html" aria-label="Quay lại" style="width: 44px; height: 44px; margin-left: -10px; display: flex; align-items: center; justify-content: center; color: {{c.ink}}; border-radius: 12px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <div role="img" aria-label="Bước 2 trên 2" style="flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px">
+      <span style="height: 5px; border-radius: 3px; background: {{c.sage}}"></span>
+      <span style="height: 5px; border-radius: 3px; background: {{c.sage}}"></span>
+    </div>
+    <span style="font-size: 13px; font-weight: 700; color: {{c.ink2}}">2/2</span>
+  </div>
+
+  <h1 style="margin: 18px 0 4px; font-size: 26px; line-height: 32px; font-weight: 800">Bạn đang ở đâu<br>với tiếng Nhật?</h1>
+  <p style="margin: 0; font-size: 14px; line-height: 21px; color: {{c.ink2}}">JLPT chia làm 5 cấp, N5 dễ nhất, N1 khó nhất. Chọn chưa đúng cũng không sao, đổi lại được trong Cài đặt.</p>
+
+  <div aria-hidden="true" style="margin-top: 18px; height: 168px; display: flex; flex-direction: column; justify-content: flex-end">
+    <div style="display: flex; align-items: flex-end; justify-content: center; gap: 8px; padding: 0 12px">
+      <sc-for list="{{lv}}" as="l" hint-placeholder-count="5">
+        <span onClick="{{l.pick}}" style="width: {{l.w}}; height: {{l.h}}; box-sizing: border-box; border-radius: 6px 6px 2px 2px; background: {{l.bg}}; border: 1.5px solid {{l.bd}}; color: {{l.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 10px 0 8px; transform: translateY({{l.lift}}) rotate({{l.tilt}}); transition: transform 260ms cubic-bezier(.3,1.3,.5,1), background 200ms ease; cursor: pointer">
+          <span style="width: 60%; height: 2px; background: {{l.fg}}; opacity: 0.35; border-radius: 2px"></span>
+          <span style="font-size: 15px; font-weight: 900; writing-mode: vertical-rl">{{l.id}}</span>
+          <span style="width: 60%; height: 2px; background: {{l.fg}}; opacity: 0.35; border-radius: 2px"></span>
+        </span>
+      </sc-for>
+    </div>
+    <div style="height: 10px; border-radius: 3px; background: {{c.sand}}; margin-top: -1px"></div>
+  </div>
+
+  <div role="radiogroup" aria-label="Trình độ hiện tại" style="margin-top: 16px; display: flex; flex-direction: column; gap: 6px">
+    <sc-for list="{{lv}}" as="l" hint-placeholder-count="5">
+      <button role="radio" aria-checked="{{l.sel}}" onClick="{{l.pick}}" style="min-height: 56px; border-radius: 14px; border: 1.5px solid {{l.rowBd}}; background: {{l.rowBg}}; color: {{c.ink}}; font-family: 'Nunito Sans', sans-serif; text-align: left; padding: 8px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer">
+        <span style="width: 20px; height: 20px; box-sizing: border-box; border-radius: 999px; border: 2px solid {{l.dotBd}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span style="width: 10px; height: 10px; border-radius: 999px; background: {{l.dot}}"></span></span>
+        <span style="width: 30px; font-size: 16px; font-weight: 900; flex-shrink: 0">{{l.id}}</span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+          <span style="font-size: 15px; font-weight: 800">{{l.name}}</span>
+          <span style="font-size: 12px; line-height: 16px; color: {{c.ink2}}; font-weight: 600">{{l.desc}}</span>
+        </span>
+      </button>
+    </sc-for>
+  </div>
+
+  <a href="Main.dc.html" style="margin-top: auto; display: flex; align-items: center; justify-content: center; min-height: 56px; border-radius: 16px; background: {{c.pri}}; color: {{c.onPri}}; text-decoration: none; font-size: 17px; font-weight: 800">Bắt đầu từ {{selId}}</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Giao diện"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: 'N5' }; }
+  renderVals() {
+    const T = {
+      l: {bg:'#F3EBDD',card:'#FFFCF6',sub:'#F6F0E4',line:'#EADFCC',ink:'#3F453D',ink2:'#66665E',pri:'#56705A',onPri:'#FFFCF6',sage:'#829B83',tint:'#E4EBDF',sand:'#D5B18C',clay:'#C98773',ok:'#6E9A6F',bad:'#C25B4A',faint:'#C9BEAA'},
+      d: {bg:'#1E211D',card:'#282C27',sub:'#242823',line:'#3E453D',ink:'#EEE9DE',ink2:'#B8B3A7',pri:'#A9C7A6',onPri:'#1E211D',sage:'#829B83',tint:'#2E382D',sand:'#D5B18C',clay:'#C98773',ok:'#8DB98E',bad:'#E3907F',faint:'#59605A'}
+    };
+    const c = this.props.dark ? T.d : T.l;
+    const L = [
+      { id: 'N5', name: 'Mới bắt đầu', desc: 'Chưa biết gì, hoặc mới thuộc bảng chữ cái' },
+      { id: 'N4', name: 'Sơ cấp', desc: 'Đọc được câu đơn giản, biết vài trăm chữ Hán' },
+      { id: 'N3', name: 'Trung cấp', desc: 'Hiểu hội thoại thường ngày nói chậm' },
+      { id: 'N2', name: 'Trung cao cấp', desc: 'Đọc được báo, theo được tin tức' },
+      { id: 'N1', name: 'Nâng cao', desc: 'Đọc hiểu văn bản khó, gần như người bản xứ' }
+    ];
+    const tilts = ['-2deg', '0deg', '1.5deg', '0deg', '-1deg'];
+    const lv = L.map((l, i) => {
+      const sel = this.state.sel === l.id;
+      return { ...l, sel,
+        w: (40 + i * 7) + 'px', h: (96 + i * 14) + 'px', tilt: sel ? '0deg' : tilts[i], lift: sel ? '-10px' : '0px',
+        bg: sel ? c.pri : c.card, bd: sel ? c.pri : c.line, fg: sel ? c.onPri : c.ink,
+        rowBg: sel ? c.card : 'transparent', rowBd: sel ? c.pri : c.line,
+        dotBd: sel ? c.pri : c.ink2, dot: sel ? c.pri : 'transparent',
+        pick: () => this.setState({ sel: l.id }) };
+    });
+    return { c, lv, selId: this.state.sel };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
-import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/pronounce.dart';
 
 /// Hai nút chấm thẻ dưới cùng màn học: "Chưa nhớ" (thẻ quay lại cuối phiên) và
@@ -14,31 +15,16 @@ class FlashcardAnswerBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    final style = AppTypography.ui(size: AppTypography.body, weight: FontWeight.w700);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, AppSpacing.xl),
       child: Row(
         children: [
           Expanded(
-            child: FilledButton(
-              onPressed: onAgain,
-              style: FilledButton.styleFrom(
-                backgroundColor: Color.alphaBlend(AppColors.streak.withValues(alpha: 0.22), colors.surface),
-                foregroundColor: colors.textPrimary,
-                minimumSize: const Size(0, 52),
-                textStyle: style,
-              ),
-              child: const Text('Chưa nhớ'),
-            ),
+            child: CozyOutlineButton(label: 'Chưa nhớ', leadingIcon: CozyIcon.undo, height: 54, onPressed: onAgain),
           ),
           AppGap.md,
           Expanded(
-            child: FilledButton(
-              onPressed: onKnown,
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 52), textStyle: style),
-              child: const Text('Đã nhớ'),
-            ),
+            child: CozyPrimaryButton(label: 'Đã nhớ', leadingIcon: CozyIcon.check, onPressed: onKnown),
           ),
         ],
       ),
@@ -60,16 +46,17 @@ class FlashcardSpeakButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return IconButton.outlined(
-      tooltip: 'Nghe phát âm',
-      iconSize: 22,
-      style: IconButton.styleFrom(
-        backgroundColor: colors.surface,
-        side: BorderSide(color: colors.border),
-        minimumSize: const Size(52, 52),
+    return Material(
+      color: colors.surface,
+      shape: CircleBorder(side: BorderSide(color: colors.border, width: 1.5)),
+      clipBehavior: Clip.antiAlias,
+      child: CozyIconButton(
+        icon: CozyIcon.speaker,
+        tooltip: 'Nghe phát âm',
+        iconSize: 22,
+        color: colors.textPrimary,
+        onPressed: () => pronounce(context, text: text, hint: 'Thẻ vẫn học được bằng mắt.'),
       ),
-      icon: Icon(Icons.volume_up_outlined, color: colors.textPrimary),
-      onPressed: () => pronounce(context, text: text, hint: 'Thẻ vẫn học được bằng mắt.'),
     );
   }
 }

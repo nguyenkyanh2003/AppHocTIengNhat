@@ -255,6 +255,9 @@ void main() {
 
     await http.runWithClient(() async {
       await _start(tester, textScaler: const TextScaler.linear(2));
+      // Chữ gấp đôi trên màn 320 thì phương án thứ hai nằm dưới mép: cuộn tới như người dùng.
+      await tester.ensureVisible(find.text('Đáp án B'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Đáp án B'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Lời giải câu một'));

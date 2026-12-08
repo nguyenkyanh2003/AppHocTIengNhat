@@ -13,7 +13,9 @@ import { KANJIVG_RELEASE, compactKanjiVg, kanjiVgUrls } from './kanji-strokes.js
  *   node scripts/import-kanji-strokes.js --apply --force   # ghi đè cả chữ đã có
  *
  * Tải từ jsDelivr, bản KanjiVG ghim ở `KANJIVG_RELEASE`. Chạy lại an toàn:
- * không `--force` thì chữ đã có nét giữ nguyên. Dữ liệu KanjiVG theo giấy phép
+ * không `--force` thì chữ đã có nét giữ nguyên. Dữ liệu nạp trước 2026-12-08
+ * chưa có `data-parts` (phép cộng hình ở trang chi tiết chữ): chạy lại với
+ * `--apply --force` để bổ sung. Dữ liệu KanjiVG theo giấy phép
  * CC BY-SA 3.0 — app ghi nguồn ở màn luyện viết.
  */
 
@@ -50,9 +52,10 @@ const run = async () => {
     const failures = [];
     for (const kanji of todo) {
       try {
-        const { svg, strokeCount, radical } = compactKanjiVg(await download(kanji.character));
+        const { svg, strokeCount, radical, parts } = compactKanjiVg(await download(kanji.character));
         updates.push({ id: kanji._id, svg });
-        console.log(`   • ${kanji.character}: ${strokeCount} nét${radical ? `, bộ ${radical}` : ''}`);
+        const anatomy = parts.length > 0 ? `, ${parts.join(' + ')}` : '';
+        console.log(`   • ${kanji.character}: ${strokeCount} nét${radical ? `, bộ ${radical}` : ''}${anatomy}`);
       } catch (error) {
         failures.push(kanji.character);
         console.log(`   ✗ ${kanji.character}: ${error.message}`);

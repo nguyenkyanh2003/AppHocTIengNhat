@@ -8,6 +8,9 @@ import '../../../core/files/file_saver.dart';
 import '../../../core/state/view_state.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../models/export_document.dart';
 import '../providers/export_provider.dart';
 import '../widgets/export_options.dart';
@@ -39,7 +42,6 @@ class _ExportViewState extends State<_ExportView> {
   @override
   Widget build(BuildContext context) {
     final isExporting = context.watch<ExportProvider>().isExporting;
-    const sectionTitle = TextStyle(fontSize: AppTypography.subtitle, fontWeight: FontWeight.bold);
     return AppScaffold(
       title: 'Xuất dữ liệu',
       body: ContentPaneList(
@@ -50,46 +52,41 @@ class _ExportViewState extends State<_ExportView> {
           children: [
             const ExportHeader(),
             const SizedBox(height: AppSpacing.xl),
-            const Text('Chọn loại dữ liệu', style: sectionTitle),
+            const SectionLabel('Chọn loại dữ liệu'),
             const SizedBox(height: AppSpacing.sm),
             ExportTypePicker(
               selected: _selectedType,
               onChanged: isExporting ? null : (type) => setState(() => _selectedType = type),
             ),
-            const SizedBox(height: 20),
-            const Text('Định dạng tệp', style: sectionTitle),
+            const SizedBox(height: AppSpacing.xl),
+            const SectionLabel('Định dạng tệp'),
             const SizedBox(height: AppSpacing.sm),
             ExportFormatPicker(
               selected: _selectedFormat,
               onChanged: isExporting ? null : (format) => setState(() => _selectedFormat = format),
             ),
             const SizedBox(height: AppSpacing.xl),
-            FilledButton.icon(
-              onPressed: isExporting ? null : _exportToFile,
-              icon: isExporting
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.download),
-              label: Text(isExporting ? 'Đang xuất...' : 'Xuất tệp'),
+            CozyPrimaryButton(
+              label: 'Xuất tệp',
+              busy: isExporting,
+              onPressed: _exportToFile,
+              trailingIcon: CozyIcon.arrowRight,
             ),
             if (isExporting) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpacing.sm),
               TextButton.icon(
                 onPressed: context.read<ExportProvider>().cancel,
-                icon: const Icon(Icons.close),
+                icon: const LineIcon(CozyIcon.close, size: 18),
                 label: const Text('Huỷ xuất'),
               ),
             ],
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: isExporting ? null : _copyJson,
-              icon: const Icon(Icons.content_copy),
-              label: const Text('Sao chép JSON'),
-            ),
+            const SizedBox(height: AppSpacing.sm),
+            CozyOutlineButton(label: 'Sao chép JSON', onPressed: isExporting ? null : _copyJson),
             const SizedBox(height: AppSpacing.lg),
             Text(
               'CSV dùng hai cột “section” và “data”; dữ liệu lồng nhau được giữ dưới dạng JSON để không bị mất trường.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: context.colors.textSecondary),
+              style: AppTypography.ui(size: AppTypography.caption, color: context.colors.textSecondary, height: 1.5),
             ),
           ],
         ),

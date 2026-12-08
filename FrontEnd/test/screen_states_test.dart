@@ -29,6 +29,7 @@ import 'package:apphoctiengnnhat/features/flashcards/screens/flashcard_deck_list
 import 'package:apphoctiengnnhat/features/goals/screens/learning_goals_screen.dart';
 import 'package:apphoctiengnnhat/features/grammar/screens/grammar_detail_screen.dart';
 import 'package:apphoctiengnnhat/features/grammar/screens/grammar_list_screen.dart';
+import 'package:apphoctiengnnhat/features/grammar/screens/grammar_practice_screen.dart';
 import 'package:apphoctiengnnhat/features/jlpt/screens/jlpt_exam_screen.dart';
 import 'package:apphoctiengnnhat/features/jlpt/screens/jlpt_list_screen.dart';
 import 'package:apphoctiengnnhat/features/jlpt/screens/jlpt_practice_screen.dart';
@@ -36,6 +37,7 @@ import 'package:apphoctiengnnhat/features/hanviet/screens/hanviet_quiz_screen.da
 import 'package:apphoctiengnnhat/features/kanji/screens/kanji_detail_screen.dart';
 import 'package:apphoctiengnnhat/features/kanji/screens/kanji_writing_screen.dart';
 import 'package:apphoctiengnnhat/features/kanji/screens/kanji_list_screen.dart';
+import 'package:apphoctiengnnhat/features/kanji/screens/kanji_handwriting_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/course_path_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/lesson_detail_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/lesson_list_screen.dart';
@@ -69,8 +71,10 @@ final Map<String, Widget Function()> _lists = {
   'bài học': () => const LessonListScreen(),
   'từ vựng': () => const VocabularyMainScreen(),
   'kanji': () => const KanjiListScreen(),
+  'viết tay tìm kanji': () => const KanjiHandwritingScreen(level: 'N5'),
   'cầu Hán Việt': () => const HanvietQuizScreen(),
   'ngữ pháp': () => const GrammarListScreen(),
+  'điền mẫu ngữ pháp': () => const GrammarPracticeScreen(level: 'N5'),
   'bài tập': () => const ExerciseListScreen(),
   'lịch sử làm bài': () => const ExerciseHistoryScreen(),
   'đề JLPT': () => const JLPTListScreen(),

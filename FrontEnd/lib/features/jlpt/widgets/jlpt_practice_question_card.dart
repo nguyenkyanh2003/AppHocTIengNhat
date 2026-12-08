@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../core/audio/audio_source_resolver.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../models/jlpt_practice_question.dart';
 
 /// Một câu luyện nhanh: chọn đáp án là biết đúng sai và xem được lời giải.
@@ -29,15 +31,15 @@ class JlptPracticeQuestionCard extends StatelessWidget {
     final passage = question.passage;
     final audioUrl = question.audioUrl;
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Padding(
-        padding: AppSpacing.card,
+    final colors = context.colors;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: CozyPanel(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (passage != null && passage.isNotEmpty) ...[
-              Text(passage),
+              Text(passage, style: AppTypography.japaneseBody(color: colors.textPrimary)),
               const SizedBox(height: AppSpacing.md),
             ],
             if (audioUrl != null) ...[
@@ -46,10 +48,7 @@ class JlptPracticeQuestionCard extends StatelessWidget {
             ],
             Text(
               '$number. ${question.questionText}',
-              style: const TextStyle(
-                fontSize: AppTypography.body,
-                fontWeight: FontWeight.w600,
-              ),
+              style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w700, color: colors.textPrimary),
             ),
             const SizedBox(height: AppSpacing.md),
             for (var index = 0; index < question.choices.length; index += 1)
@@ -62,26 +61,37 @@ class JlptPracticeQuestionCard extends StatelessWidget {
               ),
             if (answered && explanation != null && explanation.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                'Giải thích: $explanation',
-                style: TextStyle(
-                  fontSize: AppTypography.bodySmall,
-                  color: context.colors.textSecondary,
-                ),
-              ),
+              _Note(label: 'Giải thích', text: explanation),
             ],
             if (answered && transcript != null && transcript.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                'Lời thoại: $transcript',
-                style: TextStyle(
-                  fontSize: AppTypography.bodySmall,
-                  color: context.colors.textSecondary,
-                ),
-              ),
+              _Note(label: 'Lời thoại', text: transcript),
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _Note extends StatelessWidget {
+  const _Note({required this.label, required this.text});
+
+  final String label;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(color: colors.tint, borderRadius: AppRadius.mdAll),
+      child: Text.rich(
+        TextSpan(children: [
+          TextSpan(text: '$label: ', style: const TextStyle(fontWeight: FontWeight.w800)),
+          TextSpan(text: text),
+        ]),
+        style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary, height: 1.5),
       ),
     );
   }
@@ -111,29 +121,35 @@ class _ChoiceTile extends StatelessWidget {
             : isSelected
                 ? AppColors.error
                 : null;
-    final IconData? icon = !answered
+    final LineIconData? icon = !answered
         ? null
         : isCorrect
-            ? Icons.check_circle
+            ? CozyIcon.check
             : isSelected
-                ? Icons.cancel
+                ? CozyIcon.close
                 : null;
+    final colors = context.colors;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Material(
-        color: tone?.withValues(alpha: 0.12) ?? context.colors.surfaceVariant,
-        borderRadius: BorderRadius.circular(10),
+        color: tone?.withValues(alpha: 0.12) ?? colors.surfaceVariant,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.mdAll,
+          side: BorderSide(color: tone ?? colors.border, width: 1.5),
+        ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: AppRadius.mdAll,
           onTap: answered ? null : onTap,
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Row(
               children: [
-                Expanded(child: Text(text)),
+                Expanded(
+                  child: Text(text, style: AppTypography.japaneseBody(color: colors.textPrimary)),
+                ),
                 if (icon != null)
-                  Icon(icon, size: 20, color: context.colors.readable(tone!)),
+                  LineIcon(icon, size: 20, color: colors.readable(tone!)),
               ],
             ),
           ),
@@ -189,7 +205,9 @@ class _PracticeAudioButtonState extends State<_PracticeAudioButton> {
       alignment: Alignment.centerLeft,
       child: OutlinedButton.icon(
         onPressed: _busy ? null : _play,
-        icon: Icon(_failed ? Icons.error_outline : Icons.play_arrow),
+        icon: _failed
+            ? const Icon(Icons.error_outline)
+            : const LineIcon(CozyIcon.speakerLoud, size: 20),
         label:
             Text(_failed ? 'Không phát được, thử lại' : 'Nghe đoạn hội thoại'),
       ),

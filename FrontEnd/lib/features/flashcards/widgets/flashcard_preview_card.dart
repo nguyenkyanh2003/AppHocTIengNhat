@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../shared/widgets/cozy_marks.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/app_tokens.dart';
 
@@ -19,21 +21,15 @@ class FlashcardPreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 4,
+    return CozyPanel(
+      radius: 18,
+      padding: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Xem trước:',
-              style: TextStyle(
-                fontSize: AppTypography.bodySmall,
-                fontWeight: FontWeight.bold,
-                color: context.colors.textSecondary,
-              ),
-            ),
+            const SectionLabel('Xem trước'),
             const SizedBox(height: 12),
             Text(
               'Mặt trước:',

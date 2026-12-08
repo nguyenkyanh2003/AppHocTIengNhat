@@ -4,10 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
-import '../../../app/theme/calm_colors.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../../streaks/providers/streak_provider.dart';
 import '../models/srs_card.dart';
 import '../providers/srs_provider.dart';
@@ -130,23 +131,30 @@ class _SrsReviewScreenState extends State<SrsReviewScreen> {
 
     return AppScaffold(
       title: 'Ôn tập hôm nay',
-      backgroundColor: CalmColors.of(context).background,
-      actions: [
-        if (card != null)
-          SrsCardMenu(
-            enabled: !provider.isBusy,
-            onSkip: () => _run((provider) => provider.skip()),
-            onReset: () => _run((provider) => provider.resetCurrent()),
-            onRemove: () => _run((provider) => provider.removeCurrent()),
-          ),
-      ],
+      chromeless: true,
       body: Focus(
         autofocus: true,
         onKeyEvent: _handleKey,
         child: Column(
           children: [
+            ContentWidthLimit(
+              child: CozyTopBar(
+                title: 'Ôn tập hôm nay',
+                leading: CozyIcon.close,
+                leadingTooltip: 'Dừng ôn',
+                trailing: [
+                  if (card != null)
+                    SrsCardMenu(
+                      enabled: !provider.isBusy,
+                      onSkip: () => _run((provider) => provider.skip()),
+                      onReset: () => _run((provider) => provider.resetCurrent()),
+                      onRemove: () => _run((provider) => provider.removeCurrent()),
+                    ),
+                ],
+              ),
+            ),
             Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.md),
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
               child: SrsTypeFilter(
                 selected: provider.typeFilter,
                 enabled: !provider.isBusy,

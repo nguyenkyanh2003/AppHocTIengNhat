@@ -88,7 +88,6 @@ class _UsersViewState extends State<_UsersView> {
                             ),
                       filled: true,
                       fillColor: context.colors.surface,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                     ),
                     onSubmitted: provider.searchUsers,
                   ),

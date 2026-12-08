@@ -76,7 +76,10 @@ class _NotebookFormScreenState extends State<NotebookFormScreen> {
       actions: [
         TextButton(
           onPressed: ready && !provider.isSaving ? _save : null,
-          child: const Text('Lưu', style: TextStyle(color: Colors.white, fontSize: AppTypography.body)),
+          child: Text(
+            'Lưu',
+            style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w800, color: context.colors.primary),
+          ),
         ),
       ],
       body: ContentWidthLimit(
@@ -99,21 +102,13 @@ class _NotebookFormScreenState extends State<NotebookFormScreen> {
             const SizedBox(height: AppSpacing.xl),
             TextFormField(
               controller: _titleController,
-              decoration: const InputDecoration(
-                labelText: 'Tiêu đề',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.title),
-              ),
+              decoration: const InputDecoration(labelText: 'Tiêu đề'),
               validator: (value) => (value ?? '').trim().isEmpty ? 'Vui lòng nhập tiêu đề' : null,
             ),
             const SizedBox(height: AppSpacing.lg),
             TextFormField(
               controller: _contentController,
-              decoration: const InputDecoration(
-                labelText: 'Nội dung',
-                border: OutlineInputBorder(),
-                alignLabelWithHint: true,
-              ),
+              decoration: const InputDecoration(labelText: 'Nội dung', alignLabelWithHint: true),
               maxLines: 10,
               validator: (value) => (value ?? '').trim().isEmpty ? 'Vui lòng nhập nội dung' : null,
             ),

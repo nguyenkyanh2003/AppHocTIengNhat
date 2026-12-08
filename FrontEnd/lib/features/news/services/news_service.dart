@@ -1,6 +1,7 @@
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_envelope.dart';
 import '../models/news.dart';
+import '../models/news_reading.dart';
 
 /// Tin tức đọc công khai. Bài và danh sách theo cấp độ được lưu để đọc ngoại
 /// tuyến; kết quả tìm kiếm thì không — mỗi từ khoá một mục là tràn bộ đệm.
@@ -26,4 +27,8 @@ class NewsService {
 
   Future<List<News>> related(String id, {int limit = 5}) async =>
       listOf(await _client.get('/news/$id/related?limit=$limit', cache: true), News.fromJson);
+
+  /// Bài ở chế độ đọc: đoạn đã cắt sẵn từ để chạm tra, kèm furigana.
+  Future<NewsReading> reading(String id) async =>
+      objectOf(await _client.get('/news/$id/reading', cache: true), NewsReading.fromJson);
 }

@@ -4,7 +4,10 @@ import 'package:provider/provider.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
+import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../models/calendar_day.dart';
 import '../models/day_key.dart';
 import '../models/user_streak.dart';
@@ -64,11 +67,12 @@ class _CalendarViewState extends State<_CalendarView> {
     final calendar = context.watch<StreakCalendarProvider>();
     final streak = context.watch<StreakProvider>().currentStreak;
     final earliest = _earliestDay(streak);
-    final theme = Theme.of(context);
+    final colors = context.colors;
 
     return AppScaffold(
       title: 'Lịch học',
       body: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         child: ContentPane(
           maxWidth: AppContentWidth.form,
           child: Column(
@@ -77,20 +81,20 @@ class _CalendarViewState extends State<_CalendarView> {
               Row(
                 children: [
                   IconButton(
+                    icon: const LineIcon(CozyIcon.back, size: 22),
                     tooltip: 'Tháng trước',
-                    icon: const Icon(Icons.chevron_left),
                     onPressed: calendar.canGoPrevious(earliest) ? calendar.showPrevious : null,
                   ),
                   Expanded(
                     child: Text(
                       'Tháng ${calendar.month.month}/${calendar.month.year}',
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.titleMedium,
+                      style: AppTypography.heroDisplay(size: AppTypography.title, color: colors.textPrimary),
                     ),
                   ),
                   IconButton(
+                    icon: const LineIcon(CozyIcon.chevronRight, size: 22),
                     tooltip: 'Tháng sau',
-                    icon: const Icon(Icons.chevron_right),
                     onPressed: calendar.canGoNext ? calendar.showNext : null,
                   ),
                 ],
@@ -99,29 +103,40 @@ class _CalendarViewState extends State<_CalendarView> {
               AsyncView<Map<String, StreakDay>>(
                 state: calendar.days,
                 onRetry: calendar.load,
-                builder: (context, days) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    CalendarMonthGrid(
-                      year: calendar.month.year,
-                      month: calendar.month.month,
-                      todayKey: calendar.todayKey,
-                      days: days,
-                      pendingFrozenDays: {...?streak?.pendingFrozenDays},
-                      trackingStartedDay: streak?.trackingStartedDay,
-                      onTapDay: _showDay,
-                    ),
-                    AppGap.md,
-                    Text(_monthSummary(days), style: theme.textTheme.bodyMedium),
-                  ],
+                builder: (context, days) => CozyPanel(
+                  radius: 22,
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      CalendarMonthGrid(
+                        year: calendar.month.year,
+                        month: calendar.month.month,
+                        todayKey: calendar.todayKey,
+                        days: days,
+                        pendingFrozenDays: {...?streak?.pendingFrozenDays},
+                        trackingStartedDay: streak?.trackingStartedDay,
+                        onTapDay: _showDay,
+                      ),
+                      AppGap.md,
+                      Text(
+                        _monthSummary(days),
+                        textAlign: TextAlign.center,
+                        style: AppTypography.ui(
+                            size: AppTypography.bodySmall, weight: FontWeight.w700, color: colors.textPrimary),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              AppGap.lg,
+              AppGap.xl,
+              const SectionLabel('Chú thích'),
+              AppGap.sm,
               const CalendarLegend(),
               AppGap.md,
               Text(
                 'Chạm vào một ngày để xem chi tiết. Ngày chưa tới không bao giờ tính là nghỉ.',
-                style: theme.textTheme.bodySmall,
+                style: AppTypography.ui(size: AppTypography.caption, color: colors.textSecondary, height: 1.5),
               ),
             ],
           ),
@@ -132,8 +147,7 @@ class _CalendarViewState extends State<_CalendarView> {
 
   /// Mốc lùi xa nhất: ngày sớm nhất trong lịch hoặc ngày bắt đầu theo dõi.
   String? _earliestDay(UserStreak? streak) {
-    final candidates = [streak?.firstDay, streak?.trackingStartedDay].whereType<String>().toList()
-      ..sort();
+    final candidates = [streak?.firstDay, streak?.trackingStartedDay].whereType<String>().toList()..sort();
     return candidates.isEmpty ? null : candidates.first;
   }
 

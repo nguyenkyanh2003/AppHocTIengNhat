@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../models/achievement_ladder.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../../../shared/widgets/line_icon.dart';
 import 'achievement_rarity.dart';
 
 /// Một nhóm huy hiệu như một bậc thang: huy chương của cấp cao nhất đã đạt,
@@ -17,47 +19,38 @@ class AchievementLadderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
 
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: AppSpacing.page,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AchievementMedal(ladder: ladder),
-              AppGap.lg,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return CozyPanel(
+      onTap: onTap,
+      radius: 18,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AchievementMedal(ladder: ladder),
+          AppGap.lg,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            ladder.label,
-                            style: TextStyle(
-                              fontSize: AppTypography.subtitle,
-                              fontWeight: FontWeight.bold,
-                              color: colors.textPrimary,
-                            ),
-                          ),
-                        ),
-                        Icon(Icons.chevron_right, color: colors.textSecondary),
-                      ],
+                    Expanded(
+                      child: Text(
+                        ladder.label,
+                        style: AppTypography.ui(
+                            size: AppTypography.body, weight: FontWeight.w800, color: colors.textPrimary),
+                      ),
                     ),
-                    AppGap.xs,
-                    _TierSteps(ladder: ladder),
-                    AppGap.md,
-                    _NextGoal(ladder: ladder),
+                    LineIcon(CozyIcon.chevronRight, size: 18, color: colors.textDisabled),
                   ],
                 ),
-              ),
-            ],
+                AppGap.xs,
+                _TierSteps(ladder: ladder),
+                AppGap.md,
+                _NextGoal(ladder: ladder),
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -91,9 +84,8 @@ class AchievementMedal extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: hue == null
-                  ? colors.surfaceVariant
-                  : Color.alphaBlend(hue.withValues(alpha: 0.18), colors.surface),
+              color:
+                  hue == null ? colors.surfaceVariant : Color.alphaBlend(hue.withValues(alpha: 0.18), colors.surface),
               border: Border.all(
                 color: hue ?? colors.border,
                 width: hue == null ? 1.5 : 3,
@@ -192,7 +184,7 @@ class _NextGoal extends StatelessWidget {
       final success = colors.readable(AppColors.success);
       return Row(
         children: [
-          Icon(Icons.check_circle, size: 16, color: success),
+          LineIcon(CozyIcon.check, size: 16, strokeWidth: 2.4, color: success),
           AppGap.xs,
           Expanded(
             child: Text(
@@ -213,15 +205,7 @@ class _NextGoal extends StatelessWidget {
           style: TextStyle(fontSize: AppTypography.bodySmall, color: colors.textPrimary),
         ),
         AppGap.sm,
-        ClipRRect(
-          borderRadius: AppRadius.pillAll,
-          child: LinearProgressIndicator(
-            value: next.completionRatio,
-            minHeight: 8,
-            backgroundColor: colors.border,
-            valueColor: AlwaysStoppedAnimation<Color>(colors.primary),
-          ),
-        ),
+        SoftProgressBar(value: next.completionRatio, fill: colors.primary),
         AppGap.xs,
         Text(
           next.isReadyToClaim

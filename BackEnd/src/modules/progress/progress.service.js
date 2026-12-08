@@ -1,6 +1,8 @@
 import { achievementRepository } from '../achievements/achievement.repository.js';
 import { lessonProgressRepository } from '../lesson-progress/lesson-progress.repository.js';
+import { scaleJlptScore } from '../jlpt/jlpt-scale.js';
 import { srsRepository } from '../srs/srs.repository.js';
+import { srsService } from '../srs/srs.service.js';
 import { streakReadService } from '../streaks/streak-read.service.js';
 import { addDays, dayKey } from '../streaks/streak-rules.js';
 import { progressRepository } from './progress.repository.js';
@@ -19,6 +21,42 @@ const startOfDay = (key) => new Date(`${key}T00:00:00+07:00`);
 
 /** Khoảng `[from, to)` phủ trọn các ngày lịch từ `fromKey` tới `toKey`. */
 const dayRange = (fromKey, toKey) => ({ from: startOfDay(fromKey), to: startOfDay(addDays(toKey, 1)) });
+
+/** Số ngày của cột XP trên trang Tiến độ, tính cả hôm nay. */
+export const WEEK_DAYS = 7;
+
+/**
+ * Lượt thi JLPT gần nhất trên thang 180 (hoặc thang co lại khi đề thiếu phần).
+ *
+ * Quy lại từ điểm thô từng phần thay vì đọc `score` đã lưu: bản ghi trước
+ * 2026-12-07 lưu `score` là điểm thô, nên chỉ phép quy lại mới cho cùng một
+ * con số với bảng kết quả lúc vừa nộp đề.
+ */
+const toLatestJlpt = (row) => {
+  const exam = row?.exam;
+  if (!exam || typeof exam !== 'object' || !exam.level) return null;
+  const scaled = scaleJlptScore({ level: exam.level, sections: exam.sections, sectionScores: row.section_scores });
+  return {
+    exam_id: String(exam._id),
+    title: exam.title,
+    level: exam.level,
+    taken_at: row.updatedAt ?? row.taken_at ?? null,
+    total_score: scaled.total,
+    max_score: scaled.max,
+    pass_mark: scaled.pass_mark,
+    passed: scaled.passed,
+    complete: scaled.complete,
+    parts: scaled.parts.map(({ key, label, score, max, min, available, reached_min: reachedMin }) => ({
+      key,
+      label,
+      score,
+      max,
+      min,
+      available,
+      reached_min: reachedMin,
+    })),
+  };
+};
 
 const percent = (completed, total) => (total === 0 ? 0 : Math.round((completed / total) * 100));
 
@@ -91,8 +129,27 @@ export const createProgressService = ({
   counters = achievementRepository,
   streak = streakReadService,
   srs = srsRepository,
+  reviews = srsService,
   clock = () => new Date(),
 } = {}) => {
+  /**
+   * XP từ hoạt động học của bảy ngày gần nhất, đủ cả ngày không học, so với
+   * mục tiêu ngày đang áp dụng. Cùng nguồn (`direct_xp` của lịch streak) với
+   * vòng mục tiêu trên trang chủ, nên "đạt mục tiêu" ở hai nơi không lệch nhau.
+   */
+  const weekXp = async (userId, goalXp) => {
+    const toKey = dayKey(clock());
+    const fromKey = addDays(toKey, -(WEEK_DAYS - 1));
+    const { data } = await streak.days(userId, { from: fromKey, to: toKey, limit: WEEK_DAYS });
+    const xpOf = new Map(data.map((day) => [day.day_key, day.direct_xp ?? 0]));
+    const days = Array.from({ length: WEEK_DAYS }, (_, offset) => {
+      const date = addDays(fromKey, offset);
+      const xp = xpOf.get(date) ?? 0;
+      return { date, xp, reached: goalXp > 0 && xp >= goalXp };
+    });
+    return { goal_xp: goalXp, days };
+  };
+
   /** Bài tập đã nộp và bài học đã học trong trọn các ngày `fromKey`..`toKey`. */
   const activityBetween = async (userId, fromKey, toKey) => {
     const range = { userId, ...dayRange(fromKey, toKey) };
@@ -108,15 +165,19 @@ export const createProgressService = ({
     },
 
     async dashboardStats(userId) {
-      const [vocabulary, kanji, kanjiReviewing, exercises, lessons, studySeconds, summary] = await Promise.all([
-        counters.countLearnedVocabulary({ userId }),
-        counters.countLearnedKanji({ userId }),
-        srs.countCards({ userId, itemType: 'Kanji' }),
-        counters.countExerciseSubmissions({ userId }),
-        counters.countCompletedLessons({ userId }),
-        repository.sumExerciseSeconds(userId),
-        streak.summary(userId),
-      ]);
+      const [vocabulary, kanji, kanjiReviewing, exercises, lessons, studySeconds, summary, srsStats, jlpt] =
+        await Promise.all([
+          counters.countLearnedVocabulary({ userId }),
+          counters.countLearnedKanji({ userId }),
+          srs.countCards({ userId, itemType: 'Kanji' }),
+          counters.countExerciseSubmissions({ userId }),
+          counters.countCompletedLessons({ userId }),
+          repository.sumExerciseSeconds(userId),
+          streak.summary(userId),
+          reviews.stats({ userId }),
+          repository.findLatestJlptResult(userId),
+        ]);
+      const week = await weekXp(userId, summary.daily_goal?.target_xp ?? 0);
 
       return {
         vocabulary_learned: vocabulary,
@@ -128,6 +189,9 @@ export const createProgressService = ({
         current_streak: summary.current_streak,
         total_xp: summary.total_xp,
         level: summary.level,
+        week_xp: week,
+        review_forecast: srsStats.forecast,
+        latest_jlpt: toLatestJlpt(jlpt),
       };
     },
 

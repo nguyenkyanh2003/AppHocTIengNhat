@@ -33,6 +33,7 @@ const fakeRepository = (overrides = {}) => {
     dailyLessonsCompleted: record('dailyLessonsCompleted', []),
     dailyExamMinutes: record('dailyExamMinutes', []),
     levelDistribution: record('levelDistribution', []),
+    findLatestJlptResult: record('findLatestJlptResult', null),
     ...overrides,
   };
 };
@@ -50,11 +51,23 @@ const fakeCounters = (overrides = {}) => {
   };
 };
 
-const fakeStreak = ({ summary = { current_streak: 0, total_xp: 0, level: 1 }, xp = [], days = [] } = {}) => ({
+const fakeStreak = ({
+  summary = { current_streak: 0, total_xp: 0, level: 1 },
+  xp = [],
+  days = [],
+  calendar = [],
+  calendarCalls = [],
+} = {}) => ({
   summary: async () => summary,
   xpHistory: async () => xp,
   activityDates: async () => days,
+  days: async (userId, range) => {
+    calendarCalls.push([userId, range]);
+    return { data: calendar, next_cursor: null, from: range.from, to: range.to };
+  },
 });
+
+const EMPTY_FORECAST = { next_24h: 0, days: [] };
 
 const serviceWith = ({
   repository = fakeRepository(),
@@ -62,8 +75,9 @@ const serviceWith = ({
   counters = fakeCounters(),
   streak = fakeStreak(),
   srs = { countCards: async () => 0 },
+  reviews = { stats: async () => ({ forecast: EMPTY_FORECAST }) },
 } = {}) =>
-  createProgressService({ repository, lessonProgress, counters, streak, srs, clock: () => NOW });
+  createProgressService({ repository, lessonProgress, counters, streak, srs, reviews, clock: () => NOW });
 
 test('tiến độ cá nhân đọc LessonProgress của đúng user và trả DTO kèm phần trăm', async () => {
   const studiedAt = new Date('2026-11-03T08:00:00.000Z');
@@ -154,7 +168,110 @@ test('thống kê tổng quan đếm từ vựng/kanji theo cùng định nghĩa
     current_streak: 3,
     total_xp: 250,
     level: 3,
+    week_xp: {
+      goal_xp: 0,
+      days: [
+        { date: '2026-10-29', xp: 0, reached: false },
+        { date: '2026-10-30', xp: 0, reached: false },
+        { date: '2026-10-31', xp: 0, reached: false },
+        { date: '2026-11-01', xp: 0, reached: false },
+        { date: '2026-11-02', xp: 0, reached: false },
+        { date: '2026-11-03', xp: 0, reached: false },
+        { date: '2026-11-04', xp: 0, reached: false },
+      ],
+    },
+    review_forecast: EMPTY_FORECAST,
+    latest_jlpt: null,
   });
+});
+
+test('cột XP bảy ngày: đủ cả ngày nghỉ, so với mục tiêu ngày đang áp dụng, đọc lịch streak đúng khoảng', async () => {
+  const calendarCalls = [];
+  const streak = fakeStreak({
+    summary: { current_streak: 2, total_xp: 90, level: 1, daily_goal: { target_xp: 20 } },
+    calendar: [
+      { day_key: '2026-11-04', direct_xp: 25 },
+      { day_key: '2026-11-02', direct_xp: 12 },
+      { day_key: '2026-10-29', direct_xp: 20 },
+    ],
+    calendarCalls,
+  });
+
+  const { week_xp: week } = await serviceWith({ streak }).dashboardStats(USER);
+
+  assert.deepEqual(calendarCalls, [[USER, { from: '2026-10-29', to: '2026-11-04', limit: 7 }]]);
+  assert.equal(week.goal_xp, 20);
+  assert.deepEqual(
+    week.days.map(({ date, xp, reached }) => `${date}:${xp}:${reached}`),
+    [
+      '2026-10-29:20:true',
+      '2026-10-30:0:false',
+      '2026-10-31:0:false',
+      '2026-11-01:0:false',
+      '2026-11-02:12:false',
+      '2026-11-03:0:false',
+      '2026-11-04:25:true',
+    ],
+  );
+});
+
+test('dự báo thẻ đến hạn lấy nguyên từ thống kê SRS của chính người học', async () => {
+  const forecast = { next_24h: 4, days: [{ date: '2026-11-04', count: 9 }] };
+  const asked = [];
+  const reviews = { stats: async (args) => (asked.push(args), { forecast }) };
+
+  const stats = await serviceWith({ reviews }).dashboardStats(USER);
+
+  assert.deepEqual(asked, [{ userId: USER }]);
+  assert.deepEqual(stats.review_forecast, forecast);
+});
+
+test('đề JLPT gần nhất được quy lại về thang 180 từ điểm thô từng phần, kèm điểm sàn', async () => {
+  const question = { score: 1 };
+  const exam = {
+    _id: 'e1',
+    title: 'Đề thử N5 tháng 12',
+    level: 'N5',
+    sections: {
+      moji_goi: [question, question],
+      bunpou: [question, question],
+      dokkai: [{ questions: [question, question] }],
+      choukai: [{ questions: [question, question] }],
+    },
+  };
+  const updatedAt = new Date('2026-11-02T08:00:00.000Z');
+  const repository = fakeRepository({
+    findLatestJlptResult: async (userId) =>
+      userId === USER
+        ? { exam, score: 3, updatedAt, section_scores: { moji_goi: 2, bunpou: 1, dokkai: 2, choukai: 1 } }
+        : null,
+  });
+
+  const { latest_jlpt: latest } = await serviceWith({ repository }).dashboardStats(USER);
+
+  assert.equal(latest.exam_id, 'e1');
+  assert.equal(latest.level, 'N5');
+  assert.equal(latest.taken_at, updatedAt);
+  // 5/6 thô của phần 120 → 100; 1/2 của Nghe 60 → 30.
+  assert.equal(latest.total_score, 130);
+  assert.equal(latest.max_score, 180);
+  assert.equal(latest.pass_mark, 80);
+  assert.equal(latest.passed, true);
+  assert.deepEqual(
+    latest.parts.map(({ key, score, max, min, reached_min: reachedMin }) => [key, score, max, min, reachedMin]),
+    [
+      ['language_reading', 100, 120, 38, true],
+      ['listening', 30, 60, 19, true],
+    ],
+  );
+});
+
+test('đề JLPT đã bị xoá thì không có khối đề gần nhất thay vì lỗi', async () => {
+  const repository = fakeRepository({
+    findLatestJlptResult: async () => ({ exam: null, section_scores: {} }),
+  });
+
+  assert.equal((await serviceWith({ repository }).dashboardStats(USER)).latest_jlpt, null);
 });
 
 test('timeline gom theo ngày giờ Việt Nam, có cả ngày chỉ kiếm XP, sắp xếp tăng dần', async () => {

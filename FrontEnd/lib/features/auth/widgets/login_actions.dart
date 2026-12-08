@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import '../providers/auth_provider.dart';
-import '../../../app/theme/app_theme.dart';
+
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../providers/auth_provider.dart';
 
 /// Liên kết quên mật khẩu, canh phải dưới ô mật khẩu.
 ///
@@ -19,139 +20,51 @@ class LoginForgotPasswordLink extends StatelessWidget {
       alignment: Alignment.centerRight,
       child: TextButton(
         onPressed: () => context.push('/forgot-password'),
+        style: TextButton.styleFrom(
+          minimumSize: const Size(44, 44),
+          foregroundColor: context.colors.textSecondary,
+          textStyle: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w700),
+        ),
         child: const Text('Quên mật khẩu?'),
       ),
     );
   }
 }
 
-/// Nút đăng nhập, tự hiện trạng thái đang gửi.
+/// Nút "Vào học", tự hiện trạng thái đang gửi.
 class LoginButton extends StatelessWidget {
-  const LoginButton({
-    super.key,
-    required this.handleLogin,
-  });
+  const LoginButton({super.key, required this.handleLogin});
 
   final Future<void> Function() handleLogin;
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AuthProvider>(
-      builder: (context, authProvider, child) {
-        return Container(
-          height: 56,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            gradient: authProvider.isBusy
-                ? null
-                : const LinearGradient(
-                    colors: [AppTheme.primaryColor, AppColors.authButtonEnd],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                  ),
-            boxShadow: authProvider.isBusy
-                ? []
-                : [
-                    BoxShadow(
-                      color: AppTheme.primaryColor.withValues(alpha: 0.4),
-                      blurRadius: 12,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-          ),
-          child: ElevatedButton(
-            onPressed: authProvider.isBusy ? null : handleLogin,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.transparent,
-              shadowColor: Colors.transparent,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-            ),
-            child: authProvider.isBusy
-                ? const SizedBox(
-                    height: 24,
-                    width: 24,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                    ),
-                  )
-                : const Text(
-                    'Đăng Nhập',
-                    style: TextStyle(
-                      fontSize: AppTypography.subtitle,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-          ),
-        );
-      },
-    );
+    final busy = context.select<AuthProvider, bool>((auth) => auth.isBusy);
+    return CozyPrimaryButton(label: 'Vào học', height: 54, busy: busy, onPressed: handleLogin);
   }
 }
 
-/// Đường kẻ giữa nút đăng nhập và nút đăng ký.
-class LoginDivider extends StatelessWidget {
-  const LoginDivider({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        const Expanded(child: Divider()),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'Hoặc',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: context.colors.textSecondary,
-                ),
-          ),
-        ),
-        const Expanded(child: Divider()),
-      ],
-    );
-  }
-}
-
-/// Lối sang màn đăng ký.
+/// Lối sang màn đăng ký, ở chân màn: "Lần đầu ghé quán?" — làm thẻ học mới.
 class LoginRegisterButton extends StatelessWidget {
   const LoginRegisterButton({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 56,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: context.colors.primary,
-          width: 2,
-        ),
-      ),
-      child: OutlinedButton(
-        onPressed: () {
-          context.push('/register');
-        },
-        style: OutlinedButton.styleFrom(
-          side: BorderSide.none,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+    final colors = context.colors;
+    return Column(
+      children: [
+        Text('Lần đầu ghé quán?',
+            style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary)),
+        TextButton(
+          onPressed: () => context.push('/register'),
+          style: TextButton.styleFrom(
+            minimumSize: const Size(44, 44),
+            foregroundColor: colors.primary,
+            textStyle: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w800),
           ),
+          child: const Text('Làm thẻ học mới'),
         ),
-        child: Text(
-          'Tạo tài khoản mới',
-          style: TextStyle(
-            fontSize: AppTypography.subtitle,
-            fontWeight: FontWeight.bold,
-            color: context.colors.primary,
-            letterSpacing: 0.5,
-          ),
-        ),
-      ),
+      ],
     );
   }
 }

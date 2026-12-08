@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../app/theme/app_typography.dart';
+import '../../../../shared/widgets/cozy_controls.dart';
+import '../../../../shared/widgets/line_icon.dart';
 import '../../models/lesson_study_step.dart';
-import '../study_step_icon.dart';
 
-/// Đầu màn học: nút đóng, thanh tiến độ chia đoạn theo bước, và tên bước.
+/// Đầu màn học: nút đóng, thanh tiến độ chia đoạn theo bước, tên bước và số
+/// phần còn lại.
 ///
 /// Mỗi đoạn là một bước thật của bài, nên người học thấy còn bao nhiêu việc
-/// nhỏ chứ không phải một con số phần trăm trừu tượng.
+/// nhỏ chứ không phải một con số phần trăm trừu tượng. Bước xong màu sage, bước
+/// đang làm màu cát.
 class StudyProgressHeader extends StatelessWidget {
   const StudyProgressHeader({
     super.key,
@@ -22,53 +26,72 @@ class StudyProgressHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
     final reduceMotion = MediaQuery.of(context).disableAnimations;
     final step = steps[index];
+    // Bước "Hoàn thành" không phải một phần phải làm.
+    final left = steps.skip(index + 1).where((s) => s.kind != StudyStepKind.finish).length;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.sm, AppSpacing.lg, AppSpacing.sm),
+      padding: const EdgeInsets.fromLTRB(10, 12, 20, 0),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              IconButton(onPressed: onClose, tooltip: 'Rời bài học', icon: const Icon(Icons.close)),
-              AppGap.sm,
+              CozyIconButton(
+                icon: CozyIcon.close,
+                tooltip: 'Rời bài học',
+                iconSize: 22,
+                color: colors.textSecondary,
+                onPressed: onClose,
+              ),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: Row(
-                  children: [
-                    for (var i = 0; i < steps.length; i++) ...[
-                      if (i > 0) AppGap.xs,
-                      Expanded(
-                        child: AnimatedContainer(
-                          duration: reduceMotion ? Duration.zero : AppDurations.normal,
-                          height: AppSpacing.md,
-                          decoration: BoxDecoration(
-                            color: i <= index ? AppColors.heroAction : context.colors.surfaceVariant,
-                            borderRadius: AppRadius.pillAll,
+                child: Semantics(
+                  label: 'Tiến độ bài: bước ${index + 1} trên ${steps.length}',
+                  child: ExcludeSemantics(
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < steps.length; i++) ...[
+                          if (i > 0) const SizedBox(width: 3),
+                          Expanded(
+                            child: AnimatedContainer(
+                              duration: reduceMotion ? Duration.zero : AppDurations.slow,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: i < index
+                                    ? AppColors.progress
+                                    : i == index
+                                        ? colors.sand
+                                        : colors.border,
+                                borderRadius: BorderRadius.circular(3),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    ],
-                  ],
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
-          AppGap.sm,
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(studyStepIcon(step.kind), size: 18, color: context.colors.primary),
-              AppGap.sm,
-              Flexible(
-                child: Text(
-                  step.title,
-                  style: textTheme.titleSmall?.copyWith(color: context.colors.primary, fontWeight: FontWeight.w700),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
+          Padding(
+            padding: const EdgeInsets.only(left: 10, top: AppSpacing.xs),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              spacing: AppSpacing.sm,
+              children: [
+                Text(step.title,
+                    style: AppTypography.ui(
+                        size: AppTypography.bodySmall, weight: FontWeight.w800, color: colors.textPrimary)),
+                if (step.kind != StudyStepKind.finish)
+                  Text(left == 0 ? 'Phần cuối' : '$left phần nữa',
+                      style: AppTypography.ui(size: 13, weight: FontWeight.w700, color: colors.textSecondary)),
+              ],
+            ),
           ),
         ],
       ),

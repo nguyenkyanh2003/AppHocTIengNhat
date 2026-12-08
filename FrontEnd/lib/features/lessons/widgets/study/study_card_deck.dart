@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
-import '../../../../shared/widgets/chunky_card.dart';
+import '../../../../app/theme/app_typography.dart';
+import '../../../../shared/widgets/cozy_controls.dart';
+import '../../../../shared/widgets/line_icon.dart';
 
 /// Bộ thẻ lật của phiên học, dùng chung cho từ vựng và chữ Hán: mỗi lần một
-/// thẻ, chạm để lật.
+/// thẻ trên một xấp giấy, chạm để lật.
 ///
 /// "Đã nhớ" lưu tiến độ ngay (và chuyển sang thẻ kế), nên rời bài giữa chừng
 /// vẫn giữ những thẻ đã học. Bấm nhầm thì hoàn tác ngay trên thông báo, hoặc
@@ -38,7 +40,7 @@ class StudyCardDeck<T> extends StatefulWidget {
   final Widget Function(T item) front;
   final Widget Function(T item) back;
 
-  /// Có thì góc thẻ có nút nghe phát âm.
+  /// Có thì thẻ có nút loa tròn giữa thẻ.
   final Future<void> Function(T item)? onSpeak;
 
   @override
@@ -81,11 +83,12 @@ class _StudyCardDeckState<T> extends State<StudyCardDeck<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
     final item = _item;
     final learned = widget.isLearned(item);
     final learnedCount = widget.items.where(widget.isLearned).length;
     final unit = widget.unit;
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -93,108 +96,94 @@ class _StudyCardDeckState<T> extends State<StudyCardDeck<T>> {
         Row(
           children: [
             Text('$unit ${_index + 1}/${widget.items.length}',
-                style: textTheme.titleSmall),
+                style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w800, color: colors.textPrimary)),
             const Spacer(),
             Text('Đã nhớ $learnedCount/${widget.items.length}',
-                style:
-                    textTheme.labelLarge?.copyWith(color: AppColors.success)),
+                style: AppTypography.ui(size: 13, weight: FontWeight.w700, color: colors.readable(colors.ok))),
           ],
         ),
-        AppGap.sm,
+        const SizedBox(height: AppSpacing.sm),
         _DeckProgress(
           unit: unit,
           current: _index,
           learned: [for (final item in widget.items) widget.isLearned(item)],
         ),
-        AppGap.lg,
-        ChunkyCard(
-          onTap: () => setState(() => _flipped = !_flipped),
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Stack(
-            children: [
-              // Chừa chỗ trên cùng cho nút nghe và nhãn "Đã nhớ", để chữ lớn
-              // không bao giờ nằm dưới chúng.
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: AnimatedSwitcher(
-                    duration: AppDurations.normal,
-                    child: _flipped
-                        ? KeyedSubtree(
-                            key: const ValueKey('back'),
-                            child: widget.back(item))
-                        : KeyedSubtree(
-                            key: const ValueKey('front'),
-                            child: widget.front(item)),
-                  ),
+        const SizedBox(height: 18),
+        _PaperStack(
+          child: Material(
+            color: colors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+              side: BorderSide(color: colors.border),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => setState(() => _flipped = !_flipped),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 340),
+                child: Stack(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(22, 40, 22, 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AnimatedSwitcher(
+                            duration: reduceMotion ? Duration.zero : AppDurations.normal,
+                            child: KeyedSubtree(
+                              key: ValueKey(_flipped),
+                              child: _flipped ? widget.back(item) : widget.front(item),
+                            ),
+                          ),
+                          if (widget.onSpeak != null) ...[
+                            const SizedBox(height: 18),
+                            Center(child: _SpeakDisc(onPressed: () => widget.onSpeak!(item))),
+                          ],
+                        ],
+                      ),
+                    ),
+                    if (learned)
+                      Positioned(
+                        top: 14,
+                        left: 14,
+                        child: _LearnedMark(color: colors.readable(colors.ok)),
+                      ),
+                  ],
                 ),
               ),
-              if (widget.onSpeak != null)
-                Positioned(
-                  top: 0,
-                  right: 0,
-                  child: IconButton.filledTonal(
-                    onPressed: () => widget.onSpeak!(item),
-                    tooltip: 'Nghe phát âm',
-                    icon: const Icon(Icons.volume_up),
-                  ),
-                ),
-              if (learned)
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  child: Chip(
-                    avatar: Icon(Icons.check_circle,
-                        size: 18,
-                        color: context.colors.readable(AppColors.success)),
-                    label: const Text('Đã nhớ'),
-                  ),
-                ),
-            ],
+            ),
           ),
         ),
-        AppGap.lg,
+        const SizedBox(height: 18),
         Row(
           children: [
-            IconButton.outlined(
-              onPressed: _index > 0 ? () => _goTo(_index - 1) : null,
+            CozySquareButton(
+              icon: CozyIcon.back,
               tooltip: '$unit trước',
-              icon: const Icon(Icons.chevron_left),
+              onPressed: _index > 0 ? () => _goTo(_index - 1) : null,
             ),
-            AppGap.md,
+            const SizedBox(width: AppSpacing.md),
             Expanded(
               child: learned
-                  ? OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        padding:
-                            const EdgeInsets.symmetric(vertical: AppSpacing.md),
-                      ),
-                      onPressed: widget.isSaving(item)
-                          ? null
-                          : () => widget.onUnmarkLearned(item),
-                      icon: const Icon(Icons.undo),
-                      label: const Text('Bỏ đánh dấu đã nhớ'),
+                  ? CozyOutlineButton(
+                      label: 'Bỏ đánh dấu đã nhớ',
+                      leadingIcon: CozyIcon.undo,
+                      height: 56,
+                      onPressed: widget.isSaving(item) ? null : () => widget.onUnmarkLearned(item),
                     )
-                  : FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.successStrong,
-                        foregroundColor: Colors.white,
-                        padding:
-                            const EdgeInsets.symmetric(vertical: AppSpacing.md),
-                      ),
-                      onPressed: widget.isSaving(item) ? null : _remember,
-                      icon: const Icon(Icons.check),
-                      label: const Text('Đã nhớ'),
+                  : CozyPrimaryButton(
+                      label: 'Đã nhớ',
+                      leadingIcon: CozyIcon.check,
+                      height: 56,
+                      busy: widget.isSaving(item),
+                      onPressed: _remember,
                     ),
             ),
-            AppGap.md,
-            IconButton.outlined(
-              onPressed: _index < widget.items.length - 1
-                  ? () => _goTo(_index + 1)
-                  : null,
+            const SizedBox(width: AppSpacing.md),
+            CozySquareButton(
+              icon: CozyIcon.chevronRight,
               tooltip: '$unit sau',
-              icon: const Icon(Icons.chevron_right),
+              onPressed: _index < widget.items.length - 1 ? () => _goTo(_index + 1) : null,
             ),
           ],
         ),
@@ -203,12 +192,91 @@ class _StudyCardDeckState<T> extends State<StudyCardDeck<T>> {
   }
 }
 
-/// Mỗi ô là một thẻ: ô tới thẻ đang xem thì tô màu (thanh chạy theo "Từ 7/9"),
-/// ô của thẻ đã nhớ thì tô xanh — một thanh cho biết cả đang ở đâu lẫn đã nhớ
+/// Hai tờ giấy lót ló ra dưới thẻ, cho cảm giác một xấp thẻ thật.
+class _PaperStack extends StatelessWidget {
+  const _PaperStack({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    Widget sheet(double inset, double bottom) => Positioned(
+          left: inset,
+          right: inset,
+          top: 24,
+          bottom: bottom,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.surfaceVariant,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: colors.border),
+            ),
+          ),
+        );
+    return Stack(
+      children: [
+        sheet(16, 0),
+        sheet(8, 6),
+        Padding(padding: const EdgeInsets.only(bottom: 12), child: child),
+      ],
+    );
+  }
+}
+
+/// Nút loa tròn 60 giữa thẻ.
+class _SpeakDisc extends StatelessWidget {
+  const _SpeakDisc({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Tooltip(
+      message: 'Nghe phát âm',
+      child: Material(
+        color: colors.surfaceVariant,
+        shape: CircleBorder(side: BorderSide(color: colors.border, width: 1.5)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          child: SizedBox.square(
+            dimension: 60,
+            child: Center(child: LineIcon(CozyIcon.speaker, size: 26, color: colors.primary)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Dấu "Đã nhớ" ở góc thẻ.
+class _LearnedMark extends StatelessWidget {
+  const _LearnedMark({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(8, 4, 10, 4),
+        decoration: BoxDecoration(color: context.colors.tint, borderRadius: AppRadius.pillAll),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            LineIcon(CozyIcon.check, size: 14, strokeWidth: 2.4, color: color),
+            const SizedBox(width: AppSpacing.xs),
+            Text('Đã nhớ', style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w800, color: color)),
+          ],
+        ),
+      );
+}
+
+/// Mỗi đoạn là một thẻ: thẻ đã nhớ màu sage, thẻ đang xem màu cát, thẻ đã lướt
+/// qua mà chưa nhớ màu nhạt — một thanh cho biết cả đang ở đâu lẫn đã nhớ
 /// những thẻ nào.
 class _DeckProgress extends StatelessWidget {
-  const _DeckProgress(
-      {required this.unit, required this.current, required this.learned});
+  const _DeckProgress({required this.unit, required this.current, required this.learned});
 
   final String unit;
   final int current;
@@ -216,27 +284,29 @@ class _DeckProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final learnedCount = learned.where((value) => value).length;
     return Semantics(
-      label:
-          '$unit ${current + 1} trên ${learned.length}, đã nhớ $learnedCount',
+      label: '$unit ${current + 1} trên ${learned.length}, đã nhớ $learnedCount',
       child: ExcludeSemantics(
         child: Row(
           children: [
             for (var index = 0; index < learned.length; index++) ...[
-              if (index > 0) const SizedBox(width: AppSpacing.xs / 2),
+              if (index > 0) const SizedBox(width: 2),
               Expanded(
                 child: AnimatedContainer(
                   key: ValueKey('card-progress-$index'),
                   duration: AppDurations.fast,
-                  height: AppSpacing.sm,
+                  height: 6,
                   decoration: BoxDecoration(
-                    borderRadius: AppRadius.pillAll,
+                    borderRadius: BorderRadius.circular(3),
                     color: learned[index]
-                        ? AppColors.success
-                        : index <= current
-                            ? AppColors.primary
-                            : context.colors.surfaceVariant,
+                        ? AppColors.progress
+                        : index == current
+                            ? colors.sand
+                            : index < current
+                                ? colors.faint
+                                : colors.border,
                   ),
                 ),
               ),

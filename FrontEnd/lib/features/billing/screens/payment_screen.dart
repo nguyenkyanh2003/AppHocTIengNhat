@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
-import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../models/payment_plan.dart';
 import '../providers/payment_provider.dart';
@@ -33,7 +34,7 @@ class _PaymentView extends StatelessWidget {
     final plan = payment.selectedPlan;
 
     return AppScaffold(
-      title: 'Nâng Cấp Gói Dịch Vụ',
+      title: 'Nâng cấp gói dịch vụ',
       body: SingleChildScrollView(
         child: ContentPane(
           maxWidth: AppContentWidth.dashboard,
@@ -58,14 +59,10 @@ class _PaymentView extends StatelessWidget {
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: SizedBox(
                   width: double.infinity,
-                  height: 56,
-                  child: ElevatedButton.icon(
+                  child: CozyPrimaryButton(
+                    label: payment.isFreePlanSelected ? 'Bạn đang dùng ${plan.name}' : 'Đăng ký ${plan.name}',
+                    trailingIcon: payment.isFreePlanSelected ? null : CozyIcon.arrowRight,
                     onPressed: payment.canSubmit ? () => _confirmAndSubmit(context, plan) : null,
-                    icon: const Icon(Icons.credit_card),
-                    label: Text(
-                      payment.isFreePlanSelected ? 'Bạn đang dùng ${plan.name}' : 'Đăng Ký ${plan.name}',
-                      style: const TextStyle(fontSize: AppTypography.body),
-                    ),
                   ),
                 ),
               ),

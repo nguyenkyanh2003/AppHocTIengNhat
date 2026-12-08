@@ -479,14 +479,16 @@ void main() {
         await tester.pumpAndSettle();
       }
 
+      const colors = AppThemeColors.light;
       expect(find.text('Từ 6/6'), findsOneWidget);
-      expect(segment(0), AppColors.primary);
-      expect(segment(1), AppColors.success, reason: 'từ đã nhớ');
-      expect(segment(5), AppColors.primary, reason: 'từ cuối cũng đã được tô khi đang xem');
+      expect(segment(0), colors.faint, reason: 'đã lướt qua nhưng chưa nhớ');
+      expect(segment(1), AppColors.progress, reason: 'từ đã nhớ');
+      expect(segment(5), colors.sand, reason: 'từ đang xem tô màu cát');
 
       await tester.tap(find.byTooltip('Từ trước'));
       await tester.pumpAndSettle();
-      expect(segment(5), AppColors.surfaceVariant, reason: 'lùi lại thì thanh lùi theo');
+      expect(segment(5), colors.border, reason: 'lùi lại thì thanh lùi theo');
+      expect(segment(4), colors.sand);
     });
 
     testWidgets('bấm nhầm "Đã nhớ" thì hoàn tác ngay trên thông báo, hoặc quay lại bỏ đánh dấu', (tester) async {

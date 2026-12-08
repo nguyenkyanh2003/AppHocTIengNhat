@@ -86,97 +86,44 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       backgroundColor: context.colors.background,
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            child: ContentPane(
-              maxWidth: AppContentWidth.form,
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: AutofillGroup(
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Logo và tiêu đề
-                      const AuthHeader(
-                        title: 'Chào mừng trở lại!',
-                        subtitle: 'Đăng nhập để tiếp tục học tiếng Nhật.',
+        child: SingleChildScrollView(
+          child: ContentPane(
+            maxWidth: AppContentWidth.form,
+            padding: const EdgeInsets.fromLTRB(24, 40, 24, 28),
+            child: AutofillGroup(
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AuthHeader(
+                      title: AuthHeader.greeting(),
+                      subtitle: 'Pha một tách trà, mình học mười phút thôi.',
+                    ),
+                    const SizedBox(height: 24),
+                    AuthTicket(
+                      label: 'Thẻ học của bạn',
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (_error case final error? when error.isNotEmpty) _ErrorBanner(error),
+                          LoginFormFields(
+                            usernameController: _usernameController,
+                            passwordController: _passwordController,
+                            obscurePassword: _obscurePassword,
+                            handleLogin: _handleLogin,
+                            togglePassword: _togglePassword,
+                          ),
+                          const SizedBox(height: 4),
+                          const LoginForgotPasswordLink(),
+                          const SizedBox(height: 8),
+                          LoginButton(handleLogin: _handleLogin),
+                        ],
                       ),
-
-                      const SizedBox(height: 48),
-
-                      // Lỗi đăng nhập: nền đỏ nhạt để chữ đọc được. Trước đây
-                      // nền, viền, icon và chữ cùng dùng `AppColors.error` nên
-                      // khối trông như một mảng đỏ rỗng.
-                      Builder(
-                        builder: (context) {
-                          final error = _error;
-                          if (error == null || error.isEmpty) {
-                            return const SizedBox.shrink();
-                          }
-                          return Container(
-                            margin:
-                                const EdgeInsets.only(bottom: AppSpacing.lg),
-                            padding: const EdgeInsets.all(AppSpacing.md),
-                            decoration: BoxDecoration(
-                              color: AppColors.error.withValues(alpha: 0.12),
-                              borderRadius: AppRadius.mdAll,
-                              border: Border.all(color: context.colors.error),
-                            ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(
-                                  Icons.error_outline,
-                                  color: context.colors.error,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: AppSpacing.sm),
-                                Expanded(
-                                  child: Text(
-                                    error,
-                                    style: TextStyle(
-                                      color: context.colors.textPrimary,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: AppTypography.bodySmall,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-
-                      // Form đăng nhập
-                      LoginFormFields(
-                          usernameController: _usernameController,
-                          passwordController: _passwordController,
-                          obscurePassword: _obscurePassword,
-                          handleLogin: _handleLogin,
-                          togglePassword: _togglePassword),
-
-                      const SizedBox(height: 16),
-
-                      const LoginForgotPasswordLink(),
-
-                      const SizedBox(height: 24),
-
-                      // Nút đăng nhập
-                      LoginButton(handleLogin: _handleLogin),
-
-                      const SizedBox(height: 16),
-
-                      // Hoặc
-                      const LoginDivider(),
-
-                      const SizedBox(height: 16),
-
-                      // Nút đăng ký
-                      const LoginRegisterButton(),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 32),
+                    const LoginRegisterButton(),
+                  ],
                 ),
               ),
             ),
@@ -188,4 +135,39 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _togglePassword() =>
       setState(() => _obscurePassword = !_obscurePassword);
+}
+
+/// Lỗi đăng nhập ngay trong thẻ: nền đỏ nhạt, chữ mực chính để đọc được —
+/// không phải một mảng đỏ rỗng, và không kèm SnackBar báo trùng.
+class _ErrorBanner extends StatelessWidget {
+  const _ErrorBanner(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: colors.error.withValues(alpha: 0.10),
+        borderRadius: AppRadius.mdAll,
+        border: Border.all(color: colors.error.withValues(alpha: 0.6)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.error_outline, color: colors.readable(colors.error), size: 20),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              message,
+              style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w600, color: colors.textPrimary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

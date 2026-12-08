@@ -25,14 +25,14 @@ class _ReportScreenState extends State<ReportScreen>
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      title: 'Báo Cáo & Góp Ý',
+      title: 'Báo cáo & góp ý',
       // Trước đây hai mục này nằm trên `BottomNavigationBar` — nay `AppShell`
       // đã giữ chỗ đó cho điều hướng chính, nên chúng thành tab của trang.
       bottom: TabBar(
         controller: _tabController,
         tabs: const [
-          Tab(icon: Icon(Icons.feedback), text: 'Gửi Báo Cáo'),
-          Tab(icon: Icon(Icons.history), text: 'Báo Cáo Của Tôi'),
+          Tab(text: 'Gửi báo cáo'),
+          Tab(text: 'Báo cáo của tôi'),
         ],
       ),
       body: ContentWidthLimit(

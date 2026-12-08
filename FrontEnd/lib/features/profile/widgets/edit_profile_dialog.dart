@@ -33,23 +33,17 @@ void showEditProfileDialog(BuildContext context, User user) {
               TextField(
                 autofocus: true,
                 controller: fullNameController,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Họ tên',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  prefixIcon: const Icon(Icons.person),
+                  prefixIcon: Icon(Icons.person),
                 ),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: phoneController,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Số điện thoại',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  prefixIcon: const Icon(Icons.phone),
+                  prefixIcon: Icon(Icons.phone),
                 ),
                 keyboardType: TextInputType.phone,
               ),
@@ -68,12 +62,9 @@ void showEditProfileDialog(BuildContext context, User user) {
                   }
                 },
                 child: InputDecorator(
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     labelText: 'Ngày sinh',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    prefixIcon: const Icon(Icons.cake),
+                    prefixIcon: Icon(Icons.cake),
                   ),
                   child: Text(
                     selectedDate != null
@@ -91,12 +82,9 @@ void showEditProfileDialog(BuildContext context, User user) {
               DropdownButtonFormField<String>(
                 value: selectedGender,
                 hint: const Text('Chưa chọn'),
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Giới tính',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  prefixIcon: const Icon(Icons.wc),
+                  prefixIcon: Icon(Icons.wc),
                 ),
                 items: const [
                   DropdownMenuItem(value: 'Nam', child: Text('Nam')),
@@ -112,12 +100,9 @@ void showEditProfileDialog(BuildContext context, User user) {
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 value: selectedLevel,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Trình độ',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  prefixIcon: const Icon(Icons.school),
+                  prefixIcon: Icon(Icons.school),
                 ),
                 items: ['N5', 'N4', 'N3', 'N2', 'N1']
                     .map((level) => DropdownMenuItem(

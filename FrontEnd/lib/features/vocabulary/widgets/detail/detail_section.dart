@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../app/theme/app_typography.dart';
+import '../../../../shared/widgets/cozy_marks.dart';
 
-/// Khung chung cho mọi khối của màn chi tiết từ vựng: nền trắng, bo góc lớn,
-/// bóng mềm, không viền — để các khối đứng cạnh nhau như một bộ.
+/// Khung chung cho mọi khối của màn chi tiết từ vựng: tờ giấy viền mảnh, bo
+/// góc lớn, không bóng — cùng chất liệu với thẻ ở các màn theo bản thiết kế.
 class DetailSection extends StatelessWidget {
   const DetailSection({
     super.key,
@@ -22,42 +24,39 @@ class DetailSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: AppRadius.lgAll,
-        boxShadow: [
-          BoxShadow(
-            color: context.colors.textPrimary.withValues(alpha: 0.06),
-            blurRadius: AppSpacing.xl,
-            offset: const Offset(0, AppSpacing.sm),
-          ),
-        ],
-      ),
-      padding: padding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (title != null) ...[
-            Row(
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, size: AppSpacing.xl, color: context.colors.primary),
-                  AppGap.sm,
+    final colors = context.colors;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      child: CozyPanel(
+        radius: 22,
+        padding: padding,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (title != null) ...[
+              Row(
+                children: [
+                  if (icon != null) ...[
+                    IconSquare(icon!, size: 32),
+                    AppGap.md,
+                  ],
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        title!,
+                        style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w800, color: colors.textPrimary),
+                      ),
+                    ),
+                  ),
+                  if (trailing != null) trailing!,
                 ],
-                Expanded(
-                  child: Text(title!, style: theme.textTheme.titleMedium),
-                ),
-                if (trailing != null) trailing!,
-              ],
-            ),
-            AppGap.lg,
+              ),
+              AppGap.lg,
+            ],
+            child,
           ],
-          child,
-        ],
+        ),
       ),
     );
   }

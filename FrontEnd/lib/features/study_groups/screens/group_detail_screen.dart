@@ -6,7 +6,6 @@ import '../models/study_group.dart';
 import '../providers/study_group_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/content_pane.dart';
-import '../../../app/theme/app_tokens.dart';
 import '../widgets/group_detail_header.dart';
 import '../widgets/group_edit_dialog.dart';
 import '../widgets/group_info_tab.dart';
@@ -94,71 +93,9 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
                         isCreator: isCreator),
                   ),
                 ),
-                Container(
-                  decoration: BoxDecoration(
-                    color: context.colors.surface,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.05),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: TabBar(
-                    controller: _tabController,
-                    labelColor: context.colors.readable(Colors.blue[700]!),
-                    unselectedLabelColor: context.colors.textSecondary,
-                    indicatorColor: context.colors.readable(Colors.blue[700]!),
-                    indicatorWeight: 3,
-                    labelStyle: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    unselectedLabelStyle: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.normal,
-                    ),
-                    indicator: BoxDecoration(
-                      color: Colors.blue.withValues(alpha: 0.12),
-                      border: Border(
-                        bottom: BorderSide(
-                          color: context.colors.readable(Colors.blue[700]!),
-                          width: 3,
-                        ),
-                      ),
-                    ),
-                    tabs: const [
-                      Tab(
-                        height: 60,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.info_outline, size: 22),
-                              SizedBox(height: 4),
-                              Text('Thông tin'),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Tab(
-                        height: 60,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.people_outline, size: 22),
-                              SizedBox(height: 4),
-                              Text('Thành viên'),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                TabBar(
+                  controller: _tabController,
+                  tabs: const [Tab(text: 'Thông tin'), Tab(text: 'Thành viên')],
                 ),
                 Expanded(
                   child: TabBarView(

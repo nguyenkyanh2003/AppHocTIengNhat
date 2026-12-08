@@ -2,20 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../../app/localization/app_localizations.dart';
 import '../../../app/theme/app_tokens.dart';
-import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../../lessons/models/lesson_level.dart';
-import '../models/email_format.dart';
-import '../widgets/auth_header.dart';
-import '../widgets/level_choice_field.dart';
-import '../models/password_policy.dart';
 import '../providers/auth_provider.dart';
-import '../widgets/password_form_field.dart';
+import '../widgets/register_steps.dart';
 
-/// Đăng ký tài khoản. Số điện thoại, địa chỉ… điền sau ở trang hồ sơ: API đăng
+/// Đăng ký tài khoản, hai bước: thẻ học (tên, email, mật khẩu) rồi trình độ.
+/// Tách bước để câu hỏi trình độ có đủ chỗ giải thích, thay vì là ô cuối của
+/// một biểu mẫu dài. Số điện thoại, địa chỉ… điền sau ở trang hồ sơ: API đăng
 /// ký chỉ nhận tên đăng nhập, họ tên, email, mật khẩu và trình độ.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -32,6 +30,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
+  /// 0: thẻ học, 1: trình độ.
+  int _step = 0;
+
   /// Trình độ JLPT gửi kèm lúc đăng ký; N5 là mức bắt đầu.
   String _level = kJlptLevels.first;
   bool _isLoading = false;
@@ -46,18 +47,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  Future<void> _handleRegister() async {
+  void _next() {
     if (!_formKey.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _step = 1);
+  }
 
+  void _back() {
+    if (_step == 1) return setState(() => _step = 0);
+    context.canPop() ? context.pop() : context.go('/login');
+  }
+
+  Future<void> _handleRegister() async {
     setState(() => _isLoading = true);
     // `register` không ném: thất bại (trùng tên, mất mạng…) trả câu báo lỗi.
     final error = await context.read<AuthProvider>().register(
-      _usernameController.text,
-      _fullNameController.text,
-      _emailController.text,
-      _passwordController.text,
-      level: _level,
-    );
+          _usernameController.text,
+          _fullNameController.text,
+          _emailController.text,
+          _passwordController.text,
+          level: _level,
+        );
     if (!mounted) return;
     setState(() => _isLoading = false);
 
@@ -72,114 +82,70 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    const gap = SizedBox(height: AppSpacing.lg);
-    return AppScaffold(
-      title: 'Đăng ký',
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: ContentPane(
-            maxWidth: AppContentWidth.form,
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: AppSpacing.xl),
-                  const AuthHeader(
-                    title: 'Tạo tài khoản mới',
-                    subtitle: 'Vài câu thôi, rồi bắt đầu học được ngay.',
+    final account = RegisterAccountStep(
+      formKey: _formKey,
+      username: _usernameController,
+      fullName: _fullNameController,
+      email: _emailController,
+      password: _passwordController,
+      confirmPassword: _confirmPasswordController,
+      onNext: _next,
+      onLogin: () => context.go('/login'),
+    );
+
+    return PopScope(
+      // Nút lùi của hệ thống ở bước 2 đưa về bước 1, không rời màn.
+      canPop: _step == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _step = 0);
+      },
+      child: AppScaffold(
+        title: 'Đăng ký',
+        chromeless: true,
+        backgroundColor: context.colors.background,
+        body: SafeArea(
+          child: Column(children: [
+            ContentWidthLimit(
+              maxWidth: AppContentWidth.form,
+              child: RegisterStepBar(step: _step, onBack: _back),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                child: ContentPane(
+                  maxWidth: AppContentWidth.form,
+                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
+                  child: AnimatedSwitcher(
+                    duration: AppDurations.normal,
+                    child: _step == 0
+                        ? KeyedSubtree(key: const ValueKey('account'), child: account)
+                        : RegisterLevelStep(
+                            key: const ValueKey('level'),
+                            level: _level,
+                            onChanged: (level) => setState(() => _level = level),
+                          ),
                   ),
-                  const SizedBox(height: AppSpacing.xxl),
-                  TextFormField(
-                    controller: _usernameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Tên người dùng',
-                      prefixIcon: Icon(Icons.person),
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) return 'Vui lòng nhập tên người dùng';
-                      if (value.length < 3) return 'Tên người dùng phải có ít nhất 3 ký tự';
-                      return null;
-                    },
-                  ),
-                  gap,
-                  TextFormField(
-                    controller: _fullNameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Họ và Tên',
-                      prefixIcon: Icon(Icons.badge_outlined),
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (value) => value == null || value.isEmpty ? 'Vui lòng nhập họ và tên' : null,
-                    textCapitalization: TextCapitalization.words,
-                  ),
-                  gap,
-                  TextFormField(
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                      prefixIcon: Icon(Icons.email),
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: EmailFormat.validate,
-                  ),
-                  gap,
-                  PasswordFormField(
-                    controller: _passwordController,
-                    labelText: 'Mật khẩu',
-                    helperText: l10n.passwordMinHint(PasswordPolicy.minLength),
-                    prefixIcon: Icons.lock,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) return 'Vui lòng nhập mật khẩu';
-                      if (value.length < PasswordPolicy.minLength) {
-                        return l10n.passwordMinLength(PasswordPolicy.minLength);
-                      }
-                      return null;
-                    },
-                  ),
-                  gap,
-                  PasswordFormField(
-                    controller: _confirmPasswordController,
-                    labelText: 'Xác nhận mật khẩu',
-                    prefixIcon: Icons.lock_outline,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) return 'Vui lòng xác nhận mật khẩu';
-                      if (value != _passwordController.text) return 'Mật khẩu không khớp';
-                      return null;
-                    },
-                  ),
-                  gap,
-                  LevelChoiceField(
-                    value: _level,
-                    onChanged: (level) => setState(() => _level = level),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  FilledButton(
-                    onPressed: _isLoading ? null : _handleRegister,
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-                    ),
-                    child: _isLoading
-                        ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Text('Đăng ký', style: TextStyle(fontSize: AppTypography.body)),
-                  ),
-                  gap,
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      const Text('Đã có tài khoản?'),
-                      TextButton(onPressed: () => context.go('/login'), child: const Text('Đăng nhập')),
-                    ],
-                  ),
-                ],
+                ),
               ),
             ),
-          ),
+            if (_step == 1)
+              SafeArea(
+                top: false,
+                child: ContentPane(
+                  maxWidth: AppContentWidth.form,
+                  padding: const EdgeInsets.fromLTRB(24, AppSpacing.sm, 24, AppSpacing.lg),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: CozyPrimaryButton(
+                      label: 'Bắt đầu từ $_level',
+                      height: 56,
+                      trailingIcon: CozyIcon.arrowRight,
+                      busy: _isLoading,
+                      onPressed: _handleRegister,
+                    ),
+                  ),
+                ),
+              ),
+          ]),
         ),
       ),
     );

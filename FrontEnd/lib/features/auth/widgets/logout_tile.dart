@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../app/state/provider_reset_service.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/app_dialog.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/hub_tile.dart';
 import '../providers/auth_provider.dart';
 
@@ -19,13 +20,19 @@ class LogoutTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return HubTile(
-      label: 'Đăng xuất',
-      subtitle: 'Thoát khỏi tài khoản trên máy này',
-      icon: Icons.logout,
-      color: AppColors.error,
-      labelColor: AppColors.error,
-      onTap: () => _confirmAndLogout(context),
+    // Một dòng mảnh, chữ màu lỗi: thao tác hiếm dùng, không nên to bằng các
+    // lối đi chính của hub.
+    return CozyPanel(
+      radius: 18,
+      padding: EdgeInsets.zero,
+      child: HubListRow(
+        label: 'Đăng xuất',
+        subtitle: 'Thoát khỏi tài khoản trên máy này',
+        icon: Icons.logout,
+        labelColor: AppColors.error,
+        divider: false,
+        onTap: () => _confirmAndLogout(context),
+      ),
     );
   }
 

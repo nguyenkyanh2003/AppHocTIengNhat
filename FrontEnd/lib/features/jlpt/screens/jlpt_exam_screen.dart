@@ -5,7 +5,10 @@ import 'package:audioplayers/audioplayers.dart';
 import '../../../core/audio/audio_source_resolver.dart';
 import '../providers/jlpt_exam_provider.dart';
 import '../models/jlpt_models.dart';
+import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../widgets/jlpt_audio_bar.dart';
@@ -133,8 +136,12 @@ class _JLPTExamScreenState extends State<JLPTExamScreen> {
         Consumer<JLPTExamProvider>(
           builder: (context, p, _) => Center(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(_formatTime(p.secondsLeft)),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Semantics(
+                label: 'Còn ${_formatTime(p.secondsLeft)}',
+                excludeSemantics: true,
+                child: SoftPill(_formatTime(p.secondsLeft), outlined: true),
+              ),
             ),
           ),
         )
@@ -169,16 +176,18 @@ class _JLPTExamScreenState extends State<JLPTExamScreen> {
                   ),
                 ),
                 SafeArea(
+                  top: false,
                   child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: ElevatedButton(
-                      onPressed: provider.isSubmitting || provider.hasSubmitted ? null : _submit,
-                      child: provider.isSubmitting
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2))
-                          : Text(provider.hasSubmitted ? 'Đã nộp' : 'Nộp bài'),
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.md),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: CozyPrimaryButton(
+                        label: provider.hasSubmitted ? 'Đã nộp' : 'Nộp bài',
+                        height: 50,
+                        fontSize: AppTypography.body,
+                        busy: provider.isSubmitting,
+                        onPressed: provider.hasSubmitted ? null : _submit,
+                      ),
                     ),
                   ),
                 )

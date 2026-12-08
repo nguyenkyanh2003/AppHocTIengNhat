@@ -3,6 +3,8 @@ import 'package:intl/intl.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../models/achievement.dart';
 import 'achievement_rarity.dart';
 
@@ -20,10 +22,10 @@ class AchievementCard extends StatelessWidget {
     final achievement = item.achievement;
     final done = item.isCompleted;
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Padding(
-        padding: AppSpacing.page,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: CozyPanel(
+        color: done ? null : context.colors.surfaceVariant,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -35,9 +37,9 @@ class AchievementCard extends StatelessWidget {
                 children: [
                   Text(
                     achievement.displayName,
-                    style: TextStyle(
-                      fontSize: AppTypography.body,
-                      fontWeight: FontWeight.bold,
+                    style: AppTypography.ui(
+                      size: AppTypography.body,
+                      weight: FontWeight.w800,
                       color: context.colors.textPrimary,
                     ),
                   ),
@@ -83,11 +85,19 @@ class _BadgeIcon extends StatelessWidget {
       height: 60,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: done ? Color.alphaBlend(hue.withValues(alpha: 0.22), colors.surface) : colors.surfaceVariant,
+        color: done
+            ? Color.alphaBlend(hue.withValues(alpha: 0.22), colors.surface)
+            : colors.surfaceVariant,
         shape: BoxShape.circle,
-        border: Border.all(color: done ? colors.surface : colors.border, width: done ? 4 : 1),
+        border: Border.all(
+            color: done ? colors.surface : colors.border, width: done ? 4 : 1),
         boxShadow: done
-            ? [BoxShadow(color: colors.textPrimary.withValues(alpha: 0.12), blurRadius: 6, offset: const Offset(0, 2))]
+            ? [
+                BoxShadow(
+                    color: colors.textPrimary.withValues(alpha: 0.12),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2))
+              ]
             : null,
       ),
       child: done
@@ -98,7 +108,7 @@ class _BadgeIcon extends StatelessWidget {
                 style: const TextStyle(fontSize: AppTypography.display),
               ),
             )
-          : Icon(Icons.lock_outline, color: colors.textSecondary),
+          : LineIcon(CozyIcon.lock, color: colors.textSecondary),
     );
   }
 }
@@ -119,7 +129,8 @@ class _EarnedLine extends StatelessWidget {
 
     return Row(
       children: [
-        Icon(Icons.check_circle, color: context.colors.readable(AppColors.success), size: 16),
+        LineIcon(CozyIcon.check,
+            color: context.colors.readable(AppColors.success), size: 16),
         AppGap.xs,
         Expanded(
           child: Text(
@@ -152,14 +163,12 @@ class _ProgressLine extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(AppSpacing.xs),
-          child: LinearProgressIndicator(
-            value: item.completionRatio,
-            backgroundColor: context.colors.border,
-            valueColor: AlwaysStoppedAnimation<Color>(context.colors.primary),
-            minHeight: 6,
-          ),
+        SoftProgressBar(
+          value: item.completionRatio,
+          fill: context.colors.primary,
+          height: 6,
+          semanticLabel:
+              'Tiến độ ${item.progress}/${achievement.requirementValue}',
         ),
         AppGap.xs,
         Text(

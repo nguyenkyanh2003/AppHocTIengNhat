@@ -25,14 +25,15 @@ class KanjiFamilySection extends StatelessWidget {
     if (family != null && family.isEmpty) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+      padding: const EdgeInsets.only(top: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
             padding: const EdgeInsets.only(left: AppSpacing.xs, bottom: AppSpacing.xs),
             child: Text('Cầu Hán Việt',
-                style: AppTypography.ui(size: 18, weight: FontWeight.w800, color: colors.textPrimary)),
+                style:
+                    AppTypography.ui(size: AppTypography.subtitle, weight: FontWeight.w800, color: colors.textPrimary)),
           ),
           AsyncView<KanjiFamily>(
             state: provider.state,
@@ -191,8 +192,8 @@ class HanvietTrapCard extends StatelessWidget {
               Icon(Icons.warning_amber_rounded, size: 18, color: calm.today),
               AppGap.xs,
               Expanded(
-                child: Text('Bẫy Hán Việt',
-                    style: AppTypography.ui(size: 13, weight: FontWeight.w800, color: calm.today)),
+                child:
+                    Text('Bẫy Hán Việt', style: AppTypography.ui(size: 13, weight: FontWeight.w800, color: calm.today)),
               ),
             ],
           ),
@@ -209,7 +210,8 @@ class HanvietTrapCard extends StatelessWidget {
             ],
           ),
           Text(trap.hanviet,
-              style: AppTypography.ui(size: 13, weight: FontWeight.w700, color: calm.onReminderMuted, letterSpacing: 0.4)),
+              style:
+                  AppTypography.ui(size: 13, weight: FontWeight.w700, color: calm.onReminderMuted, letterSpacing: 0.4)),
           AppGap.sm,
           Text.rich(
             TextSpan(style: body, children: [

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../app/theme/app_theme.dart';
 import '../models/email_format.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/auth_header.dart';
 import '../widgets/forgot_password_sent.dart';
+import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../../app/theme/app_tokens.dart';
-import '../../../app/theme/app_typography.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({Key? key}) : super(key: key);
@@ -79,92 +79,36 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return Form(
       key: _formKey,
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Icon
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: AppTheme.primaryColor.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.lock_reset,
-              size: 40,
-              color: context.colors.primary,
-            ),
+          const AuthHeader(
+            title: 'Đặt lại mật khẩu',
+            subtitle: 'Nhập email của bạn để nhận liên kết đặt lại mật khẩu',
           ),
-
-          const SizedBox(height: 24),
-
-          // Tiêu đề
-          Text(
-            'Đặt lại mật khẩu',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: context.colors.primary,
+          const SizedBox(height: AppSpacing.xl),
+          AuthTicket(
+            label: 'Khôi phục tài khoản',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextFormField(
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _handleResetPassword(),
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                    hintText: 'Nhập địa chỉ email',
+                    prefixIcon: Icon(Icons.email_outlined),
+                  ),
+                  validator: EmailFormat.validate,
                 ),
-            textAlign: TextAlign.center,
-          ),
-
-          const SizedBox(height: 8),
-
-          // Mô tả
-          Text(
-            'Nhập email của bạn để nhận liên kết đặt lại mật khẩu',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: context.colors.textSecondary,
-                ),
-            textAlign: TextAlign.center,
-          ),
-
-          const SizedBox(height: 32),
-
-          // Email field
-          TextFormField(
-            controller: _emailController,
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.done,
-            onFieldSubmitted: (_) => _handleResetPassword(),
-            decoration: const InputDecoration(
-              labelText: 'Email',
-              hintText: 'Nhập địa chỉ email',
-              prefixIcon: Icon(Icons.email_outlined),
-            ),
-            validator: EmailFormat.validate,
-          ),
-
-          const SizedBox(height: 24),
-
-          // Nút gửi
-          SizedBox(
-            height: 50,
-            child: ElevatedButton(
-              onPressed: _isLoading ? null : _handleResetPassword,
-              child: _isLoading
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                      ),
-                    )
-                  : const Text(
-                      'Gửi email',
-                      style: TextStyle(
-                        fontSize: AppTypography.body,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                const SizedBox(height: AppSpacing.lg),
+                CozyPrimaryButton(label: 'Gửi email', busy: _isLoading, onPressed: _handleResetPassword),
+              ],
             ),
           ),
-
-          const SizedBox(height: 16),
-
-          // Quay lại đăng nhập
+          const SizedBox(height: AppSpacing.lg),
           Wrap(
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,

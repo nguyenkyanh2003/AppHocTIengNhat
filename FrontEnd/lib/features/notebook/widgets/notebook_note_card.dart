@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../models/notebook.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import 'notebook_type_badge.dart';
 
 /// Một ghi chú trong danh sách; chạm để mở chi tiết.
@@ -14,62 +15,54 @@ class NotebookNoteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: InkWell(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: CozyPanel(
         onTap: () => context.push('/notebook/${note.id}'),
-        borderRadius: AppRadius.mdAll,
-        child: Padding(
-          padding: AppSpacing.page,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: double.infinity,
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    NotebookTypeBadge(type: note.type),
-                    Text(
-                      _relativeDate(note.updatedAt),
-                      style: TextStyle(fontSize: AppTypography.caption, color: context.colors.textSecondary),
-                    ),
-                  ],
-                ),
+        radius: 18,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  NotebookTypeBadge(type: note.type),
+                  Text(
+                    _relativeDate(note.updatedAt),
+                    style: TextStyle(fontSize: AppTypography.caption, color: context.colors.textSecondary),
+                  ),
+                ],
               ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                note.title,
-                style: const TextStyle(fontSize: AppTypography.body, fontWeight: FontWeight.bold),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              note.title,
+              style: AppTypography.ui(
+                  size: AppTypography.body, weight: FontWeight.w800, color: context.colors.textPrimary),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              note.content,
+              style: AppTypography.ui(size: AppTypography.bodySmall, color: context.colors.textSecondary, height: 1.5),
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+            ),
+            if (note.tags.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                note.content,
-                style: TextStyle(fontSize: AppTypography.bodySmall, color: context.colors.textSecondary),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: [for (final tag in note.tags.take(3)) SoftPill('#$tag', outlined: true)],
               ),
-              if (note.tags.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.sm),
-                Wrap(
-                  spacing: AppSpacing.xs,
-                  children: [
-                    for (final tag in note.tags.take(3))
-                      Chip(
-                        label: Text(tag),
-                        visualDensity: VisualDensity.compact,
-                        labelStyle: const TextStyle(fontSize: AppTypography.caption),
-                      ),
-                  ],
-                ),
-              ],
             ],
-          ),
+          ],
         ),
       ),
     );

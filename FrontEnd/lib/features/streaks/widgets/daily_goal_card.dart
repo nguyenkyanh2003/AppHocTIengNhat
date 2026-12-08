@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../../../app/theme/app_typography.dart';
 import '../models/day_key.dart';
 import '../models/user_streak.dart';
@@ -21,75 +23,59 @@ class DailyGoalCard extends StatelessWidget {
     final muted = theme.textTheme.bodySmall?.color;
     final color = goal.reached ? AppColors.success : AppColors.heroAction;
 
-    return Card(
-      shape: const RoundedRectangleBorder(borderRadius: AppRadius.xlAll),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Hẹp hoặc chữ lớn thì nút xuống dòng thay vì đẩy tiêu đề tràn ra ngoài.
-            SizedBox(
-              width: double.infinity,
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.flag_outlined,
-                          color: context.colors.readable(color)),
-                      AppGap.sm,
-                      Flexible(
-                          child: Text('Mục tiêu hôm nay',
-                              style: theme.textTheme.titleMedium)),
-                    ],
-                  ),
-                  TextButton(
-                      onPressed: onEdit, child: const Text('Đổi mục tiêu')),
-                ],
-              ),
+    return CozyPanel(
+      radius: 20,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Hẹp hoặc chữ lớn thì nút xuống dòng thay vì đẩy tiêu đề tràn ra ngoài.
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    LineIcon(CozyIcon.flag, size: 18, color: context.colors.readable(color)),
+                    AppGap.sm,
+                    Flexible(child: Text('Mục tiêu hôm nay', style: theme.textTheme.titleMedium)),
+                  ],
+                ),
+                TextButton(onPressed: onEdit, child: const Text('Đổi mục tiêu')),
+              ],
             ),
-            AppGap.sm,
-            Text(
-              '${goal.todayXp}/${goal.targetXp} XP',
-              style: AppTypography.heroDisplay(
-                  size: AppTypography.title,
-                  color: context.colors.readable(color)),
-            ),
-            AppGap.sm,
-            ClipRRect(
-              borderRadius: AppRadius.pillAll,
-              child: LinearProgressIndicator(
-                value: goal.ratio,
-                minHeight: AppSpacing.sm,
-                color: context.colors.readable(color),
-                backgroundColor: color.withValues(alpha: 0.15),
-                semanticsLabel: 'Tiến độ mục tiêu hôm nay',
-              ),
-            ),
-            AppGap.sm,
-            Text(
-              goal.reached
-                  ? 'Đã đạt mục tiêu hôm nay 🎉'
-                  : 'Còn ${goal.remainingXp} XP nữa để đạt mục tiêu.',
-              style: theme.textTheme.bodyMedium,
-            ),
-            if (goal.nextTargetXp != null && goal.nextTargetFrom != null) ...[
-              AppGap.xs,
-              Text(
-                'Từ ${formatDayKey(goal.nextTargetFrom!)}: mục tiêu ${goal.nextTargetXp} XP.',
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
+          ),
+          AppGap.sm,
+          Text(
+            '${goal.todayXp}/${goal.targetXp} XP',
+            style: AppTypography.heroDisplay(size: AppTypography.title, color: context.colors.readable(color)),
+          ),
+          AppGap.sm,
+          SoftProgressBar(
+            value: goal.ratio,
+            fill: goal.reached ? context.colors.ok : context.colors.primary,
+            semanticLabel: 'Tiến độ mục tiêu hôm nay',
+          ),
+          AppGap.sm,
+          Text(
+            goal.reached ? 'Đã đạt mục tiêu hôm nay 🎉' : 'Còn ${goal.remainingXp} XP nữa để đạt mục tiêu.',
+            style: theme.textTheme.bodyMedium,
+          ),
+          if (goal.nextTargetXp != null && goal.nextTargetFrom != null) ...[
             AppGap.xs,
             Text(
-              'Chỉ tính XP từ hoạt động học. Mục tiêu không ảnh hưởng chuỗi ngày.',
-              style: theme.textTheme.bodySmall?.copyWith(color: muted),
+              'Từ ${formatDayKey(goal.nextTargetFrom!)}: mục tiêu ${goal.nextTargetXp} XP.',
+              style: theme.textTheme.bodySmall,
             ),
           ],
-        ),
+          AppGap.xs,
+          Text(
+            'Chỉ tính XP từ hoạt động học. Mục tiêu không ảnh hưởng chuỗi ngày.',
+            style: theme.textTheme.bodySmall?.copyWith(color: muted),
+          ),
+        ],
       ),
     );
   }

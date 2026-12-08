@@ -7,6 +7,8 @@ import '../../streaks/providers/streak_provider.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_done.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../widgets/edit_profile_dialog.dart';
 import '../widgets/profile_avatar_section.dart';
 import '../widgets/profile_info_card.dart';
@@ -45,7 +47,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       title: 'Thông tin cá nhân',
       actions: [
         IconButton(
-          icon: const Icon(Icons.edit),
+          icon: const LineIcon(CozyIcon.pencil, size: 22),
           onPressed:
               user == null ? null : () => showEditProfileDialog(context, user),
           tooltip: 'Chỉnh sửa thông tin',
@@ -68,40 +70,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 },
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xxl),
                   child: Column(
                     children: [
-                      // Avatar Section
                       ProfileAvatarSection(
                           user: user,
                           selectedImageBytes: _selectedImageBytes,
                           isUploading: _isUploading,
                           pickAndUploadAvatar: _pickAndUploadAvatar),
-                      const SizedBox(height: 24),
-
+                      AppGap.md,
+                      // Chưa có số thì gạch, không hiện 0: 0 là một kết luận.
+                      DoneStatRow(stats: [
+                        DoneStat(streak == null ? '—' : '${streak.totalXP} XP', 'Tổng XP'),
+                        DoneStat(streak == null ? '—' : '${streak.currentStreak} ngày', 'Chuỗi ngày học'),
+                        DoneStat(user.currentLevel ?? 'N5', 'Trình độ'),
+                      ]),
+                      AppGap.xl,
                       ProfileInfoCard(title: 'Thông tin cơ bản', rows: [
-                        ProfileInfoRow(Icons.person, 'Họ tên', user.fullName ?? 'Chưa cập nhật'),
+                        ProfileInfoRow(Icons.person_outline, 'Họ tên', user.fullName ?? 'Chưa cập nhật'),
                         ProfileInfoRow(Icons.alternate_email, 'Tên đăng nhập', user.username),
-                        ProfileInfoRow(Icons.email, 'Email', user.email),
-                        ProfileInfoRow(Icons.phone, 'Số điện thoại', user.phone ?? 'Chưa cập nhật'),
-                        ProfileInfoRow(Icons.cake, 'Ngày sinh', profileDate(user.dateOfBirth)),
-                        ProfileInfoRow(Icons.wc, 'Giới tính', user.gender ?? 'Chưa cập nhật'),
+                        ProfileInfoRow(Icons.mail_outline, 'Email', user.email),
+                        ProfileInfoRow(Icons.phone_outlined, 'Số điện thoại', user.phone ?? 'Chưa cập nhật'),
+                        ProfileInfoRow(Icons.cake_outlined, 'Ngày sinh', profileDate(user.dateOfBirth)),
+                        ProfileInfoRow(Icons.wc_outlined, 'Giới tính', user.gender ?? 'Chưa cập nhật'),
                       ]),
-                      const SizedBox(height: AppSpacing.lg),
-                      ProfileInfoCard(title: 'Học tập', rows: [
-                        ProfileInfoRow(Icons.school, 'Trình độ', user.currentLevel ?? 'N5'),
-                        // Chưa có số thì gạch, không hiện 0: 0 là một kết luận.
-                        ProfileInfoRow(Icons.stars, 'Tổng XP', streak == null ? '—' : '${streak.totalXP} XP'),
-                        ProfileInfoRow(
-                          Icons.local_fire_department,
-                          'Chuỗi ngày học',
-                          streak == null ? '—' : '${streak.currentStreak} ngày',
-                        ),
-                      ]),
-                      const SizedBox(height: AppSpacing.lg),
+                      AppGap.xl,
                       ProfileInfoCard(title: 'Tài khoản', rows: [
-                        ProfileInfoRow(Icons.verified_user, 'Trạng thái', user.status ?? 'active'),
-                        ProfileInfoRow(Icons.calendar_today, 'Ngày tạo', profileDate(user.createdAt)),
+                        ProfileInfoRow(Icons.verified_user_outlined, 'Trạng thái', profileStatus(user.status)),
+                        ProfileInfoRow(Icons.calendar_today_outlined, 'Ngày tạo', profileDate(user.createdAt)),
                         ProfileInfoRow(
                           Icons.login,
                           'Đăng nhập gần nhất',

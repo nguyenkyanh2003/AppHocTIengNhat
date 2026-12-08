@@ -58,7 +58,7 @@ class _KanjiStrokeOrderCardState extends State<KanjiStrokeOrderCard> with Single
     final strokes = widget.strokes;
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      margin: const EdgeInsets.only(top: 20),
       padding: const EdgeInsets.all(16),
       decoration: kanjiSectionDecoration(context),
       child: strokes == null
@@ -87,7 +87,7 @@ class _KanjiStrokeOrderCardState extends State<KanjiStrokeOrderCard> with Single
                       children: [
                         Expanded(
                           child: Text('Thứ tự nét',
-                              style: AppTypography.ui(size: 18, weight: FontWeight.w800, color: colors.textPrimary)),
+                              style: AppTypography.ui(size: AppTypography.subtitle, weight: FontWeight.w800, color: colors.textPrimary)),
                         ),
                         Text('Nét $current / ${strokes.count}',
                             style: AppTypography.ui(size: 13, color: colors.textSecondary)),

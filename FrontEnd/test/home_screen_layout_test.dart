@@ -12,14 +12,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:apphoctiengnnhat/app/localization/app_localizations.dart';
 import 'package:apphoctiengnnhat/app/theme/app_theme.dart';
 import 'package:apphoctiengnnhat/app/theme/app_tokens.dart';
-import 'package:apphoctiengnnhat/app/theme/calm_colors.dart';
 import 'package:apphoctiengnnhat/features/auth/providers/auth_provider.dart';
 import 'package:apphoctiengnnhat/features/home/models/next_lesson.dart';
 import 'package:apphoctiengnnhat/features/home/providers/home_provider.dart';
 import 'package:apphoctiengnnhat/features/home/screens/home_screen.dart';
 import 'package:apphoctiengnnhat/features/home/services/home_service.dart';
-import 'package:apphoctiengnnhat/features/home/widgets/home_review_card.dart';
-import 'package:apphoctiengnnhat/features/home/widgets/next_lesson_card.dart';
+import 'package:apphoctiengnnhat/features/home/widgets/home_stat_tiles.dart';
+import 'package:apphoctiengnnhat/features/home/widgets/tonight_plan_card.dart';
 import 'package:apphoctiengnnhat/features/home/widgets/word_of_day_card.dart';
 import 'package:apphoctiengnnhat/features/lessons/models/lesson.dart';
 import 'package:apphoctiengnnhat/features/news/providers/news_provider.dart';
@@ -103,6 +102,9 @@ Widget _app({required ThemeData theme, HomeService? service, int unread = 0, Srs
       GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
       GoRoute(path: '/lessons/:id', builder: (context, state) => Text('bài ${state.pathParameters['id']}')),
       GoRoute(path: '/roadmap', builder: (context, state) => const Text('màn lộ trình')),
+      GoRoute(path: '/srs', builder: (context, state) => const Text('màn ôn tập')),
+      GoRoute(path: '/kana', builder: (context, state) => const Text('màn bảng chữ')),
+      GoRoute(path: '/kanji', builder: (context, state) => const Text('màn kanji')),
     ],
   );
 
@@ -189,42 +191,35 @@ void main() {
     }, _backend);
   });
 
-  testWidgets('Góc học tập: 7 mục, lưới 4 cột, hàng 2 thẳng cột với hàng 1', (tester) async {
+  testWidgets('bốn lối tắt dưới thẻ việc tối nay, cùng một hàng', (tester) async {
     await http.runWithClient(() async {
       final error = await _pumpAt(tester, const Size(390, 1600), AppTheme.lightTheme);
       expect(error, isNull, reason: '$error');
 
-      expect(find.text('Góc học tập'), findsOneWidget);
-      final labels = ['Bài học', 'Từ vựng', 'Kanji', 'Luyện tập', 'JLPT', 'Nhóm học', 'Sổ tay'];
-      // Mép trên và tâm ngang của nhãn: nhãn dài có thể xuống hai dòng nên không so tâm dọc.
-      final tops = [
-        for (final label in labels)
-          Offset(tester.getCenter(find.text(label).last).dx, tester.getTopLeft(find.text(label).last).dy),
-      ];
-      for (var i = 1; i < 4; i++) {
-        expect(tops[i].dy, tops[0].dy, reason: '${labels[i]} phải cùng hàng 1');
+      final labels = ['Từ vựng', 'Kanji', 'Bảng chữ', 'Đọc báo'];
+      Finder inShortcuts(String label) =>
+          find.descendant(of: find.byType(HomeShortcuts), matching: find.text(label));
+      final tops = [for (final label in labels) tester.getTopLeft(inShortcuts(label)).dy];
+      for (final top in tops) {
+        expect(top, tops.first, reason: 'bốn lối tắt cùng một hàng');
       }
-      expect(tops[4].dy, greaterThan(tops[0].dy), reason: 'JLPT xuống hàng 2');
-      expect(tops[4].dx, closeTo(tops[0].dx, 1), reason: 'JLPT thẳng cột với Bài học');
-      expect(tops[6].dx, closeTo(tops[2].dx, 1), reason: 'Sổ tay thẳng cột với Kanji');
-      // Không còn dòng mô tả dưới tên mục.
-      expect(find.text('Học từ vựng và ngữ pháp'), findsNothing);
+      await tester.tap(inShortcuts('Kanji'));
+      await tester.pumpAndSettle();
+      expect(find.text('màn kanji'), findsOneWidget);
     }, _backend);
   });
 
-  testWidgets('Góc học tập: ô "Bài học" mở lộ trình, không mở danh sách bài', (tester) async {
+  testWidgets('ô lộ trình mở màn lộ trình', (tester) async {
     await http.runWithClient(() async {
-      final error = await _pumpAt(tester, const Size(390, 1600), AppTheme.lightTheme);
+      final error = await _pumpWithData(tester, const Size(390, 1600), AppTheme.lightTheme);
       expect(error, isNull, reason: '$error');
-
-      // Từ Trang chủ, "Bài học" nghĩa là "mình đang ở đâu, học gì tiếp".
-      await tester.tap(find.bySemanticsLabel('Bài học').last);
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^Lộ trình N4')));
       await tester.pumpAndSettle();
       expect(find.text('màn lộ trình'), findsOneWidget);
     }, _backend);
   });
 
-  testWidgets('học xong cả trình độ thì nút trên thẻ bài học mở lộ trình', (tester) async {
+  testWidgets('học xong cả trình độ thì nút chính mở lộ trình', (tester) async {
     await http.runWithClient(() async {
       final service = _FakeHomeService(
         next: pickNextLesson(
@@ -241,9 +236,7 @@ void main() {
       await tester.element(find.byType(HomeScreen)).read<HomeProvider>().load(userLevel: 'N5');
       await tester.pump(const Duration(milliseconds: 50));
 
-      // Không còn bài nào để "tiếp tục": lộ trình cho thấy cả trình độ đã xong
-      // và có hàng chọn cấp kế tiếp.
-      await tester.tap(find.text('Xem lộ trình →'));
+      await tester.tap(find.text('Mở lộ trình'));
       await tester.pumpAndSettle();
       expect(find.text('màn lộ trình'), findsOneWidget);
     }, _backend);
@@ -255,17 +248,15 @@ void main() {
       expect(error, isNull, reason: '$error');
       expect(find.byTooltip('Làm mới'), findsNothing);
       expect(find.byType(RefreshIndicator), findsOneWidget);
-      expect(find.byTooltip('Thông báo'), findsOneWidget);
-      expect(find.byTooltip('Cài đặt'), findsOneWidget);
+      expect(find.byType(AppBar), findsNothing, reason: 'đầu trang liền nền giấy, không có thanh Material');
     }, _backend);
   });
 
-  testWidgets('chưa có dữ liệu thật: thẻ bài học không hiện số giả, mục từ mới ẩn', (tester) async {
+  testWidgets('chưa có dữ liệu thật: không hiện số giả, mục từ mới ẩn', (tester) async {
     await http.runWithClient(() async {
       final error = await _pumpAt(tester, const Size(390, 1400), AppTheme.lightTheme);
       expect(error, isNull, reason: '$error');
-      expect(find.byType(NextLessonCard), findsOneWidget);
-      expect(find.byType(LinearProgressIndicator), findsNothing, reason: 'không có tiến độ thì không vẽ thanh');
+      expect(find.byType(TonightPlanCard), findsOneWidget);
       expect(find.textContaining(RegExp(r'Bài \d')), findsNothing);
       expect(find.byType(WordOfDayCard), findsNothing);
       expect(find.text('Từ mới hôm nay'), findsNothing);
@@ -274,50 +265,60 @@ void main() {
 
   testWidgets('có dữ liệu: bài học tiếp theo, tiến độ trình độ, từ của ngày kèm câu ví dụ', (tester) async {
     await http.runWithClient(() async {
-      final error = await _pumpWithData(tester, const Size(390, 1600), AppTheme.lightTheme);
+      final error = await _pumpWithData(tester, const Size(390, 1800), AppTheme.lightTheme);
       expect(error, isNull, reason: '$error');
 
-      expect(find.text('BÀI HỌC TIẾP THEO'), findsOneWidget);
-      expect(find.text('Chọn cửa hàng phù hợp'), findsOneWidget, reason: 'bỏ tiền tố "Tình huống:"');
-      expect(find.textContaining('Bài 3 ·'), findsOneWidget);
-      expect(find.text('0/19 bài'), findsOneWidget);
-      expect(find.text('Tiếp tục học →'), findsOneWidget);
+      expect(find.text('Bài 3 · Chọn cửa hàng phù hợp'), findsOneWidget, reason: 'bỏ tiền tố "Tình huống:"');
+      expect(find.bySemanticsLabel('Lộ trình N4: 0 trên 19 bài, mở lộ trình'), findsOneWidget);
+      expect(find.text('Học tiếp Bài 3'), findsOneWidget);
 
       expect(find.byType(WordOfDayCard), findsOneWidget);
       expect(find.text('ねこ'), findsOneWidget);
       expect(find.text('猫が好きです。'), findsOneWidget);
-      expect(find.bySemanticsLabel('Nghe phát âm'), findsOneWidget);
 
-      await tester.tap(find.text('Tiếp tục học →'));
+      await tester.tap(find.text('Học tiếp Bài 3'));
       await tester.pumpAndSettle();
       expect(find.text('bài l3'), findsOneWidget, reason: 'mở đúng bài đang học dở');
     }, _backend);
   });
 
-  testWidgets('có thẻ đến hạn: lời nhắc ôn đứng ngay dưới mục tiêu, trước bài học tiếp theo', (tester) async {
+  testWidgets('có thẻ đến hạn: ôn trước, học sau — nút chính vào phiên ôn', (tester) async {
     await http.runWithClient(() async {
       final error = await _pumpWithData(tester, const Size(390, 1800), AppTheme.lightTheme, due: 18);
       expect(error, isNull, reason: '$error');
 
-      expect(find.byType(HomeReviewCard), findsOneWidget);
-      expect(tester.getTopLeft(find.byType(HomeReviewCard)).dy,
-          lessThan(tester.getTopLeft(find.byType(NextLessonCard)).dy),
+      expect(find.text('Ôn 18 thẻ đến hạn'), findsOneWidget);
+      expect(tester.getTopLeft(find.text('Ôn 18 thẻ đến hạn')).dy,
+          lessThan(tester.getTopLeft(find.text('Bài 3 · Chọn cửa hàng phù hợp')).dy),
           reason: 'thẻ đến hạn là việc không chờ được, phải đứng trước bài mới');
+      expect(find.text('Bỏ qua ôn, vào thẳng Bài 3'), findsOneWidget);
+
+      await tester.tap(find.text('Bắt đầu ôn 18 thẻ'));
+      await tester.pumpAndSettle();
+      expect(find.text('màn ôn tập'), findsOneWidget);
     }, _backend);
   });
 
-  testWidgets('không có thẻ đến hạn thì không có lời nhắc ôn', (tester) async {
+  testWidgets('không có thẻ đến hạn thì không có bước ôn', (tester) async {
     await http.runWithClient(() async {
       final error = await _pumpWithData(tester, const Size(390, 1800), AppTheme.lightTheme);
       expect(error, isNull, reason: '$error');
-      expect(find.byType(HomeReviewCard), findsNothing);
+      expect(find.textContaining('thẻ đến hạn'), findsNothing);
+      expect(find.textContaining('Bỏ qua ôn'), findsNothing);
     }, _backend);
   });
 
-  testWidgets('chấm cam trên chuông chỉ hiện khi có thông báo chưa đọc', (tester) async {
+  testWidgets('chuông chỉ hiện khi có thông báo chưa đọc', (tester) async {
     await http.runWithClient(() async {
       await _pumpWithData(tester, const Size(390, 1200), AppTheme.lightTheme, unread: 3);
       expect(find.byTooltip('Thông báo (có thông báo chưa đọc)'), findsOneWidget);
+    }, _backend);
+  });
+
+  testWidgets('không có thông báo mới thì đầu trang không có chuông', (tester) async {
+    await http.runWithClient(() async {
+      await _pumpWithData(tester, const Size(390, 1200), AppTheme.lightTheme);
+      expect(find.byTooltip('Thông báo (có thông báo chưa đọc)'), findsNothing);
     }, _backend);
   });
 
@@ -345,23 +346,11 @@ void main() {
     }, _backend);
   });
 
-  testWidgets('thanh trên chỉ có viền dưới khi nội dung đã cuộn lên dưới nó', (tester) async {
-    await http.runWithClient(() async {
-      await _pumpWithData(tester, const Size(390, 700), AppTheme.lightTheme);
-      Color borderColor() => ((tester.widget<AppBar>(find.byType(AppBar)).shape as Border).bottom).color;
-
-      expect(borderColor(), Colors.transparent, reason: 'đứng yên ở đầu trang: không viền');
-      await tester.drag(find.byType(SingleChildScrollView).first, const Offset(0, -300));
-      await tester.pump();
-      expect(borderColor(), CalmColors.light.cardBorder, reason: 'đã cuộn: có viền 1px');
-    }, _backend);
-  });
-
   testWidgets('nền màn và thẻ theo bảng màu dịu', (tester) async {
     await http.runWithClient(() async {
       await _pumpWithData(tester, const Size(390, 1200), AppTheme.lightTheme);
       final scaffold = tester.widget<Scaffold>(find.descendant(of: find.byType(HomeScreen), matching: find.byType(Scaffold)));
-      expect(scaffold.backgroundColor, CalmColors.light.background);
+      expect(scaffold.backgroundColor, AppColors.background);
     }, _backend);
   });
 }

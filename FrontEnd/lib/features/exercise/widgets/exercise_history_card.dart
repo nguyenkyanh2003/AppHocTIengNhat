@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import '../models/exercise.dart';
-import '../../../app/theme/app_typography.dart';
-import '../../../app/theme/app_tokens.dart';
 
-/// Một lần làm bài trong lịch sử.
+import '../../../app/theme/app_tokens.dart';
+import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../../../shared/widgets/level_badge.dart';
+import '../models/exercise.dart';
+
+/// Một lần làm bài trong lịch sử: điểm trong ô vuông bên trái, bài và số câu
+/// đúng ở giữa, nhãn đạt / chưa đạt bên phải.
 class ExerciseHistoryCard extends StatelessWidget {
   const ExerciseHistoryCard({
     super.key,
@@ -16,242 +20,96 @@ class ExerciseHistoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final isPassed = result.passed;
-    final score = result.score;
 
     // Bài tập đã bị xoá thì lịch sử vẫn giữ kết quả, chỉ thiếu tên bài.
     final exerciseTitle = result.exercise?.title ?? 'Bài tập đã hoàn thành';
     final exerciseLevel = result.exercise?.level ?? '';
     final exerciseType = result.exercise?.type ?? '';
+    final formattedDate = DateFormat('dd/MM/yyyy HH:mm').format(result.createdAt);
+    final tone = isPassed ? colors.primary : colors.error;
 
-    final completedAt = result.createdAt;
-    final formattedDate = DateFormat('dd/MM/yyyy HH:mm').format(completedAt);
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: context.colors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isPassed ? AppColors.success : context.colors.error,
-          width: 2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: context.colors.textSecondary.withValues(alpha: 0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          // Trước đây chỗ này chỉ nạp kết quả vào provider rồi dừng, vì chưa
-          // có màn kết quả mở được bằng mã. Nay đã có đường dẫn thật.
-          onTap: () => context.push('/exercise/result/${result.id}'),
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        color: isPassed
-                            ? AppColors.successStrong
-                            : AppColors.errorStrong,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Center(
-                        child: Text(
-                          '${score.toInt()}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: AppTypography.headline,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            exerciseTitle,
-                            style: const TextStyle(
-                              fontSize: AppTypography.body,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              if (exerciseLevel.isNotEmpty) ...[
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.warning
-                                        .withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    exerciseLevel,
-                                    style: TextStyle(
-                                      fontSize: AppTypography.caption,
-                                      color: context.colors
-                                          .readable(AppColors.warning),
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                              ],
-                              if (exerciseType.isNotEmpty)
-                                Text(
-                                  exerciseType,
-                                  style: TextStyle(
-                                    fontSize: AppTypography.caption,
-                                    color: context.colors.textSecondary,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isPassed ? AppColors.success : AppColors.error,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        isPassed ? 'Đạt' : 'Chưa đạt',
-                        style: TextStyle(
-                          color: isPassed
-                              ? AppColors.success
-                              : context.colors.error,
-                          fontWeight: FontWeight.bold,
-                          fontSize: AppTypography.caption,
-                        ),
-                      ),
-                    ),
-                  ],
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: CozyPanel(
+        radius: 18,
+        // Mở màn kết quả của đúng lần làm này.
+        onTap: () => context.push('/exercise/result/${result.id}'),
+        child: Row(
+          children: [
+            Semantics(
+              label: '${result.score.toInt()} điểm',
+              excludeSemantics: true,
+              child: Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: tone.withValues(alpha: colors.isDark ? 0.2 : 0.12),
+                  borderRadius: BorderRadius.circular(16),
                 ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: context.colors.surfaceVariant,
-                    borderRadius: BorderRadius.circular(8),
+                alignment: Alignment.center,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '${result.score.toInt()}',
+                    style: AppTypography.heroDisplay(size: AppTypography.headline, color: colors.readable(tone)),
                   ),
-                  child: Row(
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    exerciseTitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w800, color: colors.textPrimary),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      _buildStatChip(
-                        context,
-                        Icons.check_circle,
-                        'Đúng',
-                        '${result.correctAnswers}',
-                        AppColors.success,
-                      ),
-                      const SizedBox(width: 12),
-                      _buildStatChip(
-                        context,
-                        Icons.quiz,
-                        'Tổng',
-                        '${result.totalQuestions}',
-                        AppColors.primary,
-                      ),
-                      const SizedBox(width: 12),
-                      _buildStatChip(
-                        context,
-                        Icons.timer,
-                        'Thời gian',
-                        _formatTime(result.timeSpent),
-                        Colors.purple,
-                      ),
+                      if (exerciseLevel.isNotEmpty) LevelBadge(exerciseLevel, compact: true),
+                      if (exerciseType.isNotEmpty)
+                        Text(
+                          exerciseType,
+                          style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w700, color: colors.textSecondary),
+                        ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Icon(Icons.calendar_today,
-                        size: 14, color: context.colors.textDisabled),
-                    const SizedBox(width: 4),
-                    Text(
-                      formattedDate,
-                      style: TextStyle(
-                        fontSize: AppTypography.caption,
-                        color: context.colors.textDisabled,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'Đúng ${result.correctAnswers}/${result.totalQuestions} · ${_formatTime(result.timeSpent)} · $formattedDate',
+                    style: AppTypography.ui(size: AppTypography.caption, color: colors.textSecondary),
+                  ),
+                ],
+              ),
             ),
-          ),
+            const SizedBox(width: AppSpacing.sm),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(
+                color: tone.withValues(alpha: colors.isDark ? 0.2 : 0.12),
+                borderRadius: AppRadius.pillAll,
+              ),
+              child: Text(
+                isPassed ? 'Đạt' : 'Chưa đạt',
+                style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w800, color: colors.readable(tone)),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildStatChip(
-    BuildContext context,
-    IconData icon,
-    String label,
-    String value,
-    Color color,
-  ) {
-    return Expanded(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: context.colors.readable(color)),
-          const SizedBox(width: 4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  value,
-                  style: TextStyle(
-                    fontSize: AppTypography.bodySmall,
-                    fontWeight: FontWeight.bold,
-                    color: context.colors.readable(color),
-                  ),
-                ),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: AppTypography.caption,
-                    color: context.colors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _formatTime(int seconds) {
+  static String _formatTime(int seconds) {
     final minutes = seconds ~/ 60;
     final secs = seconds % 60;
     return '$minutes:${secs.toString().padLeft(2, '0')}';

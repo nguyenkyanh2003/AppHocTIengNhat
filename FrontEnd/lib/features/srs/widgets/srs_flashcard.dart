@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
-import '../../../app/theme/calm_colors.dart';
-import '../../../shared/widgets/level_badge.dart';
+import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../../kanji/widgets/kanji_card_faces.dart';
 import '../../vocabulary/models/vocabulary.dart';
 import '../models/srs_card.dart';
@@ -26,14 +26,14 @@ class SrsFlashcard extends StatelessWidget {
   final bool revealed;
   final VoidCallback? onReveal;
 
-  static const double _minHeight = 280;
+  static const double _minHeight = 340;
 
   /// Độ sâu phối cảnh của cú lật: đủ để thấy thẻ có chiều, chưa tới mức méo chữ.
   static const double _perspective = 0.0012;
 
   @override
   Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
+    final colors = context.colors;
     final item = card.item;
     final unavailable = card.unavailable || item == null;
     final reduceMotion = MediaQuery.of(context).disableAnimations;
@@ -64,19 +64,26 @@ class SrsFlashcard extends StatelessWidget {
             alignment: Alignment.center,
             transform: Matrix4.identity()..rotateY(showBack ? math.pi : 0),
             child: Material(
-              color: calm.card,
+              color: colors.surface,
               clipBehavior: Clip.antiAlias,
               shape: RoundedRectangleBorder(
-                borderRadius: AppRadius.xlAll,
-                side: BorderSide(color: calm.cardBorder),
+                borderRadius: BorderRadius.circular(22),
+                side: BorderSide(color: colors.border),
               ),
               child: InkWell(
                 onTap: revealed || unavailable ? null : onReveal,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: _minHeight),
                   child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.xl),
-                    child: face,
+                    padding: const EdgeInsets.fromLTRB(22, 18, 22, 22),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (!unavailable) _CardMeta(card: card),
+                        const SizedBox(height: AppSpacing.sm),
+                        face,
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -98,6 +105,27 @@ class SrsFlashcard extends StatelessWidget {
       };
 }
 
+/// Loại thẻ bên trái, hộp Leitner bên phải — chữ nhỏ ở mép trên thẻ.
+class _CardMeta extends StatelessWidget {
+  const _CardMeta({required this.card});
+
+  final SrsCard card;
+
+  @override
+  Widget build(BuildContext context) {
+    final style =
+        AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w800, color: context.colors.textSecondary);
+    return ExcludeSemantics(
+      child: Row(
+        children: [
+          Expanded(child: Text(card.item is SrsKanjiItem ? 'Chữ Hán' : 'Từ vựng', style: style)),
+          Text('Hộp ${card.progress.box}', style: style),
+        ],
+      ),
+    );
+  }
+}
+
 class _VocabularyFront extends StatelessWidget {
   const _VocabularyFront({required this.item});
 
@@ -105,20 +133,26 @@ class _VocabularyFront extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final colors = context.colors;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (item.level != null) LevelBadge(item.level!),
-        AppGap.lg,
-        Text(item.word, style: theme.textTheme.displayMedium, textAlign: TextAlign.center),
-        AppGap.xl,
+        const SizedBox(height: AppSpacing.xxl),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(item.word,
+              textAlign: TextAlign.center,
+              style: AppTypography.japaneseDisplay(size: 92, weight: FontWeight.w700, color: colors.textPrimary)
+                  .copyWith(height: 1.2)),
+        ),
+        const SizedBox(height: AppSpacing.lg),
         Text(
           'Nhớ cách đọc và nghĩa rồi chạm để lật thẻ',
-          style: theme.textTheme.bodySmall,
           textAlign: TextAlign.center,
+          style: AppTypography.ui(size: 13, weight: FontWeight.w700, color: colors.textSecondary),
         ),
+        const SizedBox(height: AppSpacing.xl),
       ],
     );
   }
@@ -131,26 +165,44 @@ class _VocabularyBack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
     final example = item.examples.isEmpty ? null : item.examples.first;
+    final reading = item.hiragana.isNotEmpty ? item.hiragana : item.word;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(item.word, style: textTheme.headlineMedium, textAlign: TextAlign.center),
-        AppGap.xs,
-        Text(item.hiragana, style: textTheme.titleMedium?.copyWith(color: context.colors.primary)),
+        if (item.hiragana.isNotEmpty && item.hiragana != item.word)
+          Text(item.hiragana,
+              textAlign: TextAlign.center,
+              style: AppTypography.japaneseDisplay(size: 20, weight: FontWeight.w400, color: colors.textSecondary)
+                  .copyWith(letterSpacing: 2)),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(item.word,
+              textAlign: TextAlign.center,
+              style: AppTypography.japaneseDisplay(size: 56, weight: FontWeight.w700, color: colors.textPrimary)
+                  .copyWith(height: 1.22)),
+        ),
         if (item.hanviet?.isNotEmpty ?? false) ...[
-          AppGap.xs,
-          Text(item.hanviet!.toUpperCase(), style: textTheme.labelLarge),
+          const SizedBox(height: AppSpacing.xs),
+          Center(child: HanVietTag(item.hanviet!)),
         ],
-        AppGap.lg,
-        Text(item.meaning, style: textTheme.titleLarge, textAlign: TextAlign.center),
+        const SizedBox(height: 10),
+        Text(item.meaning,
+            textAlign: TextAlign.center,
+            style: AppTypography.ui(size: 22, weight: FontWeight.w700, color: colors.textPrimary, height: 1.27)),
+        const SizedBox(height: 10),
+        Center(child: SpeakButton(text: reading, audioUrl: item.audioUrl, size: 48)),
         if (example != null) ...[
-          AppGap.lg,
-          const Divider(),
-          AppGap.sm,
-          Text(example.sentence, style: textTheme.bodyLarge, textAlign: TextAlign.center),
-          Text(example.meaning, style: textTheme.bodySmall, textAlign: TextAlign.center),
+          const SizedBox(height: AppSpacing.lg),
+          DashedRule(color: colors.border),
+          const SizedBox(height: 14),
+          Text(example.sentence,
+              style: AppTypography.japaneseDisplay(size: 18, weight: FontWeight.w400, color: colors.textPrimary)
+                  .copyWith(height: 1.55)),
+          Text(example.meaning,
+              style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary, height: 1.43)),
         ],
       ],
     );

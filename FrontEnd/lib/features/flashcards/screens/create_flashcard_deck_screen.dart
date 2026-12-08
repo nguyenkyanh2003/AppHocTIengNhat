@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../models/flashcard_deck.dart';
 import '../providers/flashcard_provider.dart';
@@ -67,7 +68,7 @@ class _CreateFlashcardDeckScreenState extends State<CreateFlashcardDeckScreen> {
   Widget build(BuildContext context) {
     const gap = SizedBox(height: AppSpacing.lg);
     return AppScaffold(
-      title: 'Tạo Bộ Thẻ Mới',
+      title: 'Tạo bộ thẻ mới',
       body: ContentWidthLimit(
         child: Form(
           key: _formKey,
@@ -125,23 +126,21 @@ class _CreateFlashcardDeckScreenState extends State<CreateFlashcardDeckScreen> {
                 onChanged: (value) => setState(() => _selectedLevel = value),
               ),
               gap,
-              Card(
+              CozyPanel(
+                padding: EdgeInsets.zero,
                 child: SwitchListTile(
                   title: const Text('Công khai'),
                   subtitle: const Text('Cho phép người khác xem và học bộ thẻ này'),
                   value: _isPublic,
                   onChanged: (value) => setState(() => _isPublic = value),
-                  secondary: Icon(
-                    _isPublic ? Icons.public : Icons.lock,
-                    color: _isPublic ? AppColors.success : context.colors.textSecondary,
-                  ),
+                  secondary: IconSquare(_isPublic ? Icons.public : Icons.lock_outline),
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
               const FlashcardInfoNote('Sau khi tạo bộ thẻ, bạn có thể thêm các thẻ flashcard vào bộ.'),
               const SizedBox(height: AppSpacing.xl),
               FlashcardSubmitButton(
-                label: 'Tạo Bộ Thẻ',
+                label: 'Tạo bộ thẻ',
                 loading: context.watch<FlashcardProvider>().isSaving,
                 onPressed: _createDeck,
               ),

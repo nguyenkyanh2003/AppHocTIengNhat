@@ -5,6 +5,7 @@ import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../models/user_settings.dart';
 import '../providers/settings_provider.dart';
 import '../services/alert_feedback.dart';
@@ -75,7 +76,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
               AppGap.lg,
               OutlinedButton.icon(
                 onPressed: settings.notificationsEnabled ? () => _tryAlert(settings) : null,
-                icon: const Icon(Icons.notifications_active_outlined),
+                icon: const LineIcon(CozyIcon.bell, size: 20),
                 label: const Text('Gửi thông báo thử'),
               ),
               AppGap.xl,

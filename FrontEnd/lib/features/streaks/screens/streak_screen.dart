@@ -6,6 +6,7 @@ import '../../../app/theme/app_tokens.dart';
 import '../../../core/state/view_state.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_controls.dart';
 import '../providers/streak_provider.dart';
 import '../widgets/daily_goal_card.dart';
 import '../widgets/freeze_card.dart';
@@ -93,10 +94,10 @@ class _StreakScreenState extends State<StreakScreen> {
                   AppGap.md,
                   FreezeCard(streak: streak),
                   AppGap.md,
-                  OutlinedButton.icon(
+                  CozyOutlineButton(
+                    label: 'Xem lịch học',
+                    height: 48,
                     onPressed: () => context.push('/streak/calendar'),
-                    icon: const Icon(Icons.calendar_month_outlined),
-                    label: const Text('Xem lịch học'),
                   ),
                   AppGap.md,
                   XpLevelCard(streak: streak),

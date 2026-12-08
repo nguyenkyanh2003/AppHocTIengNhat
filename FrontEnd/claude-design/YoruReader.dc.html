@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Đọc báo</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&amp;family=Klee+One:wght@400;600&amp;family=Shippori+Mincho:wght@500;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: {{c.bg}}; color: {{c.ink}}; font-family: 'Be Vietnam Pro', sans-serif">
+  <header style="position: absolute; left: 0; right: 0; top: 0; padding: 22px 18px 0; display: flex; align-items: center; gap: 8px">
+    <a href="YoruHome.dc.html" aria-label="Quay lại" style="width: 44px; height: 44px; margin-left: -10px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: {{c.ink}}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <span style="flex: 1"></span>
+    <div role="radiogroup" aria-label="Hướng chữ" style="display: flex; padding: 3px; border-radius: 13px; background: {{c.card}}; border: 1px solid {{c.line}}">
+      <sc-for list="{{modes}}" as="m" hint-placeholder-count="2">
+        <button role="radio" aria-checked="{{m.sel}}" onClick="{{m.pick}}" style="height: 36px; padding: 0 12px; border-radius: 10px; border: 0; background: {{m.bg}}; color: {{m.fg}}; font-family: 'Be Vietnam Pro', sans-serif; font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 6px; cursor: pointer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="{{m.icon}}"></path></svg>{{m.name}}</button>
+      </sc-for>
+    </div>
+    <button onClick="{{toggleFuri}}" role="switch" aria-checked="{{furi}}" aria-label="Furigana" style="height: 42px; padding: 0 6px 0 10px; border-radius: 13px; border: 1px solid {{c.line}}; background: {{c.card}}; color: {{c.ink}}; font-family: 'Klee One', serif; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px; cursor: pointer">
+      <span lang="ja">ふり</span>
+      <span aria-hidden="true" style="position: relative; width: 34px; height: 22px; border-radius: 999px; background: {{trackBg}}; transition: background 200ms ease">
+        <span style="position: absolute; top: 3px; left: {{knobX}}; width: 16px; height: 16px; border-radius: 999px; background: #FFFFFF; transition: left 200ms ease"></span>
+      </span>
+    </button>
+  </header>
+
+  <div style="position: absolute; left: 18px; right: 18px; top: 78px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: {{c.ink2}}">
+    <span>[Nguồn báo] · 7/12/2026</span>
+    <span style="padding: 3px 9px; border-radius: 999px; background: {{c.card}}; border: 1px solid {{c.line}}; color: {{c.ink}}; font-weight: 800">N4</span>
+    <span style="padding: 3px 9px; border-radius: 999px; background: {{c.card}}; border: 1px solid {{c.line}}; color: {{c.ink}}; font-weight: 800; display: flex; align-items: center; gap: 5px"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 999px; background: {{c.ver}}"></span>5 từ mới</span>
+    <span style="padding: 3px 9px; border-radius: 999px; background: {{c.card}}; border: 1px solid {{c.line}}; color: {{c.ink}}; font-weight: 800">~2 phút</span>
+  </div>
+
+  <article lang="ja" style="position: absolute; left: 18px; right: 18px; top: 116px; height: {{artH}}; writing-mode: {{wm}}; overflow: hidden; font-family: 'Shippori Mincho', serif; font-weight: 500; font-size: 21px; line-height: {{lh}}; color: {{c.ink}}">
+    <h1 style="margin: 0; font-size: 27px; line-height: {{hlh}}; font-weight: 800; margin-block-end: 14px">
+      <sc-for list="{{title}}" as="t" hint-placeholder-count="5"><ruby style="text-emphasis: {{t.em}}; -webkit-text-emphasis: {{t.em}}; text-emphasis-color: {{c.ver}}; -webkit-text-emphasis-color: {{c.ver}}; text-emphasis-position: under left; -webkit-text-emphasis-position: under left">{{t.b}}<rt style="font-size: 11px; font-weight: 700; color: {{c.ink2}}; visibility: {{rv}}; text-emphasis: none; -webkit-text-emphasis: none">{{t.r}}</rt></ruby></sc-for>
+    </h1>
+    <sc-for list="{{paras}}" as="p" hint-placeholder-count="3">
+      <p style="margin: 0; margin-block-end: 12px; text-indent: 1em">
+        <sc-for list="{{p.sents}}" as="s" hint-placeholder-count="2">
+          <span style="background: {{s.bg}}; border-radius: 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; transition: background 400ms ease">
+            <sc-for list="{{s.toks}}" as="t" hint-placeholder-count="6">
+              <sc-if value="{{t.isBtn}}" hint-placeholder-val="{{ false }}"><button onClick="{{openLook}}" aria-label="Tra từ 電車" style="font: inherit; color: inherit; line-height: inherit; padding: 0 1px; margin: 0; border: 0; border-radius: 5px; background: {{lookBg}}; box-shadow: inset 0 0 0 1.5px {{lookRing}}; cursor: pointer"><ruby>{{t.b}}<rt style="font-size: 10px; color: {{c.ink2}}; visibility: {{rv}}">{{t.r}}</rt></ruby></button></sc-if>
+              <sc-if value="{{t.isTxt}}" hint-placeholder-val="{{ true }}"><ruby style="text-emphasis: {{t.em}}; -webkit-text-emphasis: {{t.em}}; text-emphasis-color: {{c.ver}}; -webkit-text-emphasis-color: {{c.ver}}; text-emphasis-position: under left; -webkit-text-emphasis-position: under left">{{t.b}}<rt style="font-size: 10px; color: {{c.ink2}}; visibility: {{rv}}; text-emphasis: none; -webkit-text-emphasis: none">{{t.r}}</rt></ruby></sc-if>
+            </sc-for>
+          </span>
+        </sc-for>
+      </p>
+    </sc-for>
+  </article>
+
+  <section aria-label="Tra từ 電車" aria-hidden="{{lookHidden}}" style="position: absolute; left: 14px; right: 14px; bottom: 104px; border-radius: 22px; background: {{c.paper}}; color: #1A2238; box-shadow: {{c.popShadow}}; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; transform: translateY({{popY}}) scale({{popS}}); opacity: {{popO}}; pointer-events: {{popPE}}; transform-origin: 50% 100%; transition: transform 300ms cubic-bezier(.2,.9,.3,1.2), opacity 200ms ease">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap">
+        <span lang="ja" style="font-family: 'Shippori Mincho', serif; font-size: 38px; line-height: 44px; font-weight: 800">電車</span>
+        <span lang="ja" style="font-family: 'Shippori Mincho', serif; font-size: 15px; font-weight: 700; color: #5A6072; letter-spacing: 2px">でんしゃ</span>
+      </div>
+      <span style="padding: 3px 9px; border-radius: 999px; background: #EFE6D6; font-size: 11px; font-weight: 800">N5</span>
+      <button aria-label="Nghe 電車" style="width: 44px; height: 44px; border-radius: 999px; border: 0; background: #1A2238; color: #F5EFE4; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
+      </button>
+      <button onClick="{{closeLook}}" aria-label="Đóng" style="width: 36px; height: 44px; margin-right: -8px; border: 0; background: transparent; color: #5A6072; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+    <div style="display: flex; align-items: baseline; gap: 10px">
+      <span style="font-size: 12px; font-weight: 900; letter-spacing: 2.5px; border-bottom: 3px solid #E0A94A; padding-bottom: 1px">ĐIỆN XA</span>
+      <span style="font-size: 18px; font-weight: 800">tàu điện</span>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <a href="YoruKanji.dc.html" style="flex: 1; min-height: 44px; border-radius: 14px; border: 1.5px solid #E2D5BF; color: #1A2238; text-decoration: none; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">Xem chữ <span lang="ja" style="font-family: 'Klee One', serif; font-size: 16px; margin-left: 4px">電・車</span></a>
+      <button style="flex: 1.2; min-height: 44px; border-radius: 14px; border: 0; background: #D2452A; color: #FFFFFF; font-family: 'Be Vietnam Pro', sans-serif; font-size: 13px; font-weight: 800; cursor: pointer">+ Thêm vào lịch ôn</button>
+    </div>
+  </section>
+
+  <div role="group" aria-label="Nghe bài báo" style="position: absolute; left: 14px; right: 14px; bottom: 16px; height: 74px; border-radius: 24px; background: {{c.glass}}; border: 1px solid {{c.line}}; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); display: flex; align-items: center; gap: 12px; padding: 0 12px; box-shadow: 0 12px 30px rgba(0,0,0,0.22)">
+    <button onClick="{{togglePlay}}" aria-label="{{playLabel}}" style="width: 50px; height: 50px; border-radius: 999px; border: 0; background: #D2452A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0">
+      <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
+      <sc-if value="{{paused}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg></sc-if>
+    </button>
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
+      <div aria-hidden="true" style="height: 26px; display: flex; align-items: center; gap: 2px">
+        <sc-for list="{{wave}}" as="w" hint-placeholder-count="34"><span style="flex: 1; height: {{w.h}}; border-radius: 2px; background: {{w.bg}}; transition: background 300ms ease"></span></sc-for>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: {{c.ink2}}"><span>{{tNow}}</span><span>Câu {{curN}}/5 · 1:32</span></div>
+    </div>
+    <button onClick="{{cycleSpeed}}" aria-label="Tốc độ đọc {{speed}}" style="min-width: 48px; height: 36px; border-radius: 10px; border: 1px solid {{c.line}}; background: {{c.card}}; color: {{c.ink}}; font-family: 'Be Vietnam Pro', sans-serif; font-size: 12px; font-weight: 900; cursor: pointer; flex-shrink: 0">{{speed}}</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"day":{"editor":"boolean","default":false,"section":"Giao diện"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { vert: true, furi: true, look: true, playing: false, cur: 3, sp: 0 }; }
+  componentWillUnmount() { clearInterval(this.iv); }
+  renderVals() {
+    const TH = {
+      n: {bg:'#0E1828',card:'#172741',line:'#2B4166',ink:'#F5EFE4',ink2:'#A8B3C7',ver:'#F0694D',gold:'#F2C46D',paper:'#F5EFE4',glass:'rgba(20,35,60,0.82)',kar:'rgba(242,196,109,0.16)',look:'rgba(242,196,109,0.30)',popShadow:'0 20px 50px rgba(0,0,0,0.5), 0 0 0 1px rgba(242,196,109,0.25)'},
+      d: {bg:'#F3ECDF',card:'#FFFAF2',line:'#E2D5BF',ink:'#1A2238',ink2:'#5A6072',ver:'#B83A22',gold:'#B07A1E',paper:'#FFFFFF',glass:'rgba(255,250,242,0.9)',kar:'rgba(176,122,30,0.14)',look:'rgba(224,169,74,0.35)',popShadow:'0 16px 40px rgba(26,34,56,0.16), 0 0 0 1px #E2D5BF'}
+    };
+    const c = TH[this.props.day ? 'd' : 'n'];
+    const s = this.state;
+    const T = (b, r, k) => ({ b, r: r || '', isBtn: k === 'look', isTxt: k !== 'look', em: k === 'new' ? 'filled dot' : 'none' });
+    const title = [T('東京', 'とうきょう'), T('で'), T('初雪', 'はつゆき', 'new'), T('が'), T('降', 'ふ'), T('りました')];
+    const S = [
+      [T('今日', 'きょう'), T('の'), T('朝', 'あさ'), T('、'), T('東京', 'とうきょう'), T('で'), T('今年', 'ことし'), T('初', 'はじ'), T('めての'), T('雪', 'ゆき'), T('が'), T('降', 'ふ'), T('りました。')],
+      [T('去年', 'きょねん'), T('より'), T('十日', 'とおか', 'new'), T('早', 'はや'), T('いです。')],
+      [T('雪', 'ゆき'), T('は'), T('昼', 'ひる'), T('まで'), T('続', 'つづ'), T('く'), T('そうです', '', 'new'), T('。')],
+      [T('電車', 'でんしゃ', 'look'), T('が'), T('少', 'すこ'), T('し'), T('遅', 'おく'), T('れているので、'), T('出', 'で'), T('かける'), T('人', 'ひと'), T('は'), T('気', 'き', 'new'), T('をつけて', '', 'new'), T('ください。')],
+      [T('子', 'こ'), T('どもたちは'), T('公園', 'こうえん'), T('で'), T('雪', 'ゆき', 'new'), T('だるま', '', 'new'), T('を'), T('作', 'つく'), T('っていました。')]
+    ];
+    const sent = (i) => ({ toks: S[i], bg: i === s.cur ? c.kar : 'transparent' });
+    const paras = [{ sents: [sent(0), sent(1)] }, { sents: [sent(2), sent(3)] }, { sents: [sent(4)] }];
+    const frac = (s.cur + 0.5) / 5;
+    const H = [8,14,20,12,24,18,10,16,22,26,14,9,18,24,20,12,16,22,10,8,14,20,26,18,12,16,24,20,10,14,18,12,8,6];
+    const wave = H.map((h, i) => ({ h: h + 'px', bg: i / H.length < frac ? c.gold : c.line }));
+    const secs = Math.round(frac * 92);
+    const speeds = ['0.8×', '1.0×', '1.2×'];
+    const tick = () => { clearInterval(this.iv); this.iv = setInterval(() => { const n = (this.state.cur + 1) % 5; this.setState({ cur: n }); }, [3200, 2600, 2100][this.state.sp]); };
+    const modes = [
+      { name: 'Dọc', v: true, icon: 'M17 4v16M12 4v10M7 4v13' },
+      { name: 'Ngang', v: false, icon: 'M4 7h16M4 12h10M4 17h13' }
+    ].map((m) => ({ ...m, sel: m.v === s.vert, bg: m.v === s.vert ? '#D2452A' : 'transparent', fg: m.v === s.vert ? '#FFFFFF' : c.ink2, pick: () => this.setState({ vert: m.v }) }));
+    return {
+      c, title, paras, wave, modes, furi: s.furi,
+      wm: s.vert ? 'vertical-rl' : 'horizontal-tb', lh: s.vert ? '44px' : '46px', hlh: s.vert ? '54px' : '50px', artH: s.vert ? '500px' : '560px',
+      rv: s.furi ? 'visible' : 'hidden',
+      trackBg: s.furi ? '#D2452A' : c.line, knobX: s.furi ? '15px' : '3px',
+      lookBg: s.look ? c.look : 'transparent', lookRing: s.look ? c.gold : 'transparent',
+      popY: s.look ? '0px' : '30px', popS: s.look ? '1' : '0.96', popO: s.look ? '1' : '0', popPE: s.look ? 'auto' : 'none', lookHidden: s.look ? 'false' : 'true',
+      playing: s.playing, paused: !s.playing, playLabel: s.playing ? 'Tạm dừng' : 'Phát bài đọc',
+      curN: s.cur + 1, tNow: Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0'), speed: speeds[s.sp],
+      toggleFuri: () => this.setState({ furi: !this.state.furi }),
+      openLook: () => this.setState({ look: true }), closeLook: () => this.setState({ look: false }),
+      togglePlay: () => { if (this.state.playing) { clearInterval(this.iv); this.setState({ playing: false }); } else { this.setState({ playing: true, look: false }); tick(); } },
+      cycleSpeed: () => { this.setState({ sp: (this.state.sp + 1) % 3 }, () => { if (this.state.playing) tick(); }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tiến độ</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&amp;family=Nunito+Sans:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: {{c.bg}}; color: {{c.ink}}; font-family: 'Nunito Sans', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <main style="flex: 1; min-height: 0; overflow: hidden; padding: 28px 20px 0; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: baseline; justify-content: space-between">
+      <h1 style="margin: 0; font-size: 26px; font-weight: 800">Tiến độ</h1>
+      <span style="font-size: 13px; font-weight: 700; color: {{c.ink2}}">1/12 – 7/12</span>
+    </div>
+
+    <section aria-labelledby="xpH" style="border-radius: 20px; background: {{c.card}}; border: 1px solid {{c.line}}; padding: 16px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+        <h2 id="xpH" style="margin: 0; font-size: 14px; font-weight: 800; color: {{c.ink2}}">XP 7 ngày qua</h2>
+        <span style="font-size: 13px; font-weight: 700; color: {{c.ink2}}">5/6 ngày đạt mục tiêu</span>
+      </div>
+      <div style="font-size: 30px; line-height: 36px; font-weight: 900; margin: 2px 0 10px">130 <span style="font-size: 15px; font-weight: 700; color: {{c.ink2}}">XP</span></div>
+      <div style="display: flex; gap: 6px">
+        <div aria-hidden="true" style="width: 20px; height: 112px; position: relative; font-size: 11px; font-weight: 700; color: {{c.ink2}}; text-align: right">
+          <span style="position: absolute; right: 0; bottom: -7px">0</span>
+          <span style="position: absolute; right: 0; bottom: 30px">10</span>
+          <span style="position: absolute; right: 0; bottom: 67px">20</span>
+          <span style="position: absolute; right: 0; bottom: 104px">30</span>
+        </div>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+          <div role="img" aria-label="XP theo ngày: {{xpAria}}" style="position: relative; height: 112px; border-bottom: 1px solid {{c.line}}">
+            <span aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 37px; border-top: 1px solid {{c.line}}; opacity: 0.6"></span>
+            <span aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 111px; border-top: 1px solid {{c.line}}; opacity: 0.6"></span>
+            <span aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 74px; border-top: 1.5px dashed {{c.ink2}}"></span>
+            <span aria-hidden="true" style="position: absolute; right: 0; bottom: 77px; font-size: 11px; font-weight: 800; color: {{c.ink2}}; background: {{c.card}}; padding-left: 4px">mục tiêu 20</span>
+            <div style="position: absolute; inset: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; align-items: end">
+              <sc-for list="{{xpDays}}" as="d" hint-placeholder-count="7">
+                <div onMouseEnter="{{d.enter}}" onMouseLeave="{{leave}}" style="height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative">
+                  <sc-if value="{{d.showVal}}" hint-placeholder-val="{{ false }}">
+                    <span style="position: absolute; bottom: {{d.labelB}}; font-size: 12px; font-weight: 900; color: {{c.ink}}; background: {{c.card}}; padding: 0 3px; border-radius: 4px">{{d.v}}</span>
+                  </sc-if>
+                  <span style="width: 60%; max-width: 22px; height: {{d.h}}; border-radius: 4px 4px 0 0; background: {{blue}}; opacity: {{d.op}}"></span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; font-size: 11px; font-weight: 700; color: {{c.ink2}}; text-align: center">
+            <sc-for list="{{xpDays}}" as="d" hint-placeholder-count="7"><span style="font-weight: {{d.fw}}; color: {{d.lc}}">{{d.lab}}</span></sc-for>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <div style="border-radius: 16px; background: {{c.card}}; border: 1px solid {{c.line}}; padding: 12px">
+        <div style="font-size: 22px; font-weight: 900">142</div>
+        <div style="font-size: 12px; font-weight: 700; color: {{c.ink2}}">từ đã thuộc</div>
+      </div>
+      <div style="border-radius: 16px; background: {{c.card}}; border: 1px solid {{c.line}}; padding: 12px">
+        <div style="font-size: 22px; font-weight: 900">38</div>
+        <div style="font-size: 12px; font-weight: 700; color: {{c.ink2}}">Kanji đã thuộc</div>
+      </div>
+      <div style="border-radius: 16px; background: {{c.card}}; border: 1px solid {{c.line}}; padding: 12px">
+        <div style="font-size: 22px; font-weight: 900">6<span style="font-size: 14px; color: {{c.ink2}}">/12</span></div>
+        <div style="font-size: 12px; font-weight: 700; color: {{c.ink2}}">bài N5</div>
+      </div>
+    </div>
+
+    <section aria-labelledby="fcH" style="border-radius: 20px; background: {{c.card}}; border: 1px solid {{c.line}}; padding: 16px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+        <h2 id="fcH" style="margin: 0; font-size: 14px; font-weight: 800; color: {{c.ink2}}">Thẻ đến hạn 7 ngày tới</h2>
+        <span style="font-size: 13px; font-weight: 800">68 thẻ</span>
+      </div>
+      <p style="margin: 4px 0 10px; font-size: 13px; color: {{c.ink2}}">Thứ Sáu nặng nhất. Ôn thêm vài thẻ hôm thứ Năm cho nhẹ.</p>
+      <div role="img" aria-label="Thẻ đến hạn theo ngày: {{fcAria}}" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; align-items: end; height: 76px; border-bottom: 1px solid {{c.line}}">
+        <sc-for list="{{fc}}" as="d" hint-placeholder-count="7">
+          <div style="height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px">
+            <span style="font-size: 11px; font-weight: 800; color: {{c.ink}}">{{d.v}}</span>
+            <span style="width: 60%; max-width: 22px; height: {{d.h}}; border-radius: 4px 4px 0 0; background: {{ochre}}"></span>
+          </div>
+        </sc-for>
+      </div>
+      <div aria-hidden="true" style="margin-top: 6px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; font-size: 11px; font-weight: 700; color: {{c.ink2}}; text-align: center">
+        <sc-for list="{{fc}}" as="d" hint-placeholder-count="7"><span>{{d.lab}}</span></sc-for>
+      </div>
+    </section>
+
+    <section aria-labelledby="jlH" style="border-radius: 20px; background: {{c.card}}; border: 1px solid {{c.line}}; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+        <h2 id="jlH" style="margin: 0; font-size: 14px; font-weight: 800; color: {{c.ink2}}">Đề thử N5 gần nhất · 2/12</h2>
+        <span style="font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Đỗ</span>
+      </div>
+      <div style="font-size: 26px; font-weight: 900">108 <span style="font-size: 14px; font-weight: 700; color: {{c.ink2}}">/ 180 · cần 80</span></div>
+      <sc-for list="{{jl}}" as="s" hint-placeholder-count="2">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700">
+            <span>{{s.name}}</span><span><b style="font-weight: 900">{{s.v}}</b><span style="color: {{c.ink2}}">/{{s.max}} · sàn {{s.floor}}</span></span>
+          </div>
+          <div role="img" aria-label="{{s.name}} {{s.v}} trên {{s.max}}, điểm sàn {{s.floor}}" style="position: relative; height: 10px; border-radius: 999px; background: {{c.sub}}; border: 1px solid {{c.line}}">
+            <span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{s.w}}; border-radius: 999px; background: {{blue}}"></span>
+            <span aria-hidden="true" style="position: absolute; top: -4px; bottom: -4px; left: {{s.f}}; border-left: 2px solid {{c.ink}}"></span>
+          </div>
+        </div>
+      </sc-for>
+    </section>
+
+    <section aria-labelledby="hmH" style="border-radius: 20px; background: {{c.card}}; border: 1px solid {{c.line}}; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <h2 id="hmH" style="margin: 0; font-size: 14px; font-weight: 800; color: {{c.ink2}}">35 ngày gần nhất</h2>
+      <div role="img" aria-label="Lịch hoạt động: học 30 trên 35 ngày, chuỗi hiện tại 12 ngày" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+        <sc-for list="{{heat}}" as="h" hint-placeholder-count="35"><span style="aspect-ratio: 1; border-radius: 5px; background: {{h.bg}}"></span></sc-for>
+      </div>
+    </section>
+  </main>
+
+  <nav aria-label="Điều hướng chính" style="flex-shrink: 0; height: 76px; box-sizing: border-box; padding: 8px 12px 14px; background: {{c.card}}; border-top: 1px solid {{c.line}}; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: {{c.ink2}}; font-size: 12px; font-weight: 700">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"></path></svg>Trang chủ</a>
+    <a href="Hub.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: {{c.ink2}}; font-size: 12px; font-weight: 700">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"></path><path d="M5 17a3 3 0 0 1 3-3h11"></path></svg>Học</a>
+    <a href="Review.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: {{c.ink2}}; font-size: 12px; font-weight: 700">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="13" height="14" rx="2"></rect><path d="M8 3h11a2 2 0 0 1 2 2v12"></path></svg>Ôn tập</a>
+    <a href="Progress.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: {{c.pri}}; font-size: 12px; font-weight: 800">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>Cá nhân</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Giao diện"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { hover: -1 }; }
+  renderVals() {
+    const T = {
+      l: {bg:'#F3EBDD',card:'#FFFCF6',sub:'#F6F0E4',line:'#EADFCC',ink:'#3F453D',ink2:'#66665E',pri:'#56705A',onPri:'#FFFCF6',sage:'#829B83',tint:'#E4EBDF',sand:'#D5B18C',clay:'#C98773',ok:'#6E9A6F',bad:'#C25B4A',faint:'#C9BEAA'},
+      d: {bg:'#1E211D',card:'#282C27',sub:'#242823',line:'#3E453D',ink:'#EEE9DE',ink2:'#B8B3A7',pri:'#A9C7A6',onPri:'#1E211D',sage:'#829B83',tint:'#2E382D',sand:'#D5B18C',clay:'#C98773',ok:'#8DB98E',bad:'#E3907F',faint:'#59605A'}
+    };
+    const dark = !!this.props.dark;
+    const c = dark ? T.d : T.l;
+    const blue = dark ? '#5B90C8' : '#2F6AA8';
+    const ochre = dark ? '#C29235' : '#B8862F';
+    const labs = ['T3', 'T4', 'T5', 'T6', 'T7', 'CN', 'Nay'];
+    const vals = [22, 20, 14, 20, 26, 20, 8];
+    const hv = this.state.hover;
+    const xpDays = vals.map((v, i) => {
+      const hPx = Math.round(v / 30 * 111);
+      const today = i === 6;
+      return { v, lab: labs[i], h: hPx + 'px', labelB: (hPx + 4) + 'px',
+        showVal: hv === i || (hv < 0 && today), op: hv >= 0 && hv !== i ? '0.45' : '1',
+        fw: today ? '900' : '700', lc: today ? c.ink : c.ink2,
+        enter: () => this.setState({ hover: i }) };
+    });
+    const fcV = [14, 9, 11, 6, 15, 8, 5];
+    const fcL = ['T3', 'T4', 'T5', 'T6', 'T7', 'CN', 'T2'];
+    const fc = fcV.map((v, i) => ({ v, lab: fcL[i], h: Math.round(v / 15 * 52) + 'px' }));
+    fc[4].lab = 'T7';
+    const jl = [
+      { name: 'Kiến thức ngôn ngữ · Đọc', v: 72, max: 120, floor: 38 },
+      { name: 'Nghe', v: 36, max: 60, floor: 19 }
+    ].map((s) => ({ ...s, w: Math.round(s.v / s.max * 100) + '%', f: Math.round(s.floor / s.max * 100) + '%' }));
+    const levels = dark ? [c.line, 'rgba(91,144,200,0.35)', 'rgba(91,144,200,0.65)', blue] : [c.line, 'rgba(47,106,168,0.28)', 'rgba(47,106,168,0.6)', blue];
+    const pattern = [2,1,0,3,2,1,2, 0,1,2,3,0,2,1, 2,0,3,1,2,1,3, 2,3,1,2,2,3,1, 2,3,2,1,3,2,1];
+    const heat = pattern.map((p) => ({ bg: levels[p] }));
+    return {
+      c, blue, ochre, xpDays, fc, jl, heat,
+      xpAria: vals.map((v, i) => labs[i] + ' ' + v).join(', '),
+      fcAria: fcV.map((v, i) => fcL[i] + ' ' + v).join(', '),
+      leave: () => this.setState({ hover: -1 })
+    };
+  }
+}
+</script>
+</body>
+</html>

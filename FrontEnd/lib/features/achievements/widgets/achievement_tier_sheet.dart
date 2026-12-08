@@ -32,7 +32,7 @@ class AchievementTierSheet extends StatelessWidget {
         children: [
           Text(
             ladder.label,
-            style: const TextStyle(fontSize: AppTypography.title, fontWeight: FontWeight.bold),
+            style: AppTypography.heroDisplay(size: AppTypography.title, color: context.colors.textPrimary),
           ),
           AppGap.xs,
           Text(

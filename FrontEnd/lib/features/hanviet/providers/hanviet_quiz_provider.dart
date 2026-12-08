@@ -18,6 +18,7 @@ class HanvietQuizProvider extends ChangeNotifier {
   int? _picked;
   int _correct = 0;
   final List<HanvietQuestion> _missed = [];
+  final List<bool> _verdicts = [];
   final Set<String> _inReview = {};
   ViewState<int> _reviewAdd = const ViewState.idle();
   int _generation = 0;
@@ -44,6 +45,9 @@ class HanvietQuizProvider extends ChangeNotifier {
   bool get isAnswered => _picked != null;
   bool get isFinished => _questions.hasData && _index >= total;
 
+  /// Kết quả từng câu theo thứ tự lượt; `null` ở câu chưa trả lời — cho hàng ô ở đầu phiên.
+  List<bool?> get verdicts => [..._verdicts, for (var i = _verdicts.length; i < total; i++) null];
+
   HanvietQuestion? get current {
     final list = _questions.valueOrNull;
     if (list == null || _index >= list.length) return null;
@@ -69,6 +73,7 @@ class HanvietQuizProvider extends ChangeNotifier {
     final question = current;
     if (question == null || _picked != null) return;
     _picked = choice;
+    _verdicts.add(choice == question.answer);
     if (choice == question.answer) {
       _correct++;
     } else {
@@ -115,6 +120,7 @@ class HanvietQuizProvider extends ChangeNotifier {
     _correct = 0;
     _missed.clear();
     _inReview.clear();
+    _verdicts.clear();
     _reviewAdd = const ViewState.idle();
   }
 

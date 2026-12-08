@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../models/help_faq.dart';
 
 /// Ô thao tác nhanh ở đầu màn Trợ giúp.
@@ -22,47 +24,26 @@ class HelpQuickActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child:
-                    Icon(icon, color: context.colors.readable(color), size: 28),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: AppTypography.bodySmall,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                subtitle,
-                style: TextStyle(
-                  fontSize: AppTypography.caption,
-                  color: context.colors.textSecondary,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
+    final colors = context.colors;
+    return CozyPanel(
+      onTap: onTap,
+      radius: 18,
+      padding: const EdgeInsets.all(AppSpacing.md + 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          IconSquare(icon, color: color, size: 40),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            title,
+            style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w800, color: colors.textPrimary),
           ),
-        ),
+          const SizedBox(height: 2),
+          Text(
+            subtitle,
+            style: AppTypography.ui(size: AppTypography.caption, color: colors.textSecondary, height: 1.4),
+          ),
+        ],
       ),
     );
   }
@@ -79,46 +60,26 @@ class HelpFaqTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Card(
-        elevation: 1,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+    final colors = context.colors;
+    return Theme(
+      // Bỏ hai đường kẻ ExpansionTile tự vẽ khi mở: các câu đã ngăn bằng Divider.
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      child: ExpansionTile(
+        tilePadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: 2),
+        childrenPadding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        iconColor: colors.primary,
+        collapsedIconColor: colors.textSecondary,
+        title: Text(
+          item.question,
+          style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w700, color: colors.textPrimary),
         ),
-        child: ExpansionTile(
-          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          leading: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              Icons.help_outline,
-              color: context.colors.primary,
-              size: 20,
-            ),
+        children: [
+          Text(
+            item.answer,
+            style: AppTypography.ui(size: AppTypography.bodySmall - 1, color: colors.textSecondary, height: 1.6),
           ),
-          title: Text(
-            item.question,
-            style: const TextStyle(
-              fontSize: AppTypography.bodySmall,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          children: [
-            Text(
-              item.answer,
-              style: TextStyle(
-                fontSize: AppTypography.caption,
-                color: context.colors.textSecondary,
-                height: 1.5,
-              ),
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }

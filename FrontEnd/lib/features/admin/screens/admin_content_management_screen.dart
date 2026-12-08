@@ -111,7 +111,6 @@ class _ContentViewState extends State<_ContentView> {
                           icon: const Icon(Icons.clear),
                         )
                       : null,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 onChanged: (_) => setState(() {}),
               ),

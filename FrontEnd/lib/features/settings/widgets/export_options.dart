@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../models/export_document.dart';
 
 /// Tên, mô tả và biểu tượng của từng nhóm dữ liệu xuất được.
@@ -24,22 +25,29 @@ class ExportHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.08),
-        borderRadius: AppRadius.lgAll,
-      ),
-      child: Column(
+    final colors = context.colors;
+    return CozyPanel(
+      radius: 22,
+      child: Row(
         children: [
-          Icon(Icons.download, size: 52, color: context.colors.primary),
-          const SizedBox(height: AppSpacing.md),
-          const Text(
-            'Sao lưu dữ liệu học tập',
-            style: TextStyle(fontSize: AppTypography.title, fontWeight: FontWeight.bold),
+          const IconSquare(Icons.download_rounded, size: 48),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Sao lưu dữ liệu học tập',
+                  style: AppTypography.heroDisplay(size: AppTypography.subtitle, color: colors.textPrimary),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Dữ liệu được lấy trực tiếp từ tài khoản tại thời điểm xuất.',
+                  style: AppTypography.ui(size: AppTypography.bodySmall - 1, color: colors.textSecondary, height: 1.4),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 6),
-          const Text('Dữ liệu được lấy trực tiếp từ tài khoản tại thời điểm xuất.', textAlign: TextAlign.center),
         ],
       ),
     );
@@ -56,20 +64,25 @@ class ExportTypePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final onChanged = this.onChanged;
-    return Column(
-      children: [
-        for (final MapEntry(key: type, value: (title, subtitle, icon)) in exportTypeOptions.entries)
-          Card(
-            child: RadioListTile<String>(
-              value: type,
+    final entries = exportTypeOptions.entries.toList();
+    return CozyPanel(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          for (var i = 0; i < entries.length; i++) ...[
+            if (i > 0) const Divider(indent: 64),
+            RadioListTile<String>(
+              value: entries[i].key,
               groupValue: selected,
               onChanged: onChanged == null ? null : (value) => onChanged(value!),
-              secondary: Icon(icon),
-              title: Text(title),
-              subtitle: Text(subtitle),
+              controlAffinity: ListTileControlAffinity.trailing,
+              secondary: IconSquare(entries[i].value.$3),
+              title: Text(entries[i].value.$1),
+              subtitle: Text(entries[i].value.$2),
             ),
-          ),
-      ],
+          ],
+        ],
+      ),
     );
   }
 }

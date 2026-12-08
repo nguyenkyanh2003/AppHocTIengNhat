@@ -8,6 +8,7 @@ import 'package:apphoctiengnnhat/app/router/app_router.dart';
 import 'package:apphoctiengnnhat/app/shell/app_navigation.dart';
 import 'package:apphoctiengnnhat/app/shell/hub_screen.dart';
 import 'package:apphoctiengnnhat/features/auth/providers/auth_provider.dart';
+import 'package:apphoctiengnnhat/shared/widgets/cozy_marks.dart';
 import 'package:apphoctiengnnhat/shared/widgets/hub_tile.dart';
 
 /// Gom route theo đường dẫn đầy đủ, kể cả route con.
@@ -197,14 +198,16 @@ void main() {
     await tester.pumpWidget(_hubApp(router));
     await tester.pumpAndSettle();
 
-    expect(find.text('Kho nội dung'), findsOneWidget);
-    expect(find.text('Luyện tập'), findsOneWidget);
-    expect(find.text('Đọc và tra'), findsOneWidget);
+    // Tiêu đề nhóm viết hoa khi vẽ nên tìm theo widget, không theo chữ hiển thị.
+    Finder group(String title) => find.byWidgetPredicate((w) => w is SectionLabel && w.text == title);
+    expect(group('Kho nội dung'), findsOneWidget);
+    expect(group('Luyện tập'), findsOneWidget);
+    expect(group('Đọc và tra'), findsOneWidget);
 
     // Lối đi chính nằm trên mọi tiêu đề nhóm.
     expect(
       tester.getRect(find.text('Lộ trình')).top,
-      lessThan(tester.getRect(find.text('Kho nội dung')).top),
+      lessThan(tester.getRect(group('Kho nội dung')).top),
     );
     // ...và là thẻ rộng cả hàng, không phải một ô cùng cỡ với các ô khác.
     expect(

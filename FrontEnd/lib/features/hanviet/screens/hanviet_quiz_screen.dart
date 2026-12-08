@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../app/theme/app_tokens.dart';
-import '../../../app/theme/app_typography.dart';
-import '../../../app/theme/calm_colors.dart';
-import '../../../shared/widgets/app_scaffold.dart';
+import 'package:go_router/go_router.dart';
+
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/cozy_quiz.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../lessons/models/lesson_level.dart';
 import '../models/hanviet.dart';
@@ -41,130 +42,75 @@ class _QuizView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
     final quiz = context.watch<HanvietQuizProvider>();
-
-    return AppScaffold(
-      title: 'Cầu Hán Việt',
-      backgroundColor: calm.background,
-      body: ContentPane(
-        padding: EdgeInsets.zero,
-        child: ListView(
-          padding: AppSpacing.page,
-          children: [
-            _LevelPicker(selected: quiz.level, onSelected: (level) => quiz.start(level: level)),
-            AppGap.lg,
-            AsyncView<List<HanvietQuestion>>(
-              state: quiz.questions,
-              onRetry: quiz.start,
-              isEmpty: (questions) => questions.isEmpty,
-              emptyTitle: 'Cấp này chưa đủ từ để luyện',
-              emptyMessage: 'Chọn một cấp khác ở trên nhé.',
-              builder: (context, _) => quiz.isFinished
-                  ? HanvietQuizSummary(
-                      correct: quiz.correctCount,
-                      total: quiz.total,
-                      missed: quiz.missed,
-                      onRestart: quiz.start,
-                      reviewable: quiz.reviewable.length,
-                      reviewAdd: quiz.reviewAdd,
-                      onAddToReview: quiz.addMissedToReview,
-                    )
-                  : _QuestionStep(quiz: quiz),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _QuestionStep extends StatelessWidget {
-  const _QuestionStep({required this.quiz});
-
-  final HanvietQuizProvider quiz;
-
-  @override
-  Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
-    final question = quiz.current!;
+    final asking = quiz.current != null;
     final last = quiz.index == quiz.total - 1;
+    // Đổi cấp giữa lượt là bỏ lượt: chỉ mở bộ chọn cấp lúc chưa trả lời câu nào.
+    final canPickLevel = !asking || (quiz.index == 0 && !quiz.isAnswered);
+    void leave() => context.canPop() ? context.pop() : context.go('/');
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: ClipRRect(
-                borderRadius: AppRadius.pillAll,
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(end: (quiz.index + (quiz.isAnswered ? 1 : 0)) / quiz.total),
-                  duration: AppDurations.normal,
-                  curve: Curves.easeOutCubic,
-                  builder: (context, value, _) => LinearProgressIndicator(
-                    value: value,
-                    minHeight: 6,
-                    backgroundColor: calm.hero,
-                    valueColor: AlwaysStoppedAnimation(calm.warm),
-                  ),
-                ),
+    return QuizScaffold(
+      header: asking
+          ? QuizHeader(
+              title: 'Cầu Hán Việt',
+              pill: quiz.level,
+              index: quiz.index,
+              total: quiz.total,
+              onClose: leave,
+              status: 'Đúng ${quiz.correctCount} / ${quiz.index + (quiz.isAnswered ? 1 : 0)}',
+              verdicts: quiz.verdicts,
+            )
+          : ContentWidthLimit(
+              child: CozyTopBar(
+                title: 'Cầu Hán Việt',
+                leading: CozyIcon.close,
+                leadingTooltip: 'Rời phiên luyện',
+                onLeading: leave,
               ),
             ),
-            AppGap.md,
-            Text('${quiz.index + 1}/${quiz.total}',
-                style: AppTypography.ui(size: 14, weight: FontWeight.w700, color: calm.textSecondary)),
-          ],
-        ),
-        AppGap.lg,
-        HanvietQuestionView(
-          // Khoá theo câu để trạng thái hiển thị không lẫn sang câu sau.
-          key: ValueKey(question.id),
-          question: question,
-          picked: quiz.picked,
-          onPick: quiz.pick,
-        ),
-        if (quiz.isAnswered) ...[
-          AppGap.lg,
-          FilledButton(
-            onPressed: quiz.next,
-            style: FilledButton.styleFrom(
-              backgroundColor: calm.green,
-              foregroundColor: calm.onGreen,
-              minimumSize: const Size.fromHeight(52),
-              shape: const RoundedRectangleBorder(borderRadius: AppRadius.buttonAll),
-              textStyle: AppTypography.ui(size: 16, weight: FontWeight.w700),
-            ),
-            child: Text(last ? 'Xem kết quả' : 'Câu tiếp'),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _LevelPicker extends StatelessWidget {
-  const _LevelPicker({required this.selected, required this.onSelected});
-
-  final String selected;
-  final ValueChanged<String> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
-      children: [
-        for (final level in kJlptLevels)
-          ChoiceChip(
-            label: Text(level),
-            selected: level == selected,
-            // Không truyền null cho chip đang chọn: null làm chip trông như bị khoá.
-            onSelected: (_) {
-              if (level != selected) onSelected(level);
+      body: QuizBody(children: [
+        if (canPickLevel) ...[
+          CozySegmentTabs<String>(
+            semanticLabel: 'Cấp JLPT',
+            expand: true,
+            options: [for (final level in kJlptLevels) (level, level)],
+            selected: quiz.level,
+            onChanged: (level) {
+              if (level != quiz.level) quiz.start(level: level);
             },
           ),
-      ],
+          const SizedBox(height: 18),
+        ],
+        AsyncView<List<HanvietQuestion>>(
+          state: quiz.questions,
+          onRetry: quiz.start,
+          isEmpty: (questions) => questions.isEmpty,
+          emptyTitle: 'Cấp này chưa đủ từ để luyện',
+          emptyMessage: 'Chọn một cấp khác ở trên nhé.',
+          builder: (context, _) => quiz.isFinished
+              ? HanvietQuizSummary(
+                  level: quiz.level,
+                  correct: quiz.correctCount,
+                  total: quiz.total,
+                  missed: quiz.missed,
+                  onRestart: quiz.start,
+                  onDone: leave,
+                  reviewable: quiz.reviewable.length,
+                  reviewAdd: quiz.reviewAdd,
+                  onAddToReview: quiz.addMissedToReview,
+                )
+              : HanvietQuestionView(
+                  // Khoá theo câu để trạng thái hiển thị không lẫn sang câu sau.
+                  key: ValueKey(quiz.current!.id),
+                  question: quiz.current!,
+                  picked: quiz.picked,
+                  onPick: quiz.pick,
+                ),
+        ),
+      ]),
+      bottom: asking && quiz.isAnswered
+          ? QuizNextBar(label: last ? 'Xem kết quả' : 'Câu tiếp', finish: last, onPressed: quiz.next)
+          : null,
     );
   }
 }

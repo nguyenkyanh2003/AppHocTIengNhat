@@ -72,7 +72,6 @@ class _ResetPasswordFormState extends State<ResetPasswordForm> {
                 onPressed: () =>
                     setState(() => _obscurePassword = !_obscurePassword),
               ),
-              border: const OutlineInputBorder(borderRadius: AppRadius.mdAll),
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
@@ -100,7 +99,6 @@ class _ResetPasswordFormState extends State<ResetPasswordForm> {
                 onPressed: () =>
                     setState(() => _obscureConfirm = !_obscureConfirm),
               ),
-              border: const OutlineInputBorder(borderRadius: AppRadius.mdAll),
             ),
             validator: (value) {
               if (value != _passwordController.text) {

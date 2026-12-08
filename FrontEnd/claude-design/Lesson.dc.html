@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bài 7 · Gia đình tôi</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&amp;family=Nunito+Sans:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: {{c.bg}}; color: {{c.ink}}; font-family: 'Nunito Sans', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <header style="flex-shrink: 0; padding: 20px 20px 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <a href="Main.dc.html" aria-label="Đóng bài học" style="width: 44px; height: 44px; margin-left: -10px; display: flex; align-items: center; justify-content: center; color: {{c.ink2}}; border-radius: 12px; flex-shrink: 0">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </a>
+      <div role="progressbar" aria-label="Tiến độ bài" aria-valuemin="0" aria-valuemax="14" aria-valuenow="{{step}}" style="flex: 1; display: flex; gap: 8px; align-items: center">
+        <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+          <div style="flex: {{g.flex}}; display: flex; gap: 2px">
+            <sc-for list="{{g.segs}}" as="s" hint-placeholder-count="3">
+              <span style="flex: 1; height: 6px; border-radius: 3px; background: {{s.bg}}; transition: background 300ms ease"></span>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <span style="font-size: 14px; font-weight: 800">Từ mới <span style="color: {{c.ink2}}; font-weight: 700">· {{wordPos}}/8</span></span>
+      <span style="font-size: 13px; font-weight: 700; color: {{c.ink2}}">3 phần nữa · ~{{mins}} phút</span>
+    </div>
+  </header>
+
+  <main style="flex: 1; min-height: 0; padding: 22px 20px 0; position: relative">
+    <div aria-hidden="true" style="position: absolute; left: 36px; right: 36px; top: 34px; bottom: 6px; border-radius: 24px; background: {{c.sub}}; border: 1px solid {{c.line}}"></div>
+    <div aria-hidden="true" style="position: absolute; left: 28px; right: 28px; top: 28px; bottom: 14px; border-radius: 24px; background: {{c.sub}}; border: 1px solid {{c.line}}"></div>
+    <article aria-live="polite" style="position: relative; height: 100%; box-sizing: border-box; border-radius: 24px; background: {{c.card}}; border: 1px solid {{c.line}}; padding: 24px 22px; display: flex; flex-direction: column; gap: 18px; transform: translateX({{shift}}); opacity: {{op}}; transition: transform 220ms cubic-bezier(.2,.7,.2,1), opacity 220ms ease">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 18px">
+        <span lang="ja" style="font-family: 'Noto Sans JP', sans-serif; font-size: 20px; line-height: 28px; color: {{c.ink2}}; letter-spacing: 2px">{{w.kana}}</span>
+        <span lang="ja" style="font-family: 'Noto Sans JP', sans-serif; font-weight: 700; font-size: 72px; line-height: 88px">{{w.jp}}</span>
+        <span style="margin-top: 6px; font-size: 13px; font-weight: 900; letter-spacing: 2.5px; color: {{c.ink}}; padding: 2px 10px 4px; border-bottom: 3px solid {{c.sand}}">{{w.hv}}</span>
+        <span style="margin-top: 10px; font-size: 22px; line-height: 28px; font-weight: 700; text-align: center">{{w.vi}}</span>
+      </div>
+      <button aria-label="Nghe phát âm {{w.kana}}" style="align-self: center; width: 60px; height: 60px; border-radius: 999px; border: 1.5px solid {{c.line}}; background: {{c.sub}}; color: {{c.pri}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 6a8.5 8.5 0 0 1 0 12"></path></svg>
+      </button>
+      <div style="margin-top: auto; border-top: 1px dashed {{c.line}}; padding-top: 16px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 12px; font-weight: 800; color: {{c.ink2}}; letter-spacing: 0.4px">VÍ DỤ</span>
+        <span lang="ja" style="font-family: 'Noto Sans JP', sans-serif; font-size: 19px; line-height: 30px">{{w.ex}}</span>
+        <span style="font-size: 14px; line-height: 20px; color: {{c.ink2}}">{{w.exVi}}</span>
+      </div>
+    </article>
+  </main>
+
+  <footer style="flex-shrink: 0; padding: 18px 20px 24px; display: flex; gap: 12px">
+    <button aria-label="Đánh dấu từ khó" style="width: 56px; height: 56px; border-radius: 16px; border: 1.5px solid {{c.line}}; background: transparent; color: {{c.ink2}}; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg>
+    </button>
+    <button onClick="{{next}}" style="flex: 1; height: 56px; border-radius: 16px; border: 0; background: {{c.pri}}; color: {{c.onPri}}; font-family: 'Nunito Sans', sans-serif; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer">
+      Tiếp
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </button>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Giao diện"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0, anim: false }; }
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    const T = {
+      l: {bg:'#F3EBDD',card:'#FFFCF6',sub:'#F6F0E4',line:'#EADFCC',ink:'#3F453D',ink2:'#66665E',pri:'#56705A',onPri:'#FFFCF6',sage:'#829B83',tint:'#E4EBDF',sand:'#D5B18C',clay:'#C98773',ok:'#6E9A6F',bad:'#C25B4A',faint:'#C9BEAA'},
+      d: {bg:'#1E211D',card:'#282C27',sub:'#242823',line:'#3E453D',ink:'#EEE9DE',ink2:'#B8B3A7',pri:'#A9C7A6',onPri:'#1E211D',sage:'#829B83',tint:'#2E382D',sand:'#D5B18C',clay:'#C98773',ok:'#8DB98E',bad:'#E3907F',faint:'#59605A'}
+    };
+    const c = this.props.dark ? T.d : T.l;
+    const W = [
+      { jp: '家族', kana: 'かぞく', hv: 'GIA TỘC', vi: 'gia đình', ex: 'わたしの かぞくは よにんです。', exVi: 'Gia đình tôi có bốn người.' },
+      { jp: '父', kana: 'ちち', hv: 'PHỤ', vi: 'bố (của mình)', ex: 'ちちは かいしゃいんです。', exVi: 'Bố tôi là nhân viên công ty.' },
+      { jp: '母', kana: 'はは', hv: 'MẪU', vi: 'mẹ (của mình)', ex: 'ははは りょうりが じょうずです。', exVi: 'Mẹ tôi nấu ăn giỏi.' },
+      { jp: '兄', kana: 'あに', hv: 'HUYNH', vi: 'anh trai (của mình)', ex: 'あには だいがくせいです。', exVi: 'Anh trai tôi là sinh viên đại học.' }
+    ];
+    const i = this.state.i;
+    const step = 5 + i;
+    const sizes = [8, 2, 1, 3];
+    let k = 0;
+    const groups = sizes.map((n) => ({ flex: String(n), segs: Array.from({ length: n }, () => { k++; return { bg: k < step ? c.sage : k === step ? c.sand : c.line }; }) }));
+    return {
+      c, groups, step, w: W[i], wordPos: 5 + i, mins: Math.max(3, 8 - i),
+      shift: this.state.anim ? '-28px' : '0px', op: this.state.anim ? '0' : '1',
+      next: () => {
+        if (this.state.anim) return;
+        this.setState({ anim: true });
+        this.t = setTimeout(() => this.setState({ i: (this.state.i + 1) % W.length, anim: false }), 200);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

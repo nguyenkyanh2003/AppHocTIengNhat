@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
-import '../../../app/theme/calm_colors.dart';
 import '../../../core/state/view_state.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/cozy_done.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/yuzu_mascot.dart';
 import '../../vocabulary/models/vocabulary.dart';
 
-/// Cuối lượt ôn ở chặng ôn: số câu đúng, qua chặng chưa, từ còn nhầm và lối
-/// đưa chúng vào lịch ôn.
+/// Cuối lượt ôn ở chặng ôn: Yuzu giữa vầng cát (qua chặng thì đóng dấu 合),
+/// số câu đúng, qua chặng chưa, từ còn nhầm và lối đưa chúng vào lịch ôn.
 class CheckpointSummary extends StatelessWidget {
   const CheckpointSummary({
     super.key,
@@ -23,6 +26,7 @@ class CheckpointSummary extends StatelessWidget {
     required this.onRetrySave,
     required this.onAgain,
     required this.onDone,
+    this.label = '',
   });
 
   final int correct;
@@ -39,9 +43,12 @@ class CheckpointSummary extends StatelessWidget {
   final VoidCallback onAgain;
   final VoidCallback onDone;
 
+  /// "bài 1–4"; rỗng khi không có.
+  final String label;
+
   @override
   Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
+    final colors = context.colors;
     final verdict = passed
         ? 'Qua chặng ôn. Lộ trình đã đánh dấu chặng này.'
         : 'Cần đúng $required/$total câu để qua chặng. Xem lại các từ dưới đây rồi ôn lượt nữa nhé.';
@@ -49,64 +56,57 @@ class CheckpointSummary extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: YuzuMascot(
-            size: 120,
-            mood: passed ? YuzuMood.happy : YuzuMood.curious,
-            semanticLabel: passed ? 'Mèo Yuzu chúc mừng bạn' : 'Mèo Yuzu cùng bạn xem lại',
-          ),
+        DoneHero(
+          pose: passed ? YuzuPose.cheer : YuzuPose.sit,
+          stamp: passed ? '合' : null,
+          height: 220,
+          semanticLabel: passed ? 'Mèo Yuzu chúc mừng bạn' : 'Mèo Yuzu cùng bạn xem lại',
         ),
-        AppGap.md,
-        Text('$correct/$total câu đúng',
-            textAlign: TextAlign.center,
-            style: AppTypography.heroDisplay(size: 28).copyWith(color: calm.textPrimary)),
-        AppGap.xs,
-        Text(verdict,
-            textAlign: TextAlign.center,
-            style: AppTypography.ui(size: AppTypography.bodySmall, color: calm.textSecondary, height: 1.4)),
+        DoneHeadline(kicker: label.isEmpty ? 'Chặng ôn' : 'Chặng ôn $label', title: '$correct/$total câu đúng'),
+        DoneNote(verdict),
         if (saved.errorOrNull != null) ...[
-          AppGap.sm,
+          const SizedBox(height: AppSpacing.sm),
           Text('Chưa lưu được chặng ôn trên máy này.',
               textAlign: TextAlign.center,
-              style: AppTypography.ui(size: AppTypography.bodySmall, color: context.colors.error)),
-          TextButton(onPressed: onRetrySave, child: const Text('Lưu lại')),
+              style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.readable(colors.error))),
+          Center(child: CozyTextLink(label: 'Lưu lại', onPressed: onRetrySave)),
         ],
         if (missed.isNotEmpty) ...[
-          AppGap.lg,
-          Text('Còn nhầm', style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w800, color: calm.textPrimary)),
-          AppGap.sm,
+          const SizedBox(height: AppSpacing.xl),
+          const SectionLabel('Còn nhầm'),
+          const SizedBox(height: 10),
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             children: [
               for (final word in missed)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-                  decoration: BoxDecoration(color: calm.reminder, borderRadius: AppRadius.mdAll),
-                  child: Text('${word.word} · ${word.meaning}',
-                      style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w700, color: calm.textPrimary)),
+                CozyPanel(
+                  radius: 14,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  child: Text.rich(
+                    TextSpan(children: [
+                      TextSpan(
+                          text: word.word,
+                          style: AppTypography.japaneseBody(color: colors.textPrimary)
+                              .copyWith(fontSize: AppTypography.body, fontWeight: FontWeight.w700)),
+                      TextSpan(text: ' · ${word.meaning}'),
+                    ]),
+                    style: AppTypography.ui(
+                        size: AppTypography.bodySmall, weight: FontWeight.w700, color: colors.textSecondary),
+                  ),
                 ),
             ],
           ),
-          AppGap.md,
+          const SizedBox(height: AppSpacing.md),
           _AddToReview(count: missed.length, state: reviewAdd, onAdd: onAddToReview),
         ],
-        AppGap.xl,
-        FilledButton.icon(
-          onPressed: passed ? onDone : onAgain,
-          style: FilledButton.styleFrom(
-            backgroundColor: calm.green,
-            foregroundColor: calm.onGreen,
-            minimumSize: const Size.fromHeight(52),
-            shape: const RoundedRectangleBorder(borderRadius: AppRadius.buttonAll),
-          ),
-          icon: Icon(passed ? Icons.route_outlined : Icons.refresh_rounded),
-          label: Text(passed ? 'Về lộ trình' : 'Ôn lượt nữa'),
-        ),
-        AppGap.sm,
-        OutlinedButton(
-          onPressed: passed ? onAgain : onDone,
-          child: Text(passed ? 'Ôn lượt nữa' : 'Về lộ trình'),
+        const SizedBox(height: AppSpacing.xl),
+        DoneActions(
+          primary: passed ? 'Về lộ trình' : 'Ôn lượt nữa',
+          primaryIcon: passed ? CozyIcon.arrowRight : CozyIcon.undo,
+          onPrimary: passed ? onDone : onAgain,
+          secondary: passed ? 'Ôn lượt nữa' : 'Về lộ trình',
+          onSecondary: passed ? onAgain : onDone,
         ),
       ],
     );
@@ -122,22 +122,35 @@ class _AddToReview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
+    final colors = context.colors;
     if (state.valueOrNull case final added?) {
-      return Text('Đã thêm $added từ vào lịch ôn, gặp lại sau 24 giờ.',
-          style: AppTypography.ui(size: AppTypography.bodySmall, color: calm.textSecondary));
+      return Semantics(
+        liveRegion: true,
+        child: Row(
+          children: [
+            LineIcon(CozyIcon.check, size: 20, strokeWidth: 2.6, color: colors.readable(colors.ok)),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text('Đã thêm $added từ vào lịch ôn, gặp lại sau 24 giờ.',
+                  style: AppTypography.ui(
+                      size: AppTypography.bodySmall, weight: FontWeight.w700, color: colors.textPrimary)),
+            ),
+          ],
+        ),
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        OutlinedButton.icon(
+        CozyOutlineButton(
+          label: state.isLoading ? 'Đang thêm…' : 'Thêm $count từ vào lịch ôn',
+          leadingIcon: CozyIcon.plus,
+          height: 48,
           onPressed: state.isLoading ? null : onAdd,
-          icon: const Icon(Icons.event_repeat_outlined),
-          label: Text(state.isLoading ? 'Đang thêm…' : 'Thêm $count từ vào lịch ôn'),
         ),
         if (state.errorOrNull case final error?) ...[
-          AppGap.xs,
-          Text(error, style: AppTypography.ui(size: AppTypography.bodySmall, color: context.colors.error)),
+          const SizedBox(height: AppSpacing.xs),
+          Text(error, style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.readable(colors.error))),
         ],
       ],
     );

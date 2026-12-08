@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/yuzu_mascot.dart';
 
-/// Đã gửi liên kết đặt lại mật khẩu tới [email].
+/// Đã gửi liên kết đặt lại mật khẩu tới [email]: Yuzu ngồi chờ thư, một câu
+/// báo, địa chỉ đã gửi và lối quay lại.
 class ForgotPasswordSentView extends StatelessWidget {
   const ForgotPasswordSentView({super.key, required this.email, required this.onResend});
 
@@ -12,47 +15,35 @@ class ForgotPasswordSentView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          width: 100,
-          height: 100,
-          decoration: BoxDecoration(
-            color: AppColors.success.withValues(alpha: 0.1),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(Icons.check_circle_outline, size: 60, color: context.colors.readable(AppColors.success)),
-        ),
-        const SizedBox(height: AppSpacing.xl),
-        Text(
-          'Email đã được gửi!',
-          style: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold, color: AppColors.success),
-          textAlign: TextAlign.center,
+        const Center(
+          child: ExcludeSemantics(child: YuzuMascot(pose: YuzuPose.sit, size: 140, semanticLabel: 'Mèo Yuzu')),
         ),
         const SizedBox(height: AppSpacing.lg),
         Text(
-          'Chúng tôi đã gửi liên kết đặt lại mật khẩu đến email của bạn.',
-          style: textTheme.bodyMedium?.copyWith(color: context.colors.textSecondary),
+          'Email đã được gửi!',
+          style: AppTypography.heroDisplay(size: AppTypography.headline, color: colors.textPrimary),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.md),
+        Text(
+          'Chúng tôi đã gửi liên kết đặt lại mật khẩu đến email của bạn.',
+          style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary, height: 1.5),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           email,
-          style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold, color: context.colors.primary),
+          style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w800, color: colors.primaryStrong),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: AppSpacing.xxl),
-        OutlinedButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text(
-            'Quay lại đăng nhập',
-            style: TextStyle(fontSize: AppTypography.body, fontWeight: FontWeight.bold),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
+        CozyPrimaryButton(label: 'Quay lại đăng nhập', onPressed: () => Navigator.pop(context)),
+        const SizedBox(height: AppSpacing.sm),
         TextButton(onPressed: onResend, child: const Text('Không nhận được email? Gửi lại')),
       ],
     );

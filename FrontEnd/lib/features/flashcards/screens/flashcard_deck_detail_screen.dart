@@ -6,6 +6,7 @@ import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../models/flashcard_deck.dart';
 import '../providers/flashcard_provider.dart';
 import '../widgets/flashcard_card_item.dart';
@@ -43,17 +44,17 @@ class _FlashcardDeckDetailScreenState extends State<FlashcardDeckDetailScreen> {
     final state = context.watch<FlashcardProvider>().detailOf(widget.deckId);
     final deck = state.valueOrNull;
     return AppScaffold(
-      title: 'Chi Tiết Bộ Thẻ',
+      title: 'Chi tiết bộ thẻ',
       actions: [
         if (deck != null) ...[
           IconButton(
             tooltip: 'Sửa bộ thẻ',
-            icon: const Icon(Icons.edit),
+            icon: const LineIcon(CozyIcon.pencil, size: 22),
             onPressed: () => showEditFlashcardDeckDialog(context, deck),
           ),
           IconButton(
             tooltip: 'Xóa bộ thẻ',
-            icon: const Icon(Icons.delete),
+            icon: const Icon(Icons.delete_outline),
             onPressed: () => showDeleteFlashcardDeckDialog(context, deckId: deck.id),
           ),
         ],
@@ -62,12 +63,7 @@ class _FlashcardDeckDetailScreenState extends State<FlashcardDeckDetailScreen> {
         child: AsyncView<FlashcardDeck>(
           state: state,
           onRetry: _load,
-          builder: (context, deck) => Column(
-            children: [
-              FlashcardDeckHeader(deck: deck),
-              Expanded(child: _CardList(deck: deck)),
-            ],
-          ),
+          builder: (context, deck) => _CardList(deck: deck),
         ),
       ),
       // Lưu thẻ xong provider tự cập nhật bộ đang mở, nên không cần tải lại khi quay về.
@@ -75,10 +71,9 @@ class _FlashcardDeckDetailScreenState extends State<FlashcardDeckDetailScreen> {
           ? null
           : FloatingActionButton.extended(
               onPressed: () => context.push('/flashcards/${deck.id}/cards/new'),
-              icon: const Icon(Icons.add),
-              label: const Text('Thêm Thẻ'),
+              icon: const LineIcon(CozyIcon.plus, size: 20, strokeWidth: 2.2),
+              label: const Text('Thêm thẻ'),
             ),
-      backgroundColor: context.colors.surfaceVariant,
     );
   }
 }
@@ -88,19 +83,32 @@ class _CardList extends StatelessWidget {
 
   final FlashcardDeck deck;
 
+  /// Đầu bộ thẻ cuộn cùng danh sách, để chữ phóng to trên máy thấp vẫn còn
+  /// chỗ cho thẻ.
   @override
   Widget build(BuildContext context) {
-    if (deck.cards.isEmpty) {
-      return const EmptyStateView(
-        title: 'Chưa có thẻ nào',
-        message: 'Thêm thẻ đầu tiên của bạn!',
-        icon: Icons.style_outlined,
-      );
-    }
+    final cards = deck.cards;
     return ListView.builder(
-      padding: AppSpacing.page,
-      itemCount: deck.cards.length,
-      itemBuilder: (context, index) => FlashcardCardItem(card: deck.cards[index], index: index, deckId: deck.id),
+      // Chừa đáy cho nút "Thêm thẻ" nổi, để thẻ cuối không bị che.
+      padding: const EdgeInsets.only(bottom: 96),
+      itemCount: cards.isEmpty ? 2 : cards.length + 1,
+      itemBuilder: (context, index) {
+        if (index == 0) return FlashcardDeckHeader(deck: deck);
+        if (cards.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.only(top: AppSpacing.xl),
+            child: EmptyStateView(
+              title: 'Chưa có thẻ nào',
+              message: 'Thêm thẻ đầu tiên của bạn!',
+              icon: Icons.style_outlined,
+            ),
+          );
+        }
+        return Padding(
+          padding: EdgeInsets.fromLTRB(AppSpacing.lg, index == 1 ? AppSpacing.lg : 0, AppSpacing.lg, 0),
+          child: FlashcardCardItem(card: cards[index - 1], index: index - 1, deckId: deck.id),
+        );
+      },
     );
   }
 }

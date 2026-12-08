@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/app_theme.dart';
-import '../../../app/theme/app_typography.dart';
+import '../../../app/theme/app_tokens.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../../../shared/widgets/line_icon.dart';
 
 /// Nhập và gỡ các thẻ của một ghi chú.
 class NotebookTagEditor extends StatelessWidget {
@@ -23,27 +24,14 @@ class NotebookTagEditor extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Thẻ',
-          style: TextStyle(
-            fontSize: AppTypography.body,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        const SectionLabel('Thẻ'),
         const SizedBox(height: 8),
         Row(
           children: [
             Expanded(
               child: TextField(
                 controller: controller,
-                decoration: const InputDecoration(
-                  hintText: 'Nhập thẻ...',
-                  border: OutlineInputBorder(),
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 12,
-                  ),
-                ),
+                decoration: const InputDecoration(hintText: 'Nhập thẻ...'),
                 textInputAction: TextInputAction.done,
                 onSubmitted: onAdd,
               ),
@@ -52,10 +40,12 @@ class NotebookTagEditor extends StatelessWidget {
             IconButton(
               tooltip: 'Thêm thẻ',
               onPressed: () => onAdd(controller.text),
-              icon: const Icon(Icons.add),
+              icon: const LineIcon(CozyIcon.plus, size: 22),
               style: IconButton.styleFrom(
-                backgroundColor: AppTheme.primaryColor,
-                foregroundColor: Colors.white,
+                backgroundColor: context.colors.action,
+                foregroundColor: context.colors.onAction,
+                fixedSize: const Size(48, 48),
+                shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
               ),
             ),
           ],
@@ -67,10 +57,11 @@ class NotebookTagEditor extends StatelessWidget {
             runSpacing: 8,
             children: [
               for (final tag in tags)
-                Chip(
-                  label: Text(tag),
+                InputChip(
+                  label: Text('#$tag'),
                   onDeleted: () => onRemove(tag),
-                  deleteIcon: const Icon(Icons.close, size: 18),
+                  deleteIcon: const LineIcon(CozyIcon.close, size: 16),
+                  deleteButtonTooltipMessage: 'Gỡ thẻ $tag',
                 ),
             ],
           ),

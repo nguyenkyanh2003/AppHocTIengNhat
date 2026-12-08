@@ -31,7 +31,7 @@ const routeMounts = new Map([
 ]);
 
 const routePattern = /router\.(get|post|put|patch|delete)\(\s*["']([^"']+)/g;
-const expectedCount = 150;
+const expectedCount = 151;
 // Update this digest only after intentionally reviewing a public route change.
 // 2026-09-14: +1 route `GET /api/lesson/situations` (danh sách tình huống có bài học).
 // 2026-09-20: -4 route ở đợt cutover đường ghi hoạt động (spec streak §3.1, §3.6).
@@ -88,7 +88,9 @@ const expectedCount = 150;
 //   của một chữ) và `GET /api/hanviet/quiz` (đoán nghĩa qua âm Hán Việt). Chỉ đọc.
 // 2026-12-07: +1 route `POST /api/exercise/check/:id` — chế độ Luyện chấm từng câu ngay khi chọn
 //   (đúng/sai, đáp án đúng, lời giải). Không lưu gì; kết quả và XP vẫn chỉ qua `POST /submit/:id`.
-const expectedSignatureHash = '78b5ba1e662dbc0e0cb7258bf86012b3fd8260865a25d8f9de52a1be74efa646';
+// 2026-12-07: +1 route `GET /api/news/:id/reading` — chế độ đọc: bài cắt theo từ điển của app để
+//   chạm tra nghĩa, kèm furigana. Chỉ đọc, công khai như các route tin tức khác, không cộng lượt xem.
+const expectedSignatureHash = 'b49502957e153f15b26cb0ed119f81691b678f87617d04c867d4b409fbaa94cb';
 
 const collectSignatures = async () => {
   const signatures = [];

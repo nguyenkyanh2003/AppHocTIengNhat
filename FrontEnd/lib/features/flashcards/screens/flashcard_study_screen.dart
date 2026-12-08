@@ -6,6 +6,8 @@ import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../../vocabulary/models/vocabulary.dart';
 import '../../vocabulary/providers/vocabulary_provider.dart';
 import '../models/flashcard_deck.dart';
@@ -114,37 +116,30 @@ class _FlashcardStudyScreenState extends State<FlashcardStudyScreen> {
     final card = session.current;
     final colors = context.colors;
     return Scaffold(
-      appBar: AppBar(
-        centerTitle: false,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(_title, overflow: TextOverflow.ellipsis),
-            Text('${session.total} thẻ',
-                style: AppTypography.ui(size: AppTypography.caption, color: colors.textSecondary)),
-          ],
-        ),
-        actions: [
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.only(right: 20),
-              child: Text(
-                card == null ? 'Xong' : '${session.position} / ${session.total}',
-                style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w700, color: colors.textSecondary),
-              ),
-            ),
-          ),
-        ],
-      ),
-      body: ContentWidthLimit(
-        child: SafeArea(
-          top: false,
+      backgroundColor: colors.background,
+      body: SafeArea(
+        child: ContentWidthLimit(
           child: Focus(
             autofocus: true,
             onKeyEvent: _handleKey,
             child: Column(
               children: [
-                FlashcardStudyProgress(value: session.progress),
+                CozyTopBar(
+                  title: _title,
+                  leading: CozyIcon.close,
+                  leadingTooltip: 'Dừng học',
+                  trailing: [
+                    Padding(
+                      padding: const EdgeInsets.only(right: AppSpacing.sm),
+                      child: Text(
+                        card == null ? 'Xong' : '${session.position} / ${session.total}',
+                        style: AppTypography.ui(
+                            size: AppTypography.bodySmall, weight: FontWeight.w800, color: colors.textSecondary),
+                      ),
+                    ),
+                  ],
+                ),
+                FlashcardStudyProgress(known: session.known, total: session.total),
                 if (card == null)
                   Expanded(
                     child: FlashcardCompletionCard(

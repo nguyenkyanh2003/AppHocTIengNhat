@@ -42,6 +42,7 @@ import 'package:apphoctiengnnhat/features/flashcards/screens/flashcard_study_scr
 import 'package:apphoctiengnnhat/features/goals/screens/learning_goals_screen.dart';
 import 'package:apphoctiengnnhat/features/grammar/screens/grammar_detail_screen.dart';
 import 'package:apphoctiengnnhat/features/grammar/screens/grammar_list_screen.dart';
+import 'package:apphoctiengnnhat/features/grammar/screens/grammar_practice_screen.dart';
 import 'package:apphoctiengnnhat/features/home/screens/home_screen.dart';
 import 'package:apphoctiengnnhat/features/jlpt/screens/jlpt_exam_screen.dart';
 import 'package:apphoctiengnnhat/features/jlpt/screens/jlpt_list_screen.dart';
@@ -56,6 +57,7 @@ import 'package:apphoctiengnnhat/features/kana/screens/kana_writing_screen.dart'
 import 'package:apphoctiengnnhat/features/kanji/screens/kanji_detail_screen.dart';
 import 'package:apphoctiengnnhat/features/kanji/screens/kanji_writing_screen.dart';
 import 'package:apphoctiengnnhat/features/kanji/screens/kanji_list_screen.dart';
+import 'package:apphoctiengnnhat/features/kanji/screens/kanji_handwriting_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/checkpoint_review_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/course_path_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/lesson_detail_screen.dart';
@@ -140,6 +142,7 @@ final Map<String, Widget Function()> _screens = {
       VocabularyDetailScreen(vocabularyId: _id('vocabulary')),
   'bộ từ vựng': () => VocabularySetScreen(setId: _id('vocabularySet')),
   'kanji': () => const KanjiListScreen(),
+  'viết tay tìm kanji': () => const KanjiHandwritingScreen(level: 'N5'),
   'chi tiết kanji': () => KanjiDetailScreen(kanjiId: _id('kanji')),
   'luyện viết kanji': () => KanjiWritingScreen(kanjiId: _id('kanji')),
   'cầu Hán Việt': () => const HanvietQuizScreen(),
@@ -147,6 +150,7 @@ final Map<String, Widget Function()> _screens = {
   'luyện mặt chữ': () => const KanaPracticeScreen(script: KanaScript.katakana),
   'tập viết kana': () => const KanaWritingScreen(character: 'あ'),
   'ngữ pháp': () => const GrammarListScreen(),
+  'điền mẫu ngữ pháp': () => const GrammarPracticeScreen(level: 'N5'),
   'chi tiết ngữ pháp': () => GrammarDetailScreen(grammarId: _id('grammar')),
   'bài tập': () => const ExerciseListScreen(),
   'làm bài tập': () => ExerciseDetailScreen(exerciseId: _id('exercise')),

@@ -29,12 +29,14 @@ import '../../features/flashcards/screens/flashcard_study_screen.dart';
 import '../../features/goals/screens/learning_goals_screen.dart';
 import '../../features/grammar/screens/grammar_detail_screen.dart';
 import '../../features/grammar/screens/grammar_list_screen.dart';
+import '../../features/grammar/screens/grammar_practice_screen.dart';
 import '../../features/home/screens/home_screen.dart';
 import '../../features/jlpt/screens/jlpt_exam_screen.dart';
 import '../../features/jlpt/screens/jlpt_list_screen.dart';
 import '../../features/jlpt/screens/jlpt_practice_screen.dart';
 import '../../features/hanviet/screens/hanviet_quiz_screen.dart';
 import '../../features/kanji/screens/kanji_detail_screen.dart';
+import '../../features/kanji/screens/kanji_handwriting_screen.dart';
 import '../../features/kanji/screens/kanji_list_screen.dart';
 import '../../features/kana/screens/kana_chart_screen.dart';
 import '../../features/kana/screens/kana_practice_screen.dart';
@@ -135,6 +137,7 @@ abstract final class AppRouter {
     '/vocabulary/sets/:setId',
     '/vocabulary/:id',
     '/kanji',
+    '/kanji/handwriting',
     '/kanji/:id',
     '/kanji/:id/write',
     '/kana',
@@ -142,6 +145,7 @@ abstract final class AppRouter {
     '/kana/:char/write',
     '/hanviet',
     '/grammar',
+    '/grammar/practice',
     '/grammar/:id',
     '/exercise',
     '/exercise/result/:resultId',
@@ -433,6 +437,11 @@ abstract final class AppRouter {
               path: '/kanji',
               builder: (context, state) => const KanjiListScreen(),
               routes: [
+                // Đặt trước `:id` để "handwriting" không bị bắt làm mã chữ.
+                GoRoute(
+                  path: 'handwriting',
+                  builder: (context, state) => KanjiHandwritingScreen.fromQuery(state.uri.queryParameters),
+                ),
                 GoRoute(
                   path: ':id',
                   builder: (context, state) =>
@@ -476,6 +485,11 @@ abstract final class AppRouter {
                 level: state.uri.queryParameters['level'],
               ),
               routes: [
+                // Đặt trước `:id` để "practice" không bị bắt làm mã mẫu.
+                GoRoute(
+                  path: 'practice',
+                  builder: (context, state) => GrammarPracticeScreen.fromQuery(state.uri.queryParameters),
+                ),
                 GoRoute(
                   path: ':id',
                   builder: (context, state) => GrammarDetailScreen(

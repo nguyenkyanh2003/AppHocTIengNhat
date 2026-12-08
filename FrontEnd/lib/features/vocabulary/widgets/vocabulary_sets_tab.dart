@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/async_view.dart';
+import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../models/vocabulary_set.dart';
 import '../providers/vocabulary_set_provider.dart';
@@ -37,17 +39,12 @@ class VocabularySetsTab extends StatelessWidget {
             AppSpacing.lg,
             AppSpacing.sm,
           ),
-          child: Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              for (final level in VocabularySetProvider.levels)
-                ChoiceChip(
-                  label: Text(level),
-                  selected: provider.level == level,
-                  onSelected: (_) => provider.selectLevel(level),
-                ),
-            ],
+          child: CozySegmentTabs<String>(
+            expand: true,
+            semanticLabel: 'Chọn cấp độ',
+            options: [for (final level in VocabularySetProvider.levels) (level, level)],
+            selected: provider.level,
+            onChanged: provider.selectLevel,
           ),
         ),
         Expanded(
@@ -76,7 +73,7 @@ class _SetList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
     final learned = sets.fold<int>(0, (sum, set) => sum + set.learnedCount);
     final total = sets.fold<int>(0, (sum, set) => sum + set.wordCount);
 
@@ -101,7 +98,7 @@ class _SetList extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: AppSpacing.md),
               child: Text(
                 '${sets.length} bộ · đã học $learned/$total từ',
-                style: textTheme.bodyMedium,
+                style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary),
               ),
             );
           }
@@ -113,7 +110,14 @@ class _SetList extends StatelessWidget {
                 top: AppSpacing.md,
                 bottom: AppSpacing.sm,
               ),
-              child: Text(row, style: textTheme.titleLarge),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  row,
+                  style: AppTypography.ui(
+                      size: AppTypography.subtitle, weight: FontWeight.w800, color: colors.textPrimary),
+                ),
+              ),
             );
           }
 

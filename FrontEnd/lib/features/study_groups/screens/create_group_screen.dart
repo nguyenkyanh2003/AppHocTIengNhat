@@ -45,7 +45,6 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                   labelText: 'Tên nhóm *',
                   hintText: 'Nhập tên nhóm học',
                   prefixIcon: Icon(Icons.group),
-                  border: OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -61,7 +60,6 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                   labelText: 'Mô tả',
                   hintText: 'Mô tả về nhóm học',
                   prefixIcon: Icon(Icons.description),
-                  border: OutlineInputBorder(),
                 ),
                 maxLines: 3,
               ),
@@ -72,7 +70,6 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                 decoration: const InputDecoration(
                   labelText: 'Cấp độ',
                   prefixIcon: Icon(Icons.school),
-                  border: OutlineInputBorder(),
                 ),
                 items: const [
                   DropdownMenuItem(
@@ -101,7 +98,6 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                 decoration: const InputDecoration(
                   labelText: 'Số thành viên tối đa',
                   prefixIcon: Icon(Icons.people),
-                  border: OutlineInputBorder(),
                 ),
                 keyboardType: TextInputType.number,
                 validator: (value) {
@@ -143,7 +139,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                         width: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text('Tạo nhóm', style: TextStyle(fontSize: 16)),
+                    : const Text('Tạo nhóm'),
               ),
             ],
           ),

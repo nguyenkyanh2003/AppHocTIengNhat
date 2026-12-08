@@ -85,7 +85,6 @@ class _ResponseDialogState extends State<_ResponseDialog> {
         maxLines: 5,
         decoration: InputDecoration(
           hintText: 'Nhập phản hồi của bạn...',
-          border: const OutlineInputBorder(),
           errorText: _error,
         ),
       ),

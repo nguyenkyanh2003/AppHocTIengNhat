@@ -77,12 +77,12 @@ Future<void> showEditFlashcardDeckDialog(BuildContext context, FlashcardDeck dec
             TextField(
               autofocus: true,
               controller: title,
-              decoration: const InputDecoration(labelText: 'Tiêu đề', border: OutlineInputBorder()),
+              decoration: const InputDecoration(labelText: 'Tiêu đề'),
             ),
             const SizedBox(height: AppSpacing.lg),
             TextField(
               controller: description,
-              decoration: const InputDecoration(labelText: 'Mô tả', border: OutlineInputBorder()),
+              decoration: const InputDecoration(labelText: 'Mô tả'),
               maxLines: 3,
             ),
           ],

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../models/srs_progress.dart';
 
 /// "ngày mai" / "sau 7 ngày": khi nào gặp lại thẻ, đọc như câu nói thường.
@@ -40,27 +43,22 @@ class SrsAnswerBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     if (busy) {
       return const SizedBox(
-        height: 48,
+        height: 64,
         child: Center(child: CircularProgressIndicator()),
       );
     }
 
     if (unavailable) {
       return _Pair(
-        left: OutlinedButton.icon(
-          onPressed: onSkip,
-          icon: const Icon(Icons.skip_next),
-          label: const Text('Bỏ qua'),
-        ),
-        right: FilledButton.icon(
-          style: FilledButton.styleFrom(
-              backgroundColor: AppColors.errorStrong,
-              foregroundColor: Colors.white),
+        left: CozyOutlineButton(label: 'Bỏ qua', height: 64, onPressed: onSkip),
+        right: CozyOutlineButton(
+          label: 'Xoá khỏi lịch ôn',
+          height: 64,
+          foreground: colors.readable(colors.bad),
           onPressed: onRemove,
-          icon: const Icon(Icons.delete_outline),
-          label: const Text('Xoá khỏi lịch ôn'),
         ),
       );
     }
@@ -71,15 +69,33 @@ class SrsAnswerBar extends StatelessWidget {
         children: [
           Tooltip(
             message: 'Phím cách',
-            child: FilledButton.icon(
-              onPressed: onReveal,
-              icon: const Icon(Icons.flip),
-              label: const Text('Lật thẻ'),
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(16),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onReveal,
+                child: DashedBox(
+                  radius: 16,
+                  color: colors.border,
+                  width: 1.5,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 64),
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+                        child: Text('Lật thẻ',
+                            textAlign: TextAlign.center,
+                            style: AppTypography.ui(size: 15, weight: FontWeight.w700, color: colors.textSecondary)),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
-          AppGap.sm,
-          TextButton(
-              onPressed: onSkip, child: const Text('Bỏ qua trong phiên này')),
+          const SizedBox(height: AppSpacing.xs),
+          Center(child: CozyTextLink(label: 'Bỏ qua trong phiên này', onPressed: onSkip)),
         ],
       );
     }
@@ -90,50 +106,82 @@ class SrsAnswerBar extends StatelessWidget {
     return _Pair(
       left: Tooltip(
         message: 'Mũi trái · gặp lại $forgotten',
-        child: OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(foregroundColor: context.colors.error),
+        child: _GradeButton(
+          label: 'Chưa nhớ',
+          when: forgotten,
+          background: colors.surface,
+          foreground: colors.textPrimary,
+          muted: colors.textSecondary,
+          border: colors.border,
           onPressed: () => onAnswer(false),
-          icon: const Icon(Icons.close),
-          label: _GradeLabel(label: 'Chưa nhớ', when: forgotten),
         ),
       ),
       right: Tooltip(
         message: 'Mũi phải · gặp lại $remembered',
-        child: FilledButton.icon(
-          style: FilledButton.styleFrom(
-              backgroundColor: AppColors.successStrong,
-              foregroundColor: Colors.white),
+        child: _GradeButton(
+          label: 'Nhớ',
+          when: remembered,
+          background: colors.action,
+          foreground: colors.onAction,
+          muted: colors.onAction.withValues(alpha: 0.9),
           onPressed: () => onAnswer(true),
-          icon: const Icon(Icons.check),
-          label: _GradeLabel(label: 'Nhớ', when: remembered),
         ),
       ),
     );
   }
 }
 
-/// Tên nút và, nhỏ hơn bên dưới, khi nào gặp lại thẻ. Màu chữ thừa hưởng từ
-/// nút nên đọc được trên cả nền viền lẫn nền đặc.
-class _GradeLabel extends StatelessWidget {
-  const _GradeLabel({required this.label, required this.when});
+/// Nút chấm cao 64: tên nút đậm, bên dưới nhỏ hơn là khi nào gặp lại thẻ.
+class _GradeButton extends StatelessWidget {
+  const _GradeButton({
+    required this.label,
+    required this.when,
+    required this.background,
+    required this.foreground,
+    required this.muted,
+    required this.onPressed,
+    this.border,
+  });
 
   final String label;
   final String when;
+  final Color background;
+  final Color foreground;
+  final Color muted;
+  final Color? border;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(label, textAlign: TextAlign.center),
-          Text(
-            when,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: DefaultTextStyle.of(context).style.color),
+    return Semantics(
+      button: true,
+      child: Material(
+        color: background,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: border == null ? BorderSide.none : BorderSide(color: border!, width: 1.5),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 64),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(label,
+                      textAlign: TextAlign.center,
+                      style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w800, color: foreground)),
+                  Text(when,
+                      textAlign: TextAlign.center,
+                      style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w700, color: muted)),
+                ],
+              ),
+            ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -147,12 +195,15 @@ class _Pair extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(child: left),
-        AppGap.md,
-        Expanded(child: right),
-      ],
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: left),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(child: right),
+        ],
+      ),
     );
   }
 }

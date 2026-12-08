@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../app/theme/app_typography.dart';
 import '../models/calendar_day.dart';
 import '../models/user_streak.dart';
 
@@ -71,7 +72,6 @@ class CalendarMonthGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final cells = monthCells(year, month);
 
     return Column(
@@ -81,7 +81,12 @@ class CalendarMonthGrid extends StatelessWidget {
             for (final weekday in weekdays)
               Expanded(
                 child: Center(
-                    child: Text(weekday, style: theme.textTheme.labelMedium)),
+                  child: Text(
+                    weekday,
+                    style: AppTypography.ui(
+                        size: AppTypography.caption, weight: FontWeight.w800, color: context.colors.textSecondary),
+                  ),
+                ),
               ),
           ],
         ),

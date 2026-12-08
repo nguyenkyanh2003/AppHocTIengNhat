@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_controls.dart';
 
 /// Khung ô nhập dùng chung cho form bộ thẻ và thẻ.
 InputDecoration flashcardInputDecoration({required String label, String? hint, required IconData icon}) =>
     InputDecoration(
       labelText: label,
       hintText: hint,
-      border: const OutlineInputBorder(borderRadius: AppRadius.mdAll),
       prefixIcon: Icon(icon),
     );
 
@@ -28,9 +27,9 @@ class FlashcardInfoNote extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: context.colors.primarySoft,
+        color: context.colors.tint,
         borderRadius: AppRadius.mdAll,
-        border: Border.all(color: context.colors.primarySoft),
+        border: Border.all(color: context.colors.primary.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
@@ -39,7 +38,7 @@ class FlashcardInfoNote extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: TextStyle(fontSize: AppTypography.caption, color: context.colors.primaryStrong),
+              style: AppTypography.ui(size: AppTypography.caption, color: context.colors.textPrimary, height: 1.5),
             ),
           ),
         ],
@@ -59,25 +58,8 @@ class FlashcardSubmitButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 50,
-      child: ElevatedButton(
-        onPressed: loading ? null : onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppTheme.primaryColor,
-          foregroundColor: Colors.white,
-          shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
-        ),
-        child: loading
-            ? const SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                ),
-              )
-            : Text(label, style: const TextStyle(fontSize: AppTypography.body, fontWeight: FontWeight.bold)),
-      ),
+      width: double.infinity,
+      child: CozyPrimaryButton(label: label, busy: loading, onPressed: onPressed),
     );
   }
 }

@@ -1,3 +1,5 @@
+import 'progress_outlook.dart';
+
 class DashboardStats {
   final int vocabularyLearned;
   final int kanjiLearned; // Kanji đã học trong bài (tiêu chí huy hiệu)
@@ -10,6 +12,13 @@ class DashboardStats {
   final int totalXP;
   final int level;
 
+  /// Ba khối "nhìn tới" của trang Tiến độ; `null` khi server cũ chưa gửi.
+  final WeekXp? weekXp;
+  final ReviewForecast? reviewForecast;
+
+  /// `null` khi chưa làm đề thử nào.
+  final LatestJlpt? latestJlpt;
+
   DashboardStats({
     required this.vocabularyLearned,
     required this.kanjiLearned,
@@ -20,6 +29,9 @@ class DashboardStats {
     required this.currentStreak,
     required this.totalXP,
     required this.level,
+    this.weekXp,
+    this.reviewForecast,
+    this.latestJlpt,
   });
 
   factory DashboardStats.fromJson(Map<String, dynamic> json) {
@@ -33,6 +45,9 @@ class DashboardStats {
       currentStreak: json['current_streak'] ?? 0,
       totalXP: json['total_xp'] ?? 0,
       level: json['level'] ?? 1,
+      weekXp: WeekXp.fromJson(json['week_xp']),
+      reviewForecast: ReviewForecast.fromJson(json['review_forecast']),
+      latestJlpt: LatestJlpt.fromJson(json['latest_jlpt']),
     );
   }
 

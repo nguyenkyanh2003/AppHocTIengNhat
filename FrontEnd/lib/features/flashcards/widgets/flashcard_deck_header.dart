@@ -3,9 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../providers/flashcard_provider.dart';
 import '../models/flashcard_deck.dart';
-import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/app_tokens.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../../../shared/widgets/level_badge.dart';
+import '../../../shared/widgets/line_icon.dart';
 
 /// Tên, mô tả và số liệu của bộ thẻ.
 class FlashcardDeckHeader extends StatelessWidget {
@@ -18,99 +21,53 @@ class FlashcardDeckHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: context.colors.surface,
-        boxShadow: [
-          BoxShadow(
-            color: context.colors.textSecondary.withValues(alpha: 0.1),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            deck.title,
-            style: const TextStyle(
-              fontSize: AppTypography.headline,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          if (deck.description != null && deck.description!.isNotEmpty) ...[
-            const SizedBox(height: 8),
+    final colors = context.colors;
+    final description = deck.description;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
+      child: CozyPanel(
+        radius: 22,
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SectionLabel('Bộ thẻ của tôi'),
+            AppGap.xs,
             Text(
-              deck.description!,
-              style: TextStyle(
-                fontSize: AppTypography.bodySmall,
-                color: context.colors.textSecondary,
-              ),
+              deck.title,
+              style: AppTypography.heroDisplay(size: AppTypography.headline, color: colors.textPrimary),
             ),
-          ],
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _buildStatChip(context, Icons.style, '${deck.cardCount} thẻ',
-                  AppColors.primary),
-              _buildStatChip(context, Icons.play_circle_outline,
-                  '${deck.studyCount} lượt', AppColors.warning),
-              if (deck.level != null)
-                _buildStatChip(
-                    context, Icons.bar_chart, deck.level!, Colors.purple),
+            if (description != null && description.isNotEmpty) ...[
+              AppGap.xs,
+              Text(
+                description,
+                style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary, height: 1.5),
+              ),
             ],
-          ),
-          if (deck.cardCount > 0) ...[
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: () => _startStudy(context, deck),
-                icon: const Icon(Icons.school),
-                label: const Text('Bắt đầu học'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primaryColor,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+            AppGap.md,
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                SoftPill('${deck.cardCount} thẻ'),
+                SoftPill('${deck.studyCount} lượt học', outlined: true),
+                if (deck.level != null) LevelBadge(deck.level!),
+              ],
+            ),
+            if (deck.cardCount > 0) ...[
+              AppGap.lg,
+              SizedBox(
+                width: double.infinity,
+                child: CozyPrimaryButton(
+                  label: 'Bắt đầu học',
+                  trailingIcon: CozyIcon.arrowRight,
+                  height: 50,
+                  onPressed: () => _startStudy(context, deck),
                 ),
               ),
-            ),
+            ],
           ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatChip(
-      BuildContext context, IconData icon, String text, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: context.colors.readable(color)),
-          const SizedBox(width: 4),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: AppTypography.caption,
-              color: context.colors.readable(color),
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

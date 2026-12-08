@@ -51,6 +51,20 @@ export const createProgressRepository = ({
       .lean();
   },
 
+  /**
+   * Lượt thi JLPT gần nhất kèm đề (cấp, tên, các phần) để quy lại điểm từng
+   * phần. Mỗi cặp (người học, đề) chỉ có một bản ghi được ghi đè khi thi lại,
+   * và `taken_at` chỉ đặt lúc tạo — nên "gần nhất" là `updatedAt`.
+   */
+  findLatestJlptResult(userId) {
+    return historyModel
+      .findOne({ user: userId })
+      .sort({ updatedAt: -1 })
+      .select('exam score max_score is_passed taken_at updatedAt section_scores')
+      .populate('exam', 'title level sections')
+      .lean();
+  },
+
   findLessonsStudiedBetween({ userId, from, to }) {
     return progressModel
       .find({ user: userId, last_studied_at: { $gte: from, $lt: to } })

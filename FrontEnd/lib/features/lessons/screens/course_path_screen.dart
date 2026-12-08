@@ -6,13 +6,14 @@ import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_controls.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../models/course_checkpoint.dart';
 import '../models/course_path.dart';
 import '../models/lesson_level.dart';
 import '../providers/course_path_provider.dart';
 import '../widgets/course_path_view.dart';
-import '../widgets/lesson_level_bar.dart';
+import '../widgets/course_level_tabs.dart';
 
 /// Lộ trình: các bài của một trình độ theo đúng thứ tự khoá học, bài nào đã
 /// xong, bài nào nên học tiếp.
@@ -57,23 +58,25 @@ class _CoursePathScreenState extends State<CoursePathScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CoursePathProvider>();
-    final userLevel =
-        normalizeJlptLevel(context.watch<AuthProvider>().user?.currentLevel);
+    final userLevel = normalizeJlptLevel(context.watch<AuthProvider>().user?.currentLevel);
+    final loaded = provider.path.valueOrNull;
 
     return AppScaffold(
       title: 'Lộ trình',
-      onRefresh: provider.reload,
+      chromeless: true,
       body: ContentWidthLimit(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Lộ trình luôn thuộc về **một** trình độ, nên không có "Mọi trình độ".
-            LessonLevelBar(
-              selectedLevel: provider.level,
-              userLevel: userLevel,
-              includeAllLevels: false,
-              onChanged: (level) {
-                if (level != null) provider.setLevel(level);
-              },
+            const CozyTopBar(title: 'Lộ trình'),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, AppSpacing.md, 20, 0),
+              child: CourseLevelTabs(
+                selected: provider.level,
+                userLevel: userLevel,
+                selectedMeta: loaded == null ? null : '${loaded.doneCount}/${loaded.total} bài',
+                onChanged: provider.setLevel,
+              ),
             ),
             Expanded(
               child: AsyncView<CoursePath>(
@@ -81,22 +84,19 @@ class _CoursePathScreenState extends State<CoursePathScreen> {
                 onRetry: provider.reload,
                 isEmpty: (path) => path.steps.isEmpty,
                 emptyIcon: Icons.route_outlined,
-                emptyTitle:
-                    'Chưa có bài học nào ở trình độ ${provider.level ?? ''}'
-                        .trim(),
+                emptyTitle: 'Chưa có bài học nào ở trình độ ${provider.level ?? ''}'.trim(),
                 emptyMessage: 'Chọn một trình độ khác ở hàng trên.',
                 builder: (context, path) => RefreshIndicator(
                   onRefresh: provider.reload,
                   child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
                     child: ContentPane(
-                      padding: AppSpacing.page,
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, AppSpacing.xxl),
                       child: CoursePathView(
                         path: path,
-                        onOpen: (lesson) =>
-                            context.push('/lessons/${lesson.id}'),
+                        onOpen: (lesson) => context.push('/lessons/${lesson.id}'),
                         onBrowseAll: () => context.push('/lessons'),
-                        onOpenCheckpoint: (checkpoint) =>
-                            _openCheckpoint(context, checkpoint),
+                        onOpenCheckpoint: (checkpoint) => _openCheckpoint(context, checkpoint),
                       ),
                     ),
                   ),

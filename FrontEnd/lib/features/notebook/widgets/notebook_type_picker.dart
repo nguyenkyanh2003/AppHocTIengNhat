@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../models/notebook.dart';
 import 'notebook_type_badge.dart';
 
@@ -17,13 +18,11 @@ class NotebookTypePicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Loại ghi chú',
-          style: TextStyle(fontSize: AppTypography.body, fontWeight: FontWeight.bold),
-        ),
+        const SectionLabel('Loại ghi chú'),
         const SizedBox(height: AppSpacing.sm),
         Wrap(
           spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
           children: [
             for (final type in NoteType.values)
               ChoiceChip(
@@ -32,8 +31,14 @@ class NotebookTypePicker extends StatelessWidget {
                 onSelected: (picked) {
                   if (picked) onSelected(type);
                 },
-                selectedColor: type.color,
-                labelStyle: TextStyle(color: selected == type ? Colors.white : null),
+                showCheckmark: false,
+                selectedColor: type.color.withValues(alpha: context.colors.isDark ? 0.24 : 0.16),
+                side: BorderSide(color: selected == type ? context.colors.readable(type.color) : context.colors.border),
+                labelStyle: AppTypography.ui(
+                  size: AppTypography.bodySmall,
+                  weight: selected == type ? FontWeight.w800 : FontWeight.w600,
+                  color: selected == type ? context.colors.readable(type.color) : context.colors.textPrimary,
+                ),
               ),
           ],
         ),

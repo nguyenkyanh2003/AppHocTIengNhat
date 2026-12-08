@@ -3,9 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/paged_list_view.dart';
 import '../models/grammar.dart';
 import '../providers/grammar_provider.dart';
@@ -56,7 +59,7 @@ class _GrammarListScreenState extends State<GrammarListScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<GrammarProvider>();
     return AppScaffold(
-      title: 'Ngữ Pháp',
+      title: 'Ngữ pháp',
       body: ContentWidthLimit(
         child: Column(
           children: [
@@ -68,18 +71,21 @@ class _GrammarListScreenState extends State<GrammarListScreen> {
                     controller: _searchController,
                     decoration: InputDecoration(
                       hintText: 'Tìm kiếm ngữ pháp...',
-                      prefixIcon: const Icon(Icons.search),
+                      prefixIcon: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: LineIcon(CozyIcon.search, size: 20),
+                      ),
                       suffixIcon: _searchController.text.isEmpty
                           ? null
                           : IconButton(
-                              icon: const Icon(Icons.clear),
+                              tooltip: 'Xoá tìm kiếm',
+                              icon: const LineIcon(CozyIcon.close, size: 18),
                               onPressed: () {
                                 _searchController.clear();
                                 setState(() {});
                                 _load();
                               },
                             ),
-                      border: const OutlineInputBorder(borderRadius: AppRadius.mdAll),
                     ),
                     onChanged: (_) {
                       setState(() {});
@@ -87,35 +93,37 @@ class _GrammarListScreenState extends State<GrammarListScreen> {
                     },
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: DropdownButton<String>(
-                          value: _level,
-                          isExpanded: true,
-                          items: [for (final level in _levels) DropdownMenuItem(value: level, child: Text(level))],
-                          onChanged: (value) {
-                            setState(() => _level = value ?? _level);
-                            _load();
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: DropdownButton<GrammarSort>(
-                          value: _sort,
-                          isExpanded: true,
-                          items: [
-                            for (final MapEntry(key: sort, value: label) in _sorts.entries)
-                              DropdownMenuItem(value: sort, child: Text(label)),
-                          ],
-                          onChanged: (value) {
-                            setState(() => _sort = value ?? _sort);
-                            _load();
-                          },
-                        ),
-                      ),
-                    ],
+                  CozySegmentTabs<String>(
+                    expand: true,
+                    semanticLabel: 'Chọn cấp độ',
+                    options: [for (final level in _levels) (level, level)],
+                    selected: _level,
+                    onChanged: (level) {
+                      setState(() => _level = level);
+                      _load();
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  CozySegmentTabs<GrammarSort>(
+                    expand: true,
+                    semanticLabel: 'Sắp xếp',
+                    options: [for (final MapEntry(key: sort, value: label) in _sorts.entries) (sort, label)],
+                    selected: _sort,
+                    onChanged: (sort) {
+                      setState(() => _sort = sort);
+                      _load();
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  SizedBox(
+                    width: double.infinity,
+                    child: CozyOutlineButton(
+                      label: 'Luyện điền mẫu $_level',
+                      leadingIcon: CozyIcon.pencil,
+                      height: 44,
+                      fontSize: AppTypography.bodySmall,
+                      onPressed: () => context.push('/grammar/practice?level=$_level'),
+                    ),
                   ),
                 ],
               ),
@@ -128,7 +136,7 @@ class _GrammarListScreenState extends State<GrammarListScreen> {
                 emptyTitle: 'Không tìm thấy ngữ pháp',
                 builder: (context, grammars) => PagedListView<Grammar>(
                   items: grammars,
-                  padding: AppSpacing.pageHorizontal,
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.xl),
                   hasMore: provider.hasMore,
                   isLoadingMore: provider.isLoadingMore,
                   loadMoreError: provider.loadMoreError,

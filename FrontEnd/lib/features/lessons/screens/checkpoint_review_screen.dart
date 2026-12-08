@@ -3,10 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
-import '../../../app/theme/calm_colors.dart';
-import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../../../shared/widgets/cozy_quiz.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../models/quick_quiz.dart';
 import '../providers/checkpoint_review_provider.dart';
@@ -56,83 +58,70 @@ class _ReviewView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
     final review = context.watch<CheckpointReviewProvider>();
     final answering = review.quiz.hasData && !review.isFinished;
+    final total = review.questions.length;
+    final answered = [for (var q = 0; q < total; q++) review.answerOf(q)].whereType<int>().length;
 
-    return AppScaffold(
-      title: label.isEmpty ? 'Chặng ôn' : 'Ôn lại $label',
-      backgroundColor: calm.background,
-      body: Column(
-        children: [
-          Expanded(
-            child: ContentPane(
-              padding: EdgeInsets.zero,
-              child: ListView(
-                padding: AppSpacing.page,
-                children: [
-                  AsyncView<List<QuizQuestion>>(
-                    state: review.quiz,
-                    onRetry: review.load,
-                    isEmpty: (questions) => questions.isEmpty,
-                    emptyIcon: Icons.menu_book_outlined,
-                    emptyTitle: 'Nhóm bài này chưa đủ từ để ôn',
-                    emptyMessage: 'Cần ít nhất bốn từ có nghĩa trong các bài của chặng.',
-                    builder: (context, questions) => review.isFinished
-                        ? CheckpointSummary(
-                            correct: review.correctCount,
-                            total: questions.length,
-                            required: review.required,
-                            passed: review.passed,
-                            saved: review.saved,
-                            missed: review.missed,
-                            reviewAdd: review.reviewAdd,
-                            onAddToReview: review.addMissedToReview,
-                            onRetrySave: review.saveProgress,
-                            onAgain: review.restart,
-                            onDone: () => context.pop(),
-                          )
-                        : StudyQuizStep(questions: questions, answerOf: review.answerOf, onAnswer: review.answer),
-                  ),
-                ],
-              ),
+    return QuizScaffold(
+      header: ContentWidthLimit(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            CozyTopBar(
+              title: label.isEmpty ? 'Chặng ôn' : 'Ôn lại $label',
+              leading: CozyIcon.close,
+              leadingTooltip: 'Rời chặng ôn',
+              onLeading: () => context.pop(),
             ),
-          ),
-          if (answering) _FinishBar(review: review),
-        ],
-      ),
-    );
-  }
-}
-
-/// Nút chấm, ghim dưới đáy: chỉ bấm được khi đã trả lời hết.
-class _FinishBar extends StatelessWidget {
-  const _FinishBar({required this.review});
-
-  final CheckpointReviewProvider review;
-
-  @override
-  Widget build(BuildContext context) {
-    final calm = CalmColors.of(context);
-    final answered = [for (var q = 0; q < review.questions.length; q++) review.answerOf(q)].whereType<int>().length;
-
-    return SafeArea(
-      top: false,
-      child: ContentPane(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg),
-        child: FilledButton(
-          onPressed: review.allAnswered ? review.finish : null,
-          style: FilledButton.styleFrom(
-            backgroundColor: calm.green,
-            foregroundColor: calm.onGreen,
-            minimumSize: const Size.fromHeight(52),
-            shape: const RoundedRectangleBorder(borderRadius: AppRadius.buttonAll),
-          ),
-          child: Text(review.allAnswered
-              ? 'Xem kết quả'
-              : 'Trả lời hết để xem kết quả ($answered/${review.questions.length})'),
+            if (answering && total > 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, AppSpacing.sm, 20, AppSpacing.xs),
+                child: SegmentBar(
+                  total: total,
+                  done: answered,
+                  height: 6,
+                  semanticLabel: 'Đã trả lời $answered trên $total câu',
+                ),
+              ),
+          ],
         ),
       ),
+      body: AsyncView<List<QuizQuestion>>(
+        state: review.quiz,
+        onRetry: review.load,
+        isEmpty: (questions) => questions.isEmpty,
+        emptyIcon: Icons.menu_book_outlined,
+        emptyTitle: 'Nhóm bài này chưa đủ từ để ôn',
+        emptyMessage: 'Cần ít nhất bốn từ có nghĩa trong các bài của chặng.',
+        builder: (context, questions) => QuizBody(children: [
+          if (review.isFinished)
+            CheckpointSummary(
+              label: label,
+              correct: review.correctCount,
+              total: questions.length,
+              required: review.required,
+              passed: review.passed,
+              saved: review.saved,
+              missed: review.missed,
+              reviewAdd: review.reviewAdd,
+              onAddToReview: review.addMissedToReview,
+              onRetrySave: review.saveProgress,
+              onAgain: review.restart,
+              onDone: () => context.pop(),
+            )
+          else
+            StudyQuizStep(questions: questions, answerOf: review.answerOf, onAnswer: review.answer),
+        ]),
+      ),
+      // Nút chấm ghim dưới đáy: chỉ bấm được khi đã trả lời hết.
+      bottom: answering
+          ? QuizNextBar(
+              label: review.allAnswered ? 'Xem kết quả' : 'Trả lời hết để xem kết quả ($answered/$total)',
+              finish: true,
+              onPressed: review.allAnswered ? review.finish : null,
+            )
+          : null,
     );
   }
 }

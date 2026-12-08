@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../shared/widgets/cozy_marks.dart';
 import '../../../../shared/widgets/pronounce.dart';
 import '../../../vocabulary/models/vocabulary.dart';
 import 'study_card_deck.dart';
@@ -56,15 +57,35 @@ class _Front extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(word.word, style: AppTypography.japaneseDisplay(size: AppTypography.wordHero), textAlign: TextAlign.center),
-        AppGap.lg,
-        Text('Chạm để xem cách đọc và nghĩa', style: Theme.of(context).textTheme.bodySmall),
+        const SizedBox(height: AppSpacing.xxl),
+        _Headword(word.word),
+        const SizedBox(height: AppSpacing.lg),
+        Text('Chạm để xem cách đọc và nghĩa',
+            textAlign: TextAlign.center,
+            style: AppTypography.ui(size: 13, weight: FontWeight.w600, color: colors.textSecondary)),
       ],
     );
   }
+}
+
+/// Mặt chữ lớn; từ dài thì thu nhỏ lại cho vừa thẻ thay vì xuống dòng giữa chữ.
+class _Headword extends StatelessWidget {
+  const _Headword(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(text,
+            textAlign: TextAlign.center,
+            style: AppTypography.japaneseDisplay(size: 72, weight: FontWeight.w700, color: context.colors.textPrimary)
+                .copyWith(height: 1.22)),
+      );
 }
 
 class _Back extends StatelessWidget {
@@ -74,20 +95,38 @@ class _Back extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
     final example = word.examples.isEmpty ? null : word.examples.first;
+    final hanviet = word.hanviet?.trim() ?? '';
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(word.word, style: AppTypography.japaneseDisplay(size: AppTypography.display)),
-        Text(word.hiragana, style: AppTypography.japaneseReading(color: context.colors.primary)),
-        if (word.hanviet?.isNotEmpty ?? false) Text(word.hanviet!.toUpperCase(), style: textTheme.labelLarge),
-        AppGap.md,
-        Text(word.meaning, style: textTheme.headlineSmall, textAlign: TextAlign.center),
+        if (word.hiragana.isNotEmpty && word.hiragana != word.word)
+          Text(word.hiragana,
+              textAlign: TextAlign.center,
+              style: AppTypography.japaneseDisplay(size: 20, weight: FontWeight.w400, color: colors.textSecondary)
+                  .copyWith(letterSpacing: 2)),
+        _Headword(word.word),
+        if (hanviet.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Center(child: HanVietTag(hanviet)),
+        ],
+        const SizedBox(height: 10),
+        Text(word.meaning,
+            textAlign: TextAlign.center,
+            style: AppTypography.ui(size: 22, weight: FontWeight.w700, color: colors.textPrimary, height: 1.27)),
         if (example != null) ...[
-          AppGap.md,
-          Text(example.sentence, style: AppTypography.japaneseBody(), textAlign: TextAlign.center),
-          Text(example.meaning, style: textTheme.bodySmall, textAlign: TextAlign.center),
+          const SizedBox(height: 22),
+          DashedRule(color: colors.border),
+          const SizedBox(height: AppSpacing.lg),
+          const SectionLabel('Ví dụ'),
+          const SizedBox(height: 6),
+          Text(example.sentence,
+              style: AppTypography.japaneseDisplay(size: 19, weight: FontWeight.w400, color: colors.textPrimary)
+                  .copyWith(height: 1.58)),
+          Text(example.meaning,
+              style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary, height: 1.43)),
         ],
       ],
     );

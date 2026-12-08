@@ -172,7 +172,6 @@ Widget _editorFields(
       value: level,
       decoration: const InputDecoration(
         labelText: 'Cấp độ',
-        border: OutlineInputBorder(),
       ),
       items: _levels
           .map((value) => DropdownMenuItem(value: value, child: Text(value)))
@@ -198,7 +197,6 @@ Widget _field(
     keyboardType: number ? TextInputType.number : TextInputType.text,
     decoration: InputDecoration(
       labelText: label,
-      border: const OutlineInputBorder(),
     ),
     validator: required
         ? (value) => value == null || value.trim().isEmpty
