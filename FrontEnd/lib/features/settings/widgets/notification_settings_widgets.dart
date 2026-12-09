@@ -120,7 +120,7 @@ class NotificationScopeNote extends StatelessWidget {
           AppGap.sm,
           Text('• Bạn vừa nhận huy hiệu mới.', style: style),
           Text('• Đến giờ nhắc học mà hôm nay bạn chưa học (giờ nhắc chỉnh ở Mục tiêu và nhắc học).', style: style),
-          Text('• Quản trị viên hoặc nhóm học gửi thông báo mới cho bạn.', style: style),
+          Text('• Quản trị viên gửi thông báo mới cho bạn.', style: style),
           AppGap.sm,
           Text(
             'Tắt "Nhận thông báo" thì không lời báo nào bật lên; thông báo vẫn được giữ trong màn Thông báo để bạn xem sau.',

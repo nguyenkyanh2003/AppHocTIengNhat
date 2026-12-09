@@ -14,7 +14,7 @@ void main() {
   const maxHardcodedFontSize = 8;
 
   /// Module đang đóng băng — chưa dọn, không chặn.
-  const frozenDirs = ['lib/features/study_groups', 'lib/features/chat'];
+  const frozenDirs = ['lib/features/chat'];
 
   /// Sáu màn của luồng demo đã dọn sạch — không được để lọt `fontSize` mới vào.
   const cleanScreens = [

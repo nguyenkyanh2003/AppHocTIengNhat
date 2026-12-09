@@ -7,7 +7,6 @@ import KanjiRoutes from './modules/kanji/kanji.routes.js';
 import LessonRoutes from './modules/lessons/lesson.routes.js';
 import ExerciseRoutes from './modules/exercise/exercise.routes.js';
 import ProgressRoutes from './modules/progress/progress.routes.js';
-import GroupRoutes from './modules/study-groups/group.routes.js';
 import JLPTRoutes from './modules/jlpt/jlpt.routes.js';
 import GrammarRoutes from './modules/grammar/grammar.routes.js';
 import NotificationRoutes from './modules/notifications/notification.routes.js';
@@ -25,11 +24,13 @@ import SearchRoutes from './modules/search/search.routes.js';
 import GoalRoutes from './modules/goals/goal.routes.js';
 import QuestRoutes from './modules/quests/quest.routes.js';
 import HanvietRoutes from './modules/hanviet/hanviet.routes.js';
+import ListeningRoutes from './modules/listening/listening.routes.js';
 import timezoneMiddleware from './middleware/timezone.middleware.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 import { productionResponseSanitizer, securityHeaders } from './middleware/security.middleware.js';
 import env from './config/env.js';
 import { UPLOADS_ROOT } from './shared/files/image-store.js';
+import { LISTENING_AUDIO_PREFIX, LISTENING_AUDIO_ROOT } from './modules/listening/listening-content.js';
 
 const app = express();
 
@@ -49,6 +50,8 @@ app.use(cors({
 app.use(express.json({ limit: '1mb' }));
 app.use(timezoneMiddleware);
 app.use('/uploads', express.static(UPLOADS_ROOT));
+// Âm thanh いろどり của luyện nghe: hàng trăm MB, nằm ở data/audio và không vào git.
+app.use(LISTENING_AUDIO_PREFIX, express.static(LISTENING_AUDIO_ROOT));
 
 app.use('/api/users', UserRoutes);
 app.use('/api/vocabulary', VocabularyRoutes);
@@ -56,7 +59,6 @@ app.use('/api/kanji', KanjiRoutes);
 app.use('/api/lesson', LessonRoutes);
 app.use('/api/exercise', ExerciseRoutes);
 app.use('/api/progress', ProgressRoutes);
-app.use('/api/group', GroupRoutes);
 app.use('/api/jlpt', JLPTRoutes);
 app.use('/api/grammar', GrammarRoutes);
 app.use('/api/notifications', NotificationRoutes);
@@ -74,6 +76,7 @@ app.use('/api/search', SearchRoutes);
 app.use('/api/goal', GoalRoutes);
 app.use('/api/quest', QuestRoutes);
 app.use('/api/hanviet', HanvietRoutes);
+app.use('/api/listening', ListeningRoutes);
 
 app.get('/', (req, res) => {
   res.json({
@@ -86,7 +89,6 @@ app.get('/', (req, res) => {
       '/api/lesson',
       '/api/exercise',
       '/api/progress',
-      '/api/group',
       '/api/jlpt',
       '/api/grammar',
       '/api/notifications',
@@ -101,6 +103,7 @@ app.get('/', (req, res) => {
       '/api/flashcard',
       '/api/search',
       '/api/goal',
+      '/api/listening',
     ],
   });
 });

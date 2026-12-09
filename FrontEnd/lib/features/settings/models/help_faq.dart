@@ -40,9 +40,9 @@ final List<FAQItem> helpFaqItems = [
         'Vào mục JLPT trên trang chủ để:\n• Làm đề thi thử các năm\n• Ôn tập theo từng phần (Từ vựng, Ngữ pháp, Đọc hiểu, Nghe)\n• Xem thống kê điểm yếu cần cải thiện\n\nChúng tôi khuyên bạn nên bắt đầu luyện thi ít nhất 3-6 tháng trước kỳ thi.',
   ),
   FAQItem(
-    question: 'Làm sao để tham gia nhóm học tập?',
+    question: 'Luyện nghe trong ứng dụng hoạt động thế nào?',
     answer:
-        'Vào mục "Nhóm học" để tạo hoặc tham gia nhóm. Bạn có thể:\n• Tạo nhóm riêng và mời bạn bè\n• Tìm và tham gia nhóm công khai\n• Chat, chia sẻ tài liệu với thành viên\n• Thi đua với nhau trên bảng xếp hạng nhóm',
+        'Vào Học tập > "Luyện nghe" rồi chọn cấp độ và chủ đề. Mỗi bài nghe là một đoạn hội thoại thật theo tình huống:\n• Xem trước từ vựng của bài\n• Nghe cả đoạn, rồi trả lời câu hỏi: ý chính, câu nghe được, nghĩa của câu, điền từ, câu đáp phù hợp, ai đang nói\n• Câu nào cũng nghe lại và nghe chậm được\n• Nộp bài để xem lời thoại, nghe lại từng câu và nhận XP như bài tập',
   ),
   FAQItem(
     question: 'Tôi gặp lỗi khi sử dụng ứng dụng, phải làm sao?',

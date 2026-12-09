@@ -63,6 +63,8 @@ void main() {
         '/jlpt',
         '/jlpt-practice',
         '/jlpt/:examId/exam',
+        '/listening',
+        '/listening/:trackId',
         '/news',
         '/news/:id',
         '/search',
@@ -79,9 +81,6 @@ void main() {
         '/notebook/new',
         '/notebook/:id',
         '/notebook/:id/edit',
-        '/study-groups',
-        '/study-groups/new',
-        '/study-groups/:id',
         '/learning-history',
         '/statistics',
         '/goals',
@@ -131,12 +130,11 @@ void main() {
       expect(GoRouter.optionURLReflectsImperativeAPIs, isTrue);
     });
 
-    test('bốn lối vào từng chết nay đã có route', () {
-      // `/news`, `/streak`, `/study-groups` và giao dịch được gọi từ menu
-      // trang chủ nhưng trước đây không khai báo, nên rơi vào trang
-      // "đang phát triển" dù màn hình có thật.
-      expect(AppRouter.contract,
-          containsAll(['/news', '/streak', '/study-groups']));
+    test('các lối vào từng chết nay đã có route', () {
+      // `/news`, `/streak` và giao dịch được gọi từ menu trang chủ nhưng
+      // trước đây không khai báo, nên rơi vào trang "đang phát triển" dù màn
+      // hình có thật. (Nhóm học đã gỡ, thay bằng Luyện nghe — 2026-12-09.)
+      expect(AppRouter.contract, containsAll(['/news', '/streak', '/listening']));
       expect(AppRouter.contract, contains('/admin/transactions'));
     });
   });

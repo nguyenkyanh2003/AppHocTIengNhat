@@ -76,8 +76,10 @@ const REMOVED_ROUTES = [
   ['delete', '/api/report/507f1f77bcf86cd799439011'], // one-style đợt 4
   // settings (one-style đợt 4)
   ['patch', '/api/settings/theme'],
-  // study-groups
+  // study-groups: gỡ cả module (thay bằng luyện nghe)
   ['get', '/api/group/admin/all'],
+  ['get', '/api/group/me'],
+  ['post', '/api/group/join/507f1f77bcf86cd799439011'],
   // users
   ['get', '/api/users/me'],
   ['post', '/api/users/admin/users'],

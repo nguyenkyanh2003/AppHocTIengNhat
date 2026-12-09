@@ -11,7 +11,7 @@ import '../../features/srs/providers/srs_provider.dart';
 import '../../features/streaks/providers/streak_provider.dart';
 import '../../features/achievements/providers/achievement_provider.dart';
 import '../../features/progress/providers/progress_provider.dart';
-import '../../features/study_groups/providers/study_group_provider.dart';
+import '../../features/listening/providers/listening_provider.dart';
 import '../../features/notebook/providers/notebook_provider.dart';
 import '../../features/notifications/providers/achievement_announcer.dart';
 import '../../features/notifications/providers/notification_provider.dart';
@@ -94,9 +94,9 @@ class ProviderResetService {
     }
 
     try {
-      context.read<StudyGroupProvider>().clear();
+      context.read<ListeningProvider>().clear();
     } catch (e) {
-      debugPrint('Error resetting StudyGroupProvider: $e');
+      debugPrint('Error resetting ListeningProvider: $e');
     }
 
     try {

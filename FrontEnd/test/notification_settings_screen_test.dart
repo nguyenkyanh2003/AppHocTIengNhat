@@ -107,6 +107,6 @@ void main() {
 
     expect(find.text('• Bạn vừa nhận huy hiệu mới.'), findsOneWidget);
     expect(find.textContaining('nhắc học'), findsWidgets);
-    expect(find.textContaining('Quản trị viên hoặc nhóm học'), findsOneWidget);
+    expect(find.textContaining('Quản trị viên gửi thông báo mới'), findsOneWidget);
   });
 }

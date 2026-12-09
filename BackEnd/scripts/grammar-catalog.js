@@ -1,5 +1,5 @@
 /**
- * Kho ngữ pháp N5–N4 và việc gắn ngữ pháp vào bài học — phần thuần của
+ * Kho ngữ pháp N5–N3 và việc gắn ngữ pháp vào bài học — phần thuần của
  * `import-grammar-catalog.js`.
  *
  * Bài học tình huống dạy qua video có lời thoại, nên ngữ pháp của một bài là
@@ -27,6 +27,26 @@ const MARKERS = {
   'N3:ようにする': 'ようにし',
   'N3:という': 'という',
   'N3:ようになる': 'ようにな',
+  // Dạng nói: chỉ nhận って đứng sau câu/danh từ — って của thể て (行って, 持って) không tính.
+  'N3:〜って (trích dẫn, nêu chủ đề – văn nói)': 'んだって|のって|っていう|って(言|書|思)',
+  'N3:〜ということだ / 〜ってこと (tóm lại, xác nhận)': 'ってこと|っていうこと|ということ',
+  'N3:〜たびに': 'たびに',
+  'N3:〜によって / 〜による (tùy theo)': 'によって|による',
+  'N3:〜うちに': 'のうちに|ないうちに|[るいた]うちに',
+  'N3:〜なきゃ / 〜なくちゃ / 〜ないといけない': 'なきゃ|なくちゃ|ないといけ',
+  'N3:〜とく (dạng nói của 〜ておく)': '[いっえけせてねへめれげべ]と(く[。ねよ]|い[たて])|んど(く[。ねよ]|い[たて])',
+  'N3:〜ほど〜ない': 'ほど.{0,8}ない',
+  // 落として (làm rơi) và 〜ようとして (định làm) không phải "với tư cách".
+  'N3:〜として': '(?<![落おう])として',
+  'N3:〜ばよかった': 'ばよかった',
+  'N3:〜といい / 〜といいですね (mong muốn, khuyên)': '[るうくすつむぶぐ]といい',
+  'N3:〜たらどう (gợi ý)': '[たど]ら[？?]|[たど]らどう',
+  'N3:〜気がする': '気がし|気がす',
+  'N3:〜んじゃない (nêu ý kiến nhẹ nhàng)': 'んじゃない|んじゃありません',
+  // 見せていただく là động từ 見せる (cho xem), không phải thể sai khiến.
+  'N3:〜させていただく': '(?<!見)せていただ',
+  'N3:〜とか〜とか': 'とか.{0,25}とか',
+  'N3:〜くらい / 〜ぐらい (mức độ)': 'ない[ぐく]らい',
 
   'N5:の (sở hữu)': '[一-龯ァ-ヶ]の[一-龯ァ-ヶ]',
   'N5:や〜など': 'など',
@@ -137,15 +157,20 @@ export const lessonSentences = (lesson) => [
 
 /**
  * Ngữ pháp cho từng bài chưa gắn ngữ pháp: các mẫu xuất hiện trong lời thoại,
- * không khó hơn cấp của bài, mẫu "hiếm" (ít bài có) xếp trước vì đó là điểm
- * riêng của bài; tối đa [MAX_GRAMMAR_PER_LESSON] mẫu.
+ * không khó hơn cấp của bài. Mẫu đúng cấp của bài xếp trước (bài N3 dạy ngữ
+ * pháp N3 trước khi nhắc lại N4), rồi tới mẫu "hiếm" (ít bài có) vì đó là
+ * điểm riêng của bài; tối đa [MAX_GRAMMAR_PER_LESSON] mẫu.
+ *
+ * `relinkLevels`: bài thuộc các cấp này được xếp lại dù đã có ngữ pháp — dùng
+ * khi kho vừa có thêm mẫu của đúng cấp đó (vd bài N3 trước đây chỉ gắn được
+ * mẫu N5–N4).
  *
  * Kèm `lesson_id` cho mẫu chưa có bài: bài đầu tiên (theo cấp rồi thứ tự) dùng
  * mẫu đó.
  *
- * @returns `{ lessons: [{ id, title, grammarIds }], grammarLessons: [{ id, lessonId }] }`
+ * @returns `{ lessons: [{ id, title, grammarIds, relinked }], grammarLessons: [{ id, lessonId }] }`
  */
-export const planLessonGrammar = ({ lessons, grammars }) => {
+export const planLessonGrammar = ({ lessons, grammars, relinkLevels = [] }) => {
   const rank = (level) => LEVELS.indexOf(level);
   const detectable = grammars.map((grammar) => ({ grammar, marker: markerOf(grammar) })).filter((item) => item.marker);
   const ordered = [...lessons].sort((a, b) => rank(a.level) - rank(b.level) || (a.order ?? 0) - (b.order ?? 0));
@@ -171,16 +196,19 @@ export const planLessonGrammar = ({ lessons, grammars }) => {
     for (const { grammar } of matches) {
       if (!firstLesson.has(String(grammar._id))) firstLesson.set(String(grammar._id), lesson._id);
     }
-    if ((lesson.grammars ?? []).length > 0 || matches.length === 0) continue;
+    const relinked = relinkLevels.includes(lesson.level);
+    if (((lesson.grammars ?? []).length > 0 && !relinked) || matches.length === 0) continue;
+    const ownLevel = ({ grammar }) => (grammar.level === lesson.level ? 0 : 1);
     const picked = [...matches]
       .sort(
         (a, b) =>
+          ownLevel(a) - ownLevel(b) ||
           lessonCount.get(String(a.grammar._id)) - lessonCount.get(String(b.grammar._id)) ||
           rank(b.grammar.level) - rank(a.grammar.level),
       )
       .slice(0, MAX_GRAMMAR_PER_LESSON)
       .map(({ grammar }) => grammar._id);
-    lessonPlans.push({ id: lesson._id, title: lesson.title, grammarIds: picked });
+    lessonPlans.push({ id: lesson._id, title: lesson.title, grammarIds: picked, relinked });
   }
 
   const grammarLessons = grammars

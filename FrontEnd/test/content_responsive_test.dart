@@ -64,6 +64,8 @@ import 'package:apphoctiengnnhat/features/lessons/screens/lesson_detail_screen.d
 import 'package:apphoctiengnnhat/features/lessons/screens/lesson_list_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/lesson_study_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/lesson_transcript_editor_screen.dart';
+import 'package:apphoctiengnnhat/features/listening/screens/listening_list_screen.dart';
+import 'package:apphoctiengnnhat/features/listening/screens/listening_session_screen.dart';
 import 'package:apphoctiengnnhat/features/news/screens/news_detail_screen.dart';
 import 'package:apphoctiengnnhat/features/news/screens/news_list_screen.dart';
 import 'package:apphoctiengnnhat/features/notebook/screens/notebook_detail_screen.dart';
@@ -87,10 +89,6 @@ import 'package:apphoctiengnnhat/features/srs/screens/srs_review_screen.dart';
 import 'package:apphoctiengnnhat/features/streaks/screens/leaderboard_screen.dart';
 import 'package:apphoctiengnnhat/features/streaks/screens/streak_calendar_screen.dart';
 import 'package:apphoctiengnnhat/features/streaks/screens/streak_screen.dart';
-import 'package:apphoctiengnnhat/features/study_groups/screens/create_group_screen.dart';
-import 'package:apphoctiengnnhat/features/study_groups/screens/group_detail_screen.dart';
-import 'package:apphoctiengnnhat/features/study_groups/screens/study_group_list_screen.dart';
-import 'package:apphoctiengnnhat/features/study_groups/widgets/group_bottom_bar.dart';
 import 'package:apphoctiengnnhat/features/vocabulary/screens/vocabulary_detail_screen.dart';
 import 'package:apphoctiengnnhat/features/vocabulary/screens/vocabulary_main_screen.dart';
 import 'package:apphoctiengnnhat/features/vocabulary/screens/vocabulary_set_screen.dart';
@@ -117,7 +115,6 @@ final Map<String, Widget Function()> _screens = {
   'xếp hạng bạn bè': () => const FriendLeaderboardScreen(),
   'tạo ghi chú': () => const NotebookFormScreen(),
   'tạo bộ thẻ': () => const CreateFlashcardDeckScreen(),
-  'tạo nhóm': () => const CreateGroupScreen(),
   'đăng nhập': () => const LoginScreen(),
   'đăng ký': () => const RegisterScreen(),
   'quên mật khẩu': () => const ForgotPasswordScreen(),
@@ -173,8 +170,8 @@ final Map<String, Widget Function()> _screens = {
   'bảng xếp hạng': () => const LeaderboardScreen(),
   'sổ tay': () => const NotebookListScreen(),
   'chi tiết ghi chú': () => NotebookDetailScreen(noteId: _id('note')),
-  'nhóm học': () => const StudyGroupListScreen(),
-  'chi tiết nhóm': () => GroupDetailScreen(groupId: _id('group')),
+  'luyện nghe': () => const ListeningListScreen(),
+  'bài nghe': () => ListeningSessionScreen(trackId: _id('listening')),
   'tiến độ': () => const ProgressDashboardScreen(),
   'lịch sử học': () => const LearningHistoryScreen(),
   'thống kê chi tiết': () => const UserStatisticsScreen(),
@@ -319,19 +316,4 @@ void main() {
       }
     });
   }
-
-  testWidgets('thanh hành động của nhóm chiếm hết bề ngang', (tester) async {
-    tester.view.physicalSize = const Size(360, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-
-    await http.runWithClient(() async {
-      await tester.pumpWidget(_app(_screens['chi tiết nhóm']!()));
-      for (var i = 0; i < 10; i += 1) {
-        await tester.pump(const Duration(milliseconds: 60));
-      }
-      expect(tester.getSize(find.byType(GroupBottomBar)).width, 360);
-      await tester.pumpWidget(const SizedBox.shrink());
-    }, _client);
-  });
 }

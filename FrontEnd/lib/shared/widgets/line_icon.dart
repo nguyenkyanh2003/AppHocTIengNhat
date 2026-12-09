@@ -36,6 +36,8 @@ enum CozyIcon implements LineIconData {
   bars(['M5 20v-7M12 20V5M19 20v-10']),
   bell(['M6 16V11a6 6 0 0 1 12 0v5l2 2H4z', 'M10 21h4']),
   flag(['M6 2h12v20l-6-4.5L6 22z'], filled: true),
+  play(['M8 5v14l11-7z'], filled: true),
+  pause(['M7 5h3v14H7z', 'M14 5h3v14h-3z'], filled: true),
   ;
 
   const CozyIcon(this.paths, {this.filled = false});
@@ -66,6 +68,11 @@ enum CozyIcon implements LineIconData {
   ]);
   static final target = _Composite([_circle(12, 12, 8), _circle(12, 12, 3)]);
   static final ring = _Composite([_circle(12, 12, 7)]);
+  static final headphones = _Composite([
+    'M4 15v-3a8 8 0 0 1 16 0v3',
+    _rect(3, 14, 4, 7, 1.5),
+    _rect(17, 14, 4, 7, 1.5),
+  ]);
 }
 
 /// Icon ghép từ hình chữ nhật / tròn (không gói được trong `const enum`).

@@ -96,8 +96,6 @@ class AppLocalizations {
       'menu_jlpt_subtitle': 'Luyện thi năng lực',
       'menu_news': 'Tin tức',
       'menu_news_subtitle': 'Đọc tin tiếng Nhật',
-      'menu_study_group': 'Nhóm học',
-      'menu_study_group_subtitle': 'Học cùng bạn bè',
       'menu_notebook': 'Sổ tay',
       'menu_hanviet': 'Hán Việt',
       'menu_notebook_subtitle': 'Ghi chú của bạn',
@@ -328,8 +326,6 @@ class AppLocalizations {
       'menu_jlpt_subtitle': 'JLPT preparation',
       'menu_news': 'News',
       'menu_news_subtitle': 'Read Japanese news',
-      'menu_study_group': 'Study Groups',
-      'menu_study_group_subtitle': 'Learn with friends',
       'menu_notebook': 'Notebook',
       'menu_hanviet': 'Sino-Viet',
       'menu_notebook_subtitle': 'Your notes',
@@ -560,8 +556,6 @@ class AppLocalizations {
       'menu_jlpt_subtitle': 'JLPT対策',
       'menu_news': 'ニュース',
       'menu_news_subtitle': '日本語のニュースを読む',
-      'menu_study_group': '学習グループ',
-      'menu_study_group_subtitle': '友達と一緒に学ぶ',
       'menu_notebook': 'ノート',
       'menu_hanviet': '漢越',
       'menu_notebook_subtitle': 'あなたのノート',
@@ -797,8 +791,6 @@ class AppLocalizations {
   String get menuJlptSubtitle => translate('menu_jlpt_subtitle');
   String get menuNews => translate('menu_news');
   String get menuNewsSubtitle => translate('menu_news_subtitle');
-  String get menuStudyGroup => translate('menu_study_group');
-  String get menuStudyGroupSubtitle => translate('menu_study_group_subtitle');
   String get menuNotebook => translate('menu_notebook');
   String get menuHanviet => translate('menu_hanviet');
   String get menuNotebookSubtitle => translate('menu_notebook_subtitle');

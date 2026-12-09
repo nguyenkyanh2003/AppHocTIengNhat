@@ -1,8 +1,9 @@
-// Dọn ảnh đại diện và ảnh nhóm không còn bản ghi nào trỏ tới.
+// Dọn ảnh đại diện không còn tài khoản nào trỏ tới.
 //
 // Trước khi app biết xoá ảnh cũ lúc thay ảnh (và xoá ảnh của tài khoản bị xoá),
 // mỗi lần đổi ảnh để lại một tệp trong uploads/. Từ nay không phát sinh thêm;
-// script này dọn phần tồn lại. Nhóm đã ẩn (xoá mềm) vẫn tính là còn dùng ảnh.
+// script này dọn phần tồn lại. Ảnh nhóm học cũ (`group-avatars/`, từ khi app còn
+// tính năng nhóm học) không còn gì trỏ tới nên cũng được dọn.
 //
 //   node scripts/clean-uploads.js           # chỉ liệt kê
 //   node scripts/clean-uploads.js --apply   # xoá
@@ -14,7 +15,6 @@ import mongoose from 'mongoose';
 
 import env from '../src/config/env.js';
 import { UPLOADS_ROOT } from '../src/shared/files/image-store.js';
-import StudyGroup from '../model/StudyGroup.js';
 import User from '../model/User.js';
 
 /** Thư mục chứa ảnh người dùng tải lên; các thư mục khác trong uploads/ là nội dung của app. */
@@ -40,11 +40,8 @@ const uploadedImages = () =>
   });
 
 const referencedImages = async () => {
-  const [users, groups] = await Promise.all([
-    User.find({ AnhDaiDien: { $regex: '^/uploads/' } }).select('AnhDaiDien').lean(),
-    StudyGroup.find({ avatar: { $regex: '^/uploads/' } }).select('avatar').lean(),
-  ]);
-  return [...users.map((user) => user.AnhDaiDien), ...groups.map((group) => group.avatar)];
+  const users = await User.find({ AnhDaiDien: { $regex: '^/uploads/' } }).select('AnhDaiDien').lean();
+  return users.map((user) => user.AnhDaiDien);
 };
 
 const main = async () => {

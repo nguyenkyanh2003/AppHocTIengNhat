@@ -9,11 +9,11 @@ const routeMounts = new Map([
   ['../src/modules/flashcards/flashcard.routes.js', '/api/flashcard'],
   ['../src/modules/goals/goal.routes.js', '/api/goal'],
   ['../src/modules/grammar/grammar.routes.js', '/api/grammar'],
-  ['../src/modules/study-groups/group.routes.js', '/api/group'],
   ['../src/modules/hanviet/hanviet.routes.js', '/api/hanviet'],
   ['../src/modules/jlpt/jlpt.routes.js', '/api/jlpt'],
   ['../src/modules/kanji/kanji.routes.js', '/api/kanji'],
   ['../src/modules/lessons/lesson.routes.js', '/api/lesson'],
+  ['../src/modules/listening/listening.routes.js', '/api/listening'],
   ['../src/modules/lesson-progress/lesson-progress.routes.js', '/api/lesson-progress'],
   ['../src/modules/news/news.routes.js', '/api/news'],
   ['../src/modules/notebook/notebook.routes.js', '/api/notebook'],
@@ -31,7 +31,7 @@ const routeMounts = new Map([
 ]);
 
 const routePattern = /router\.(get|post|put|patch|delete)\(\s*["']([^"']+)/g;
-const expectedCount = 151;
+const expectedCount = 141;
 // Update this digest only after intentionally reviewing a public route change.
 // 2026-09-14: +1 route `GET /api/lesson/situations` (danh sách tình huống có bài học).
 // 2026-09-20: -4 route ở đợt cutover đường ghi hoạt động (spec streak §3.1, §3.6).
@@ -90,7 +90,11 @@ const expectedCount = 151;
 //   (đúng/sai, đáp án đúng, lời giải). Không lưu gì; kết quả và XP vẫn chỉ qua `POST /submit/:id`.
 // 2026-12-07: +1 route `GET /api/news/:id/reading` — chế độ đọc: bài cắt theo từ điển của app để
 //   chạm tra nghĩa, kèm furigana. Chỉ đọc, công khai như các route tin tức khác, không cộng lượt xem.
-const expectedSignatureHash = 'b49502957e153f15b26cb0ed119f81691b678f87617d04c867d4b409fbaa94cb';
+// 2026-12-09: -13 route `/api/group/*` — gỡ hẳn tính năng nhóm học (không có giá trị học tập, chỉ
+//   một người dùng thật); +3 route luyện nghe `GET /api/listening/tracks`, `GET /api/listening/tracks/:trackId`
+//   (một lượt nghe kèm câu hỏi, không lộ đáp án) và `POST /api/listening/tracks/:trackId/submit`
+//   (chấm lại theo `seed`, lưu kết quả, XP qua `recordActivity` như bài tập).
+const expectedSignatureHash = 'bbb02bcc1daae461b2637c6d9720ed32bde64766dae0dbb36c5dde4d6f4c8e61';
 
 const collectSignatures = async () => {
   const signatures = [];

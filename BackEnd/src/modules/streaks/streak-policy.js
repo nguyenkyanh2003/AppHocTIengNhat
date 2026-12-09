@@ -12,9 +12,10 @@ import { ApiError } from '../../shared/http/api-error.js';
  *
  * Lỗi cũ mà file này tồn tại để chặn: mỗi module tự chọn số XP, và
  * `POST /streak/add-xp` nhận thẳng `amount` từ client không trần. Ở đây không
- * có tham số nào của caller đi thẳng vào con số trả về — trừ hai ngoại lệ
- * được khai báo tường minh và kiểm chặt bên dưới (`exercise.submit` đọc cờ
- * chấm của server, `achievement.unlock` đọc cấu hình Achievement của server).
+ * có tham số nào của caller đi thẳng vào con số trả về — trừ các ngoại lệ
+ * được khai báo tường minh và kiểm chặt bên dưới (`exercise.submit` và
+ * `listening.submit` đọc cờ chấm của server, `achievement.unlock` đọc cấu hình
+ * Achievement của server).
  */
 
 /**
@@ -95,6 +96,8 @@ const TABLE = Object.freeze({
   'lesson.complete': { xp: 20, study: true },
   'jlpt.submit': { xp: 20, study: true, perSource: true },
   'exercise.submit': { grade: { passed: 10, failed: 5 }, study: true, perSource: true },
+  // Luyện nghe chấm như bài tập: mỗi bài nghe cho tối đa 10 XP trong đời tài khoản.
+  'listening.submit': { grade: { passed: 10, failed: 5 }, study: true, perSource: true },
 
   // Spec §3.4 dòng cuối: 0 XP và không tạo event học. Bỏ thưởng mở bài 3 XP
   // và login 10 XP từ cutover — hai khoản này là lý do chính khiến chuỗi cũ
@@ -159,7 +162,8 @@ const configuredRewardXp = (outcome) => {
 /**
  * XP của một hoạt động, tính từ **kết quả server đã chấm**.
  *
- * `outcome` chỉ được đọc ở đúng hai loại khai báo tường minh trong bảng; với
+ * `outcome` chỉ được đọc ở các loại khai báo tường minh trong bảng (`grade`,
+ * `configured`); với
  * mọi loại khác nó bị bỏ qua hoàn toàn, nên một caller lỡ chuyển tiếp
  * `req.body` vào đây cũng không đổi được con số.
  *

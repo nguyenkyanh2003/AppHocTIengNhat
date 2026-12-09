@@ -25,7 +25,6 @@ import Grammar from '../model/Grammar.js';
 import JLPT from '../model/JLPT.js';
 import News from '../model/News.js';
 import SRSProgress from '../model/SRSProgress.js';
-import StudyGroup from '../model/StudyGroup.js';
 import User from '../model/User.js';
 
 const API = process.env.SMOKE_API_URL ?? `http://localhost:${env.port}/api`;
@@ -143,11 +142,6 @@ const purgeSmokeData = async () => {
     for (const { name } of await db.listCollections().toArray()) {
       if (name !== User.collection.name) await db.collection(name).deleteMany(owned);
     }
-    // Nhóm của người khác mà tài khoản tạm từng vào.
-    await collectionOf(StudyGroup).updateMany(
-      { 'members.user_id': { $in: ids } },
-      { $pull: { members: { user_id: { $in: ids } } } },
-    );
     await collectionOf(User).deleteMany({ _id: { $in: ids } });
   }
   await Grammar.deleteMany({ $or: [{ _id: { $in: created.grammar } }, { title: { $regex: `^${PREFIX}` } }] });
@@ -356,6 +350,31 @@ async function learningLoop({ a }, { lesson, word, kanji }) {
   check('đề vừa thi có last_result', listed?.find((row) => row._id === exam?._id)?.last_result != null);
   await expect('luyện nhanh', a.api.get('/jlpt/practice?type=moji_goi&limit=5'), { shape: 'list' });
 
+  section('Vòng lặp học: luyện nghe');
+  const tracks = await expect('bài nghe いろどり 入門', a.api.get('/listening/tracks?book=starter'), { shape: 'list' });
+  check('đủ bài nghe 入門', tracks?.length > 30, String(tracks?.length));
+  if (tracks?.length) {
+    const listen = await expect('mở một lượt nghe', a.api.get(`/listening/tracks/${tracks[0].id}`));
+    check('câu hỏi không lộ đáp án', (listen?.questions ?? []).every((question) => !('answer' in question)));
+    const audio = listen?.clips?.[0]?.url;
+    const served = audio && (await fetch(new URL(audio, API), { headers: { Range: 'bytes=0-15' } }));
+    check('file âm thanh phát được (cần data/audio)', served?.status === 206 || served?.status === 200, `${audio} → ${served?.status}`);
+    const listening = {
+      attempt_id: randomUUID(),
+      seed: listen?.seed,
+      answers: (listen?.questions ?? []).map((question) => ({ question_id: question.id, choice: 0 })),
+    };
+    const heard = await expect('nộp bài nghe → 201', a.api.post(`/listening/tracks/${tracks[0].id}/submit`, listening), { status: 201 });
+    check('chấm đủ từng câu', heard?.review?.length === listen?.questions?.length);
+    check('bài nghe cho XP như bài tập', heard?.xp?.awarded === (heard?.passed ? 10 : 5), JSON.stringify(heard?.xp));
+    const again = await expect('gửi lại cùng lượt → 200', a.api.post(`/listening/tracks/${tracks[0].id}/submit`, listening));
+    check('gửi lại không chấm lại', again?._id === heard?._id);
+    const mine = await expect('danh sách có điểm của mình', a.api.get('/listening/tracks?book=starter'), { shape: 'list' });
+    check('điểm cao nhất cập nhật', mine?.[0]?.best_score === heard?.score, `${mine?.[0]?.best_score} / ${heard?.score}`);
+  }
+  await expectError('mã bài nghe sai → 400', a.api.get('/listening/tracks/khong-hop-le'), 400);
+  await expectError('bài nghe không có → 404', a.api.get('/listening/tracks/x99-9'), 404);
+
   section('Chuỗi ngày, XP, thành tích, tiến độ');
   const streak = await expect('chuỗi ngày', a.api.get('/streak/my-streak'));
   check('XP tăng sau khi học (gửi lại không cộng thêm)', streak?.total_xp > xpBefore, `${xpBefore} → ${streak?.total_xp}`);
@@ -409,17 +428,6 @@ async function personalFlow({ a, b }, { exerciseResult, exam }) {
 
   await expect('đọc cài đặt', a.api.get('/settings'));
   await expect('lưu cài đặt', a.api.post('/settings', { notificationsEnabled: true, soundEnabled: false, vibrateEnabled: true, language: 'vi', theme: 'dark' }));
-
-  section('Nhóm học');
-  const group = await expect('tạo nhóm', a.api.post('/group', { name: `Nhóm smoke ${stamp}` }), { status: 201 });
-  await expect('B vào nhóm', b.api.post(`/group/join/${group?._id}`));
-  await expect('chi tiết nhóm', b.api.get(`/group/${group?._id}`));
-  await expect('thống kê nhóm', b.api.get(`/group/${group?._id}/stats`));
-  await expect('nhóm của tôi', b.api.get('/group/me'), { shape: 'list' });
-  await expect('mọi nhóm', b.api.get('/group?page=1&limit=10'), { shape: 'paged' });
-  await expectError('B xoá nhóm của A → 403', b.api.delete(`/group/${group?._id}`), 403);
-  await expect('B rời nhóm', b.api.post(`/group/leave/${group?._id}`));
-  await expect('A xoá nhóm', a.api.delete(`/group/${group?._id}`), { shape: 'deleted' });
 }
 
 /** PNG 1×1 hợp lệ. */

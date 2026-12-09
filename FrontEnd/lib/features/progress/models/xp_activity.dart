@@ -22,7 +22,7 @@ XpActivityKind xpActivityKindOf(String reason) {
   if (_hasAny(text, const ['ôn tập', 'srs', 'review'])) {
     return XpActivityKind.review;
   }
-  if (_hasAny(text, const ['bài tập', 'jlpt', 'exercise'])) {
+  if (_hasAny(text, const ['bài tập', 'jlpt', 'exercise', 'luyện nghe', 'listening'])) {
     return XpActivityKind.exercise;
   }
   if (_hasAny(

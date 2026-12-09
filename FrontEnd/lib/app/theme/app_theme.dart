@@ -37,7 +37,7 @@ class AppTheme {
   static const Color jlptColor = AppColors.jlpt;
   static const Color notebookColor = AppColors.notebook;
   static const Color newsColor = AppColors.news;
-  static const Color groupColor = AppColors.group;
+  static const Color listeningColor = AppColors.listening;
   static const Color progressColor = AppColors.progress;
 
   // Màu cấp độ JLPT
@@ -422,8 +422,8 @@ class AppTheme {
         return AppColors.notebook;
       case 'news':
         return AppColors.news;
-      case 'group':
-        return AppColors.group;
+      case 'listening':
+        return AppColors.listening;
       case 'progress':
         return AppColors.progress;
       default:

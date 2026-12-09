@@ -242,6 +242,7 @@ void main() {
       expect(xpActivityKindOf('Hoàn thành bài học'), XpActivityKind.lesson);
       expect(xpActivityKindOf('Làm bài tập'), XpActivityKind.exercise);
       expect(xpActivityKindOf('Làm đề JLPT'), XpActivityKind.exercise);
+      expect(xpActivityKindOf('Luyện nghe'), XpActivityKind.exercise);
       expect(xpActivityKindOf('Ôn tập SRS'), XpActivityKind.review);
       expect(xpActivityKindOf('Thưởng mốc chuỗi ngày'), XpActivityKind.reward);
       expect(xpActivityKindOf('Mở khoá thành tích'), XpActivityKind.reward);

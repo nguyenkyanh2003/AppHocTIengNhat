@@ -90,6 +90,7 @@ const REASON_LABELS = Object.freeze({
   'lesson.complete': 'Hoàn thành bài học',
   'exercise.submit': 'Làm bài tập',
   'jlpt.submit': 'Làm đề JLPT',
+  'listening.submit': 'Luyện nghe',
   'streak.milestone': 'Thưởng mốc chuỗi ngày',
   'achievement.unlock': 'Mở khoá thành tích',
   'quest.daily': 'Thưởng nhiệm vụ hằng ngày',

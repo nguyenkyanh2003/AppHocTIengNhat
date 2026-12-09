@@ -41,6 +41,8 @@ import 'package:apphoctiengnnhat/features/kanji/screens/kanji_handwriting_screen
 import 'package:apphoctiengnnhat/features/lessons/screens/course_path_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/lesson_detail_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/lesson_list_screen.dart';
+import 'package:apphoctiengnnhat/features/listening/screens/listening_list_screen.dart';
+import 'package:apphoctiengnnhat/features/listening/screens/listening_session_screen.dart';
 import 'package:apphoctiengnnhat/features/news/screens/news_detail_screen.dart';
 import 'package:apphoctiengnnhat/features/news/screens/news_list_screen.dart';
 import 'package:apphoctiengnnhat/features/notebook/screens/notebook_detail_screen.dart';
@@ -55,8 +57,6 @@ import 'package:apphoctiengnnhat/features/srs/screens/srs_review_screen.dart';
 import 'package:apphoctiengnnhat/features/streaks/screens/leaderboard_screen.dart';
 import 'package:apphoctiengnnhat/features/streaks/screens/streak_calendar_screen.dart';
 import 'package:apphoctiengnnhat/features/streaks/screens/streak_screen.dart';
-import 'package:apphoctiengnnhat/features/study_groups/screens/group_detail_screen.dart';
-import 'package:apphoctiengnnhat/features/study_groups/screens/study_group_list_screen.dart';
 import 'package:apphoctiengnnhat/features/vocabulary/screens/vocabulary_detail_screen.dart';
 import 'package:apphoctiengnnhat/features/vocabulary/screens/vocabulary_main_screen.dart';
 import 'package:apphoctiengnnhat/features/vocabulary/screens/vocabulary_set_screen.dart';
@@ -83,7 +83,7 @@ final Map<String, Widget Function()> _lists = {
   'thành tích': () => const AchievementScreen(),
   'bộ thẻ': () => const FlashcardDeckListScreen(),
   'sổ tay': () => const NotebookListScreen(),
-  'nhóm học': () => const StudyGroupListScreen(),
+  'luyện nghe': () => const ListeningListScreen(),
   'bảng xếp hạng': () => const LeaderboardScreen(),
   'thông báo': () => const NotificationsScreen(),
   'báo cáo của tôi': () => const MyReportsScreen(),
@@ -107,7 +107,7 @@ final Map<String, Widget Function()> _details = {
   'chi tiết tin tức': () => const NewsDetailScreen(newsId: _id),
   'chi tiết bộ thẻ': () => const FlashcardDeckDetailScreen(deckId: _id),
   'chi tiết ghi chú': () => const NotebookDetailScreen(noteId: _id),
-  'chi tiết nhóm': () => const GroupDetailScreen(groupId: _id),
+  'bài nghe': () => const ListeningSessionScreen(trackId: 'x16-1'),
   'ôn tập SRS': () => const SrsReviewScreen(),
   'lịch học': () => const StreakCalendarScreen(),
   'chuỗi ngày': () => const StreakScreen(),

@@ -170,82 +170,6 @@
       "title": "Chế độ tối · tra cứu, đọc, tiến độ",
       "page": "v1",
       "is_interactive": true
-    },
-    {
-      "file": "YoruHome.dc.html",
-      "x": 0,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "1 · Tối nay (trang chủ)",
-      "page": "v2",
-      "is_interactive": true,
-      "radius": 40
-    },
-    {
-      "file": "YoruPath.dc.html",
-      "x": 490,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "2 · Bản đồ tuyến tàu (lộ trình)",
-      "page": "v2",
-      "is_interactive": true,
-      "radius": 40
-    },
-    {
-      "file": "YoruReview.dc.html",
-      "x": 980,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "3 · Ôn thẻ — vuốt để chấm",
-      "page": "v2",
-      "is_interactive": true,
-      "radius": 40
-    },
-    {
-      "file": "YoruKanji.dc.html",
-      "x": 1470,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "4 · Kanji — nét chữ chạy",
-      "page": "v2",
-      "is_interactive": true,
-      "radius": 40
-    },
-    {
-      "file": "YoruReader.dc.html",
-      "x": 1960,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "5 · Đọc báo — chữ dọc, audio",
-      "page": "v2",
-      "is_interactive": true,
-      "radius": 40
-    },
-    {
-      "file": "YoruDone.dc.html",
-      "x": 2450,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "6 · Xong phiên — pháo hoa",
-      "page": "v2",
-      "is_interactive": true,
-      "radius": 40
-    },
-    {
-      "file": "YoruDay.dc.html",
-      "x": 0,
-      "y": 1264,
-      "w": 2936,
-      "h": 940,
-      "title": "Ban ngày — trời xanh, mặt trời, chuông gió, kusudama",
-      "page": "v2",
-      "is_interactive": true
     }
   ],
   "annotations": [
@@ -296,55 +220,13 @@
       "text": "Mẹo xem\n\n• Bấm Play ở Trang chủ: nút chính dẫn sang Ôn tập, link phụ dẫn sang Học bài.\n• Trang chủ có Tweak “Tình huống”: Bình thường / Người mới / Đã xong hôm nay.\n• Ôn tập: chạm thẻ để lật, chấm xong có 8 giây để hoàn tác.\n• Mỗi màn có Tweak “Tối” để bật chế độ tối.",
       "fill": "orange",
       "page": "v1"
-    },
-    {
-      "id": "y1",
-      "x": 0,
-      "y": -300,
-      "w": 240,
-      "maxW": 2840,
-      "text": "Chuyến tàu đêm — mỗi bài là một ga",
-      "kind": "title1",
-      "page": "v2"
-    },
-    {
-      "id": "y2",
-      "x": 0,
-      "y": 964,
-      "w": 240,
-      "maxW": 2936,
-      "text": "Ban ngày",
-      "kind": "title1",
-      "page": "v2"
-    },
-    {
-      "id": "yrefs",
-      "x": -580,
-      "y": 0,
-      "w": 480,
-      "text": "Mượn gì, từ đâu\n\n• Duolingo → một đường đi duy nhất, nút chính luôn rõ, nhân vật có cảm xúc\n• Apple Fitness → mục tiêu ngày thành một hình tròn đầy dần (ở đây là trăng khuyết → trăng tròn)\n• Biển tên ga tàu Nhật (駅名標) → thẻ “bài tiếp theo” có ga trước / ga sau\n• Bản đồ tàu điện → lộ trình; chặng ôn là ga trung chuyển\n• Quizlet / Tinder → vuốt thẻ trái phải để chấm\n• WaniKani → bậc ôn có tên riêng, cấu tạo chữ theo bộ thủ\n• Mazii, Kanji Study → thứ tự nét chạy hoạt hình\n• Satori Reader, LingQ → đọc kèm audio, tô câu đang đọc, đánh dấu từ mới\n• Báo Nhật → chế độ chữ dọc (縦書き)\n• Lễ hội mùa hè Nhật → pháo hoa thay confetti",
-      "fill": "purple",
-      "page": "v2"
-    },
-    {
-      "id": "ytip",
-      "x": -580,
-      "y": 700,
-      "w": 480,
-      "text": "Mẹo xem (bấm Play)\n\n• Tối nay: Tweak “XP hôm nay” kéo 0→20 để xem trăng tròn dần (ban ngày: mặt trời lên dần). Tàu chạy ngang phố, đèn lồng đung đưa, thỉnh thoảng có sao băng.\n• Ôn thẻ: rê chuột trên thẻ để thẻ nghiêng và loé sáng; kéo phải = Nhớ, trái = Chưa nhớ; chạm để lật.\n• Kanji: nét tự chạy, kéo thanh trượt để tua; xong 10 nét thì đóng dấu 家.\n• Đọc báo: đổi Ngang/Dọc, bấm Phát để xem tô câu, chạm 電車.\n• Xong phiên: ban đêm có pháo hoa và Yuzu ngồi ngắm; ban ngày có quả cầu kusudama bung giấy màu.",
-      "fill": "blue",
-      "page": "v2"
     }
   ],
   "launch": {
     "view": "canvas",
-    "page": "v2"
+    "page": "v1"
   },
   "pages": [
-    {
-      "id": "v2",
-      "name": "Bản 2 · Chuyến tàu đêm"
-    },
     {
       "id": "v1",
       "name": "Bản 1 · Japanese Cozy"

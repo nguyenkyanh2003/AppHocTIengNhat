@@ -50,6 +50,8 @@ import '../../features/lessons/screens/lesson_study_screen.dart';
 import '../../features/lessons/screens/lesson_transcript_editor_screen.dart';
 import '../../features/news/screens/news_detail_screen.dart';
 import '../../features/news/screens/news_list_screen.dart';
+import '../../features/listening/screens/listening_list_screen.dart';
+import '../../features/listening/screens/listening_session_screen.dart';
 import '../../features/notebook/screens/notebook_detail_screen.dart';
 import '../../features/notebook/screens/notebook_form_screen.dart';
 import '../../features/notebook/screens/notebook_list_screen.dart';
@@ -72,9 +74,6 @@ import '../../features/streaks/screens/leaderboard_screen.dart';
 import '../../features/streaks/screens/streak_calendar_screen.dart';
 import '../../features/streaks/screens/streak_screen.dart';
 import '../../features/streaks/widgets/streak_reminder_host.dart';
-import '../../features/study_groups/screens/create_group_screen.dart';
-import '../../features/study_groups/screens/group_detail_screen.dart';
-import '../../features/study_groups/screens/study_group_list_screen.dart';
 import '../../features/vocabulary/models/vocabulary.dart';
 import '../../features/vocabulary/screens/vocabulary_detail_screen.dart';
 import '../../features/vocabulary/screens/vocabulary_main_screen.dart';
@@ -154,6 +153,8 @@ abstract final class AppRouter {
     '/jlpt',
     '/jlpt-practice',
     '/jlpt/:examId/exam',
+    '/listening',
+    '/listening/:trackId',
     '/news',
     '/news/:id',
     '/search',
@@ -171,9 +172,6 @@ abstract final class AppRouter {
     '/notebook/new',
     '/notebook/:id',
     '/notebook/:id/edit',
-    '/study-groups',
-    '/study-groups/new',
-    '/study-groups/:id',
     // Tiến độ
     '/learning-history',
     '/statistics',
@@ -533,6 +531,17 @@ abstract final class AppRouter {
               builder: (context, state) => const JLPTPracticeScreen(),
             ),
             GoRoute(
+              path: '/listening',
+              builder: (context, state) => const ListeningListScreen(),
+              routes: [
+                GoRoute(
+                  path: ':trackId',
+                  builder: (context, state) =>
+                      ListeningSessionScreen(trackId: state.pathParameters['trackId']!),
+                ),
+              ],
+            ),
+            GoRoute(
               path: '/news',
               builder: (context, state) => const NewsListScreen(),
               routes: [
@@ -624,21 +633,6 @@ abstract final class AppRouter {
                       ),
                     ),
                   ],
-                ),
-              ],
-            ),
-            GoRoute(
-              path: '/study-groups',
-              builder: (context, state) => const StudyGroupListScreen(),
-              routes: [
-                GoRoute(
-                  path: 'new',
-                  builder: (context, state) => const CreateGroupScreen(),
-                ),
-                GoRoute(
-                  path: ':id',
-                  builder: (context, state) =>
-                      GroupDetailScreen(groupId: state.pathParameters['id']!),
                 ),
               ],
             ),

@@ -108,6 +108,7 @@ final Map<String, LineIconData> _lineIcons = {
   '/exercise': CozyIcon.pencil,
   '/hanviet': CozyIcon.bridge,
   '/jlpt': CozyIcon.target,
+  '/listening': CozyIcon.headphones,
   '/news': CozyIcon.news,
   '/search': CozyIcon.search,
   '/srs': CozyIcon.cards,
@@ -117,7 +118,6 @@ final Map<String, LineIconData> _lineIcons = {
   '/notifications': CozyIcon.bell,
   '/streak': CozyIcon.flag,
   '/achievements': CozyIcon.ring,
-  '/study-groups': CozyIcon.person,
 };
 
 /// Thẻ đề cử. Ở hub Học, thẻ nói luôn bài nên học tiếp và tiến độ trình độ

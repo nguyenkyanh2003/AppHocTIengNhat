@@ -11,6 +11,9 @@ uploads/*
 # Video gốc chưa xử lý: vài trăm MB, bản dùng thật nằm trong uploads/lesson-videos/
 data/Video_baihoc/
 
+# Âm thanh いろどり cho luyện nghe (~640 MB, 1129 file mp3): tải lại từ irodori.jpf.go.jp
+data/audio/
+
 # Logs
 logs/
 *.log

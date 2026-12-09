@@ -6,7 +6,7 @@ import '../../../core/state/view_state.dart';
 import '../models/notification.dart';
 import '../services/notification_service.dart';
 
-/// Thông báo mới tới trong lúc app đang mở (quản trị viên gửi, nhóm học…), để
+/// Thông báo mới tới trong lúc app đang mở (quản trị viên gửi, nhắc học…), để
 /// báo ngay thay vì chờ người dùng tự mở chuông.
 ///
 /// Hỏi danh sách chưa đọc theo chu kỳ [interval] trong lúc đăng nhập. Lần hỏi

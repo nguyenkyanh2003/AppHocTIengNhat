@@ -31,11 +31,15 @@ test('exercise XP follows the server grade, not a flat number', () => {
   assert.equal(xpFor('exercise.submit', { passed: false }), 5);
   // Không có kết quả chấm nghĩa là chưa chấm xong — không được đoán là đạt.
   assert.equal(xpFor('exercise.submit'), 5);
+  // Luyện nghe chấm như bài tập: đạt 10, chưa đạt 5.
+  assert.equal(xpFor('listening.submit', { passed: true }), 10);
+  assert.equal(xpFor('listening.submit', { passed: false }), 5);
+  assert.equal(xpFor('listening.submit'), 5);
 });
 
 test('an outcome cannot move the number for types the table fixes', () => {
   // Đây là ràng buộc chính của module: `outcome` đến từ tầng nghiệp vụ và có
-  // thể mang theo dữ liệu client gửi lên. Chỉ `exercise.submit` được phép đọc
+  // thể mang theo dữ liệu client gửi lên. Chỉ bài chấm điểm (`exercise.submit`, `listening.submit`) được đọc
   // nó, và chỉ đọc đúng cờ `passed` do server chấm.
   const hostile = { passed: true, amount: 9999, xp: 9999, isPassed: true, score: 100 };
   assert.equal(xpFor('srs.review', hostile), 2);
@@ -43,6 +47,7 @@ test('an outcome cannot move the number for types the table fixes', () => {
   assert.equal(xpFor('lesson.complete', hostile), 20);
   assert.equal(xpFor('jlpt.submit', hostile), 20);
   assert.equal(xpFor('exercise.submit', hostile), 10);
+  assert.equal(xpFor('listening.submit', hostile), 10);
 });
 
 test('actions that are not study earn nothing and do not count as study', () => {
@@ -53,7 +58,7 @@ test('actions that are not study earn nothing and do not count as study', () => 
 });
 
 test('study types count as study', () => {
-  for (const type of ['srs.review', 'lesson.progress', 'lesson.complete', 'exercise.submit', 'jlpt.submit']) {
+  for (const type of ['srs.review', 'lesson.progress', 'lesson.complete', 'exercise.submit', 'jlpt.submit', 'listening.submit']) {
     assert.equal(countsAsStudy(type), true, `${type} phải tính là ngày học`);
   }
 });
@@ -91,6 +96,7 @@ test('a malformed achievement config is rejected instead of being written', () =
 test('an exercise and a JLPT exam each have a lifetime XP cap; other activities do not', () => {
   assert.equal(sourceCapFor('exercise.submit'), 10, 'mức cao nhất của bài tập');
   assert.equal(sourceCapFor('jlpt.submit'), 20);
+  assert.equal(sourceCapFor('listening.submit'), 10, 'mỗi bài nghe chỉ cho tối đa 10 XP');
   // Bài học đã chống trùng bằng khoá theo bài, thẻ SRS bằng khoá theo lịch:
   // không cần trần theo nguồn.
   for (const type of ['srs.review', 'lesson.progress', 'lesson.complete', 'login']) {

@@ -1,0 +1,262 @@
+[
+  {
+    "title": "ようにする",
+    "structure": "V辞書形／Vない + ようにする",
+    "meaning": "Cố gắng (tạo thói quen) để...",
+    "usage": "Nỗ lực làm hoặc tránh một việc; ようにしています là thói quen đang giữ, ようにします là lời hứa sẽ cố gắng.",
+    "level": "N3",
+    "difficulty": 3,
+    "examples": [
+      { "sentence": "分からないことがあったら、早めにうかがうようにします。", "meaning": "Nếu có gì không hiểu, tôi sẽ cố gắng hỏi sớm." },
+      { "sentence": "これからは、毎日野菜を食べるようにする。", "meaning": "Từ giờ tôi sẽ cố gắng ngày nào cũng ăn rau." },
+      { "sentence": "夜遅くまでスマホを見ないようにしています。", "meaning": "Tôi cố gắng không xem điện thoại đến khuya." }
+    ]
+  },
+  {
+    "title": "ようになる",
+    "structure": "V辞書形／V可能形 + ようになる",
+    "meaning": "Trở nên (có thể)...; bắt đầu (có thói quen)...",
+    "usage": "Diễn tả sự thay đổi dần về năng lực hoặc thói quen theo thời gian.",
+    "level": "N3",
+    "difficulty": 3,
+    "examples": [
+      { "sentence": "日本語で電話ができるようになりました。", "meaning": "Tôi đã có thể gọi điện bằng tiếng Nhật." },
+      { "sentence": "子どもが野菜を食べるようになった。", "meaning": "Con tôi đã chịu ăn rau rồi." },
+      { "sentence": "練習すれば、すぐ乗れるようになりますよ。", "meaning": "Luyện tập thì chẳng mấy chốc sẽ đi được thôi." }
+    ]
+  },
+  {
+    "title": "という",
+    "structure": "N1 + という + N2",
+    "meaning": "N2 có tên là N1; N2 gọi là N1",
+    "usage": "Giới thiệu tên của người, nơi chốn, sự vật mà người nghe có thể chưa biết. Văn nói thường thành っていう.",
+    "level": "N3",
+    "difficulty": 2,
+    "examples": [
+      { "sentence": "お店の名前は、ぶんか庵というお店です。", "meaning": "Tên quán là quán Bunka-an." },
+      { "sentence": "まず初めに、入居審査というのがあります。", "meaning": "Trước tiên có một thủ tục gọi là thẩm định người thuê." },
+      { "sentence": "「さくら」という喫茶店を知っていますか。", "meaning": "Bạn có biết quán cà phê tên là \"Sakura\" không?" }
+    ]
+  },
+  {
+    "title": "〜って (trích dẫn, nêu chủ đề – văn nói)",
+    "structure": "Câu／N + って",
+    "meaning": "Nghe nói...; (ai đó) nói là...; ... thì (nêu chủ đề)",
+    "usage": "Dạng nói thân mật của と／という／は: trích lời người khác, hỏi lại tin vừa nghe, hoặc nêu một chủ đề rồi bình luận về nó.",
+    "level": "N3",
+    "difficulty": 3,
+    "examples": [
+      { "sentence": "そういえば、就職先が決まったんだって？", "meaning": "À mà nghe nói cậu tìm được chỗ làm rồi à?" },
+      { "sentence": "人前で話すのって苦手なんだよね。", "meaning": "Nói trước đám đông thì tớ kém lắm." },
+      { "sentence": "信号機に「北部公園」って書いてあります。", "meaning": "Trên cột đèn tín hiệu có ghi \"Hokubu Kōen\"." }
+    ]
+  },
+  {
+    "title": "〜ということだ / 〜ってこと (tóm lại, xác nhận)",
+    "structure": "Câu (thể thường) + ということ／ってこと",
+    "meaning": "Nghĩa là...; tức là...",
+    "usage": "Tóm lại hoặc xác nhận lại điều vừa nghe để chắc mình hiểu đúng; ってこと là dạng nói, hay đi với ですね／ですよね.",
+    "level": "N3",
+    "difficulty": 3,
+    "examples": [
+      { "sentence": "管理費とかも入れて5万円ってことですね。", "meaning": "Tức là tính cả phí quản lý các thứ thì là 5 vạn yên nhỉ." },
+      { "sentence": "外すときは、ここを回せばいいってことですね。", "meaning": "Nghĩa là khi tháo thì chỉ cần xoay chỗ này nhỉ." },
+      { "sentence": "平日というのは、月曜日から金曜日までということです。", "meaning": "Ngày thường nghĩa là từ thứ Hai đến thứ Sáu." }
+    ]
+  },
+  {
+    "title": "〜たびに",
+    "structure": "V辞書形／Nの + たびに",
+    "meaning": "Mỗi lần... thì (đều)...",
+    "usage": "Cứ mỗi khi việc ở vế trước xảy ra thì vế sau lại lặp lại.",
+    "level": "N3",
+    "difficulty": 3,
+    "examples": [
+      { "sentence": "災害ニュースを聞くたびに、心配になっちゃいます。", "meaning": "Mỗi lần nghe tin thiên tai là tôi lại lo." },
+      { "sentence": "この写真を見るたびに、ふるさとを思い出します。", "meaning": "Mỗi lần xem tấm ảnh này tôi lại nhớ quê." },
+      { "sentence": "父は出張のたびに、お土産を買ってきてくれます。", "meaning": "Mỗi chuyến công tác bố đều mua quà về cho tôi." }
+    ]
+  },
+  {
+    "title": "〜によって / 〜による (tùy theo)",
+    "structure": "N + によって／による",
+    "meaning": "Tùy theo...; tùy vào...",
+    "usage": "Kết quả khác nhau tùy vào N; đứng cuối câu thì dùng による（によります）.",
+    "level": "N3",
+    "difficulty": 3,
+    "examples": [
+      { "sentence": "料金は病院によって違うみたい。", "meaning": "Hình như giá khác nhau tùy bệnh viện." },
+      { "sentence": "税金が戻ってくるかどうかは、収入によります。", "meaning": "Tiền thuế có được hoàn lại hay không là tùy thu nhập." },
+      { "sentence": "人によって、考え方が違います。", "meaning": "Mỗi người một cách nghĩ." }
+    ]
+  },
+  {
+    "title": "〜うちに",
+    "structure": "V辞書形／Vている／Vない／Aい／Nの + うちに",
+    "meaning": "Trong lúc còn...; nhân lúc...; trước khi...",
+    "usage": "Làm một việc khi tình trạng hiện tại còn kéo dài, trước khi nó thay đổi.",
+    "level": "N3",
+    "difficulty": 3,
+    "examples": [
+      { "sentence": "また大きい地震が来たら大変ですから、今のうちに対策を考えておきましょう。", "meaning": "Động đất lớn lại đến thì nguy, nên nhân lúc này hãy nghĩ cách phòng trước." },
+      { "sentence": "暗くならないうちに帰りましょう。", "meaning": "Về thôi kẻo trời tối." },
+      { "sentence": "若いうちに、いろいろな国へ行ってみたい。", "meaning": "Tôi muốn đi nhiều nước khi còn trẻ." }
+    ]
+  },
+  {
+    "title": "〜なきゃ / 〜なくちゃ / 〜ないといけない",
+    "structure": "Vない → 〜なきゃ／〜なくちゃ／〜ないといけない",
+    "meaning": "Phải...",
+    "usage": "Cách nói thân mật của なければならない. なきゃ・なくちゃ thường bỏ lửng vế sau (いけない／ダメ).",
+    "level": "N3",
+    "difficulty": 3,
+    "examples": [
+      { "sentence": "そろそろインフルエンザの予防接種を受けなきゃ。", "meaning": "Sắp phải đi tiêm phòng cúm rồi." },
+      { "sentence": "地震が来ますよ！早く机の下に潜らなくちゃ！", "meaning": "Động đất đấy! Phải chui ngay xuống gầm bàn!" },
+      { "sentence": "今のうちに何か対策を考えておかないといけませんね。", "meaning": "Phải nghĩ cách phòng ngay từ bây giờ mới được nhỉ." }
+    ]
+  },
+  {
+    "title": "〜とく (dạng nói của 〜ておく)",
+    "structure": "Vておく → Vとく；Vでおく → Vどく",
+    "meaning": "Làm sẵn...; cứ để nguyên...",
+    "usage": "Rút gọn của ておく trong hội thoại thân mật: 書いておく → 書いとく, やめておいた方がいい → やめといた方がいい.",
+    "level": "N3",
+    "difficulty": 3,
+    "examples": [
+      { "sentence": "ちょっと待って、書いとくね。", "meaning": "Đợi chút, để tớ ghi lại nhé." },
+      { "sentence": "台風が来るから、明日はやめといた方がいいよ。", "meaning": "Bão đến đấy, mai thôi đừng đi thì hơn." },
+      { "sentence": "予防接種は受けといた方がいいですか。", "meaning": "Có nên đi tiêm phòng trước không ạ?" }
+    ]
+  },
+  {
+    "title": "〜ほど〜ない",
+    "structure": "N／V普通形 + ほど + 〜ない",
+    "meaning": "Không... bằng...; không đến mức...",
+    "usage": "So sánh: thực tế không đạt tới mức của N hoặc mức đã nghĩ.",
+    "level": "N3",
+    "difficulty": 3,
+    "examples": [
+      { "sentence": "思ったほど高くないですよ。", "meaning": "Không đắt như mình nghĩ đâu." },
+      { "sentence": "今年の夏は去年ほど暑くない。", "meaning": "Hè năm nay không nóng bằng năm ngoái." },
+      { "sentence": "試験は心配したほど難しくなかった。", "meaning": "Bài thi không khó như tôi đã lo." }
+    ]
+  },
+  {
+    "title": "〜として",
+    "structure": "N + として",
+    "meaning": "Với tư cách là...; như là...; làm...",
+    "usage": "Nêu vai trò, tư cách hoặc danh nghĩa của người hay vật.",
+    "level": "N3",
+    "difficulty": 3,
+    "examples": [
+      { "sentence": "手数料として、お家賃の1ヶ月分をいただきます。", "meaning": "Chúng tôi xin nhận một tháng tiền nhà làm phí dịch vụ." },
+      { "sentence": "留学生として日本に来ました。", "meaning": "Tôi đến Nhật với tư cách du học sinh." },
+      { "sentence": "会場係として、夏祭りを手伝います。", "meaning": "Tôi giúp lễ hội mùa hè với vai trò phụ trách hội trường." }
+    ]
+  },
+  {
+    "title": "〜ばよかった",
+    "structure": "Vば + よかった",
+    "meaning": "Giá mà... thì tốt rồi",
+    "usage": "Tiếc nuối vì đã không làm (hoặc đã làm) một việc trong quá khứ.",
+    "level": "N3",
+    "difficulty": 3,
+    "examples": [
+      { "sentence": "やっぱり虫歯ですか。もっと早く来ればよかったです。", "meaning": "Đúng là sâu răng à. Giá mà tôi đến sớm hơn." },
+      { "sentence": "傘を持ってくればよかった。", "meaning": "Giá mà mang theo ô." },
+      { "sentence": "あんなこと、言わなければよかった。", "meaning": "Giá mà đừng nói câu đó." }
+    ]
+  },
+  {
+    "title": "〜といい / 〜といいですね (mong muốn, khuyên)",
+    "structure": "V辞書形 + といい（ですね／よ）",
+    "meaning": "Mong là...; nên...",
+    "usage": "といいですね／といいな bày tỏ mong muốn cho mình hay người khác; といいよ là lời khuyên nhẹ.",
+    "level": "N3",
+    "difficulty": 3,
+    "examples": [
+      { "sentence": "いい部屋が早く見つかるといいですね。", "meaning": "Mong bạn sớm tìm được phòng tốt nhé." },
+      { "sentence": "詳しいことは町内会長さんに聞くといいよ。", "meaning": "Chi tiết thì nên hỏi trưởng khu phố." },
+      { "sentence": "明日、晴れるといいなあ。", "meaning": "Mong mai trời nắng." }
+    ]
+  },
+  {
+    "title": "〜たらどう (gợi ý)",
+    "structure": "Vた + らどう（ですか）／Vたら？",
+    "meaning": "Thử... xem sao?; ... thì sao?",
+    "usage": "Gợi ý, khuyên người nghe làm gì; với người thân có thể chỉ nói 〜たら？",
+    "level": "N3",
+    "difficulty": 3,
+    "examples": [
+      { "sentence": "詳しく知りたかったら、町内会長さんに聞いてみたら？", "meaning": "Muốn biết rõ thì thử hỏi trưởng khu phố xem?" },
+      { "sentence": "疲れているなら、少し休んでみたらどうですか。", "meaning": "Nếu mệt thì nghỉ một chút xem sao?" },
+      { "sentence": "一度病院で検査してもらったらどう？", "meaning": "Thử đi bệnh viện kiểm tra một lần xem?" }
+    ]
+  },
+  {
+    "title": "〜気がする",
+    "structure": "普通形（Naな／Nの）+ 気がする",
+    "meaning": "Có cảm giác là...; hình như...",
+    "usage": "Nói nhận định dựa trên cảm giác, chưa chắc chắn.",
+    "level": "N3",
+    "difficulty": 3,
+    "examples": [
+      { "sentence": "私はこういう紙、見たことがない気がするんですけど。", "meaning": "Tôi có cảm giác là chưa từng thấy loại giấy này." },
+      { "sentence": "今日は少し寒い気がします。", "meaning": "Hôm nay hình như hơi lạnh." },
+      { "sentence": "どこかで会ったことがある気がする。", "meaning": "Có cảm giác như đã gặp ở đâu rồi." }
+    ]
+  },
+  {
+    "title": "〜んじゃない (nêu ý kiến nhẹ nhàng)",
+    "structure": "普通形（Naな／Nな）+ んじゃない（ですか）",
+    "meaning": "Chẳng phải là... sao?; chắc là... nhỉ",
+    "usage": "Nêu ý kiến hoặc phỏng đoán một cách nhẹ nhàng, chờ người nghe đồng ý; lịch sự hơn: んじゃありませんか.",
+    "level": "N3",
+    "difficulty": 3,
+    "examples": [
+      { "sentence": "職場で話すなら、もうちょっとシンプルでもいいんじゃない？", "meaning": "Nói ở chỗ làm thì đơn giản hơn chút cũng được mà nhỉ?" },
+      { "sentence": "一度ちゃんと検査してもらった方がいいんじゃないですか。", "meaning": "Chẳng phải nên đi kiểm tra cẩn thận một lần sao?" },
+      { "sentence": "お友達は会社員じゃないんじゃないですか。", "meaning": "Chắc bạn của chị không phải nhân viên công ty nhỉ?" }
+    ]
+  },
+  {
+    "title": "〜させていただく",
+    "structure": "V使役て形 + いただく",
+    "meaning": "Xin phép được...; (tôi) xin được...",
+    "usage": "Khiêm nhường ngữ: nói về hành động của mình như được phía bên kia cho phép; hay gặp khi gọi điện, làm việc với khách.",
+    "level": "N3",
+    "difficulty": 4,
+    "examples": [
+      { "sentence": "先日ご注文いただいたバッグの件でご連絡させていただきました。", "meaning": "Tôi xin phép liên lạc về chiếc túi quý khách đã đặt hôm trước." },
+      { "sentence": "本日は体調不良のため、休ませていただきます。", "meaning": "Hôm nay vì không khỏe nên tôi xin phép nghỉ." },
+      { "sentence": "では、私からご説明させていただきます。", "meaning": "Vậy tôi xin phép được giải thích." }
+    ]
+  },
+  {
+    "title": "〜とか〜とか",
+    "structure": "N／V普通形 + とか、N／V普通形 + とか",
+    "meaning": "Nào là... nào là...; chẳng hạn như...",
+    "usage": "Liệt kê vài ví dụ tiêu biểu trong văn nói, ngầm ý còn những thứ khác.",
+    "level": "N3",
+    "difficulty": 2,
+    "examples": [
+      { "sentence": "最近、台風とか地震とか多いですね。", "meaning": "Dạo này nào bão nào động đất nhiều nhỉ." },
+      { "sentence": "「一生懸命頑張ります」とか、「ご指導をよろしくお願いします」とか。", "meaning": "Kiểu như \"Tôi sẽ cố gắng hết sức\", \"Mong mọi người chỉ bảo\"." },
+      { "sentence": "パスポートとか在留カードとかを持っていけばいいですか。", "meaning": "Mang hộ chiếu, thẻ lưu trú các thứ đi là được ạ?" }
+    ]
+  },
+  {
+    "title": "〜くらい / 〜ぐらい (mức độ)",
+    "structure": "V普通形／Aい + くらい／ぐらい",
+    "meaning": "Đến mức...; tới độ...",
+    "usage": "Nêu một ví dụ cụ thể để cho thấy mức độ của trạng thái ở vế sau.",
+    "level": "N3",
+    "difficulty": 3,
+    "examples": [
+      { "sentence": "ひどいときは起き上がれないぐらい痛むんですよ。", "meaning": "Lúc nặng thì đau đến mức không ngồi dậy nổi." },
+      { "sentence": "泣きたいくらい嬉しかったです。", "meaning": "Tôi vui đến mức muốn khóc." },
+      { "sentence": "声が出ないくらい疲れました。", "meaning": "Tôi mệt đến mức không nói nổi." }
+    ]
+  }
+]

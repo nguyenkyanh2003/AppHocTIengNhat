@@ -12,6 +12,7 @@ import '../features/jlpt/providers/jlpt_exam_provider.dart';
 import '../features/jlpt/providers/jlpt_practice_provider.dart';
 import '../features/jlpt/providers/jlpt_provider.dart';
 import '../features/kanji/providers/kanji_provider.dart';
+import '../features/listening/providers/listening_provider.dart';
 import '../features/lessons/providers/course_path_provider.dart';
 import '../features/lessons/providers/lesson_progress_provider.dart';
 import '../features/lessons/providers/lesson_provider.dart';
@@ -29,7 +30,6 @@ import '../features/settings/providers/settings_provider.dart';
 import '../features/settings/services/alert_feedback.dart';
 import '../features/srs/providers/srs_provider.dart';
 import '../features/streaks/providers/streak_provider.dart';
-import '../features/study_groups/providers/study_group_provider.dart';
 import '../features/vocabulary/providers/vocabulary_provider.dart';
 import '../features/vocabulary/providers/vocabulary_set_provider.dart';
 
@@ -64,7 +64,7 @@ List<SingleChildWidget> createAppProviders({ThemeMode initialThemeMode = ThemeMo
       ChangeNotifierProvider(create: (_) => SrsProvider()),
       ChangeNotifierProvider(create: (_) => AchievementProvider()),
       ChangeNotifierProvider(create: (_) => ProgressProvider()),
-      ChangeNotifierProvider(create: (_) => StudyGroupProvider()),
+      ChangeNotifierProvider(create: (_) => ListeningProvider()),
       ChangeNotifierProvider(create: (_) => NotebookProvider()),
       ChangeNotifierProvider(create: (_) => NewsProvider()),
       ChangeNotifierProvider(create: (_) => JLPTProvider()),

@@ -202,7 +202,7 @@ void main() {
     Finder group(String title) => find.byWidgetPredicate((w) => w is SectionLabel && w.text == title);
     expect(group('Kho nội dung'), findsOneWidget);
     expect(group('Luyện tập'), findsOneWidget);
-    expect(group('Đọc và tra'), findsOneWidget);
+    expect(group('Nghe, đọc và tra'), findsOneWidget);
 
     // Lối đi chính nằm trên mọi tiêu đề nhóm.
     expect(

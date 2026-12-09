@@ -35,6 +35,11 @@ MongoDB.
 - **Kanji và ngữ pháp** — tra cứu theo cấp N5–N1 với âm On/Kun, bộ thủ, mẫu câu và ví dụ.
 - **Bài tập và chấm điểm tự động** — trắc nghiệm, điền từ, ghép cặp; chấm ngay sau khi nộp
   kèm giải thích từng câu.
+- **Luyện nghe** — 115 bài nghe (455 đoạn) từ giáo trình いろどり 生活の日本語 của Quỹ Giao lưu
+  Quốc tế Nhật Bản, chia theo quyển (Nhập môn A1, Sơ cấp 1–2 A2) và 9 chủ đề đời sống mỗi quyển.
+  Câu hỏi sinh theo từng đoạn: đoạn có con số thì hỏi số, có tên người thì hỏi ai nói, hội thoại
+  nhiều lượt thì hỏi câu mở đầu hay câu đáp; thêm ý chính, nghe câu, điền từ. Mỗi lượt một bộ câu
+  khác; nghe lại, nghe chậm từng đoạn; nộp bài để xem lời thoại có furigana và nhận XP.
 - **Luyện đề JLPT** — làm đề theo cấu trúc đề thật, tính điểm theo từng phần và lưu kết quả.
 - **Flashcard và ôn tập ngắt quãng** — bộ thẻ tự tạo hoặc sinh từ bài học, lịch ôn theo thuật
   toán ngắt quãng để thẻ khó quay lại sớm hơn thẻ đã nhớ.
@@ -146,10 +151,9 @@ node scripts/seed-jlpt.js                  # đề luyện JLPT
 node scripts/import-jlpt-mock.js           # 5 đề luyện tập N5–N1 soạn riêng
 node scripts/import-vocab-examples.js --apply   # câu ví dụ cho từ vựng (mục "Nội dung bổ sung")
 node scripts/import-vocab-hanviet.js --apply    # âm Hán Việt còn trống, ghép từ kho Kanji
-node scripts/import-grammar-catalog.js          # 87 mẫu ngữ pháp N5–N4, gắn vào bài học
+node scripts/import-grammar-catalog.js --apply --relink=N3   # 107 mẫu ngữ pháp N5–N3, gắn vào bài học
 node scripts/seedAchievements.js           # danh mục huy hiệu
 node scripts/seed-demo.js --bulk=30        # tài khoản demo, lịch sử học 20 ngày, 4 bạn học, huy hiệu
-node scripts/seed-study-groups.js          # tuỳ chọn, cần có user trước
 ```
 
 Các seeder trên upsert theo khoá tự nhiên (tiêu đề bài, mặt chữ Kanji, tên huy hiệu...) nên
@@ -222,8 +226,28 @@ liệu nằm trong `BackEnd/data/content/`.
 | --- | --- | --- |
 | `import-vocab-examples.js [--apply]` | `vocab-examples-authored.json`, `vocab-examples-tatoeba.json` | Câu ví dụ cho từ chưa có: câu soạn tay trước, không có thì câu từ [Tatoeba](https://tatoeba.org) (cặp Nhật–Việt, giấy phép CC BY 2.0 FR) |
 | `import-vocab-hanviet.js [--apply]` | kho Kanji | Ghép âm Hán Việt của từ từ âm từng chữ (自転車 → TỰ CHUYỂN XA); từ có chữ ngoài kho hoặc chữ đa âm (二行 → NHỊ HÀNG) lấy âm soạn tay trong `HANVIET_OVERRIDES` |
-| `import-grammar-catalog.js [--dry-run]` | `grammar-n5.json`, `grammar-n4.json` | 87 mẫu, mỗi mẫu 3 câu ví dụ; gắn vào bài học có lời thoại dùng mẫu đó (tối đa 6 mẫu/bài) |
+| `import-grammar-catalog.js [--apply] [--relink=N3]` | `grammar-n5.json`, `grammar-n4.json`, `grammar-n3.json` | 107 mẫu (N5 42, N4 45, N3 20), mỗi mẫu 3 câu ví dụ; gắn vào bài học có lời thoại dùng mẫu đó, mẫu đúng cấp của bài xếp trước (tối đa 6 mẫu/bài). Không có `--apply` thì chỉ in kế hoạch; `--relink=N3` xếp lại ngữ pháp cho bài N3 đã gắn trước đây |
 | `import-jlpt-mock.js [--dry-run]` | `jlpt-mock-n{5,4,3,2,1}.json` | Đề luyện tập soạn riêng: Từ vựng, Ngữ pháp, Đọc hiểu, có giải thích tiếng Việt; chưa có phần Nghe |
+
+### Bài nghe いろどり
+
+Âm thanh và lời thoại lấy từ [『いろどり 生活の日本語』](https://www.irodori.jpf.go.jp/) (© The Japan
+Foundation), được dùng miễn phí cho mục đích giáo dục phi thương mại và phải ghi nguồn
+([FAQ](https://www.irodori.jpf.go.jp/faq.html)); app ghi nguồn ở danh sách và màn kết quả.
+
+| File | Nội dung |
+| --- | --- |
+| `data/audio/` | 1.129 file mp3 tải từ trang giáo trình (~640 MB); **không vào git**, triển khai phải chép thư mục này sang máy chủ |
+| `data/listening/irodori.json` | Lời thoại có furigana của 455 đoạn, gom theo quyển → bài → hoạt động; API đọc thẳng file này, không cần nhập vào MongoDB |
+| `data/listening/irodori-vi.json` | Tên tiếng Việt của chủ đề, bài và hoạt động, soạn tay |
+| `scripts/build-irodori-listening.py` | Dựng lại `irodori.json` từ PDF lời thoại (スクリプト) và mục lục của giáo trình |
+
+```powershell
+cd BackEnd; python scripts/build-irodori-listening.py <thư mục PDF> data/audio data/listening/irodori-vi.json data/listening/irodori.json
+```
+
+Âm thanh phục vụ tĩnh tại `/media/listening/`. Câu hỏi không lưu ở đâu: server sinh từ lời thoại
+theo một hạt giống, gửi hạt giống cho app và sinh lại đúng bộ đó để chấm khi nộp.
 
 ### Thứ tự nét Kanji (luyện viết)
 
@@ -340,7 +364,7 @@ phần ngày cũ thay vì đoán. Chạy lại an toàn, không bao giờ sửa 
 riêng `<DB_NAME>_smoke` cùng cluster: transaction, hai lượt ôn đồng thời, rollback. Database đó
 tự xoá sau khi chạy.
 
-`node scripts/clean-uploads.js` liệt kê ảnh đại diện và ảnh nhóm trong `uploads/` không còn bản
+`node scripts/clean-uploads.js` liệt kê ảnh đại diện và ảnh nhóm học cũ (tính năng đã gỡ) trong `uploads/` không còn bản
 ghi nào dùng (ảnh cũ từ trước khi app biết xoá ảnh lúc thay); thêm `--apply` để xoá.
 
 ### 4. Chạy backend
@@ -429,7 +453,7 @@ cd FrontEnd; flutter test
 ```
 
 Test backend dùng repository và service giả truyền qua tham số, nên không test nào đụng
-MongoDB hay gọi API bên ngoài. Bộ test bao gồm smoke test Express, contract 144 route khoá
+MongoDB hay gọi API bên ngoài. Bộ test bao gồm smoke test Express, contract 141 route khoá
 bằng sha256, contract model, chấm điểm JLPT và bài tập, lịch ôn SRS, luật streak và import
 từ vựng.
 

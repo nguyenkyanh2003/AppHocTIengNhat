@@ -5,16 +5,6 @@ Anything left out is listed below.
 
 ## Contents
 
-### Bản 2 · Chuyến tàu đêm
-
-- `YoruHome.dc.html` — 1 · Tối nay (trang chủ)
-- `YoruPath.dc.html` — 2 · Bản đồ tuyến tàu (lộ trình)
-- `YoruReview.dc.html` — 3 · Ôn thẻ — vuốt để chấm
-- `YoruKanji.dc.html` — 4 · Kanji — nét chữ chạy
-- `YoruReader.dc.html` — 5 · Đọc báo — chữ dọc, audio
-- `YoruDone.dc.html` — 6 · Xong phiên — pháo hoa
-- `YoruDay.dc.html` — Ban ngày — trời xanh, mặt trời, chuông gió, kusudama
-
 ### Bản 1 · Japanese Cozy
 
 - `Main.dc.html` — 1 · Trang chủ

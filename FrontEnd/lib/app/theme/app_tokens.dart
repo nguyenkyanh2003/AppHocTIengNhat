@@ -90,7 +90,7 @@ abstract final class AppColors {
   static const Color jlpt = Color(0xFF6C7A99);
   static const Color notebook = Color(0xFFC2A04E);
   static const Color news = Color(0xFF7C93A8);
-  static const Color group = Color(0xFF5F8F86);
+  static const Color listening = Color(0xFF5D8A9E);
   static const Color progress = Color(0xFF829B83);
 
   /// Hai chỉ số học tập: chuỗi ngày là đất nung (Terracotta), XP là cát ấm
@@ -384,7 +384,7 @@ abstract final class AppPalette {
   static const Color kanjiFg = Color(0xFF7E5F38);
   static const Color exerciseFg = Color(0xFF4E6878);
   static const Color jlptFg = Color(0xFF7A6630);
-  static const Color groupFg = Color(0xFF45685E);
+  static const Color listeningFg = Color(0xFF3F6475);
   static const Color notebookFg = Color(0xFF8A4F5C);
   static const Color hanvietFg = Color(0xFF5B5A7E);
 }
