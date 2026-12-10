@@ -15,7 +15,7 @@ export const createNewsRepository = ({ News: model }) => ({
 
   /** Đọc một bài và cộng một lượt xem trong cùng một lệnh. */
   findAndCountView(id) {
-    return model.findByIdAndUpdate(id, { $inc: { views: 1 } }, { new: true }).lean();
+    return model.findByIdAndUpdate(id, { $inc: { views: 1 } }, { returnDocument: 'after' }).lean();
   },
 
   findLevel(id) {

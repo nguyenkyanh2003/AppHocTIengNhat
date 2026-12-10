@@ -204,7 +204,7 @@ test('casSummary locks on the revision it read and bumps it in the same write', 
   // cùng một revision vẫn có thể cùng thắng.
   assert.deepEqual(update.$inc, { total_xp: 20, total_active_days: 1, revision: 1 });
   assert.equal(options.runValidators, true);
-  assert.equal(options.new, true);
+  assert.equal(options.returnDocument, 'after');
   assert.equal(options.session, 'sess');
 });
 

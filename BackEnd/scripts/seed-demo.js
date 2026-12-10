@@ -57,7 +57,7 @@ const upsertUsers = async (accounts) => {
           role: account.role,
         },
       },
-      { upsert: true, new: true, setDefaultsOnInsert: true },
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
     );
     ids.set(account.username, doc._id);
   }
@@ -76,7 +76,7 @@ const upsertVocabularies = async () => {
     const doc = await Vocabulary.findOneAndUpdate(
       { word, hiragana },
       { $setOnInsert: content },
-      { upsert: true, new: true, setDefaultsOnInsert: true },
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
     );
     ids.set(word, doc._id);
   }

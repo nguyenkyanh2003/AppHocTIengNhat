@@ -44,9 +44,9 @@ const FlashcardDeckSchema = new mongoose.Schema({
 });
 
 // Tự động cập nhật total_cards khi có thay đổi
-FlashcardDeckSchema.pre('save', function(next) {
+// Không dùng next(): Mongoose 9 bỏ tham số này ở pre middleware.
+FlashcardDeckSchema.pre('save', function() {
     this.total_cards = this.cards.length;
-    next();
 });
 
 // Index để search và filter nhanh

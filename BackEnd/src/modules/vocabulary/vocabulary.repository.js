@@ -110,7 +110,7 @@ export const createVocabularyRepository = ({
 
   updateById(id, data) {
     return vocabularyModel
-      .findByIdAndUpdate(id, data, { new: true, runValidators: true })
+      .findByIdAndUpdate(id, data, { returnDocument: 'after', runValidators: true })
       .populate('lesson', LESSON_FIELDS)
       .lean();
   },

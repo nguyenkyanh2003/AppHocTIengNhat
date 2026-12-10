@@ -70,7 +70,7 @@ export const createUserRepository = ({
       .findOneAndUpdate(
         { _id: id },
         { $set: { LanDangNhapCuoi: at } },
-        { new: true },
+        { returnDocument: 'after' },
       )
       .select(WITH_TOKEN_VERSION)
       .lean();
@@ -88,7 +88,7 @@ export const createUserRepository = ({
       .findOneAndUpdate(
         { _id: id, ...versionMatch(expectedVersion) },
         { $set: { MatKhau: passwordHash }, $inc: { tokenVersion: 1 } },
-        { new: true },
+        { returnDocument: 'after' },
       )
       .select(WITH_TOKEN_VERSION)
       .lean();
@@ -103,7 +103,7 @@ export const createUserRepository = ({
       .findOneAndUpdate(
         { _id: id },
         { $set: { MatKhau: passwordHash }, $inc: { tokenVersion: 1 } },
-        { new: true },
+        { returnDocument: 'after' },
       )
       .select(WITH_TOKEN_VERSION)
       .lean();
@@ -126,7 +126,7 @@ export const createUserRepository = ({
   },
 
   updateById({ id, set }) {
-    return userModel.findByIdAndUpdate(id, { $set: set }, { new: true, runValidators: true }).select(PUBLIC_FIELDS).lean();
+    return userModel.findByIdAndUpdate(id, { $set: set }, { returnDocument: 'after', runValidators: true }).select(PUBLIC_FIELDS).lean();
   },
 
   deleteById(id) {

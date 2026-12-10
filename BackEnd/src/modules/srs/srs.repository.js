@@ -182,7 +182,7 @@ export const createSrsRepository = ({
       };
 
       return model.findOneAndUpdate(filter, update, {
-        new: true,
+        returnDocument: 'after',
         runValidators: true,
         lean: true,
         session,

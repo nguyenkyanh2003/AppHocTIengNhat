@@ -1,7 +1,7 @@
 import FlashcardDeck from '../../../model/FlashcardDeck.js';
 
 const RECENT_FIRST = { updated_at: -1, _id: -1 };
-const AFTER_UPDATE = { new: true, runValidators: true };
+const AFTER_UPDATE = { returnDocument: 'after', runValidators: true };
 
 /** Bộ thẻ người dùng sửa được: chỉ bộ của chính họ. */
 const owned = ({ id, userId }) => ({ _id: id, user: userId });
@@ -57,14 +57,14 @@ export const createFlashcardRepository = ({ FlashcardDeck: model }) => ({
       .findOneAndUpdate(
         { ...owned(key), 'cards._id': cardId },
         { $pull: { cards: { _id: cardId } }, $inc: { total_cards: -1 } },
-        { new: true },
+        { returnDocument: 'after' },
       )
       .lean();
   },
 
   countStudy(key) {
     return model
-      .findOneAndUpdate(visible(key), { $inc: { study_count: 1 } }, { new: true })
+      .findOneAndUpdate(visible(key), { $inc: { study_count: 1 } }, { returnDocument: 'after' })
       .select('study_count')
       .lean();
   },

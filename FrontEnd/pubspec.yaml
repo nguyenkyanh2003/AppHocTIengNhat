@@ -32,7 +32,6 @@ dependencies:
   
   # Audio
   audioplayers: ^6.0.0
-  record: ^5.1.2
   path_provider: ^2.1.0
   
   # Utilities
@@ -44,11 +43,6 @@ dependencies:
   go_router: ^17.0.0
   flutter_tts: ^4.2.5
   video_player: ^2.10.1
-
-dependency_overrides:
-  # Keep record platform pieces aligned to avoid missing startStream implementation
-  record_linux: ^1.2.1
-  record_platform_interface: ^1.4.0
 
 dev_dependencies:
   flutter_test:

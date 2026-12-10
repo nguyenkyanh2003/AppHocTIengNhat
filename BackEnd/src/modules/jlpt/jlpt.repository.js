@@ -25,7 +25,7 @@ export const createJlptRepository = ({ JLPT: examModel = JLPT, LearningHistory: 
 
   /** Đọc đề và cộng một lượt xem trong cùng một lệnh. */
   findPublishedAndCountView(id) {
-    return examModel.findOneAndUpdate({ _id: id, ...PUBLISHED }, { $inc: { total_views: 1 } }, { new: true }).lean();
+    return examModel.findOneAndUpdate({ _id: id, ...PUBLISHED }, { $inc: { total_views: 1 } }, { returnDocument: 'after' }).lean();
   },
 
   findPublished(id) {

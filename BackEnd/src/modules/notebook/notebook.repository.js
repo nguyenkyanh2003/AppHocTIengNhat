@@ -24,7 +24,7 @@ export const createNotebookRepository = ({ NoteBook: model }) => ({
   },
 
   updateOwned({ set, ...key }) {
-    return model.findOneAndUpdate(owned(key), { $set: set }, { new: true, runValidators: true }).lean();
+    return model.findOneAndUpdate(owned(key), { $set: set }, { returnDocument: 'after', runValidators: true }).lean();
   },
 
   deleteOwned(key) {

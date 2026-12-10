@@ -50,7 +50,7 @@ export const createAuthSessionRepository = ({ AuthSession: model = AuthSession }
             },
             $inc: { rotation: 1 },
           },
-          { new: true },
+          { returnDocument: 'after' },
         )
         .lean();
     },

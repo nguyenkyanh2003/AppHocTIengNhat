@@ -20,7 +20,7 @@ export const createTransactionRepository = ({ Transaction: model }) => ({
 
   updateStatus({ id, set }) {
     return model
-      .findByIdAndUpdate(id, { $set: set }, { new: true, runValidators: true })
+      .findByIdAndUpdate(id, { $set: set }, { returnDocument: 'after', runValidators: true })
       .populate('user', USER_FIELDS)
       .lean();
   },

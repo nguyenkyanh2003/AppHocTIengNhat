@@ -84,7 +84,7 @@ test('compare-and-set matches the state that was read, requires due for reviews 
   assert.deepEqual(reviewFilter, { ...progress, next_review: { $eq: expected, $lte: now } });
   assert.deepEqual(update, { $set: next });
   assert.equal(options.upsert, undefined);
-  assert.equal(options.new, true);
+  assert.equal(options.returnDocument, 'after');
   assert.equal(options.session, 's');
   assert.deepEqual(resetFilter, { ...progress, next_review: expected });
 });

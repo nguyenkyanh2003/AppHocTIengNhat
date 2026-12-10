@@ -58,7 +58,7 @@ test('đọc một thông báo chỉ khớp bản chưa đọc của đúng ngư
     'findOneAndUpdate',
     { _id: 'n1', recipient: 'a', is_read: false },
     { $set: { is_read: true, read_at: READ_AT } },
-    { new: true },
+    { returnDocument: 'after' },
   ]]);
 });
 

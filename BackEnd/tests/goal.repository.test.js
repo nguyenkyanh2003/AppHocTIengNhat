@@ -41,7 +41,7 @@ test('mọi thao tác trên một mục tiêu đều lọc theo người sở h�
     ['find', { user: 'u1' }],
     ['sort', { createdAt: -1, _id: -1 }],
     ['findOne', { _id: 'g1', user: 'u1' }],
-    ['findOneAndUpdate', { _id: 'g1', user: 'u1' }, { $set: { title: 'Mới' } }, { new: true, runValidators: true }],
+    ['findOneAndUpdate', { _id: 'g1', user: 'u1' }, { $set: { title: 'Mới' } }, { returnDocument: 'after', runValidators: true }],
     ['deleteOne', { _id: 'g1', user: 'u1' }],
   ]);
 });
@@ -67,7 +67,7 @@ test('sửa số cần đạt chỉ khớp mục tiêu chưa hoàn thành', asyn
   await repository.updateOwned({ id: 'g1', userId: 'u1', set: { target: 10 }, onlyIfIncomplete: true });
 
   assert.deepEqual(calls[0], [
-    'findOneAndUpdate', { _id: 'g1', user: 'u1', completed_at: null }, { $set: { target: 10 } }, { new: true, runValidators: true },
+    'findOneAndUpdate', { _id: 'g1', user: 'u1', completed_at: null }, { $set: { target: 10 } }, { returnDocument: 'after', runValidators: true },
   ]);
 });
 

@@ -52,7 +52,7 @@ export const createKanjiRepository = ({ Kanji: kanjiModel = Kanji, Lesson: lesso
   },
 
   updateById({ id, set }) {
-    return kanjiModel.findByIdAndUpdate(id, { $set: set }, { new: true, runValidators: true }).lean();
+    return kanjiModel.findByIdAndUpdate(id, { $set: set }, { returnDocument: 'after', runValidators: true }).lean();
   },
 
   /** Bài học đang liệt kê chữ này trong mảng `kanjis`. */

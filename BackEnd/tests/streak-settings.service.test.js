@@ -202,7 +202,7 @@ test('repository CAS theo revision và tăng revision trong cùng lệnh ghi', a
   const [, filter, update, options] = model.calls[0];
   assert.deepEqual(filter, { user: USER, revision: 4 });
   assert.deepEqual(update, { $set: { reminder_time: '08:00' }, $inc: { revision: 1 } });
-  assert.equal(options.new, true);
+  assert.equal(options.returnDocument, 'after');
   assert.equal(options.runValidators, true);
   assert.equal(options.lean, true);
 });

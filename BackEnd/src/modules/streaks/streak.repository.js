@@ -147,7 +147,7 @@ export const createStreakRepository = ({
     const revision = expectedRevision === 0 ? { $in: [0, null] } : expectedRevision;
 
     return streakModel.findOneAndUpdate({ user: userId, revision }, update, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
       lean: true,
       session,
@@ -167,7 +167,7 @@ export const createStreakRepository = ({
       return await streakModel.findOneAndUpdate(
         { user: userId },
         { $setOnInsert: { user: userId } },
-        { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true, lean: true, session },
+        { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true, runValidators: true, lean: true, session },
       );
     } catch (error) {
       if (!isDuplicateOf(error, 'user')) throw error;

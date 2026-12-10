@@ -13,7 +13,7 @@ export const createSettingsRepository = ({ User: model }) => ({
   async saveSettings({ userId, settings }) {
     const set = Object.fromEntries(Object.entries(settings).map(([key, value]) => [`settings.${key}`, value]));
     const user = await model
-      .findByIdAndUpdate(userId, { $set: set }, { new: true, runValidators: true })
+      .findByIdAndUpdate(userId, { $set: set }, { returnDocument: 'after', runValidators: true })
       .select('settings')
       .lean();
     return user ? user.settings : null;

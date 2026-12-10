@@ -34,7 +34,7 @@ export const createStreakSettingsRepository = ({
     return settingsModel.findOneAndUpdate(
       { user: userId, revision: expectedRevision },
       { $set: patch, $inc: { revision: 1 } },
-      { new: true, runValidators: true, lean: true },
+      { returnDocument: 'after', runValidators: true, lean: true },
     );
   },
 });

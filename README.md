@@ -94,7 +94,7 @@ Chi tiết: [system-overview.md](docs/architecture/system-overview.md) ·
 | Lớp | Công nghệ |
 | --- | --- |
 | Backend | Node.js 22 · Express 5 · ES Modules |
-| Database | MongoDB (Atlas hoặc local) · Mongoose 8 |
+| Database | MongoDB (Atlas hoặc local) · Mongoose 9 |
 | Xác thực | JWT · bcrypt · rate limit cho nhóm route auth |
 | Validation | zod — schema theo domain + middleware `validate` |
 | Frontend | Flutter 3.29 · Dart 3.7 · Provider · go_router |

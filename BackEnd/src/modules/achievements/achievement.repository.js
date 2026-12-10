@@ -168,7 +168,7 @@ export const createAchievementRepository = ({
     },
 
     updateById(id, updates) {
-      return achievementModel.findByIdAndUpdate(id, updates, { new: true, runValidators: true }).lean();
+      return achievementModel.findByIdAndUpdate(id, updates, { returnDocument: 'after', runValidators: true }).lean();
     },
 
     /** Xoá định nghĩa cùng tiến độ của mọi user với nó. Trả định nghĩa đã xoá hoặc `null`. */

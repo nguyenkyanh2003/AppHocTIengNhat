@@ -51,7 +51,7 @@ test('thay refresh token chỉ khớp khi token hiện tại vẫn là token v�
       },
       $inc: { rotation: 1 },
     },
-    { new: true },
+    { returnDocument: 'after' },
   ]]);
 });
 

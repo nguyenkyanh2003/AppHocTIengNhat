@@ -32,7 +32,7 @@ export const createGoalRepository = ({ LearningGoal: model, Lesson: lessonModel,
   /** [onlyIfIncomplete]: chỉ khớp khi chưa hoàn thành (dùng khi đổi số cần đạt). */
   updateOwned({ id, userId, set, onlyIfIncomplete = false }) {
     const filter = { _id: id, user: userId, ...(onlyIfIncomplete ? { completed_at: null } : {}) };
-    return model.findOneAndUpdate(filter, { $set: set }, { new: true, runValidators: true }).lean();
+    return model.findOneAndUpdate(filter, { $set: set }, { returnDocument: 'after', runValidators: true }).lean();
   },
 
   /**

@@ -34,7 +34,7 @@ export const createJlptSubmissionRepository = ({
     return historyModel.findOneAndUpdate(
       { user: userId, exam: examId },
       { $set: { ...patch, ...(userAnswers && { user_answers: userAnswers }) } },
-      { upsert: true, new: true, setDefaultsOnInsert: true, session },
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true, session },
     );
   },
 });

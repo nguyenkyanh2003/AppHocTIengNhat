@@ -95,7 +95,7 @@ export const createLessonRepository = ({
 
   updateById(id, input) {
     return lessonModel.findByIdAndUpdate(id, input, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     });
   },

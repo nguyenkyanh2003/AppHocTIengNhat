@@ -23,7 +23,7 @@ export const createNotificationRepository = ({ Notification: model, User: userMo
       .findOneAndUpdate(
         { _id: id, recipient, is_read: false },
         { $set: { is_read: true, read_at: readAt } },
-        { new: true },
+        { returnDocument: 'after' },
       )
       .lean();
   },

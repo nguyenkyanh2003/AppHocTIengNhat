@@ -19,7 +19,7 @@ export const createGrammarRepository = ({ Grammar: model }) => ({
    */
   findActiveAndCountView(id) {
     return model
-      .findOneAndUpdate({ _id: id, is_active: true }, { $inc: { view_count: 1 } }, { new: true })
+      .findOneAndUpdate({ _id: id, is_active: true }, { $inc: { view_count: 1 } }, { returnDocument: 'after' })
       .populate('lesson_id', LESSON_FIELDS)
       .populate('related_grammar', RELATED_FIELDS)
       .lean();
@@ -28,7 +28,7 @@ export const createGrammarRepository = ({ Grammar: model }) => ({
   /** Bật lại bản đã xoá mềm có đúng khoá tự nhiên `(level, title)`, ghi nội dung mới. */
   reviveInactive({ level, title, set }) {
     return model
-      .findOneAndUpdate({ level, title, is_active: false }, { $set: { ...set, is_active: true } }, { new: true, runValidators: true })
+      .findOneAndUpdate({ level, title, is_active: false }, { $set: { ...set, is_active: true } }, { returnDocument: 'after', runValidators: true })
       .lean();
   },
 
@@ -37,11 +37,11 @@ export const createGrammarRepository = ({ Grammar: model }) => ({
   },
 
   updateById({ id, set }) {
-    return model.findByIdAndUpdate(id, { $set: set }, { new: true, runValidators: true }).lean();
+    return model.findByIdAndUpdate(id, { $set: set }, { returnDocument: 'after', runValidators: true }).lean();
   },
 
   deactivate(id) {
-    return model.findByIdAndUpdate(id, { $set: { is_active: false } }, { new: true }).lean();
+    return model.findByIdAndUpdate(id, { $set: { is_active: false } }, { returnDocument: 'after' }).lean();
   },
 });
 

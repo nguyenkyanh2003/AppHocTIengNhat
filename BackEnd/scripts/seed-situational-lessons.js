@@ -36,7 +36,7 @@ const upsertLesson = async ({ vocabularies, dialogue = [], ...rest }) => {
   const saved = await Lesson.findOneAndUpdate(
     { title: lesson.title },
     { $set: lesson },
-    { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true },
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true, runValidators: true },
   );
 
   return { id: saved._id, created: !existing };
@@ -62,7 +62,7 @@ const upsertVocabulary = async (row, lessonId, level) => {
   const saved = await Vocabulary.findOneAndUpdate(
     key,
     { $set: { meaning: row.meaning }, $setOnInsert: { ...key, lesson: lessonId, level } },
-    { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true },
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true, runValidators: true },
   );
 
   return { id: saved._id, created: true };
