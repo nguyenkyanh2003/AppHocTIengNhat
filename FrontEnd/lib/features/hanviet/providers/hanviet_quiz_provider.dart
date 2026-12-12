@@ -23,6 +23,7 @@ class HanvietQuizProvider extends ChangeNotifier {
   ViewState<int> _reviewAdd = const ViewState.idle();
   int _generation = 0;
   bool _disposed = false;
+  bool _begun = false;
 
   ViewState<List<HanvietQuestion>> get questions => _questions;
   String get level => _level;
@@ -48,16 +49,25 @@ class HanvietQuizProvider extends ChangeNotifier {
   /// Kết quả từng câu theo thứ tự lượt; `null` ở câu chưa trả lời — cho hàng ô ở đầu phiên.
   List<bool?> get verdicts => [..._verdicts, for (var i = _verdicts.length; i < total; i++) null];
 
+  /// Đã bấm "Bắt đầu". Cấp chọn ở màn mở đầu; đã vào câu đầu thì cấp không đổi
+  /// được nữa, nên một chạm nhầm không xoá mất lượt đang làm.
+  bool get hasBegun => _begun;
+
   HanvietQuestion? get current {
     final list = _questions.valueOrNull;
     if (list == null || _index >= list.length) return null;
     return list[_index];
   }
 
-  /// Bắt đầu (lại) một lượt mới, đổi cấp nếu truyền [level].
+  /// Tải bộ câu cho một lượt mới. Truyền [level] là chọn cấp: lượt dừng ở màn
+  /// mở đầu chờ [begin]. Không truyền (làm lượt mới, thử lại) thì giữ nguyên
+  /// cấp và giữ nguyên việc đã bắt đầu hay chưa.
   Future<void> start({String? level}) async {
     final generation = ++_generation;
-    if (level != null) _level = level;
+    if (level != null) {
+      _level = level;
+      _begun = false;
+    }
     _questions = const ViewState.loading();
     _resetProgress();
     _notify();
@@ -65,6 +75,13 @@ class HanvietQuizProvider extends ChangeNotifier {
     final next = await ViewState.guard(() => _service.quiz(level: _level));
     if (generation != _generation) return;
     _questions = next;
+    _notify();
+  }
+
+  /// Vào câu đầu của bộ câu đã tải.
+  void begin() {
+    if (_begun || total == 0) return;
+    _begun = true;
     _notify();
   }
 

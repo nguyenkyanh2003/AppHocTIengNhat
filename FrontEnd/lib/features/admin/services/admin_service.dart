@@ -156,10 +156,11 @@ class AdminService {
   Future<AdminReportStats> reportStats() async =>
       objectOf(await _client.get('/report/admin/stats'), AdminReportStats.fromJson);
 
-  /// Đổi trạng thái; [response] bỏ trống thì giữ phản hồi cũ.
-  Future<void> updateReport(String id, {required String status, String? response}) =>
+  /// Đổi trạng thái; [response] hay [priority] bỏ trống thì giữ giá trị cũ.
+  Future<void> updateReport(String id, {required String status, String? response, String? priority}) =>
       _client.put('/report/admin/$id/status', {
         'status': status,
+        if (priority != null) 'priority': priority,
         if (response != null) 'admin_response': response,
       });
 

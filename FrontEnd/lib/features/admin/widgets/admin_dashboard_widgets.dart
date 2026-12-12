@@ -33,20 +33,13 @@ class AdminStatTile extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Text(
             value,
-            style: const TextStyle(
-              fontSize: AppTypography.headline,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
+            style: AppTypography.ui(size: AppTypography.headline, weight: FontWeight.bold, color: Colors.white),
           ),
           Text(
             label,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: AppTypography.caption,
-              color: Colors.white70,
-            ),
+            style: AppTypography.ui(size: AppTypography.caption, color: Colors.white70),
           ),
         ],
       ),
@@ -90,20 +83,14 @@ class AdminActionCard extends StatelessWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: AppTypography.body,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.bold),
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 subtitle,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: AppTypography.caption,
-                  color: context.colors.textSecondary,
-                ),
+                style: AppTypography.ui(size: AppTypography.caption, color: context.colors.textSecondary),
               ),
             ],
           ),

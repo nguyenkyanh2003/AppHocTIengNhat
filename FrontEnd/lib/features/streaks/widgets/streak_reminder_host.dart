@@ -122,7 +122,7 @@ class _StreakReminderHostState extends State<StreakReminderHost> with WidgetsBin
       ..showMaterialBanner(
         MaterialBanner(
           key: bannerKey,
-          leading: const Icon(Icons.local_fire_department, color: AppColors.streak),
+          leading: const Icon(Icons.local_fire_department_outlined, color: AppColors.streak),
           // Không khẳng định chuỗi sẽ đứt: băng có thể che, và còn cả buổi tối.
           content: const Text('Hôm nay bạn chưa học bài nào. Dành vài phút ôn tập nhé?'),
           actions: [

@@ -28,7 +28,6 @@ News _news(int i, {String? level = 'N4', String? title}) => News(
       description: '',
       contentHtml: '',
       level: level,
-      views: 10,
       createdAt: DateTime(2026, 9, 1),
     );
 

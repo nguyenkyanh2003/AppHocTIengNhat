@@ -111,7 +111,7 @@ void main() {
         type: NotificationType.achievement,
         isRead: false,
         createdAt: DateTime.now().toUtc(),
-        data: const {'name': 'Bước Đầu Tiên', 'icon': '🔥'},
+        data: const {'name': 'Bước Đầu Tiên', 'icon': '🔥', 'category': 'streak'},
       ),
     ]);
     final provider = NotificationProvider(service: service);
@@ -126,7 +126,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Thành tích · Vừa xong'), findsOneWidget);
-    expect(find.text('🔥'), findsOneWidget);
+    expect(find.byIcon(Icons.local_fire_department_outlined), findsOneWidget);
+    expect(find.text('🔥'), findsNothing, reason: 'emoji trong dữ liệu không được vẽ nữa');
 
     await tester.tap(find.text('Huy hiệu mới: Bước Đầu Tiên'));
     await tester.pumpAndSettle();

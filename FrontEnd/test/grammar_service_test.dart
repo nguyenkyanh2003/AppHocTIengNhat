@@ -23,7 +23,6 @@ const _grammar = {
   'examples': [
     {'sentence': '誰が来ましたか。', 'meaning': 'Ai đã đến?'},
   ],
-  'view_count': 4,
 };
 
 void main() {
@@ -32,7 +31,7 @@ void main() {
   test('một trang ngữ pháp: query dựng bằng Uri, bỏ tham số trống; đọc đủ thông tin trang', () async {
     late Uri url;
     final page = await http.runWithClient(
-      () => GrammarService().list(page: 2, level: 'N5', search: 'が は', sort: GrammarSort.popular),
+      () => GrammarService().list(page: 2, level: 'N5', search: 'が は', sort: GrammarSort.title),
       () => MockClient((request) async {
         url = request.url;
         return _json({'data': [_grammar], 'page': 2, 'limit': 20, 'total': 21, 'totalPages': 2});
@@ -40,11 +39,11 @@ void main() {
     );
 
     expect(url.path, '/api/grammar');
-    expect(url.queryParameters, {'page': '2', 'limit': '20', 'level': 'N5', 'search': 'が は', 'sortBy': 'popular'});
+    expect(url.queryParameters, {'page': '2', 'limit': '20', 'level': 'N5', 'search': 'が は', 'sortBy': 'title'});
     expect((page.page, page.total, page.hasMore), (2, 21, false));
 
     final grammar = page.items.single;
-    expect((grammar.id, grammar.pattern, grammar.lessonId, grammar.viewCount), ('g1', 'N + が', 'l1', 4));
+    expect((grammar.id, grammar.pattern, grammar.lessonId), ('g1', 'N + が', 'l1'));
     expect(grammar.examples, ['誰が来ましたか。\nAi đã đến?']);
   });
 

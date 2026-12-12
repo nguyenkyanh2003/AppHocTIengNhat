@@ -222,6 +222,44 @@ void main() {
     expect(find.text('từ b'), findsOneWidget);
   });
 
+  testWidgets('tên bộ đầy đủ nằm ở đầu thân màn, nút trên thẻ từ có chữ, chỉ một nút đánh dấu cả bộ',
+      (tester) async {
+    const long = VocabularySet(
+      id: 'N5.family.2',
+      level: 'N5',
+      title: 'Gia đình và các mối quan hệ trong nhà',
+      part: 2,
+      partCount: 3,
+      wordCount: 2,
+      learnedCount: 0,
+    );
+    final service = _SetsById({
+      'N5.family.2': VocabularySetDetail(set: long, words: [_word('a'), _word('b')]),
+    });
+    final router = GoRouter(
+      initialLocation: '/vocabulary/sets/N5.family.2',
+      routes: [
+        GoRoute(
+          path: '/vocabulary/sets/:setId',
+          builder: (context, state) => VocabularySetScreen(setId: state.pathParameters['setId']!),
+        ),
+      ],
+    );
+    await tester.pumpWidget(ChangeNotifierProvider(
+      create: (_) => VocabularySetProvider(service: service),
+      child: MaterialApp.router(routerConfig: router),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Bộ từ vựng')), findsOneWidget);
+    expect(find.text('Gia đình và các mối quan hệ trong nhà · Phần 2/3'), findsOneWidget);
+    expect(find.text('Đã học'), findsWidgets);
+    expect(find.text('Thêm thẻ'), findsWidgets);
+    expect(find.byTooltip('Thêm vào bộ thẻ của tôi'), findsWidgets);
+    expect(find.text('Đánh dấu thuộc cả bộ'), findsOneWidget);
+    expect(find.text('Bỏ đánh dấu cả bộ'), findsNothing, reason: 'chưa thuộc từ nào thì không có gì để bỏ');
+  });
+
   testWidgets('tab bộ từ vựng hiện tiêu đề mức độ khó và thẻ bộ',
       (tester) async {
     final service = _FakeService();

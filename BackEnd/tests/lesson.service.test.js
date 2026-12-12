@@ -149,7 +149,7 @@ test('remove chặn 409 kèm details khi còn tham chiếu', async () => {
   });
 });
 
-test('remove xóa được khi không còn tham chiếu, báo 404 khi bài học không tồn tại', async () => {
+test('remove xoá được khi không còn tham chiếu, báo 404 khi bài học không tồn tại', async () => {
   const repository = fakeRepository({ deleteById: async () => null });
   const service = createLessonService({ lessonRepository: repository });
 

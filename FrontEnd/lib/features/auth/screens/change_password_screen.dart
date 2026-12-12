@@ -133,7 +133,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         controller: _newPasswordController,
                         labelText: 'Mật khẩu mới',
                         hintText: 'Nhập mật khẩu mới',
-                        prefixIcon: Icons.lock,
+                        prefixIcon: Icons.lock_outline,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Vui lòng nhập mật khẩu mới';

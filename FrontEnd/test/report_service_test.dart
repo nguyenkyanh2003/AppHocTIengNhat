@@ -32,7 +32,8 @@ void main() {
       }),
     );
 
-    expect(sent, {'type': 'bug', 'title': 'Lỗi mở bài', 'description': 'Không mở được bài học', 'priority': 'medium'});
+    expect(sent, {'type': 'bug', 'title': 'Lỗi mở bài', 'description': 'Không mở được bài học'},
+        reason: 'mức ưu tiên do quản trị viên đặt');
     expect((report.id, report.status), ('r1', 'pending'));
   });
 

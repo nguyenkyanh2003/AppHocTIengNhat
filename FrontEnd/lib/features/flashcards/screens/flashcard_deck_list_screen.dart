@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/line_icon.dart';
 import '../providers/flashcard_provider.dart';
 import '../widgets/flashcard_decks_tab.dart';
 
@@ -29,14 +30,19 @@ class _FlashcardDeckListScreenState extends State<FlashcardDeckListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Chưa có bộ nào thì nút "Tạo bộ thẻ đầu tiên" nằm giữa màn rỗng; nút nổi
+    // trùng việc với nó nên ẩn (khuôn màn rỗng ở `AsyncView.emptyAction`).
+    final empty = context.watch<FlashcardProvider>().decks.valueOrNull?.isEmpty ?? false;
     return AppScaffold(
       title: 'Bộ thẻ của tôi',
       body: ContentWidthLimit(child: FlashcardDecksTab(onCreateDeck: _createDeck)),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _createDeck,
-        icon: const Icon(Icons.add),
-        label: const Text('Tạo bộ thẻ'),
-      ),
+      floatingActionButton: empty
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: _createDeck,
+              icon: const LineIcon(CozyIcon.plus, size: 20, strokeWidth: 2.2),
+              label: const Text('Tạo bộ thẻ'),
+            ),
     );
   }
 }

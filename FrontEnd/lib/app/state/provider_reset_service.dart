@@ -16,6 +16,7 @@ import '../../features/notebook/providers/notebook_provider.dart';
 import '../../features/notifications/providers/achievement_announcer.dart';
 import '../../features/notifications/providers/notification_provider.dart';
 import '../../features/quests/providers/quest_provider.dart';
+import '../../features/jlpt/providers/jlpt_exam_provider.dart';
 
 /// Service để reset tất cả providers khi logout
 class ProviderResetService {
@@ -67,6 +68,13 @@ class ProviderResetService {
       context.read<QuestProvider>().clear();
     } catch (e) {
       debugPrint('Error resetting QuestProvider: $e');
+    }
+
+    // Bài thi làm dở lưu nháp trên máy: người đăng nhập sau không được thấy.
+    try {
+      context.read<JLPTExamProvider>().clear();
+    } catch (e) {
+      debugPrint('Error resetting JLPTExamProvider: $e');
     }
 
     try {

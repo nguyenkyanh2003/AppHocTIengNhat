@@ -201,6 +201,7 @@ const BADGE = Object.freeze({
   name: 'Những Từ Đầu Tiên',
   description: 'Học 10 từ vựng',
   icon: '📚',
+  category: 'vocabulary',
   rarity: 'common',
 });
 
@@ -214,7 +215,14 @@ test('nhận huy hiệu tạo một thông báo hệ thống cho đúng người
     title: 'Huy hiệu mới: Những Từ Đầu Tiên',
     message: 'Bạn đã hoàn thành "Học 10 từ vựng" và được cộng 50 XP.',
     type: 'ACHIEVEMENT',
-    data: { achievement_id: 'ach-10-words', name: 'Những Từ Đầu Tiên', icon: '📚', rarity: 'common', xp: 50 },
+    data: {
+      achievement_id: 'ach-10-words',
+      name: 'Những Từ Đầu Tiên',
+      icon: '📚',
+      category: 'vocabulary',
+      rarity: 'common',
+      xp: 50,
+    },
     is_read: false,
     read_at: null,
     created_at: '2026-11-01T00:01:00.000Z',

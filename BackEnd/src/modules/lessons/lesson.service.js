@@ -91,7 +91,7 @@ export const createLessonService = ({ lessonRepository: repository }) => ({
   async remove(id) {
     const related = await repository.countRelated([id]);
     if (Object.values(related).some((count) => count > 0)) {
-      throw ApiError.conflict('Không thể xóa bài học đang có nội dung liên quan.', {
+      throw ApiError.conflict('Không thể xoá bài học đang có nội dung liên quan.', {
         details: related,
       });
     }

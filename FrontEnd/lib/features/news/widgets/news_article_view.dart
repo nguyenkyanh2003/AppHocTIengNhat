@@ -13,9 +13,10 @@ import 'news_reader_body.dart';
 import 'reading_text.dart';
 import 'related_news_list.dart';
 
-/// Một bài tin, dàn như trang giấy đọc chậm: thanh trên mảnh (quay lại, cỡ
-/// chữ, lưu bài), vạch sage cho biết đã đọc tới đâu, rồi nguồn, tiêu đề, ảnh
-/// bìa, nội dung (chạm để tra khi có bản đọc) và tin liên quan cuối bài.
+/// Một bài đọc, dàn như trang giấy đọc chậm: thanh trên mảnh (quay lại, cỡ
+/// chữ, lưu bài), vạch sage cho biết đã đọc tới đâu, rồi cấp độ, tiêu đề, dòng
+/// ghi rõ bài do AI soạn, ảnh minh hoạ, nội dung (chạm để tra khi có bản đọc)
+/// và tin liên quan cuối bài.
 class NewsArticleView extends StatefulWidget {
   const NewsArticleView({
     super.key,
@@ -150,19 +151,11 @@ class _NewsArticleViewState extends State<NewsArticleView> {
                   _NewsMeta(news: news),
                   const SizedBox(height: 10),
                   _title(context),
+                  const SizedBox(height: 10),
+                  const _AiDisclosure(),
                   if (news.imageUrl case final url?) ...[
                     const SizedBox(height: 14),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: AspectRatio(
-                        aspectRatio: 16 / 9,
-                        child: Image.network(
-                          url,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => ColoredBox(color: colors.surfaceVariant),
-                        ),
-                      ),
-                    ),
+                    _IllustrationImage(url: url),
                   ],
                   const SizedBox(height: 18),
                   NewsArticleBody(html: news.contentHtml, reading: widget.reading, actions: widget.actions),
@@ -186,7 +179,7 @@ class _NewsArticleViewState extends State<NewsArticleView> {
   }
 }
 
-/// Nguồn · thời gian, cấp độ và lượt xem của bài.
+/// Cấp độ và ngày đăng của bài.
 class _NewsMeta extends StatelessWidget {
   const _NewsMeta({required this.news});
 
@@ -194,16 +187,73 @@ class _NewsMeta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppTypography.ui(size: 13, weight: FontWeight.w700, color: context.colors.textSecondary);
+    final muted = AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w700, color: context.colors.textSecondary);
     return Wrap(
-      spacing: 8,
-      runSpacing: 6,
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.xs,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text([if (news.source != null) news.source!, news.timeAgo].join(' · '), style: muted),
         if (news.level != null) SoftPill(news.level!),
-        Text('${news.views} lượt xem', style: muted.copyWith(fontWeight: FontWeight.w400)),
+        Text(news.timeAgo, style: muted),
       ],
+    );
+  }
+}
+
+/// Nói thẳng bài này là gì trước khi người học đọc: bài luyện đọc do AI soạn,
+/// không phải tin thời sự, và ảnh cũng do AI tạo.
+class _AiDisclosure extends StatelessWidget {
+  const _AiDisclosure();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: LineIcon(CozyIcon.info, size: 16, color: colors.textSecondary),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Text(
+            'Bài luyện đọc do AI soạn, không phải tin thời sự. Ảnh minh hoạ cũng do AI tạo.',
+            style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary, height: 1.5),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Ảnh minh hoạ cỡ lớn, giải mã đúng bề rộng đang hiện (ảnh gốc rộng gần 3000
+/// điểm ảnh).
+class _IllustrationImage extends StatelessWidget {
+  const _IllustrationImage({required this.url});
+
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Semantics(
+      image: true,
+      label: 'Ảnh minh hoạ do AI tạo',
+      child: ClipRRect(
+        borderRadius: AppRadius.lgAll,
+        child: AspectRatio(
+          aspectRatio: 16 / 9,
+          child: LayoutBuilder(
+            builder: (context, constraints) => Image.network(
+              url,
+              fit: BoxFit.cover,
+              cacheWidth: (constraints.maxWidth * MediaQuery.devicePixelRatioOf(context)).round(),
+              errorBuilder: (context, error, stackTrace) => ColoredBox(color: colors.surfaceVariant),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

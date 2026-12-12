@@ -7,8 +7,9 @@ import '../models/kanji.dart';
 import '../models/kanji_radical.dart';
 import '../services/kanji_service.dart';
 
-/// Màn Kanji học theo bộ thủ: lưới bộ của cấp đang chọn → các chữ của một bộ
-/// (tải thêm khi cuộn); gõ tìm kiếm thì hiện kết quả trong cấp đang chọn.
+/// Màn Kanji: mở ra là danh sách chữ của cấp đang chọn (tải thêm khi cuộn);
+/// chế độ "Theo bộ thủ" là lưới bộ → các chữ của một bộ. Gõ tìm kiếm thì hiện
+/// kết quả trong cấp đang chọn, ở chế độ nào cũng vậy.
 class KanjiProvider extends ChangeNotifier {
   KanjiProvider({KanjiService? service}) : _service = service ?? KanjiService();
 
@@ -16,6 +17,7 @@ class KanjiProvider extends ChangeNotifier {
   late final _kanjis = PagedList<Kanji>(onChanged: _notify);
   ViewState<List<KanjiRadical>> _radicals = const ViewState.idle();
   KanjiRadical? _radical;
+  bool _byRadical = false;
   String? _level;
   String _search = '';
   bool _disposed = false;
@@ -29,11 +31,14 @@ class KanjiProvider extends ChangeNotifier {
 
   ViewState<List<KanjiRadical>> get radicals => _radicals;
 
-  /// Bộ đang xem; `null` là đang ở lưới bộ.
+  /// Bộ đang xem; `null` là đang ở lưới bộ hoặc ở danh sách chữ.
   KanjiRadical? get selectedRadical => _radical;
 
-  /// Đang hiện lưới bộ thủ (chưa chọn bộ, không tìm kiếm).
-  bool get showsRadicalGrid => _radical == null && _search.isEmpty;
+  /// Đang học theo bộ thủ thay vì xem danh sách chữ của cấp.
+  bool get byRadical => _byRadical;
+
+  /// Đang hiện lưới bộ thủ (chế độ theo bộ, chưa chọn bộ, không tìm kiếm).
+  bool get showsRadicalGrid => _byRadical && _radical == null && _search.isEmpty;
 
   /// Tải lại từ đầu với bộ lọc đang chọn.
   Future<void> loadKanjis() {
@@ -65,14 +70,24 @@ class KanjiProvider extends ChangeNotifier {
     return loadKanjis();
   }
 
-  /// Chọn một bộ để xem các chữ của bộ; `null` là quay về lưới bộ.
-  Future<void> selectRadical(KanjiRadical? radical) {
-    _radical = radical;
+  /// Đổi giữa danh sách chữ và học theo bộ thủ; bộ đang xem bỏ đi.
+  Future<void> setByRadical(bool value) {
+    if (value == _byRadical) return Future.value();
+    _byRadical = value;
+    _radical = null;
     _notify();
     return loadKanjis();
   }
 
-  /// Từ khoá rỗng là quay về lưới bộ (hoặc bộ đang xem).
+  /// Chọn một bộ để xem các chữ của bộ; `null` là quay về lưới bộ.
+  Future<void> selectRadical(KanjiRadical? radical) {
+    _radical = radical;
+    if (radical != null) _byRadical = true;
+    _notify();
+    return loadKanjis();
+  }
+
+  /// Từ khoá rỗng là quay về chỗ cũ: danh sách chữ, lưới bộ hoặc bộ đang xem.
   Future<void> search(String keyword) {
     _search = keyword.trim();
     return loadKanjis();
@@ -89,6 +104,7 @@ class KanjiProvider extends ChangeNotifier {
     _kanjis.clear();
     _radicals = const ViewState.idle();
     _radical = null;
+    _byRadical = false;
     _level = null;
     _search = '';
     _notify();

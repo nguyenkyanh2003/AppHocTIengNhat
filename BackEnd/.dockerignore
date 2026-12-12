@@ -1,0 +1,15 @@
+# Không đưa vào ảnh: secret, thư viện của máy dev, media (gắn bằng volume) và dữ liệu sao lưu.
+node_modules
+.env
+.env.*
+!.env.example
+uploads
+data/audio
+data/Video_baihoc
+backups
+logs
+coverage
+tests
+*.log
+Dockerfile
+.dockerignore

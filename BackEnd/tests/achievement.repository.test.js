@@ -47,20 +47,17 @@ test('từ vựng đã học là hợp của thẻ SRS và "Đã nhớ" trong b�
   assert.ok(SRSProgress.schema.path('item_type').enumValues.includes('Vocabulary'));
 });
 
-test('kanji đã học đếm ID khác nhau qua mọi bài, ép user sang ObjectId', async () => {
-  const progress = fakeModel({ rows: [{ total: 5 }] });
+test('kanji đã học cùng định nghĩa với từ vựng: hợp của thẻ SRS Kanji và "Đã nhớ" trong bài', async () => {
+  const srs = fakeModel({ distinct: [id('01')] });
+  const progress = fakeModel({ distinct: [id('01'), id('05')] });
 
-  const count = await createAchievementRepository({ LessonProgress: progress }).countLearnedKanji({ userId: USER_ID });
+  const count = await createAchievementRepository({ SRSProgress: srs, LessonProgress: progress })
+    .countLearnedKanji({ userId: USER_ID, session: 'tx' });
 
-  assert.equal(count, 5);
-  const [, pipeline] = progress.calls[0];
-  assert.ok(pipeline[0].$match.user instanceof mongoose.Types.ObjectId);
-  assert.equal(String(pipeline[0].$match.user), USER_ID);
-  assert.deepEqual(pipeline.slice(1), [
-    { $unwind: '$learned_kanji_ids' },
-    { $group: { _id: '$learned_kanji_ids' } },
-    { $count: 'total' },
-  ]);
+  assert.equal(count, 2);
+  assert.deepEqual(srs.calls[0], ['distinct', 'item_id', { user: USER_ID, item_type: 'Kanji' }]);
+  assert.deepEqual(progress.calls[0], ['distinct', 'learned_kanji_ids', { user: USER_ID }]);
+  assert.ok(SRSProgress.schema.path('item_type').enumValues.includes('Kanji'));
 });
 
 test('bài mẫu câu đã đạt: mỗi bài một lần, chỉ tính bài đạt và đúng loại', async () => {
@@ -118,8 +115,8 @@ test('huy hiệu đã đạt theo nhóm chỉ tính định nghĩa đang bật',
   assert.ok(pipelines[0].some((stage) => stage.$match?.['definition.is_active'] === true));
 });
 
-test('chưa đánh dấu kanji nào thì đếm ra 0', async () => {
-  const progress = fakeModel({ rows: [] });
+test('chưa có thẻ Kanji nào và chưa đánh dấu kanji nào thì đếm ra 0', async () => {
+  const repository = createAchievementRepository({ SRSProgress: fakeModel(), LessonProgress: fakeModel() });
 
-  assert.equal(await createAchievementRepository({ LessonProgress: progress }).countLearnedKanji({ userId: USER_ID }), 0);
+  assert.equal(await repository.countLearnedKanji({ userId: USER_ID }), 0);
 });

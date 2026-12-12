@@ -22,6 +22,7 @@ const fakeRepository = (overrides = {}) => {
     sumExerciseSeconds: record('sumExerciseSeconds', 0),
     findExerciseResultsBetween: record('findExerciseResultsBetween', []),
     findLessonsStudiedBetween: record('findLessonsStudiedBetween', []),
+    findLessonsCompletedBetween: record('findLessonsCompletedBetween', []),
     lessonsByLevel: record('lessonsByLevel', []),
     exercisesByType: record('exercisesByType', []),
     countUsers: record('countUsers', 0),
@@ -274,15 +275,19 @@ test('đề JLPT đã bị xoá thì không có khối đề gần nhất thay v
   assert.equal((await serviceWith({ repository }).dashboardStats(USER)).latest_jlpt, null);
 });
 
-test('timeline gom theo ngày giờ Việt Nam, có cả ngày chỉ kiếm XP, sắp xếp tăng dần', async () => {
+test('timeline gom theo ngày giờ Việt Nam, có cả ngày chỉ kiếm XP, bài học tính theo ngày hoàn thành', async () => {
   const repository = fakeRepository({
     findExerciseResultsBetween: async () => [
       // 01:30 sáng 04/11 giờ Việt Nam — theo UTC vẫn là 03/11.
       { completed_at: new Date('2026-11-03T18:30:00.000Z'), time_spent: 120 },
       { completed_at: new Date('2026-11-02T05:00:00.000Z'), time_spent: 60 },
     ],
+    // Bài chỉ học dở không tính: "bài học" trong kỳ là bài đã xong, như tổng trên dashboard.
     findLessonsStudiedBetween: async () => [
-      { last_studied_at: new Date('2026-11-02T10:00:00.000Z') },
+      { last_studied_at: new Date('2026-11-03T10:00:00.000Z') },
+    ],
+    findLessonsCompletedBetween: async () => [
+      { completed_at: new Date('2026-11-02T10:00:00.000Z') },
     ],
   });
   const streak = fakeStreak({
@@ -315,7 +320,7 @@ test('timeline đọc đúng khoảng ngày lịch của từng kỳ, tính cả
     const range = { userId: USER, from: vnMidnight(fromDay), to: vnMidnight('2026-11-05') };
     assert.deepEqual(repository.calls, [
       ['findExerciseResultsBetween', range],
-      ['findLessonsStudiedBetween', range],
+      ['findLessonsCompletedBetween', range],
     ], period);
   }
 });

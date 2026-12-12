@@ -7,8 +7,10 @@ import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/level_badge.dart';
 import '../../../shared/widgets/line_icon.dart';
+import 'ai_written_tag.dart';
 
-/// Một bài trong danh sách tin tức.
+/// Một bài trong danh sách tin tức: ảnh minh hoạ, tiêu đề, mô tả, rồi cấp độ,
+/// nhãn "AI soạn" và ngày đăng.
 class NewsListCard extends StatelessWidget {
   const NewsListCard({
     super.key,
@@ -35,16 +37,21 @@ class NewsListCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (news.imageUrl != null)
+            if (news.imageUrl case final url?)
               AspectRatio(
                 aspectRatio: 16 / 9,
-                child: Image.network(
-                  news.imageUrl!,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => ColoredBox(
-                    color: colors.surfaceVariant,
-                    child: Center(child: LineIcon(CozyIcon.news, size: 36, color: colors.textDisabled)),
+                // Ảnh gốc rộng gần 3000 điểm ảnh: giải mã đúng cỡ đang hiện để
+                // danh sách dài không ngốn bộ nhớ.
+                child: LayoutBuilder(
+                  builder: (context, constraints) => Image.network(
+                    url,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    cacheWidth: (constraints.maxWidth * MediaQuery.devicePixelRatioOf(context)).round(),
+                    errorBuilder: (context, error, stackTrace) => ColoredBox(
+                      color: colors.surfaceVariant,
+                      child: Center(child: LineIcon(CozyIcon.news, size: 36, color: colors.textDisabled)),
+                    ),
                   ),
                 ),
               ),
@@ -86,18 +93,7 @@ class NewsListCard extends StatelessWidget {
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             if (news.level != null) LevelBadge(news.level!, compact: true),
-                            Semantics(
-                              label: '${news.views} lượt xem',
-                              excludeSemantics: true,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  LineIcon(CozyIcon.eye, size: 14, color: colors.textSecondary),
-                                  const SizedBox(width: 3),
-                                  Text('${news.views}', style: meta),
-                                ],
-                              ),
-                            ),
+                            const AiWrittenTag(),
                             Text(news.timeAgo, style: meta),
                           ],
                         ),

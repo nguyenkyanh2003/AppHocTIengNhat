@@ -58,6 +58,7 @@ Future<_FakeCoursePathService> _pump(WidgetTester tester, Size size) async {
     GoRoute(
         path: '/lessons',
         builder: (context, state) => const Scaffold(body: Text('Danh sách bài học'))),
+    GoRoute(path: '/kana', builder: (context, state) => const Scaffold(body: Text('Màn bảng chữ cái'))),
     GoRoute(
         path: '/lessons/:id',
         builder: (context, state) =>
@@ -129,6 +130,22 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Danh sách bài học'), findsOneWidget);
+  });
+
+  testWidgets('N5 có bước bảng chữ cái trước Bài 1; trình độ khác thì không', (tester) async {
+    await _pump(tester, const Size(500, 1000));
+
+    expect(find.text('Bảng chữ cái'), findsOneWidget);
+    await tester.tap(find.text('Bảng chữ cái'));
+    await tester.pumpAndSettle();
+    expect(find.text('Màn bảng chữ cái'), findsOneWidget);
+
+    final router = GoRouter.of(tester.element(find.text('Màn bảng chữ cái')));
+    router.pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('N4'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bảng chữ cái'), findsNothing);
   });
 
   testWidgets('lộ trình không tràn ở bề rộng 320 khi phóng cỡ chữ gấp đôi',

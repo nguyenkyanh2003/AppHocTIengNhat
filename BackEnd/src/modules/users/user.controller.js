@@ -25,6 +25,11 @@ export const createUserController = (service) => ({
     return ok(res, user, { message: 'Cập nhật ảnh đại diện thành công' });
   },
 
+  async deleteSelf(req, res) {
+    await service.deleteOwnAccount({ actor: req.user, password: req.valid.body.password });
+    return ok(res, { deleted: true }, { message: 'Đã xoá tài khoản và toàn bộ dữ liệu học.' });
+  },
+
   async adminList(req, res) {
     return paginated(res, await service.adminList(req.valid.query));
   },
@@ -36,7 +41,7 @@ export const createUserController = (service) => ({
 
   async adminRemove(req, res) {
     await service.adminRemove({ actor: req.user, userId: req.valid.params.id });
-    return ok(res, { deleted: true }, { message: 'Xóa người dùng thành công' });
+    return ok(res, { deleted: true }, { message: 'Đã xoá người dùng và toàn bộ dữ liệu học.' });
   },
 
   async adminStats(_req, res) {

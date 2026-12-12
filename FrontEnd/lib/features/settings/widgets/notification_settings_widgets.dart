@@ -119,7 +119,7 @@ class NotificationScopeNote extends StatelessWidget {
           const SectionLabel('Ứng dụng báo khi'),
           AppGap.sm,
           Text('• Bạn vừa nhận huy hiệu mới.', style: style),
-          Text('• Đến giờ nhắc học mà hôm nay bạn chưa học (giờ nhắc chỉnh ở Mục tiêu và nhắc học).', style: style),
+          Text('• Đến giờ nhắc học mà hôm nay bạn chưa học (giờ nhắc chỉnh ở Mục tiêu ngày và nhắc học).', style: style),
           Text('• Quản trị viên gửi thông báo mới cho bạn.', style: style),
           AppGap.sm,
           Text(

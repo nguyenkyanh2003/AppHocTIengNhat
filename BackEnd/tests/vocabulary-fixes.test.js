@@ -253,7 +253,7 @@ test('sửa Hán Việt chỉ ghi khi DB đúng là bản cũ đã soát; bản 
 
   // Điền Hán Việt còn thiếu: điều kiện là trường đang trống.
   const filled = reviewed([setHanviet({ word: '鍵', hiragana: 'かぎ', from: '', to: 'KIỆN' })]);
-  const key = existing({ _id: 'v8', word: '鍵', hiragana: 'かぎ', meaning: 'Chìa khóa' });
+  const key = existing({ _id: 'v8', word: '鍵', hiragana: 'かぎ', meaning: 'Chìa khoá' });
   assert.deepEqual(planFixes(filled, key).operations, [{
     updateOne: { filter: { _id: 'v8', hanviet: { $in: [null, ''] } }, update: { $set: { hanviet: 'KIỆN' } } },
   }]);

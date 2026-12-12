@@ -176,7 +176,8 @@ class _Bar extends StatelessWidget {
                 widthFactor: dense ? 0.7 : 0.55,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: ratio == 0 ? calm.cardBorder : calm.green,
+                    // XP cùng một màu ở mọi biểu đồ (AppColors.chartXp).
+                    color: ratio == 0 ? calm.cardBorder : context.colors.chartXp,
                     // Bo tròn đầu cột, chân cột vuông đặt trên đường đáy.
                     borderRadius: const BorderRadius.vertical(top: Radius.circular(AppSpacing.xs)),
                   ),

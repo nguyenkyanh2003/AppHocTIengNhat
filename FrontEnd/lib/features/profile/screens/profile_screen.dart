@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:typed_data';
 import '../../auth/providers/auth_provider.dart';
-import '../../streaks/providers/streak_provider.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/content_pane.dart';
-import '../../../shared/widgets/cozy_done.dart';
+import '../../../shared/widgets/cozy_marks.dart';
+import '../../../shared/widgets/hub_tile.dart';
 import '../../../shared/widgets/line_icon.dart';
 import '../widgets/edit_profile_dialog.dart';
 import '../widgets/profile_avatar_section.dart';
@@ -27,24 +28,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _isUploading = false;
 
   @override
-  void initState() {
-    super.initState();
-    // XP và chuỗi ngày nằm ở streak, không ở hồ sơ: mở thẳng màn này thì tự tải.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final streak = context.read<StreakProvider>();
-      if (!streak.streakState.hasData) streak.loadStreak();
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
     final user = authProvider.user;
-    final streak = context.watch<StreakProvider>().currentStreak;
 
     return AppScaffold(
-      title: 'Thông tin cá nhân',
+      title: 'Hồ sơ',
       actions: [
         IconButton(
           icon: const LineIcon(CozyIcon.pencil, size: 22),
@@ -79,12 +68,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           isUploading: _isUploading,
                           pickAndUploadAvatar: _pickAndUploadAvatar),
                       AppGap.md,
-                      // Chưa có số thì gạch, không hiện 0: 0 là một kết luận.
-                      DoneStatRow(stats: [
-                        DoneStat(streak == null ? '—' : '${streak.totalXP} XP', 'Tổng XP'),
-                        DoneStat(streak == null ? '—' : '${streak.currentStreak} ngày', 'Chuỗi ngày học'),
-                        DoneStat(user.currentLevel ?? 'N5', 'Trình độ'),
-                      ]),
+                      // XP, chuỗi ngày và số từ đã học chỉ nằm ở trang Tiến độ: cùng con
+                      // số ở nhiều màn thì người học không biết tin màn nào.
+                      CozyPanel(
+                        radius: 18,
+                        padding: EdgeInsets.zero,
+                        child: HubListRow(
+                          label: 'Tiến độ học · trình độ ${user.currentLevel ?? 'N5'}',
+                          subtitle: 'XP, chuỗi ngày, số từ và Kanji đã học',
+                          icon: Icons.insights_outlined,
+                          divider: false,
+                          onTap: () => context.go('/progress'),
+                        ),
+                      ),
                       AppGap.xl,
                       ProfileInfoCard(title: 'Thông tin cơ bản', rows: [
                         ProfileInfoRow(Icons.person_outline, 'Họ tên', user.fullName ?? 'Chưa cập nhật'),

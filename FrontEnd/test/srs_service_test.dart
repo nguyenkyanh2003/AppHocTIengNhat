@@ -72,6 +72,7 @@ void main() {
       expect(batch.cards.single.progress.itemId, 'v1');
       expect(batch.limit, 20);
       expect(await service.fetchDueCount(), 42);
+      expect(await service.fetchDueCount(itemType: 'Kanji'), 42);
       expect((await service.fetchStats()).byBox[1], 3);
       await service.review(itemId: 'k1', itemType: 'Kanji', isCorrect: true,
           expectedNextReview: batch.cards.single.progress.nextReview);
@@ -89,15 +90,17 @@ void main() {
           headers: {'content-type': 'application/json; charset=utf-8'});
     }));
     expect(requests.map((r) => '${r.method} ${r.url.path}'), [
-      'GET /api/srs/due', 'GET /api/srs/due/count', 'GET /api/srs/stats',
+      'GET /api/srs/due', 'GET /api/srs/due/count', 'GET /api/srs/due/count', 'GET /api/srs/stats',
       'POST /api/srs/review', 'POST /api/srs/items/k1/reset', 'DELETE /api/srs/items/k1',
     ]);
     expect(requests.first.url.queryParameters['exclude_card_ids'], 'p3,p4');
+    expect(requests[1].url.queryParameters, isEmpty, reason: 'badge đếm mọi loại thẻ');
+    expect(requests[2].url.queryParameters['item_type'], 'Kanji');
     expect(requests.first.url.queryParameters.containsKey('item_type'), isFalse);
-    expect(jsonDecode(requests[3].body)['is_correct'], isTrue);
-    expect(jsonDecode(requests[3].body)['item_type'], 'Kanji');
+    expect(jsonDecode(requests[4].body)['is_correct'], isTrue);
     expect(jsonDecode(requests[4].body)['item_type'], 'Kanji');
-    expect(requests[5].url.queryParameters['item_type'], 'Kanji');
+    expect(jsonDecode(requests[5].body)['item_type'], 'Kanji');
+    expect(requests[6].url.queryParameters['item_type'], 'Kanji');
   });
 
   test('fresh vocabulary detail reads progress without mutating', () async {

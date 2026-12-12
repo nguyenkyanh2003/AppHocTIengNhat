@@ -43,12 +43,12 @@ class ProgressLevelBreakdown extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (levels.isNotEmpty) ...[
-            const _Caption('Bài học đã bắt đầu theo cấp độ'),
+            const _Caption('Bài học đã bắt đầu theo trình độ'),
             for (final level in levels)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.md),
                 child: ProgressShareBar(
-                  label: level.level.isEmpty ? 'Chưa đặt cấp độ' : level.level,
+                  label: level.level.isEmpty ? 'Chưa đặt trình độ' : level.level,
                   trailing: '${level.completed}/${level.total} bài',
                   ratio: level.completionRate / 100,
                   color: CalmColors.of(context).green,

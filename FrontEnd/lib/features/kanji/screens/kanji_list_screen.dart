@@ -15,8 +15,9 @@ import '../providers/kanji_provider.dart';
 import '../widgets/kanji_list_card.dart';
 import '../widgets/kanji_radical_grid.dart';
 
-/// Kho Kanji học theo bộ thủ: lọc theo cấp độ, lưới bộ (bộ nhiều chữ trước) →
-/// các chữ cùng bộ kèm mẹo nhớ; ô tìm kiếm tìm thẳng chữ trong cấp đang chọn.
+/// Kho Kanji: mở ra là danh sách chữ của cấp đang chọn; chế độ "Theo bộ thủ" là
+/// lưới bộ (bộ nhiều chữ trước) → các chữ cùng bộ kèm mẹo nhớ. Ô tìm kiếm tìm
+/// thẳng chữ trong cấp đang chọn.
 class KanjiListScreen extends StatefulWidget {
   const KanjiListScreen({super.key});
 
@@ -63,10 +64,20 @@ class _KanjiListScreenState extends State<KanjiListScreen> {
               padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
               child: CozySegmentTabs<String?>(
                 expand: true,
-                semanticLabel: 'Cấp độ',
+                semanticLabel: 'Trình độ',
                 options: [(null, 'Tất cả'), for (final level in _levels) (level, level)],
                 selected: provider.selectedLevel,
                 onChanged: provider.filterByLevel,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 0),
+              child: CozySegmentTabs<bool>(
+                expand: true,
+                semanticLabel: 'Cách xem',
+                options: const [(false, 'Danh sách chữ'), (true, 'Theo bộ thủ')],
+                selected: provider.byRadical,
+                onChanged: provider.setByRadical,
               ),
             ),
             if (provider.showsRadicalGrid)

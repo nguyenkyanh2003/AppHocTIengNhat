@@ -1,8 +1,16 @@
 import { list, ok } from '../../shared/http/respond.js';
 import { convertDatesToVietnam } from '../../shared/utils/timezone.js';
 
-/** Controller thống kê học tập: chỉ map HTTP <-> service. */
-export const createProgressController = (service) => ({
+/**
+ * Controller thống kê học tập: chỉ map HTTP <-> service. [homeToday] là phần
+ * "hôm nay học gì" của Trang chủ, tách service riêng vì nó ghép từ module khác.
+ */
+export const createProgressController = (service, homeToday) => ({
+  async today(req, res) {
+    const { level, word_level: wordLevel, day } = req.valid.query;
+    return ok(res, await homeToday.today({ userId: req.user._id, level, wordLevel, day }));
+  },
+
   async list(req, res) {
     const items = await service.listLessonProgress(req.user._id);
     return list(res, convertDatesToVietnam(items));

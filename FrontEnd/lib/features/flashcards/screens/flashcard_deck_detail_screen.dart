@@ -53,7 +53,7 @@ class _FlashcardDeckDetailScreenState extends State<FlashcardDeckDetailScreen> {
             onPressed: () => showEditFlashcardDeckDialog(context, deck),
           ),
           IconButton(
-            tooltip: 'Xóa bộ thẻ',
+            tooltip: 'Xoá bộ thẻ',
             icon: const Icon(Icons.delete_outline),
             onPressed: () => showDeleteFlashcardDeckDialog(context, deckId: deck.id),
           ),

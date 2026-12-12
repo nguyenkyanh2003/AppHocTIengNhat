@@ -74,7 +74,7 @@ const JLPTSchema = new mongoose.Schema({
         choukai: { type: [GroupQuestionSchema], default: [] }
     },
 
-    // Thống kê
+    // Lượt mở đề: không còn được đếm; giữ trường để không sửa dữ liệu cũ.
     total_views: { type: Number, default: 0 },
     is_published: { type: Boolean, default: false },
     is_active: { type: Boolean, default: true }

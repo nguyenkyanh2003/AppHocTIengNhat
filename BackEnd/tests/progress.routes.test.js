@@ -133,3 +133,32 @@ test('analytics admin mặc định 7 ngày, chặn kỳ lạ, và đi qua auth 
   );
   assert.equal(denied.status, 403);
 });
+
+test('GET /progress/home/today trả phần "hôm nay học gì" của Trang chủ trong một lần gọi', async () => {
+  const calls = [];
+  const view = { lesson_level: 'N5', lesson_progress: [], lessons: [], word_of_day: null };
+  const homeToday = { today: async (args) => { calls.push(args); return view; } };
+  const app = express();
+  app.use('/api/progress', createProgressRoutes({ service: recordingService(), homeToday, authenticate: asUser }));
+  app.use(errorHandler);
+
+  const response = await request(app).get('/api/progress/home/today?level=N4&word_level=N5&day=1075');
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.body, { data: view });
+  assert.deepEqual(calls, [{ userId: 'user-1', level: 'N4', wordLevel: 'N5', day: 1075 }]);
+});
+
+test('GET /progress/home/today chặn 400 khi thiếu trình độ hay ngày, không gọi service', async () => {
+  let called = false;
+  const homeToday = { today: async () => { called = true; } };
+  const app = express();
+  app.use('/api/progress', createProgressRoutes({ service: recordingService(), homeToday, authenticate: asUser }));
+  app.use(errorHandler);
+
+  for (const query of ['level=N5&word_level=N5', 'level=N9&word_level=N5&day=1', 'level=N5&word_level=N5&day=-1']) {
+    const response = await request(app).get(`/api/progress/home/today?${query}`);
+    assert.equal(response.status, 400, query);
+  }
+  assert.equal(called, false);
+});

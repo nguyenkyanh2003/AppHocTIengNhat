@@ -26,30 +26,30 @@ test('danh sách chỉ lấy ngữ pháp đang hoạt động, lọc cấp độ
   const { calls, repository } = fakeRepository({ findPage: [{ title: 'が' }], count: 31 });
   const service = createGrammarService({ repository });
 
-  const result = await service.list({ page: 2, limit: 10, level: 'N5', search: 'が', sortBy: 'popular' });
+  const result = await service.list({ page: 2, limit: 10, level: 'N5', search: 'が', sortBy: 'title' });
 
   assert.deepEqual(result, { items: [{ title: 'が' }], total: 31, page: 2, limit: 10 });
   const filter = { is_active: true, level: 'N5', $text: { $search: 'が' } };
   assert.deepEqual(calls, [
-    ['findPage', { filter, sort: { view_count: -1, _id: 1 }, skip: 10, limit: 10 }],
+    ['findPage', { filter, sort: { title: 1, _id: 1 }, skip: 10, limit: 10 }],
     ['count', filter],
   ]);
 });
 
-test('không chọn cách sắp xếp thì theo tiêu đề; không lọc gì thì chỉ còn điều kiện đang hoạt động', async () => {
-  const { calls, repository } = fakeRepository({ findPage: [], count: 0 });
+test('không chọn cách sắp xếp thì theo thứ tự giáo trình; không lọc gì thì chỉ còn điều kiện đang hoạt động', async () => {
+  const { calls, repository } = fakeRepository({ findPageInCourseOrder: [], count: 0 });
 
-  await createGrammarService({ repository }).list({ page: 1, limit: 20 });
+  await createGrammarService({ repository }).list({ page: 2, limit: 20 });
 
-  assert.deepEqual(calls[0][1], { filter: { is_active: true }, sort: { title: 1, _id: 1 }, skip: 0, limit: 20 });
+  assert.deepEqual(calls[0], ['findPageInCourseOrder', { filter: { is_active: true }, skip: 20, limit: 20 }]);
 });
 
-test('chi tiết cộng một lượt xem; ngữ pháp đã xoá hoặc không có là 404', async () => {
-  const found = fakeRepository({ findActiveAndCountView: { _id: ID, view_count: 7 } });
-  assert.deepEqual(await createGrammarService(found).getDetail(ID), { _id: ID, view_count: 7 });
-  assert.deepEqual(found.calls, [['findActiveAndCountView', ID]]);
+test('chi tiết chỉ đọc, không cộng lượt xem; ngữ pháp đã xoá hoặc không có là 404', async () => {
+  const found = fakeRepository({ findActive: { _id: ID } });
+  assert.deepEqual(await createGrammarService(found).getDetail(ID), { _id: ID });
+  assert.deepEqual(found.calls, [['findActive', ID]]);
 
-  const missing = fakeRepository({ findActiveAndCountView: null });
+  const missing = fakeRepository({ findActive: null });
   await assert.rejects(createGrammarService(missing).getDetail(ID), { status: 404 });
 });
 

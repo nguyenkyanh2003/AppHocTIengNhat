@@ -44,12 +44,12 @@ void main() {
   });
 
   test('tải danh sách theo bộ lọc; thành công là dữ liệu, lỗi API là câu báo đọc được', () async {
-    final loading = provider.load(level: 'N4', sort: GrammarSort.newest);
+    final loading = provider.load(level: 'N4', sort: GrammarSort.title);
     expect(provider.listState.isLoading, isTrue);
     service.listReplies.single.complete(_page(['a', 'b']));
     await loading;
 
-    expect(service.listCalls.single, (page: 1, level: 'N4', search: null, sort: GrammarSort.newest));
+    expect(service.listCalls.single, (page: 1, level: 'N4', search: null, sort: GrammarSort.title));
     expect(provider.listState.valueOrNull?.map((grammar) => grammar.id), ['a', 'b']);
 
     final failing = provider.load(level: 'N4');

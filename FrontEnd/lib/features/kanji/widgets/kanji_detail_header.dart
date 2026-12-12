@@ -120,7 +120,7 @@ class KanjiHero extends StatelessWidget {
                   children: [
                     if (kanji.level != null) SoftPill(kanji.level!),
                     if (strokes?.count ?? kanji.strokeCount case final count?) SoftPill('$count nét', outlined: true),
-                    // Tên bộ Hán Việt từ server ("Bộ Thủy 水"), không có thì bộ theo KanjiVG.
+                    // Tên bộ Hán Việt từ server ("Bộ Thuỷ 水"), không có thì bộ theo KanjiVG.
                     if (kanji.radical case final radical?)
                       SoftPill('Bộ ${radical.name} ${radical.character}', outlined: true)
                     else if (strokes?.radical case final radical?)

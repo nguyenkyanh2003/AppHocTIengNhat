@@ -19,7 +19,7 @@ const RATE_LIMIT_MESSAGE = 'Bạn đã thử quá nhiều lần. Vui lòng thử
  * Mỗi nghiệp vụ auth có định danh giới hạn riêng.
  *
  * Tên cố định thay cho `req.path` để biến thể hoa/thường và dấu `/` cuối không
- * mở thêm ngân sách thử. Ba tên tách rời để thử sai đăng nhập không khóa luôn
+ * mở thêm ngân sách thử. Ba tên tách rời để thử sai đăng nhập không khoá luôn
  * đường khôi phục mật khẩu của chính người dùng đó.
  */
 const authRateLimiter = (name, options = {}) =>
@@ -88,6 +88,15 @@ export const createUserRoutes = ({
       body: schema.changePasswordBody,
     }),
     asyncHandler(auth.changePassword),
+  );
+  // Xoá tài khoản của chính mình. Mật khẩu nhập lại là chỗ đoán được, nên cũng
+  // chịu giới hạn số lần sai như đăng nhập.
+  router.delete(
+    "/me",
+    authenticate,
+    authRateLimiter('delete-account', { skipSuccessfulRequests: true }),
+    validate({ body: schema.deleteSelfBody }),
+    asyncHandler(users.deleteSelf),
   );
   router.get("/admin/users", authorizeAdmin, validate({ query: schema.adminListQuery }), asyncHandler(users.adminList));
   router.put(

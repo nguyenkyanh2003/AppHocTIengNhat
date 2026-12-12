@@ -25,7 +25,7 @@ class AdminTransactionCard extends StatelessWidget {
             AdminTransactionStatusBadge(status: transaction.status),
           ],
         ),
-        subtitle: Text('${transaction.title} • ${formatTransactionCurrency(transaction.amount)}'),
+        subtitle: Text('${transaction.title} · ${formatTransactionCurrency(transaction.amount)}'),
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),

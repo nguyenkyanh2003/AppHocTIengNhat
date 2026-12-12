@@ -1,65 +1,68 @@
-class PaymentPlan {
-  final String id;
-  final String name;
-  final String price;
-  final int amount;
-  final String icon;
-  final List<String> features;
-  final bool recommended;
+import '../../../core/utils/vnd.dart';
 
-  PaymentPlan({
+/// Một gói trên trang Gói dịch vụ.
+///
+/// Bản đồ án mở mọi tính năng cho mọi tài khoản và chưa nối cổng thanh toán:
+/// đăng ký gói trả phí chỉ tạo một yêu cầu để quản trị viên xác nhận, không mở
+/// khoá gì thêm. Vì vậy [features] chỉ được ghi điều đang có thật.
+class PaymentPlan {
+  const PaymentPlan({
     required this.id,
     required this.name,
-    required this.price,
+    required this.mark,
     required this.amount,
-    required this.icon,
+    this.period,
     required this.features,
-    this.recommended = false,
   });
+
+  /// Mã gói gửi lên server (`package_id`); giữ nguyên để khớp dữ liệu cũ.
+  final String id;
+  final String name;
+
+  /// Chữ đóng dấu trên thẻ gói.
+  final String mark;
+  final int amount;
+
+  /// Kỳ trả tiền, như "tháng"; gói miễn phí không có.
+  final String? period;
+  final List<String> features;
+
+  bool get isFree => amount == 0;
+  String get price => isFree ? 'Miễn phí' : '${formatVnd(amount)}/$period';
 }
 
-final List<PaymentPlan> paymentPlans = [
+const paymentPlans = [
   PaymentPlan(
     id: 'basic',
-    name: 'Gói Cơ Bản',
-    price: 'Miễn phí',
+    name: 'Gói cơ bản',
+    mark: '初',
     amount: 0,
-    icon: '🎓',
     features: [
-      'Học 5 bài miễn phí',
-      'Từ vựng cơ bản',
-      'Các bài tập giới hạn',
-      'Xem tin tức',
+      'Toàn bộ bài học, từ vựng, kanji và ngữ pháp',
+      'Ôn tập theo lịch, luyện nghe và thi thử JLPT',
+      'Đọc tin tức có cách đọc trên chữ Hán',
     ],
   ),
   PaymentPlan(
     id: 'pro',
-    name: 'Gói Pro',
-    price: '79,000đ/tháng',
+    name: 'Gói tháng',
+    mark: '月',
     amount: 79000,
-    icon: '⭐',
+    period: 'tháng',
     features: [
-      'Truy cập không giới hạn',
-      'Tất cả bài học & kanji',
-      'Bài tập nâng cao',
-      'Luyện thi JLPT đầy đủ',
-      'Xóa quảng cáo',
-      'Hỗ trợ ưu tiên',
+      'Mọi tính năng như gói Cơ bản',
+      'Ủng hộ dự án theo từng tháng',
     ],
-    recommended: true,
   ),
   PaymentPlan(
     id: 'premium',
-    name: 'Gói Premium',
-    price: '199,000đ/năm',
-    amount: 199000,
-    icon: '💎',
+    name: 'Gói năm',
+    mark: '年',
+    amount: 790000,
+    period: 'năm',
     features: [
-      'Tất cả tính năng Pro',
-      'Giảm giá 50% so với tháng',
-      'Lịch sử chi tiết',
-      'Export dữ liệu',
-      'Hỗ trợ 24/7',
+      'Mọi tính năng như gói Cơ bản',
+      'Trả một lần cho 12 tháng, bằng giá 10 tháng',
     ],
   ),
 ];

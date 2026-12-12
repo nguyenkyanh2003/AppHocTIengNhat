@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/theme/app_tokens.dart';
 import '../../app/theme/app_typography.dart';
 import 'line_icon.dart';
+import 'up_navigation.dart';
 
 /// Các nút và thanh đầu trang của bản thiết kế Japanese Cozy.
 ///
@@ -77,6 +79,18 @@ class CozyTopBar extends StatelessWidget {
   final List<Widget> trailing;
   final EdgeInsets padding;
 
+  /// Có trang để quay về thì pop (vẫn qua `PopScope` của màn). Mở thẳng bằng
+  /// link hay F5 thì không có gì để pop: về trang cha thay vì đứng im.
+  static void _leave(BuildContext context) {
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.maybePop();
+      return;
+    }
+    final parent = UpNavigation.parentOfCurrent(context);
+    if (parent != null) context.go(parent);
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -90,7 +104,7 @@ class CozyTopBar extends StatelessWidget {
             tooltip: leadingTooltip,
             color: isClose ? colors.textSecondary : colors.textPrimary,
             iconSize: isClose ? 22 : 24,
-            onPressed: onLeading ?? () => Navigator.of(context).maybePop(),
+            onPressed: onLeading ?? () => _leave(context),
           ),
           const SizedBox(width: AppSpacing.sm),
           if (middle != null)

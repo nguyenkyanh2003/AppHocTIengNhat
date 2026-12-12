@@ -41,7 +41,7 @@ Future<void> showAdminContentEditor(BuildContext context, {JsonObject? item, boo
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Hủy')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Huỷ')),
           FilledButton(
             onPressed: () {
               if (formKey.currentState?.validate() != true) return;

@@ -4,7 +4,7 @@ import '../../../core/state/view_state.dart';
 import '../models/learning_goal.dart';
 import '../services/goal_service.dart';
 
-/// State của màn Mục tiêu học tập. Tạo cùng màn và huỷ khi rời màn, nên dữ
+/// State của màn Cột mốc học tập. Tạo cùng màn và huỷ khi rời màn, nên dữ
 /// liệu không sống qua lần đăng xuất.
 ///
 /// Sau mỗi lần tạo/sửa/xoá, danh sách tải lại ngầm (giữ dữ liệu đang hiện),

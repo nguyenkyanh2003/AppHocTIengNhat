@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
-import '../../../app/theme/app_typography.dart';
+import '../../achievements/widgets/achievement_category_icon.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../../settings/services/alert_feedback.dart';
 import '../models/notification.dart';
@@ -95,12 +95,13 @@ class _AchievementToastContent extends StatelessWidget {
     final detail = single
         ? badges.single.message
         : badges.map((badge) => badge.badgeName ?? badge.title).join(', ');
-    // Emoji tự mang màu nên đọc rõ trên nền SnackBar ở cả hai chế độ sáng/tối.
-    final icon = (single ? badges.single.badgeIcon : null) ?? '🏆';
+    // Nhiều huy hiệu một lúc thì dùng chiếc cúp chung.
+    final icon = achievementCategoryIcon(single ? badges.single.badgeCategory : null);
 
     return Row(
       children: [
-        ExcludeSemantics(child: Text(icon, style: const TextStyle(fontSize: AppTypography.headline))),
+        // Cùng màu chữ của SnackBar nên đọc rõ ở cả chế độ sáng lẫn tối.
+        Icon(icon, size: 28, color: DefaultTextStyle.of(context).style.color),
         AppGap.md,
         Expanded(
           child: Column(

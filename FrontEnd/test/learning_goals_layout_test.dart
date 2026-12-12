@@ -31,7 +31,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
 
-        await tester.tap(find.byTooltip('Sửa mục tiêu').first);
+        await tester.tap(find.byTooltip('Sửa cột mốc').first);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       });

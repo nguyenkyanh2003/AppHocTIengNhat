@@ -117,13 +117,11 @@ class _AddToFlashcardDialogState extends State<AddToFlashcardDialog> {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
             child: Row(
               children: [
-                Icon(Icons.style, color: context.colors.primary),
+                Icon(Icons.style_outlined, color: context.colors.primary),
                 const SizedBox(width: AppSpacing.md),
-                const Text(
-                  'Thêm vào Flashcard',
-                  style: TextStyle(
-                      fontSize: AppTypography.title,
-                      fontWeight: FontWeight.bold),
+                Text(
+                  'Thêm vào bộ thẻ',
+                  style: AppTypography.ui(size: AppTypography.title, weight: FontWeight.bold),
                 ),
               ],
             ),
@@ -164,7 +162,7 @@ class _AddToFlashcardDialogState extends State<AddToFlashcardDialog> {
                   Expanded(
                     child: OutlinedButton(
                         onPressed: () => Navigator.pop(context),
-                        child: const Text('Hủy')),
+                        child: const Text('Huỷ')),
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
@@ -210,14 +208,10 @@ class _CardPreview extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(card.front,
-                    style: const TextStyle(
-                        fontSize: AppTypography.subtitle,
-                        fontWeight: FontWeight.bold)),
+                    style: AppTypography.ui(size: AppTypography.subtitle, weight: FontWeight.bold)),
                 if (subtext != null)
                   Text(subtext,
-                      style: TextStyle(
-                          fontSize: AppTypography.bodySmall,
-                          color: context.colors.textSecondary)),
+                      style: AppTypography.ui(size: AppTypography.bodySmall, color: context.colors.textSecondary)),
               ],
             ),
           ),
@@ -225,7 +219,7 @@ class _CardPreview extends StatelessWidget {
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(card.back,
-                style: const TextStyle(fontSize: AppTypography.body),
+                style: AppTypography.ui(size: AppTypography.body),
                 textAlign: TextAlign.end),
           ),
         ],
@@ -261,7 +255,7 @@ class _DeckPicker extends StatelessWidget {
               borderColor:
                   deck.id == selectedId ? context.colors.primary : null,
               child: ListTile(
-                leading: const IconSquare(Icons.style),
+                leading: const IconSquare(Icons.style_outlined),
                 title: Text(deck.title,
                     style: const TextStyle(fontWeight: FontWeight.w600)),
                 subtitle: Text('${deck.cardCount} thẻ'),
@@ -292,9 +286,8 @@ class _NewDeckForm extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Tạo bộ flashcard mới',
-              style: TextStyle(
-                  fontSize: AppTypography.body, fontWeight: FontWeight.bold)),
+          Text('Tạo bộ flashcard mới',
+              style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.bold)),
           const SizedBox(height: AppSpacing.lg),
           TextField(
             controller: controller,

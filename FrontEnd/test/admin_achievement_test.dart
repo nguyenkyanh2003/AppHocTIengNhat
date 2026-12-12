@@ -268,15 +268,15 @@ void main() {
 
       await tester.tap(find.byType(AdminAchievementCard).first);
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Xóa'));
+      await tester.tap(find.byTooltip('Xoá'));
       await tester.pumpAndSettle();
 
       expect(find.textContaining('4 người đã mở sẽ mất'), findsOneWidget);
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Xóa'));
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Xoá'));
       await tester.pumpAndSettle();
 
       expect(service.deleted, ['a1']);
-      expect(find.text('Đã xóa thành tích!'), findsOneWidget);
+      expect(find.text('Đã xoá thành tích!'), findsOneWidget);
     });
   });
 }

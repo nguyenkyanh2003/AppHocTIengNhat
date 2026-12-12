@@ -28,12 +28,12 @@ test('gửi báo cáo gắn với người đang đăng nhập, luôn bắt đ�
 
   const report = await reports.create({
     userId: 'u1',
-    input: { type: 'bug', title: 'Lỗi', description: 'Không mở được bài', priority: 'high', related_id: null },
+    input: { type: 'bug', title: 'Lỗi', description: 'Không mở được bài', related_id: null },
   });
 
   assert.equal(report._id, ID);
   assert.deepEqual(calls, [['create', {
-    user_id: 'u1', type: 'bug', title: 'Lỗi', description: 'Không mở được bài', priority: 'high', related_id: null,
+    user_id: 'u1', type: 'bug', title: 'Lỗi', description: 'Không mở được bài', related_id: null,
   }]]);
 });
 
@@ -64,10 +64,12 @@ test('xử lý xong thì ghi thời điểm; mở lại thì xoá thời điểm
 
   await reports.updateStatus({ id: ID, status: 'resolved', adminResponse: 'Đã sửa' });
   await reports.updateStatus({ id: ID, status: 'in_progress' });
+  await reports.updateStatus({ id: ID, status: 'pending', priority: 'urgent' });
 
   assert.deepEqual(calls, [
     ['updateStatus', { id: ID, set: { status: 'resolved', resolved_at: NOW, admin_response: 'Đã sửa' } }],
     ['updateStatus', { id: ID, set: { status: 'in_progress', resolved_at: null } }],
+    ['updateStatus', { id: ID, set: { status: 'pending', resolved_at: null, priority: 'urgent' } }],
   ]);
 });
 

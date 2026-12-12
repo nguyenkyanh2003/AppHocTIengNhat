@@ -5,7 +5,8 @@ import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/cozy_marks.dart';
 import '../models/offline_cache.dart';
 
-/// Thẻ bật/tắt dùng nội dung đã tải khi mất mạng.
+/// Thẻ bật/tắt dùng nội dung đã tải khi mất mạng. Tiêu đề giữ nguyên ở cả hai
+/// trạng thái — công tắc nói bật hay tắt, dòng dưới nói bật/tắt thì ra sao.
 class OfflineStatusCard extends StatelessWidget {
   const OfflineStatusCard({super.key, required this.enabled, required this.onChanged});
 
@@ -28,14 +29,14 @@ class OfflineStatusCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  enabled ? 'Dự phòng ngoại tuyến đang bật' : 'Đang ưu tiên dữ liệu trực tuyến',
+                  'Mất mạng thì mở bản đã tải',
                   style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w800, color: colors.textPrimary),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   enabled
-                      ? 'Khi mất mạng, ứng dụng dùng nội dung đã tải về.'
-                      : 'Bật để dùng cache nếu máy chủ không truy cập được.',
+                      ? 'Đang bật: không vào được máy chủ thì app mở nội dung đã tải về máy.'
+                      : 'Đang tắt: không vào được máy chủ thì app báo lỗi, không mở bản đã tải.',
                   style: AppTypography.ui(size: AppTypography.bodySmall - 1, color: colors.textSecondary, height: 1.4),
                 ),
               ],
@@ -49,7 +50,7 @@ class OfflineStatusCard extends StatelessWidget {
   }
 }
 
-/// Dung lượng và lần đồng bộ gần nhất của bộ đệm.
+/// Dung lượng và lần cập nhật gần nhất của bản đã tải.
 class OfflineCacheInfoCard extends StatelessWidget {
   const OfflineCacheInfoCard({super.key, required this.status});
 
@@ -69,7 +70,7 @@ class OfflineCacheInfoCard extends StatelessWidget {
           const Divider(indent: 64),
           ListTile(
             leading: const IconSquare(Icons.schedule),
-            title: const Text('Đồng bộ gần nhất'),
+            title: const Text('Cập nhật gần nhất'),
             subtitle: Text(_formatDate(status.lastSync)),
           ),
         ],
@@ -84,7 +85,7 @@ class OfflineCacheInfoCard extends StatelessWidget {
   }
 
   static String _formatDate(DateTime? value) {
-    if (value == null) return 'Chưa đồng bộ';
+    if (value == null) return 'Chưa tải lần nào';
     String two(int number) => number.toString().padLeft(2, '0');
     return '${two(value.hour)}:${two(value.minute)} ${two(value.day)}/${two(value.month)}/${value.year}';
   }
@@ -104,7 +105,7 @@ Future<OfflineContentSelection?> showOfflineDownloadDialog(BuildContext context)
               title: Text(label),
             );
         return AlertDialog(
-          title: const Text('Chọn nội dung cần tải'),
+          title: const Text('Chọn nội dung tải về máy'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -115,10 +116,10 @@ Future<OfflineContentSelection?> showOfflineDownloadDialog(BuildContext context)
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Hủy')),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Huỷ')),
             FilledButton(
               onPressed: selection.isEmpty ? null : () => Navigator.pop(dialogContext, selection),
-              child: const Text('Tải'),
+              child: const Text('Tải về'),
             ),
           ],
         );
@@ -132,11 +133,11 @@ Future<bool> confirmClearOfflineCache(BuildContext context) async {
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: const Text('Xóa cache ngoại tuyến?'),
-      content: const Text('Ứng dụng sẽ cần mạng để tải lại nội dung học tập.'),
+      title: const Text('Xoá bản đã tải?'),
+      content: const Text('Tiến độ học không mất. Muốn học khi mất mạng thì cần tải lại.'),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Hủy')),
-        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Xóa')),
+        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Huỷ')),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Xoá')),
       ],
     ),
   );

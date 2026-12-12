@@ -12,12 +12,15 @@ const status = z.enum(REPORT_STATUSES);
 
 export const idParams = z.object({ id: objectId });
 
-/** Trạng thái, phản hồi và thời điểm xử lý do server đặt; trường lạ trong body bị bỏ. */
+/**
+ * Trạng thái, phản hồi và thời điểm xử lý do server đặt; trường lạ trong body bị bỏ.
+ * Mức ưu tiên cũng vậy: người gửi nào cũng thấy lỗi của mình là "cao", nên quản
+ * trị viên đặt nó khi xem báo cáo (mặc định "trung bình" của model).
+ */
 export const createBody = z.object({
   type: z.enum(REPORT_TYPES),
   title: z.string().trim().min(1, 'Vui lòng nhập tiêu đề.').max(200),
   description: z.string().trim().min(1, 'Vui lòng nhập mô tả.').max(5000),
-  priority: z.enum(REPORT_PRIORITIES).default('medium'),
   related_id: objectId.nullish(),
   related_type: z.string().trim().max(50).nullish(),
 });
@@ -31,9 +34,10 @@ export const adminQuery = paginationQuery.extend({
   user_id: optionalQuery(objectId),
 });
 
-/** Phản hồi bỏ trống nghĩa là chỉ đổi trạng thái, giữ phản hồi cũ. */
+/** Phản hồi bỏ trống nghĩa là chỉ đổi trạng thái, giữ phản hồi cũ; không gửi mức ưu tiên thì giữ mức cũ. */
 export const statusBody = z.object({
   status,
+  priority: z.enum(REPORT_PRIORITIES).optional(),
   admin_response: z
     .string()
     .trim()

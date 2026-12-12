@@ -38,7 +38,7 @@ class FreezeCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.ac_unit, color: context.colors.readable(AppColors.freeze)),
+              Icon(Icons.ac_unit_outlined, color: context.colors.readable(AppColors.freeze)),
               AppGap.sm,
               Expanded(child: Text('Băng bảo vệ chuỗi', style: theme.textTheme.titleMedium)),
               Semantics(
@@ -50,7 +50,7 @@ class FreezeCard extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(left: AppSpacing.xs),
                         child: Icon(
-                          Icons.ac_unit,
+                          Icons.ac_unit_outlined,
                           size: 20,
                           color: slot < streak.freezesAvailable ? AppColors.freeze : context.colors.border,
                         ),

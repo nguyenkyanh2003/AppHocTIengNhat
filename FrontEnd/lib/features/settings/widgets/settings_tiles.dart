@@ -78,6 +78,7 @@ class SettingsMenuTile extends StatelessWidget {
     required this.title,
     required this.onTap,
     this.subtitle,
+    this.destructive = false,
   });
 
   final IconData icon;
@@ -87,13 +88,20 @@ class SettingsMenuTile extends StatelessWidget {
   /// Tóm tắt lựa chọn hiện tại của trang con, nếu có.
   final String? subtitle;
 
+  /// Thao tác không hoàn tác được (xoá tài khoản): chữ và icon màu lỗi, không
+  /// có mũi tên vì nó mở hộp xác nhận chứ không sang màn khác.
+  final bool destructive;
+
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+    final danger = colors.readable(AppColors.error);
     return ListTile(
-      leading: IconSquare(icon),
+      leading: IconSquare(icon, color: destructive ? AppColors.error : null),
       title: Text(title),
+      textColor: destructive ? danger : null,
       subtitle: subtitle == null ? null : Text(subtitle!),
-      trailing: LineIcon(CozyIcon.chevronRight, size: 18, color: context.colors.textDisabled),
+      trailing: destructive ? null : LineIcon(CozyIcon.chevronRight, size: 18, color: colors.textDisabled),
       onTap: onTap,
     );
   }

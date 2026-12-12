@@ -38,7 +38,7 @@ export const createAchievementController = (service) => ({
 
   async deleteAdminById(req, res) {
     await service.remove(req.valid.params.id);
-    ok(res, { deleted: true }, { message: 'Xóa thành tích thành công' });
+    ok(res, { deleted: true }, { message: 'Xoá thành tích thành công' });
   },
 });
 

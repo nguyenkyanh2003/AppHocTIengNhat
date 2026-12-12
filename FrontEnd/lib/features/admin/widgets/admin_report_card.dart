@@ -36,13 +36,7 @@ class AdminReportCard extends StatelessWidget {
             AdminBadge(label: priorityLabel, color: priorityColor),
           ],
         ),
-        subtitle: Wrap(
-          spacing: AppSpacing.md,
-          children: [
-            Text('👤 ${item.reporter}'),
-            Text('🕐 ${adminDate(report.createdAt)}'),
-          ],
-        ),
+        subtitle: Text('${item.reporter} · ${adminDate(report.createdAt)}'),
         trailing: AdminBadge(
           label: AdminReportStatus.labels[report.status] ?? report.status,
           color: AdminReportStatus.colorOf(report.status),
@@ -54,9 +48,9 @@ class AdminReportCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Mô tả:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.bodySmall)),
+                Text('Mô tả:', style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.bold)),
                 const SizedBox(height: AppSpacing.sm),
-                Text(report.description, style: const TextStyle(fontSize: AppTypography.bodySmall)),
+                Text(report.description, style: AppTypography.ui(size: AppTypography.bodySmall)),
                 const SizedBox(height: AppSpacing.lg),
                 if (response.isNotEmpty) ...[
                   _Response(response),
@@ -128,6 +122,8 @@ class _Actions extends StatelessWidget {
             icon: const Icon(Icons.reply, size: 18),
             label: const Text('Phản hồi'),
           ),
+        // Đã xong thì không đổi mức nữa: gửi lại trạng thái "xong" sẽ ghi lại thời điểm xử lý.
+        if (status != 'resolved' && status != 'rejected') _PriorityMenu(item: item),
         if (next case (final nextStatus, final label, final icon))
           OutlinedButton.icon(
             onPressed: () => runAdminReportAction(
@@ -141,9 +137,38 @@ class _Actions extends StatelessWidget {
         IconButton(
           tooltip: 'Xoá báo cáo',
           onPressed: () => confirmDeleteAdminReport(context, item),
-          icon: Icon(Icons.delete, color: context.colors.error),
+          icon: Icon(Icons.delete_outline, color: context.colors.error),
         ),
       ],
+    );
+  }
+}
+
+/// Đặt mức ưu tiên: người gửi không chọn, quản trị viên xếp khi xem báo cáo.
+class _PriorityMenu extends StatelessWidget {
+  const _PriorityMenu({required this.item});
+
+  final AdminReport item;
+
+  @override
+  Widget build(BuildContext context) {
+    final (_, current) = adminReportPriorityStyle(context, item.report.priority);
+    return PopupMenuButton<String>(
+      tooltip: 'Đặt mức ưu tiên',
+      initialValue: item.report.priority,
+      onSelected: (priority) => runAdminReportAction(
+        context,
+        (reports) => reports.setPriority(item, priority),
+        done: 'Đã đặt mức ưu tiên.',
+      ),
+      itemBuilder: (context) => [
+        for (final priority in adminReportPriorities)
+          PopupMenuItem(value: priority, child: Text(adminReportPriorityStyle(context, priority).$2)),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
+        child: Text('Ưu tiên: $current ▾', style: Theme.of(context).textTheme.labelLarge),
+      ),
     );
   }
 }

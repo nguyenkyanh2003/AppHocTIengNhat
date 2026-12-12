@@ -55,7 +55,7 @@ class LoginFormFields extends StatelessWidget {
             label: 'Mật khẩu',
             suffix: IconButton(
               tooltip: obscurePassword ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
-              icon: Icon(obscurePassword ? Icons.visibility_off : Icons.visibility, size: 20),
+              icon: Icon(obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 20),
               color: context.colors.textSecondary,
               onPressed: togglePassword,
             ),

@@ -133,15 +133,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 child: ContentPane(
                   maxWidth: AppContentWidth.form,
                   padding: const EdgeInsets.fromLTRB(24, AppSpacing.sm, 24, AppSpacing.lg),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: CozyPrimaryButton(
-                      label: 'Bắt đầu từ $_level',
-                      height: 56,
-                      trailingIcon: CozyIcon.arrowRight,
-                      busy: _isLoading,
-                      onPressed: _handleRegister,
-                    ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const RegisterPrivacyNote(),
+                      const SizedBox(height: AppSpacing.xs),
+                      SizedBox(
+                        width: double.infinity,
+                        child: CozyPrimaryButton(
+                          label: 'Bắt đầu từ $_level',
+                          height: 56,
+                          trailingIcon: CozyIcon.arrowRight,
+                          busy: _isLoading,
+                          onPressed: _handleRegister,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

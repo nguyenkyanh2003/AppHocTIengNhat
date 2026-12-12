@@ -23,7 +23,7 @@ List<AdaptiveColumn<AdminUser>> adminUserColumns() => [
               backgroundColor: adminUserRoleColor(user),
               child: Text(
                 adminUserInitial(user),
-                style: const TextStyle(color: Colors.white, fontSize: AppTypography.caption),
+                style: AppTypography.ui(size: AppTypography.caption, color: Colors.white),
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
@@ -100,16 +100,12 @@ class _Stat extends StatelessWidget {
         children: [
           Text(
             '$value',
-            style: TextStyle(
-              fontSize: AppTypography.subtitle,
-              fontWeight: FontWeight.bold,
-              color: context.colors.primary,
-            ),
+            style: AppTypography.ui(size: AppTypography.subtitle, weight: FontWeight.bold, color: context.colors.primary),
           ),
           Text(
             label,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: AppTypography.caption, color: context.colors.textSecondary),
+            style: AppTypography.ui(size: AppTypography.caption, color: context.colors.textSecondary),
           ),
         ],
       ),

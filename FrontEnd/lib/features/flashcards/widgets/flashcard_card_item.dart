@@ -89,7 +89,7 @@ class FlashcardCardItem extends StatelessWidget {
                     children: [
                       LineIcon(CozyIcon.close, size: 18, color: colors.error),
                       AppGap.sm,
-                      Text('Xóa', style: TextStyle(color: colors.error)),
+                      Text('Xoá', style: TextStyle(color: colors.error)),
                     ],
                   ),
                 ),

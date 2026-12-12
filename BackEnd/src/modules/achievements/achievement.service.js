@@ -87,6 +87,8 @@ export const createAchievementService = ({
           name: definition.name_vi || definition.name,
           description: definition.description_vi || definition.description,
           icon: definition.icon,
+          // App vẽ icon theo nhóm, không vẽ emoji: thông báo cần biết nhóm.
+          category: definition.category,
           rarity: definition.rarity ?? 'common',
         }));
     },

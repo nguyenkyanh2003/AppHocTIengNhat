@@ -21,9 +21,7 @@ const seedNews = async () => {
                     <p>子供向けの本から始めて、次にもっと複雑な資料に進みます。</p>
                 `,
                 image_url: `/uploads/news/cd1.png`,
-                source: '日本語学習センター',
                 level: 'N4',
-                views: 345
             },
             {
                 title: 'JLPT N2試験：勉強のコツと試験戦略',
@@ -39,9 +37,7 @@ const seedNews = async () => {
                     <p>実際の会話を聞いて、主要な情報と詳細情報を取得してください。このスキルを改善するために毎日練習してください。</p>
                 `,
                 image_url: `/uploads/news/cd2.png`,
-                source: '日本語能力試験センター',
                 level: 'N2',
-                views: 523
             },
             {
                 title: '日本の文化と伝統',
@@ -57,9 +53,7 @@ const seedNews = async () => {
                     <p>春に桜が咲くと、日本人は過去を思い出し、未来に楽観的になるための祭りを開きます。</p>
                 `,
                 image_url: `/uploads/news/cd3.png`,
-                source: '日本文化研究所',
                 level: 'N3',
-                views: 612
             },
             {
                 title: '日本料理：寿司からラーメンまで',
@@ -75,9 +69,7 @@ const seedNews = async () => {
                     <p>天ぷらは軽い衣で揚げられた食べ物です。新鮮なシーフードと野菜を楽しむ素晴らしい方法です。</p>
                 `,
                 image_url: `/uploads/news/cd4.png`,
-                source: 'グルメ日本',
                 level: 'N4',
-                views: 789
             },
             {
                 title: '日本への旅行：見逃せない場所',
@@ -95,9 +87,7 @@ const seedNews = async () => {
                     <p>北海道は日本の最北の島で、美しい風景、寒い冬、天然温泉で有名です。</p>
                 `,
                 image_url: `/uploads/news/cd5.png`,
-                source: '旅行ガイド日本',
                 level: 'N3',
-                views: 456
             },
             {
                 title: '日本経済と主要産業',
@@ -113,9 +103,7 @@ const seedNews = async () => {
                     <p>日本は世界的な化学品の主要メーカーで、他の多くの産業に原料を供給しています。</p>
                 `,
                 image_url: `/uploads/news/cd6.png`,
-                source: '日本経済新聞',
                 level: 'N2',
-                views: 334
             },
             {
                 title: '日本の教育制度：ユニークな学習方法',
@@ -131,9 +119,7 @@ const seedNews = async () => {
                     <p>日本の大学入試は非常に競争的で、何百万人の学生の将来を決めます。</p>
                 `,
                 image_url: `/uploads/news/cd7.png`,
-                source: '文部科学省',
                 level: 'N3',
-                views: 567
             },
             {
                 title: '日本語の起源と発展の歴史',
@@ -149,9 +135,7 @@ const seedNews = async () => {
                     <p>明治維新（1868）後、日本語は英語と他の西洋言語の影響を受け、現代日本語の発展につながりました。</p>
                 `,
                 image_url: `/uploads/news/cd8.png`,
-                source: '国立国語研究所',
                 level: 'N2',
-                views: 423
             },
             {
                 title: '日本のファッション：着物からストリートファッションまで',
@@ -167,9 +151,7 @@ const seedNews = async () => {
                     <p>東京と大阪は日本のストリートファッションの中心で、ユニークで創造的なスタイルを見ることができます。</p>
                 `,
                 image_url: `/uploads/news/cd9.png`,
-                source: 'ファッション日本',
                 level: 'N4',
-                views: 678
             },
             {
                 title: '日本の技術：ロボット、AI、そして未来',
@@ -185,9 +167,7 @@ const seedNews = async () => {
                     <p>日本は先進的なスマートフォン技術の開発者であり、非接触決済センサーなどのユニークな機能があります。</p>
                 `,
                 image_url: `/uploads/news/cd10.png`,
-                source: '日本テクノロジー',
                 level: 'N2',
-                views: 891
             }
         ];
 

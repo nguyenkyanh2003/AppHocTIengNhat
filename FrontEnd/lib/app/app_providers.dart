@@ -9,6 +9,7 @@ import '../features/exercise/providers/exercise_provider.dart';
 import '../features/flashcards/providers/flashcard_provider.dart';
 import '../features/grammar/providers/grammar_provider.dart';
 import '../features/jlpt/providers/jlpt_exam_provider.dart';
+import '../features/jlpt/services/jlpt_draft_store.dart';
 import '../features/jlpt/providers/jlpt_practice_provider.dart';
 import '../features/jlpt/providers/jlpt_provider.dart';
 import '../features/kanji/providers/kanji_provider.dart';
@@ -16,7 +17,6 @@ import '../features/listening/providers/listening_provider.dart';
 import '../features/lessons/providers/course_path_provider.dart';
 import '../features/lessons/providers/lesson_progress_provider.dart';
 import '../features/lessons/providers/lesson_provider.dart';
-import './localization/locale_provider.dart';
 import './theme/theme_provider.dart';
 import '../features/news/providers/news_provider.dart';
 import '../features/notebook/providers/notebook_provider.dart';
@@ -44,7 +44,6 @@ List<SingleChildWidget> createAppProviders({ThemeMode initialThemeMode = ThemeMo
         lazy: false,
       ),
       Provider(create: (_) => AlertFeedback()),
-      ChangeNotifierProvider(create: (_) => LocaleProvider()),
       ChangeNotifierProvider(create: (_) => ThemeProvider(initialThemeMode)),
       ChangeNotifierProvider(create: (_) => HomeProvider()),
       ChangeNotifierProvider(create: (_) => LessonProvider()),
@@ -68,7 +67,7 @@ List<SingleChildWidget> createAppProviders({ThemeMode initialThemeMode = ThemeMo
       ChangeNotifierProvider(create: (_) => NotebookProvider()),
       ChangeNotifierProvider(create: (_) => NewsProvider()),
       ChangeNotifierProvider(create: (_) => JLPTProvider()),
-      ChangeNotifierProvider(create: (_) => JLPTExamProvider()),
+      ChangeNotifierProvider(create: (_) => JLPTExamProvider(drafts: LocalJlptDraftStore())),
       ChangeNotifierProvider(create: (_) => JLPTPracticeProvider()),
       ChangeNotifierProvider(create: (_) => GrammarProvider()),
       ChangeNotifierProvider(create: (_) => ReportProvider()),

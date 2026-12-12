@@ -56,6 +56,11 @@ class AdminReportsProvider extends AdminScreenProvider {
   Future<String?> setStatus(AdminReport item, String status) =>
       write(() => _service.updateReport(item.report.id, status: status), refresh: _refresh);
 
+  /// Mức ưu tiên do quản trị viên đặt (người gửi không chọn được); giữ nguyên trạng thái.
+  Future<String?> setPriority(AdminReport item, String priority) => write(
+      () => _service.updateReport(item.report.id, status: item.report.status, priority: priority),
+      refresh: _refresh);
+
   Future<String?> delete(AdminReport item) => write(() => _service.deleteReport(item.report.id), refresh: _refresh);
 
   Future<void> _loadReports({bool keepCurrent = false}) {

@@ -79,10 +79,12 @@ import 'package:apphoctiengnnhat/features/progress/screens/user_statistics_scree
 import 'package:apphoctiengnnhat/features/reports/screens/my_reports_screen.dart';
 import 'package:apphoctiengnnhat/features/reports/screens/report_screen.dart';
 import 'package:apphoctiengnnhat/features/search/screens/search_screen.dart';
+import 'package:apphoctiengnnhat/features/settings/screens/about_screen.dart';
 import 'package:apphoctiengnnhat/features/settings/screens/export_screen.dart';
 import 'package:apphoctiengnnhat/features/settings/screens/help_screen.dart';
 import 'package:apphoctiengnnhat/features/settings/screens/notification_settings_screen.dart';
 import 'package:apphoctiengnnhat/features/settings/screens/offline_mode_screen.dart';
+import 'package:apphoctiengnnhat/features/settings/screens/privacy_policy_screen.dart';
 import 'package:apphoctiengnnhat/features/settings/screens/settings_screen.dart';
 import 'package:apphoctiengnnhat/features/social/screens/friend_leaderboard_screen.dart';
 import 'package:apphoctiengnnhat/features/srs/screens/srs_review_screen.dart';
@@ -123,6 +125,8 @@ final Map<String, Widget Function()> _screens = {
   'gửi báo cáo': () => const ReportScreen(),
   'thanh toán': () => const PaymentScreen(),
   'trợ giúp': () => const HelpScreen(),
+  'chính sách riêng tư': () => const PrivacyPolicyScreen(),
+  'về ứng dụng': () => const AboutScreen(),
   'cài đặt': () => const SettingsScreen(),
   'hồ sơ': () => const ProfileScreen(),
   'cài đặt thông báo': () => const NotificationSettingsScreen(),

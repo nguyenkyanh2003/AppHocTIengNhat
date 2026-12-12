@@ -200,21 +200,17 @@ void main() {
     });
   });
 
-  testWidgets('Thống kê chi tiết: thiếu chuỗi ngày thì không hiện "0 ngày"',
+  testWidgets('Thống kê chi tiết: không lặp tổng số và chuỗi ngày của trang Tiến độ',
       (tester) async {
+    // Màn này không còn đọc chuỗi ngày, nên API đó hỏng cũng không làm nó lỗi.
     final backend = _Backend({'/streak/my-streak'});
     await http.runWithClient(() async {
       await _pump(tester, const UserStatisticsScreen());
 
+      expect(find.byType(ErrorStateView), findsNothing);
       expect(find.text('Chuỗi dài nhất'), findsNothing);
-      expect(find.byType(ErrorStateView), findsOneWidget);
-      expect(find.text('137'), findsOneWidget);
-
-      backend.down = {};
-      await tester.tap(find.text('Thử lại'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('11 ngày'), findsOneWidget);
+      expect(find.text('Từ vựng đã học'), findsNothing);
+      expect(find.text('XP nhận được'), findsOneWidget);
     }, backend.client);
   });
 

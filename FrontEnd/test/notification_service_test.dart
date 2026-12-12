@@ -90,13 +90,20 @@ void main() {
     final badge = AppNotification.fromJson({
       ..._dto,
       'type': 'ACHIEVEMENT',
-      'data': {'achievement_id': 'a1', 'name': 'Bước Đầu Tiên', 'icon': '🔥', 'rarity': 'rare', 'xp': 100},
+      'data': {
+        'achievement_id': 'a1',
+        'name': 'Bước Đầu Tiên',
+        'icon': '🔥',
+        'category': 'streak',
+        'rarity': 'rare',
+        'xp': 100,
+      },
     });
 
     expect(badge.type, NotificationType.achievement);
     expect(badge.badgeName, 'Bước Đầu Tiên');
-    expect(badge.badgeIcon, '🔥');
-    expect(AppNotification.fromJson(_dto).badgeIcon, isNull);
+    expect(badge.badgeCategory, 'streak');
+    expect(AppNotification.fromJson(_dto).badgeCategory, isNull);
     expect(AppNotification.fromJson({..._dto, 'data': null}).data, isEmpty);
   });
 

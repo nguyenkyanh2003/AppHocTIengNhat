@@ -156,7 +156,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         ],
         LessonSection(
           icon: Icons.route_outlined,
-          title: 'Lộ trình bài học',
+          title: 'Các bước của bài',
           caption: 'Chạm một bước để mở thẳng bước đó.',
           child: LessonRoadmap(
               detail: detail, progress: progress, onOpenStep: _study),

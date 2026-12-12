@@ -5,9 +5,9 @@ import '../models/lesson_level.dart';
 
 /// Hàng chọn trình độ của màn Bài học: Mọi trình độ · N5 · N4 · N3.
 ///
-/// Luôn hiện và chỉ chọn một, để đổi trình độ mất đúng một chạm. Trình độ trong
-/// hồ sơ có biểu tượng riêng, để người học vẫn biết đâu là cấp của mình khi
-/// đang xem cấp khác.
+/// Luôn hiện và chỉ chọn một, để đổi trình độ mất đúng một chạm. Chip của trình
+/// độ trong hồ sơ ghi thêm "trình độ của bạn" bằng chữ (một hình người không ai
+/// đoán ra nghĩa), để người học vẫn biết đâu là cấp của mình khi đang xem cấp khác.
 class LessonLevelBar extends StatelessWidget {
   const LessonLevelBar({
     super.key,
@@ -31,6 +31,9 @@ class LessonLevelBar extends StatelessWidget {
 
   static const allLevelsLabel = 'Mọi trình độ';
 
+  /// Ghi sau tên cấp của chip trình độ trong hồ sơ: "N5 · trình độ của bạn".
+  static const userLevelNote = ' · trình độ của bạn';
+
   @override
   Widget build(BuildContext context) {
     final options = <String?>[if (includeAllLevels) null, ...kLessonLevels];
@@ -47,9 +50,12 @@ class LessonLevelBar extends StatelessWidget {
           final isUserLevel = level != null && level == userLevel;
 
           return ChoiceChip(
-            avatar: isUserLevel ? const Icon(Icons.person, size: 16) : null,
-            tooltip: isUserLevel ? 'Trình độ trong hồ sơ của bạn' : null,
-            label: Text(level ?? allLevelsLabel),
+            label: isUserLevel
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [Text(level), const Text(userLevelNote)],
+                  )
+                : Text(level ?? allLevelsLabel),
             selected: level == selectedLevel,
             showCheckmark: false,
             // Bấm lại cấp đang chọn không làm gì: nạp lại y hệt chỉ làm màn nháy.

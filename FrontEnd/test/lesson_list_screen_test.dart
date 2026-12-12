@@ -16,6 +16,8 @@ import 'package:apphoctiengnnhat/features/auth/providers/auth_provider.dart';
 import 'package:apphoctiengnnhat/features/lessons/providers/lesson_provider.dart';
 import 'package:apphoctiengnnhat/features/lessons/screens/lesson_list_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/widgets/lesson_level_bar.dart';
+import 'package:apphoctiengnnhat/features/lessons/widgets/lesson_card.dart';
+import 'package:apphoctiengnnhat/features/lessons/models/lesson.dart';
 
 /// Bài học giả cùng hình dạng JSON mà `GET /api/lesson` thật đang trả.
 Map<String, dynamic> _lesson(int index, String level) => {
@@ -276,20 +278,20 @@ void main() {
       return changes;
     }
 
-    testWidgets('đánh dấu trình độ trong hồ sơ của người học', (tester) async {
+    testWidgets('ghi bằng chữ đâu là trình độ trong hồ sơ của người học', (tester) async {
       await pumpBar(tester, userLevel: 'N4');
 
       expect(
-        find.descendant(of: _levelChip('N4'), matching: find.byIcon(Icons.person)),
+        find.descendant(of: _levelChip('N4'), matching: find.text(LessonLevelBar.userLevelNote)),
         findsOneWidget,
       );
-      expect(find.byIcon(Icons.person), findsOneWidget);
+      expect(find.text(LessonLevelBar.userLevelNote), findsOneWidget);
     });
 
     testWidgets('hồ sơ chưa có trình độ thì không đánh dấu chip nào', (tester) async {
       await pumpBar(tester);
 
-      expect(find.byIcon(Icons.person), findsNothing);
+      expect(find.text(LessonLevelBar.userLevelNote), findsNothing);
     });
 
     testWidgets('báo cấp mới khi bấm cấp khác, null khi bấm Mọi trình độ', (tester) async {
@@ -371,5 +373,23 @@ void main() {
         expect(_listedLevels(tester), {'N5'});
       }, () => _backend(lessonDelay: (level) => const Duration(milliseconds: 120)));
     });
+  });
+
+  testWidgets('thẻ bài không lặp nhãn tình huống trong tên bài', (tester) async {
+    final lesson = Lesson.fromJson({
+      '_id': 'l1',
+      'title': 'Tình huống: Đi tàu',
+      'level': 'N5',
+      'situation': 'train',
+      'createdAt': '2026-01-01T00:00:00.000Z',
+      'updatedAt': '2026-01-01T00:00:00.000Z',
+    });
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.lightTheme,
+      home: Scaffold(body: SingleChildScrollView(child: LessonCard(lesson: lesson))),
+    ));
+
+    expect(find.text('Đi tàu'), findsOneWidget, reason: 'nhãn trùng tên bài thì chỉ còn tên bài');
+    expect(find.text('Tình huống: Đi tàu'), findsNothing);
   });
 }

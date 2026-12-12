@@ -32,7 +32,7 @@ class ExerciseFilters extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 0),
           child: CozySegmentTabs<String>(
             expand: true,
-            semanticLabel: 'Cấp độ',
+            semanticLabel: 'Trình độ',
             options: [for (final value in _levels) (value, value)],
             selected: level,
             onChanged: selectLevel,

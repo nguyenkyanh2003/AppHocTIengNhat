@@ -39,12 +39,12 @@ test('từ khoá được khớp nguyên văn ở tiêu đề, mô tả và nộ
   });
 });
 
-test('chi tiết cộng một lượt xem; không có là 404', async () => {
-  const found = fakeRepository({ findAndCountView: { _id: ID, views: 3 } });
-  assert.deepEqual(await createNewsService(found).getDetail(ID), { _id: ID, views: 3 });
-  assert.deepEqual(found.calls, [['findAndCountView', ID]]);
+test('chi tiết chỉ đọc, không cộng lượt xem; không có là 404', async () => {
+  const found = fakeRepository({ findById: { _id: ID } });
+  assert.deepEqual(await createNewsService(found).getDetail(ID), { _id: ID });
+  assert.deepEqual(found.calls, [['findById', ID]]);
 
-  await assert.rejects(createNewsService(fakeRepository({ findAndCountView: null })).getDetail(ID), { status: 404 });
+  await assert.rejects(createNewsService(fakeRepository({ findById: null })).getDetail(ID), { status: 404 });
 });
 
 test('tin liên quan cùng cấp độ, không gồm chính bài đang đọc; bài không cấp độ đi với bài không cấp độ', async () => {

@@ -1,11 +1,13 @@
 import bcrypt from 'bcrypt';
 
+import { unitOfWork as defaultUnitOfWork } from '../../shared/db/unit-of-work.js';
 import { imageStore } from '../../shared/files/image-store.js';
 import { ApiError } from '../../shared/http/api-error.js';
 import { toSkip } from '../../shared/http/pagination.js';
 import { withoutUndefined } from '../../shared/utils/object.js';
 import { escapeRegExp } from '../../shared/utils/regexp.js';
 import { getVietnamTime } from '../../shared/utils/timezone.js';
+import { accountDataRepository } from './account-data.repository.js';
 import { publicUser } from './public-user.js';
 import { userRepository } from './user.repository.js';
 
@@ -42,7 +44,12 @@ const isSelf = (actor, userId) => String(actor?._id) === String(userId);
  */
 export const createUserService = ({
   repository = userRepository,
-  passwordHasher = { hash: (plain) => bcrypt.hash(plain, BCRYPT_ROUNDS) },
+  accountData = accountDataRepository,
+  unitOfWork = defaultUnitOfWork,
+  passwordHasher = {
+    hash: (plain) => bcrypt.hash(plain, BCRYPT_ROUNDS),
+    compare: (plain, hashed) => bcrypt.compare(plain, hashed),
+  },
   now = getVietnamTime,
   images = imageStore,
 } = {}) => {
@@ -63,6 +70,16 @@ export const createUserService = ({
   const update = async (userId, changes) => {
     await requireFreeEmail(changes.email, userId);
     return found(await repository.updateById({ id: userId, set: toModelFields(changes) }));
+  };
+
+  /**
+   * Xoá tài khoản cùng mọi dữ liệu học trong một transaction: hỏng giữa chừng thì
+   * không còn tài khoản mất nửa dữ liệu. Ảnh đại diện là tệp, xoá sau khi commit.
+   */
+  const erase = async (userId) => {
+    const removed = await unitOfWork.run(({ session }) => accountData.eraseAccount({ userId, session }));
+    if (!removed) throw userNotFound();
+    await images.remove(removed.AnhDaiDien);
   };
 
   return {
@@ -136,9 +153,24 @@ export const createUserService = ({
 
     /** Quản trị viên không tự xoá tài khoản đang dùng: tránh tự khoá mình khỏi hệ thống. */
     async adminRemove({ actor, userId }) {
-      if (isSelf(actor, userId)) throw ApiError.badRequest('Bạn không thể tự xóa tài khoản của mình.');
-      const removed = found(await repository.deleteById(userId));
-      await images.remove(removed.AnhDaiDien);
+      if (isSelf(actor, userId)) throw ApiError.badRequest('Bạn không thể tự xoá tài khoản của mình.');
+      await erase(userId);
+    },
+
+    /**
+     * Người học tự xoá tài khoản, xác nhận lại bằng mật khẩu. Tài khoản quản trị
+     * thì không: xoá nhầm quản trị viên cuối cùng là không ai vào được trang quản trị.
+     */
+    async deleteOwnAccount({ actor, password }) {
+      if (isAdmin(actor)) {
+        throw ApiError.forbidden('Tài khoản quản trị không tự xoá được. Nhờ một quản trị viên khác xoá giúp.');
+      }
+      const user = await repository.findById(actor._id);
+      if (!user) throw userNotFound();
+      if (!(await passwordHasher.compare(password, user.MatKhau))) {
+        throw ApiError.forbidden('Mật khẩu không đúng.', { code: 'WRONG_PASSWORD' });
+      }
+      await erase(user._id);
     },
 
     async adminStats() {

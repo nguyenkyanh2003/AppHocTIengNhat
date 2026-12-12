@@ -94,6 +94,7 @@ export const createNotificationService = ({
           achievement_id: achievement.id,
           name: achievement.name,
           icon: achievement.icon,
+          category: achievement.category,
           rarity: achievement.rarity,
           xp,
         },

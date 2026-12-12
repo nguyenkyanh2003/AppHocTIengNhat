@@ -27,7 +27,7 @@ class _FakeService extends KanjiService {
 
   @override
   Future<List<KanjiRadical>> radicals({String? level}) async => const [
-        KanjiRadical(number: 85, character: '水', name: 'Thủy', meaning: 'nước', variant: '氵', count: 5),
+        KanjiRadical(number: 85, character: '水', name: 'Thuỷ', meaning: 'nước', variant: '氵', count: 5),
         KanjiRadical(number: 75, character: '木', name: 'Mộc', meaning: 'cây gỗ', count: 3),
       ];
 }
@@ -49,17 +49,22 @@ Widget _app() => ChangeNotifierProvider(
     );
 
 void main() {
-  testWidgets('mở màn là lưới bộ thủ → chữ của một bộ kèm mẹo nhớ → đóng về lưới', (tester) async {
+  testWidgets('mở màn là danh sách chữ; Theo bộ thủ: lưới bộ → chữ của một bộ kèm mẹo nhớ → đóng về lưới',
+      (tester) async {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
-    expect(find.text('Theo cấp độ'), findsNothing, reason: 'màn Kanji chỉ còn cách học theo bộ thủ');
-    expect(find.text('Thủy'), findsOneWidget);
+    expect(find.text('漁'), findsOneWidget, reason: 'người mở màn Kanji muốn thấy chữ trước');
+    expect(find.text('Thuỷ'), findsNothing);
+
+    await tester.tap(find.text('Theo bộ thủ'));
+    await tester.pumpAndSettle();
+    expect(find.text('Thuỷ'), findsOneWidget);
     expect(find.text('5 chữ'), findsOneWidget);
     expect(find.text('氵'), findsOneWidget, reason: 'bộ hiện dạng biến thể hay gặp trong chữ');
 
-    await tester.tap(find.text('Thủy'));
+    await tester.tap(find.text('Thuỷ'));
     await tester.pumpAndSettle();
-    expect(find.text('Bộ Thủy · 水 (氵)'), findsOneWidget);
+    expect(find.text('Bộ Thuỷ · 水 (氵)'), findsOneWidget);
     expect(find.text('Chữ có bộ này thường liên quan tới “nước”.'), findsOneWidget);
     expect(find.text('biển'), findsOneWidget);
 

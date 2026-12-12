@@ -112,7 +112,7 @@ void main() {
             builder: (context) => AlertDialog(
               title: const Text('nội dung'),
               actions: [
-                TextButton(onPressed: () {}, child: const Text('Hủy')),
+                TextButton(onPressed: () {}, child: const Text('Huỷ')),
                 FilledButton(onPressed: () {}, child: const Text('Đồng ý')),
               ],
             ),

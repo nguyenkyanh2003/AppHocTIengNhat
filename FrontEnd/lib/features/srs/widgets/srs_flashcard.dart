@@ -8,6 +8,7 @@ import '../../../shared/widgets/cozy_marks.dart';
 import '../../kanji/widgets/kanji_card_faces.dart';
 import '../../vocabulary/models/vocabulary.dart';
 import '../models/srs_card.dart';
+import '../models/srs_progress.dart';
 
 /// Hai mặt của một thẻ ôn. Thẻ từ vựng: mặt trước chỉ có từ, mặt sau có cách
 /// đọc, nghĩa, Hán-Việt và một câu ví dụ. Thẻ Kanji: xem [KanjiCardFront].
@@ -106,6 +107,9 @@ class SrsFlashcard extends StatelessWidget {
 }
 
 /// Loại thẻ bên trái, hộp Leitner bên phải — chữ nhỏ ở mép trên thẻ.
+///
+/// Một dòng "Hộp 2 → 3 · 7 ngày" thay cho dải năm ngăn trước đây: người học cần
+/// biết "nhớ thì thẻ đi đâu", không cần xem cả hộp ở mỗi thẻ.
 class _CardMeta extends StatelessWidget {
   const _CardMeta({required this.card});
 
@@ -115,11 +119,26 @@ class _CardMeta extends StatelessWidget {
   Widget build(BuildContext context) {
     final style =
         AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w800, color: context.colors.textSecondary);
-    return ExcludeSemantics(
+    final box = card.progress.box.clamp(1, SrsProgress.maxBox);
+    final last = box >= SrsProgress.maxBox;
+    final days = card.progress.daysIfRemembered;
+    return Semantics(
+      label: last
+          ? 'Thẻ ở hộp cuối, nhớ thì gặp lại sau $days ngày'
+          : 'Thẻ ở hộp $box, nhớ thì lên hộp ${box + 1} và gặp lại sau $days ngày',
+      excludeSemantics: true,
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(child: Text(card.item is SrsKanjiItem ? 'Chữ Hán' : 'Từ vựng', style: style)),
-          Text('Hộp ${card.progress.box}', style: style),
+          const SizedBox(width: AppSpacing.sm),
+          Flexible(
+            child: Text(
+              last ? 'Hộp cuối · $days ngày' : 'Hộp $box → ${box + 1} · $days ngày',
+              textAlign: TextAlign.end,
+              style: style,
+            ),
+          ),
         ],
       ),
     );

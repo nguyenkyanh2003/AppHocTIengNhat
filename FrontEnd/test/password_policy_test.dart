@@ -192,7 +192,7 @@ void _expectLabelledToggles(WidgetTester tester, int count) {
   final toggles = find.byWidgetPredicate((widget) =>
       widget is IconButton &&
       widget.icon is Icon &&
-      const [Icons.visibility, Icons.visibility_off].contains((widget.icon as Icon).icon));
+      const [Icons.visibility_outlined, Icons.visibility_off_outlined].contains((widget.icon as Icon).icon));
   expect(toggles, findsNWidgets(count));
   for (final toggle in tester.widgetList<IconButton>(toggles)) {
     expect(toggle.tooltip, anyOf('Hiện mật khẩu', 'Ẩn mật khẩu'));

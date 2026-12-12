@@ -74,8 +74,10 @@ Future<void> _pump(WidgetTester tester, _FakeGoalService service) async {
   await tester.pumpAndSettle();
 }
 
+/// Chưa có cột mốc nào thì nút tạo nằm giữa màn rỗng, có rồi thì là nút nổi.
 Future<void> _openCreateForm(WidgetTester tester) async {
-  await tester.tap(find.text('Thêm mục tiêu').last);
+  final fab = find.text('Thêm cột mốc');
+  await tester.tap(fab.evaluate().isEmpty ? find.text('Đặt cột mốc đầu tiên') : fab.last);
   await tester.pumpAndSettle();
 }
 
@@ -83,8 +85,9 @@ void main() {
   testWidgets('chưa có mục tiêu: hướng dẫn và nút thêm', (tester) async {
     await _pump(tester, _FakeGoalService([]));
 
-    expect(find.text('Chưa có mục tiêu nào'), findsOneWidget);
-    expect(find.text('Thêm mục tiêu'), findsOneWidget);
+    expect(find.text('Chưa có cột mốc nào'), findsOneWidget);
+    expect(find.text('Đặt cột mốc đầu tiên'), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsNothing, reason: 'một nút tạo, không trùng với nút nổi');
   });
 
   testWidgets('thẻ hiện tiến độ, phần còn lại, hạn, quá hạn và hoàn thành', (tester) async {
@@ -99,7 +102,7 @@ void main() {
     expect(find.textContaining('còn 10 ngày'), findsOneWidget);
     expect(find.text('Quá hạn'), findsOneWidget);
     expect(find.textContaining('Hoàn thành'), findsOneWidget);
-    expect(find.text('Đã đạt 1/3 mục tiêu'), findsOneWidget);
+    expect(find.text('Đã đạt 1/3 cột mốc'), findsOneWidget);
     expect(find.text('Học bài tiếp'), findsNothing, reason: 'mục tiêu đã xong không cần nút học');
   });
 
@@ -198,7 +201,7 @@ void main() {
     final service = _FakeGoalService([_goal('g1', GoalType.lessons, target: 3, current: 3)]);
     await _pump(tester, service);
 
-    await tester.tap(find.byTooltip('Sửa mục tiêu'));
+    await tester.tap(find.byTooltip('Sửa cột mốc'));
     await tester.pumpAndSettle();
     final field = tester.widget<TextFormField>(find.widgetWithText(TextFormField, 'Số cần đạt'));
     expect(field.enabled, isFalse);
@@ -212,14 +215,14 @@ void main() {
     final service = _FakeGoalService([_goal('g1', GoalType.kanji, target: 10, current: 5)]);
     await _pump(tester, service);
 
-    await tester.tap(find.byTooltip('Xoá mục tiêu'));
+    await tester.tap(find.byTooltip('Xoá cột mốc'));
     await tester.pumpAndSettle();
-    expect(find.text('Xoá mục tiêu?'), findsOneWidget);
+    expect(find.text('Xoá cột mốc?'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(FilledButton, 'Xoá'));
     await tester.pumpAndSettle();
 
     expect(service.goals, isEmpty);
-    expect(find.text('Chưa có mục tiêu nào'), findsOneWidget);
+    expect(find.text('Chưa có cột mốc nào'), findsOneWidget);
   });
 }

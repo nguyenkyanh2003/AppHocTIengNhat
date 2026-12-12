@@ -34,7 +34,7 @@ class NotebookNoteCard extends StatelessWidget {
                   NotebookTypeBadge(type: note.type),
                   Text(
                     _relativeDate(note.updatedAt),
-                    style: TextStyle(fontSize: AppTypography.caption, color: context.colors.textSecondary),
+                    style: AppTypography.ui(size: AppTypography.caption, color: context.colors.textSecondary),
                   ),
                 ],
               ),

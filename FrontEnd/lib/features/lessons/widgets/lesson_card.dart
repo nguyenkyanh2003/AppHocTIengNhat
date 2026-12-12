@@ -32,15 +32,18 @@ class LessonCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (lesson.situation != null) ...[
+                  // Nhãn tình huống trùng hẳn tên bài ("Đi tàu" / "Đi tàu") thì
+                  // chỉ còn là chữ lặp lại, nên bỏ.
+                  if (lesson.situation case final situation?
+                      when situationLabel(situation).toLowerCase() != lesson.displayTitle.toLowerCase()) ...[
                     Row(
                       children: [
-                        Icon(situationIcon(lesson.situation!),
+                        Icon(situationIcon(situation),
                             size: 14, color: context.colors.primary),
                         AppGap.xs,
                         Flexible(
                           child: Text(
-                            situationLabel(lesson.situation!),
+                            situationLabel(situation),
                             style: textTheme.labelMedium
                                 ?.copyWith(color: context.colors.primary),
                           ),
@@ -49,8 +52,9 @@ class LessonCard extends StatelessWidget {
                     ),
                     AppGap.xs,
                   ],
+                  // Nhãn tình huống đã nằm ngay trên; bỏ tiền tố "Tình huống:" của tên.
                   Text(
-                    lesson.title,
+                    lesson.displayTitle,
                     style: AppTypography.ui(
                         size: AppTypography.body,
                         weight: FontWeight.w800,

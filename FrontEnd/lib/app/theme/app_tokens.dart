@@ -98,11 +98,15 @@ abstract final class AppColors {
   static const Color streak = Color(0xFFC98773);
   static const Color xp = Color(0xFFD5B18C);
 
-  /// Hai màu dữ liệu của trang Tiến độ: chàm cho XP từng ngày, nghệ cho thẻ
-  /// đến hạn. Tách hẳn khỏi sage của nút bấm để cột số liệu không trông như
-  /// một nút; bản tối sáng hơn để giữ tương phản trên nền than.
-  static const Color chartXp = Color(0xFF2F6AA8);
-  static const Color darkChartXp = Color(0xFF5B90C8);
+  /// Hai màu dữ liệu: chàm dịu (藍) cho XP, nghệ cho thẻ đến hạn. Tách hẳn khỏi
+  /// sage của nút bấm để cột số liệu không trông như một nút; bản tối sáng hơn
+  /// để giữ tương phản trên nền than.
+  ///
+  /// XP chỉ mang **một** màu ở mọi nơi (Tiến độ, Thống kê, Lịch sử học, thanh cấp
+  /// ở Chuỗi ngày). Bản chàm cũ #2F6AA8 quá tươi, nằm ngoài bảng màu cozy; bản
+  /// này vẫn đạt 4,6:1 trên nền kem và 4,2:1 với viền thẻ.
+  static const Color chartXp = Color(0xFF4A6C8C);
+  static const Color darkChartXp = Color(0xFF8FAAC2);
   static const Color chartDue = Color(0xFFB8862F);
   static const Color darkChartDue = Color(0xFFC29235);
 

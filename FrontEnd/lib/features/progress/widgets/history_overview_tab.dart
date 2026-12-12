@@ -73,19 +73,19 @@ class _LearnedTotals extends StatelessWidget {
       minTileWidth: 150,
       children: [
         ProgressStatTile(
-          icon: Icons.book,
+          icon: Icons.book_outlined,
           label: 'Từ vựng đã học',
           value: '${stats.vocabularyLearned}',
           color: AppColors.vocabulary,
         ),
         ProgressStatTile(
           icon: Icons.draw_outlined,
-          label: 'Kanji đang ôn',
-          value: '${stats.kanjiReviewing}',
+          label: 'Kanji đã học',
+          value: '${stats.kanjiLearned}',
           color: AppColors.kanji,
         ),
         ProgressStatTile(
-          icon: Icons.quiz,
+          icon: Icons.quiz_outlined,
           label: 'Bài tập đã nộp',
           value: '${stats.exercisesCompleted}',
           color: AppColors.exercise,

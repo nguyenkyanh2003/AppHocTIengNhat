@@ -3,16 +3,15 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/localization/app_localizations.dart';
-import '../../../app/localization/locale_provider.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/theme_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../auth/widgets/delete_account_dialog.dart';
 import '../../streaks/widgets/streak_settings_sheet.dart';
 import '../models/user_settings.dart';
 import '../providers/settings_provider.dart';
-import '../widgets/settings_info_dialogs.dart';
 import '../widgets/settings_tiles.dart';
 
 /// Cài đặt chung. Mọi lựa chọn có tác dụng ngay và tự lưu, không có nút Lưu;
@@ -21,7 +20,7 @@ class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   /// Lưu lên tài khoản; chưa tải được cài đặt thì lựa chọn chỉ có tác dụng trên
-  /// máy này (ngôn ngữ, giao diện vẫn đổi ngay), không lưu đè bằng mặc định.
+  /// máy này (giao diện vẫn đổi ngay), không lưu đè bằng mặc định.
   Future<void> _saveRemotely(BuildContext context, UserSettings Function(UserSettings current) edit) async {
     final provider = context.read<SettingsProvider>();
     if (!provider.isLoaded) return;
@@ -34,11 +33,6 @@ class SettingsScreen extends StatelessWidget {
     ));
   }
 
-  Future<void> _changeLanguage(BuildContext context, String language) async {
-    await context.read<LocaleProvider>().setLanguage(language);
-    if (context.mounted) await _saveRemotely(context, (current) => current.copyWith(language: language));
-  }
-
   Future<void> _changeTheme(BuildContext context, ThemeMode mode) async {
     await context.read<ThemeProvider>().setMode(mode);
     if (context.mounted) await _saveRemotely(context, (current) => current.copyWith(theme: ThemeProvider.valueOf(mode)));
@@ -46,7 +40,8 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<AuthProvider>().user;
+    final auth = context.watch<AuthProvider>();
+    final user = auth.user;
     final themeMode = context.select<ThemeProvider, ThemeMode>((theme) => theme.mode);
     final settings = context.watch<SettingsProvider>().settings;
     final l10n = AppLocalizations.of(context);
@@ -67,6 +62,16 @@ class SettingsScreen extends StatelessWidget {
                 title: 'Đổi mật khẩu',
                 onTap: () => context.push('/change-password'),
               ),
+              // Server không cho tài khoản quản trị tự xoá, nên không hiện nút
+              // chắc chắn sẽ bị từ chối.
+              if (!auth.isAdmin)
+                SettingsMenuTile(
+                  icon: Icons.person_remove_outlined,
+                  title: 'Xoá tài khoản',
+                  subtitle: 'Xoá vĩnh viễn tài khoản và mọi dữ liệu học',
+                  destructive: true,
+                  onTap: () => showDeleteAccountDialog(context),
+                ),
             ]),
             SettingsGroup(title: l10n.notifications, children: [
               SettingsMenuTile(
@@ -81,20 +86,9 @@ class SettingsScreen extends StatelessWidget {
                 onTap: () => context.push('/notification-settings'),
               ),
             ]),
-            SettingsGroup(title: l10n.languageInterface, children: [
-              SettingsDropdownTile<String>(
-                icon: Icons.translate,
-                title: l10n.language,
-                value: settings.language,
-                items: [
-                  DropdownMenuItem(value: 'vi', child: Text(l10n.vietnamese)),
-                  DropdownMenuItem(value: 'en', child: Text(l10n.english)),
-                  DropdownMenuItem(value: 'ja', child: Text(l10n.japanese)),
-                ],
-                onChanged: (value) {
-                  if (value != null) _changeLanguage(context, value);
-                },
-              ),
+            // App chỉ có tiếng Việt: lựa chọn English/日本語 cũ chỉ dịch được vài
+            // màn, nên đã bỏ hẳn thay vì để người học chọn rồi thấy nửa nọ nửa kia.
+            SettingsGroup(title: l10n.interface, children: [
               // Giao diện do máy quyết định và đổi ngay, kể cả khi mất mạng.
               SettingsDropdownTile<ThemeMode>(
                 icon: Icons.contrast,
@@ -114,17 +108,17 @@ class SettingsScreen extends StatelessWidget {
               SettingsMenuTile(
                 icon: Icons.help_outline,
                 title: l10n.helpFeedback,
-                onTap: () => showSettingsHelpDialog(context),
+                onTap: () => context.push('/help'),
               ),
               SettingsMenuTile(
                 icon: Icons.privacy_tip_outlined,
                 title: l10n.privacyPolicy,
-                onTap: () => showSettingsPrivacyDialog(context),
+                onTap: () => context.push('/privacy'),
               ),
               SettingsMenuTile(
                 icon: Icons.info_outline,
                 title: l10n.aboutApp,
-                onTap: () => showSettingsAboutDialog(context),
+                onTap: () => context.push('/about'),
               ),
             ]),
           ],

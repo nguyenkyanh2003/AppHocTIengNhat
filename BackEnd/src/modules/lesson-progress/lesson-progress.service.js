@@ -33,7 +33,7 @@ const contentIdsFor = (content, itemType) => {
  * Trạng thái thưởng suy ra từ ảnh chụp **trước** khi ghi.
  *
  * Bản ghi không có `completion_reward_state` mà đã `is_completed` là bản ghi
- * hoàn thành theo cơ chế cũ: nó đã được cộng XP một lần rồi, nên chỉ chiếm khóa
+ * hoàn thành theo cơ chế cũ: nó đã được cộng XP một lần rồi, nên chỉ chiếm khoá
  * chứ không phát thưởng hồi tố.
  */
 const rewardStateBefore = (progress) => {
@@ -86,7 +86,7 @@ export const createLessonProgressService = ({
         { session, now: now() },
       );
     }
-    // Bản ghi hoàn thành từ trước khi có cơ chế khóa đã được cộng XP theo cách
+    // Bản ghi hoàn thành từ trước khi có cơ chế khoá đã được cộng XP theo cách
     // cũ: chỉ đánh dấu, không phát thưởng hồi tố.
 
     await repository.markCompletionRewardGranted({ userId, lessonId, session });
@@ -140,7 +140,7 @@ export const createLessonProgressService = ({
         });
 
         if (completed) {
-          // Khóa theo từng mục: đánh dấu lại mục cũ, hoặc gỡ rồi đánh dấu lại,
+          // Khoá theo từng mục: đánh dấu lại mục cũ, hoặc gỡ rồi đánh dấu lại,
           // đều không cộng thêm XP.
           await streak.recordActivity(
             {

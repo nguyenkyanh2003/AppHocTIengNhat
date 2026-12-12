@@ -24,11 +24,15 @@ class CoursePathView extends StatefulWidget {
     required this.onOpen,
     required this.onBrowseAll,
     this.onOpenCheckpoint,
+    this.onOpenKana,
   });
 
   final CoursePath path;
   final ValueChanged<Lesson> onOpen;
   final VoidCallback onBrowseAll;
+
+  /// Mở bảng chữ cái; chỉ hiện ở N5, trước chương đầu. `null` thì không hiện.
+  final VoidCallback? onOpenKana;
 
   /// Mở một chặng ôn; `null` thì lộ trình không vẽ chặng ôn.
   final ValueChanged<CourseCheckpoint>? onOpenCheckpoint;
@@ -91,6 +95,10 @@ class _CoursePathViewState extends State<CoursePathView> {
       children: [
         _PathHeader(path: widget.path, checkpoints: [for (final c in chapters) c.checkpoint]),
         const SizedBox(height: 18),
+        if (widget.onOpenKana case final openKana? when widget.path.level == 'N5') ...[
+          _KanaStartCard(onOpen: openKana),
+          const SizedBox(height: 12),
+        ],
         for (final chapter in chapters) ...[
           _ChapterCard(
             chapter: chapter,
@@ -213,6 +221,70 @@ class _MilestoneStrip extends StatelessWidget {
       }
     }
     return SizedBox(height: 14, child: Row(children: children));
+  }
+}
+
+/// Bước trước Bài 1 của N5: bảng chữ cái. Chưa đọc được あ thì chưa học được bài
+/// nào, nên lộ trình chỉ rõ chỗ bắt đầu thật; ai thuộc rồi thì bỏ qua.
+class _KanaStartCard extends StatelessWidget {
+  const _KanaStartCard({required this.onOpen});
+
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Semantics(
+      button: true,
+      label: 'Trước Bài 1: Bảng chữ cái Hiragana và Katakana. Đã thuộc thì bỏ qua.',
+      excludeSemantics: true,
+      child: Material(
+        color: colors.surfaceVariant,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: colors.border),
+        ),
+        child: InkWell(
+          onTap: onOpen,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 60),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: 14),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: colors.tint, borderRadius: AppRadius.mdAll),
+                  child: Text('あ',
+                      textScaler: TextScaler.noScaling,
+                      style: AppTypography.japaneseDisplay(size: 24, weight: FontWeight.w600, color: colors.primaryStrong)),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Trước Bài 1',
+                          style: AppTypography.ui(
+                              size: AppTypography.caption, weight: FontWeight.w700, color: colors.textSecondary)),
+                      const SizedBox(height: 2),
+                      Text('Bảng chữ cái',
+                          style: AppTypography.ui(size: 17, weight: FontWeight.w800, color: colors.textPrimary)),
+                      Text('Hiragana và Katakana. Đã thuộc thì bỏ qua.',
+                          style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                LineIcon(CozyIcon.chevronRight, size: 20, strokeWidth: 2, color: colors.textSecondary),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

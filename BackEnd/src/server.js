@@ -5,6 +5,7 @@ import app from './app.js';
 import env from './config/env.js';
 import { validateEnvironment } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
+import { warnIfMailerBroken } from './modules/users/user-auth.mailer.js';
 
 const __filename = fileURLToPath(import.meta.url);
 let server;
@@ -17,6 +18,8 @@ export const startServer = async () => {
   server = app.listen(env.port, () => {
     console.log(`🚀 Server đang chạy trên cổng ${env.port}`);
   });
+  // Không chờ: SMTP chậm hay hỏng thì server vẫn nhận request như thường.
+  void warnIfMailerBroken();
 
   return server;
 };

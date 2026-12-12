@@ -23,7 +23,7 @@ class HelpContactCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const IconSquare(Icons.support_agent, size: 44),
+              const IconSquare(Icons.chat_bubble_outline, size: 44),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -35,8 +35,8 @@ class HelpContactCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Đội ngũ hỗ trợ sẵn sàng giúp đỡ bạn 24/7',
-                      style: AppTypography.ui(size: AppTypography.caption, color: colors.textSecondary),
+                      'Gửi câu hỏi cho quản trị viên. Câu trả lời hiện ở thẻ Báo cáo của tôi trong mục Báo lỗi.',
+                      style: AppTypography.ui(size: AppTypography.caption, color: colors.textSecondary, height: 1.4),
                     ),
                   ],
                 ),
@@ -47,11 +47,11 @@ class HelpContactCard extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: CozyPrimaryButton(
-              label: 'Liên hệ hỗ trợ',
+              label: 'Gửi câu hỏi',
               trailingIcon: CozyIcon.arrowRight,
               height: 48,
               fontSize: AppTypography.body,
-              onPressed: () => sendHelpEmail(context),
+              onPressed: () => showHelpQuestionDialog(context),
             ),
           ),
         ],

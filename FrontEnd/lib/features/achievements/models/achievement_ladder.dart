@@ -36,9 +36,6 @@ class AchievementLadder {
   bool get isComplete => next == null;
 
   String get label => achievementCategoryLabels[category] ?? category;
-
-  /// Biểu tượng của nhóm: của cấp cao nhất đã đạt, chưa đạt cấp nào thì của cấp đầu.
-  String get icon => (best ?? tiers.first).achievement.icon;
 }
 
 /// Mỗi nhóm một bậc thang, theo thứ tự tab cũ; nhóm lạ (server thêm sau) xếp

@@ -35,7 +35,7 @@ export const createBody = z.strictObject({
 /** Không đổi được `type`: tiến độ của loại cũ sẽ mất nghĩa. */
 export const updateBody = z
   .strictObject({
-    title: z.string().trim().min(1, 'Vui lòng nhập tên mục tiêu.').max(TITLE_MAX).optional(),
+    title: z.string().trim().min(1, 'Vui lòng nhập tên cột mốc.').max(TITLE_MAX).optional(),
     target: target.optional(),
     deadline: deadline.nullable().optional(),
   })

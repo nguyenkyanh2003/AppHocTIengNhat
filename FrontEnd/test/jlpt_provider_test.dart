@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:apphoctiengnnhat/core/network/api_client.dart';
 import 'package:apphoctiengnnhat/core/network/api_envelope.dart';
 import 'package:apphoctiengnnhat/features/jlpt/models/jlpt_models.dart';
 import 'package:apphoctiengnnhat/features/jlpt/providers/jlpt_exam_provider.dart';
 import 'package:apphoctiengnnhat/features/jlpt/providers/jlpt_provider.dart';
+import 'package:apphoctiengnnhat/features/jlpt/services/jlpt_draft_store.dart';
 import 'package:apphoctiengnnhat/features/jlpt/services/jlpt_service.dart';
 
 JLPTExamBrief _brief(String id) => JLPTExamBrief(id: id, title: 'Đề $id', level: 'N5');
@@ -19,6 +21,7 @@ class _FakeService extends JLPTService {
   final calls = <String>[];
   Object? failure;
   Map<String, int>? submitted;
+  String? attemptId;
 
   Future<T> _answer<T>(String call, T value) async {
     calls.add(call);
@@ -36,6 +39,7 @@ class _FakeService extends JLPTService {
   @override
   Future<JLPTSubmitResult> submit(String id, {required String attemptId, required Map<String, int> answers, required int timeSpent}) {
     submitted = answers;
+    this.attemptId = attemptId;
     return _answer('submit $id', _result);
   }
 
@@ -61,8 +65,12 @@ void main() {
 
   group('một lượt thi', () {
     late JLPTExamProvider provider;
+    late MemoryJlptDraftStore drafts;
 
-    setUp(() => provider = JLPTExamProvider(service: service));
+    setUp(() {
+      drafts = MemoryJlptDraftStore();
+      provider = JLPTExamProvider(service: service, drafts: drafts);
+    });
     tearDown(() => provider.dispose());
 
     test('mở đề thì đặt đồng hồ theo thời lượng đề; lỗi tải hiện thành ViewFailure', () async {
@@ -104,6 +112,117 @@ void main() {
 
       expect(await provider.submit(), 'Máy chủ đang bận');
       expect((provider.hasSubmitted, provider.isSubmitting), (false, false));
+    });
+
+    test('chọn đáp án là lưu nháp; mở lại đề thì làm tiếp đúng lượt thi đó', () async {
+      await provider.loadExam('e1');
+      provider.setAnswer('moji-0', 1);
+      await pumpEventQueue();
+      final saved = drafts.drafts['e1']!;
+      expect(saved.answers, {'moji-0': 1});
+
+      // Đề đã bớt câu sau khi lưu nháp: câu không còn trong đề thì bỏ.
+      drafts.drafts['e1'] = JlptExamDraft(
+          examId: 'e1', attemptId: saved.attemptId, answers: const {'moji-0': 1, 'moji-9': 0}, secondsLeft: 42, savedAt: DateTime.now());
+      final reopened = JLPTExamProvider(service: service, drafts: drafts);
+      addTearDown(reopened.dispose);
+      await reopened.loadExam('e1');
+
+      expect(reopened.answers, {'moji-0': 1});
+      expect((reopened.secondsLeft, reopened.hasUnsavedWork), (42, true));
+      expect(reopened.takeRestoredCount(), 1);
+      expect(reopened.takeRestoredCount(), 0, reason: 'chỉ báo khôi phục một lần');
+
+      expect(await reopened.submit(), isNull);
+      expect(service.attemptId, saved.attemptId, reason: 'làm tiếp rồi nộp vẫn là lượt thi cũ, không chấm hai lần');
+      expect(drafts.drafts, isEmpty, reason: 'nộp xong thì bỏ nháp');
+    });
+
+    test('chưa chọn câu nào thì rời màn không để lại nháp', () async {
+      await provider.loadExam('e1');
+      await provider.pause();
+
+      expect(drafts.drafts, isEmpty);
+      expect(provider.hasUnsavedWork, isFalse);
+    });
+
+    test('rời màn ghi thời gian còn lại vào nháp', () async {
+      await provider.loadExam('e1');
+      provider.setAnswer('moji-0', 0);
+      provider.clock.value = 17;
+      await provider.pause();
+
+      expect(drafts.drafts['e1']?.secondsLeft, 17);
+    });
+
+    test('làm lại từ đầu: bỏ bài làm và nháp, đồng hồ đủ giờ, lượt thi mới', () async {
+      await provider.loadExam('e1');
+      provider.setAnswer('moji-0', 1);
+      await provider.pause();
+      final firstAttempt = drafts.drafts['e1']!.attemptId;
+      provider.clock.value = 5;
+
+      await provider.restart();
+      provider.setAnswer('moji-0', 0);
+      await provider.submit();
+
+      expect(provider.secondsLeft, 60);
+      expect(service.submitted, {'moji-0': 0});
+      expect(service.attemptId, isNot(firstAttempt));
+    });
+
+    test('hết giờ mà chưa nộp thì báo timeUp; đã nộp thì không', () async {
+      await provider.loadExam('e1');
+      expect(provider.timeUp, isFalse);
+      provider.clock.value = 0;
+      expect(provider.timeUp, isTrue);
+
+      provider.setAnswer('moji-0', 1);
+      await provider.submit();
+      expect(provider.timeUp, isFalse);
+    });
+
+    test('đăng xuất bỏ lượt thi đang mở và mọi nháp trên máy', () async {
+      await provider.loadExam('e1');
+      provider.setAnswer('moji-0', 1);
+      await pumpEventQueue();
+
+      provider.clear();
+      await pumpEventQueue();
+
+      expect(provider.answers, isEmpty);
+      expect(drafts.drafts, isEmpty);
+      expect(provider.answeredCount, 0);
+      expect(provider.examOf('e1').isLoading, isTrue, reason: 'không còn đề nào đang mở');
+    });
+  });
+
+  group('nháp trên máy', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    test('ghi rồi đọc lại; quá 7 ngày thì bỏ; xoá hết chỉ đụng nháp bài thi', () async {
+      var now = DateTime(2026, 12, 1);
+      final store = LocalJlptDraftStore(now: () => now);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('flutter.theme_mode', 'dark');
+
+      await store.write(JlptExamDraft(examId: 'e1', attemptId: 'a1', answers: const {'moji-0': 2}, secondsLeft: 90, savedAt: now));
+      final read = await store.read('e1');
+      expect((read?.attemptId, read?.secondsLeft), ('a1', 90));
+      expect(read?.answers, {'moji-0': 2});
+
+      now = now.add(const Duration(days: 8));
+      expect(await store.read('e1'), isNull);
+
+      await store.write(JlptExamDraft(examId: 'e2', attemptId: 'a2', answers: const {'moji-0': 1}, secondsLeft: 30, savedAt: now));
+      await store.clear();
+      expect(prefs.getKeys(), {'flutter.theme_mode'});
+    });
+
+    test('bản lưu hỏng thì coi như không có nháp', () async {
+      SharedPreferences.setMockInitialValues({'jlpt_draft_e1': '{"answers": 3}'});
+
+      expect(await LocalJlptDraftStore().read('e1'), isNull);
     });
   });
 }

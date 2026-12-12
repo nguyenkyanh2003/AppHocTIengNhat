@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
-import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/cozy_marks.dart';
+import '../../achievements/widgets/achievement_category_icon.dart';
 import '../models/notification.dart';
 
 /// Một thông báo trong danh sách: chưa đọc thì nền nhấn và tiêu đề đậm. Nút
@@ -29,7 +29,10 @@ class NotificationTile extends StatelessWidget {
     final unread = !notification.isRead;
     final textTheme = Theme.of(context).textTheme;
     final type = notification.type;
-    final badgeIcon = notification.badgeIcon;
+    // Thông báo huy hiệu mang icon của nhóm huy hiệu đó (Từ vựng, Chuỗi ngày...).
+    final icon = type == NotificationType.achievement
+        ? achievementCategoryIcon(notification.badgeCategory)
+        : type.icon;
 
     final colors = context.colors;
     return Padding(
@@ -51,10 +54,7 @@ class NotificationTile extends StatelessWidget {
               color: Color.alphaBlend(type.color.withValues(alpha: 0.15), colors.surface),
               borderRadius: BorderRadius.circular(12),
             ),
-            // Thông báo huy hiệu hiện đúng biểu tượng của huy hiệu đó.
-            child: badgeIcon != null
-                ? ExcludeSemantics(child: Text(badgeIcon, style: const TextStyle(fontSize: AppTypography.title)))
-                : Icon(type.icon, color: colors.readable(type.color), size: 20),
+            child: Icon(icon, color: colors.readable(type.color), size: 20),
           ),
           title: Text(
             notification.title,
@@ -130,7 +130,7 @@ String timeAgo(DateTime time, DateTime now) {
 extension on NotificationType {
   IconData get icon => switch (this) {
         NotificationType.system => Icons.campaign_outlined,
-        NotificationType.lesson => Icons.menu_book,
+        NotificationType.lesson => Icons.menu_book_outlined,
         NotificationType.exam => Icons.assignment_outlined,
         NotificationType.achievement => Icons.emoji_events_outlined,
       };

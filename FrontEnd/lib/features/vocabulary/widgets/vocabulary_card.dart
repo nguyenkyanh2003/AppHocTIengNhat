@@ -81,7 +81,7 @@ class VocabularyCard extends StatelessWidget {
             if (onAddToFlashcard != null)
               CozyIconButton(
                 icon: CozyIcon.cards,
-                tooltip: 'Thêm vào Flashcard',
+                tooltip: 'Thêm vào bộ thẻ của tôi',
                 color: colors.textSecondary,
                 iconSize: 22,
                 strokeWidth: 1.8,

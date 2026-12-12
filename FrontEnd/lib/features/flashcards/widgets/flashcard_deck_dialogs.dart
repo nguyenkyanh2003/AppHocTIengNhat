@@ -21,11 +21,11 @@ Future<bool> _confirm(BuildContext context, {required String title, required Str
       title: Text(title),
       content: Text(message),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Hủy')),
+        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Huỷ')),
         ElevatedButton(
           onPressed: () => Navigator.pop(dialogContext, true),
           style: ElevatedButton.styleFrom(backgroundColor: AppColors.errorStrong),
-          child: const Text('Xóa'),
+          child: const Text('Xoá'),
         ),
       ],
     ),
@@ -37,9 +37,9 @@ Future<bool> _confirm(BuildContext context, {required String title, required Str
 Future<void> showDeleteFlashcardDialog(BuildContext context, FlashcardCard card, {required String deckId}) async {
   final provider = context.read<FlashcardProvider>();
   final messenger = ScaffoldMessenger.of(context);
-  if (!await _confirm(context, title: 'Xóa thẻ', message: 'Bạn có chắc chắn muốn xóa thẻ này?')) return;
+  if (!await _confirm(context, title: 'Xoá thẻ', message: 'Bạn có chắc chắn muốn xoá thẻ này?')) return;
 
-  _report(messenger, await provider.deleteCard(deckId, card.id), 'Xóa thẻ thành công');
+  _report(messenger, await provider.deleteCard(deckId, card.id), 'Xoá thẻ thành công');
 }
 
 /// Xác nhận rồi xoá cả bộ thẻ; xoá xong thì quay về danh sách.
@@ -49,13 +49,13 @@ Future<void> showDeleteFlashcardDeckDialog(BuildContext context, {required Strin
   final navigator = Navigator.of(context);
   final confirmed = await _confirm(
     context,
-    title: 'Xóa bộ thẻ',
-    message: 'Bạn có chắc chắn muốn xóa bộ thẻ này? Hành động này không thể hoàn tác.',
+    title: 'Xoá bộ thẻ',
+    message: 'Bạn có chắc chắn muốn xoá bộ thẻ này? Hành động này không thể hoàn tác.',
   );
   if (!confirmed) return;
 
   final error = await provider.deleteDeck(deckId);
-  _report(messenger, error, 'Xóa bộ thẻ thành công');
+  _report(messenger, error, 'Xoá bộ thẻ thành công');
   if (error == null) navigator.pop();
 }
 
@@ -89,7 +89,7 @@ Future<void> showEditFlashcardDeckDialog(BuildContext context, FlashcardDeck dec
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Hủy')),
+        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Huỷ')),
         ElevatedButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Lưu')),
       ],
     ),

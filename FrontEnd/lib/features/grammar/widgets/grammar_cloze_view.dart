@@ -6,9 +6,10 @@ import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/cozy_quiz.dart';
 import '../models/grammar_cloze.dart';
 
-/// Một câu điền mẫu: câu có chỗ trống chấm cát trên tờ giấy, nghĩa tiếng Việt
-/// bên dưới, các phương án xếp dọc (mẫu có thể dài cả câu). Chọn xong thì chỗ
-/// trống hiện đáp án, kèm tên mẫu và nghĩa của nó để biết mình vừa ôn mẫu nào.
+/// Một câu điền mẫu: câu có chỗ trống chấm cát trên tờ giấy, các phương án xếp
+/// dọc (mẫu có thể dài cả câu). Chọn xong thì chỗ trống hiện đáp án, nghĩa tiếng
+/// Việt của câu hiện bên dưới (hiện trước thì lộ đáp án), kèm tên mẫu và nghĩa
+/// của nó để biết mình vừa ôn mẫu nào.
 class GrammarClozeView extends StatelessWidget {
   const GrammarClozeView({
     super.key,
@@ -53,7 +54,7 @@ class GrammarClozeView extends StatelessWidget {
                 ),
                 semanticsLabel: answered ? question.sentence : '${question.before}, chỗ trống, ${question.after}',
               ),
-              if (question.translation != null) ...[
+              if (answered && question.translation != null) ...[
                 const SizedBox(height: AppSpacing.sm),
                 Text(question.translation!,
                     style: AppTypography.ui(size: 15, color: colors.textSecondary, height: 1.45)),

@@ -812,7 +812,7 @@ test('đổi mật khẩu hai lần liên tiếp thu hồi cả token vừa phá
   assert.equal(revoked.statusCode, 401);
 });
 
-test('link đặt lại mật khẩu luôn có hash route và chuẩn hóa dấu gạch chéo', () => {
+test('link đặt lại mật khẩu luôn có hash route và chuẩn hoá dấu gạch chéo', () => {
   assert.equal(
     buildResetLink('http://localhost:8080', 'abc'),
     'http://localhost:8080/#/reset-password?token=abc',

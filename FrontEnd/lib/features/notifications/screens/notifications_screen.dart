@@ -120,18 +120,21 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return Column(
       children: [
         Expanded(
-          child: ListView.builder(
-            padding: AppSpacing.pageHorizontal,
-            itemCount: page.items.length,
-            itemBuilder: (context, index) {
-              final notification = page.items[index];
-              return NotificationTile(
-                notification: notification,
-                busy: provider.isBusy(notification.id),
-                onOpen: () => _open(provider, notification),
-                onDelete: () => provider.delete(notification),
-              );
-            },
+          child: RefreshIndicator(
+            onRefresh: () => _refresh(provider),
+            child: ListView.builder(
+              padding: AppSpacing.pageHorizontal,
+              itemCount: page.items.length,
+              itemBuilder: (context, index) {
+                final notification = page.items[index];
+                return NotificationTile(
+                  notification: notification,
+                  busy: provider.isBusy(notification.id),
+                  onOpen: () => _open(provider, notification),
+                  onDelete: () => provider.delete(notification),
+                );
+              },
+            ),
           ),
         ),
         if (page.totalPages > 1)

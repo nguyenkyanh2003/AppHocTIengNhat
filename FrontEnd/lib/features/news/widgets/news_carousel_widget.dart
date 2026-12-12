@@ -4,11 +4,15 @@ import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/calm_colors.dart';
+import '../../auth/providers/auth_provider.dart';
+import '../../lessons/models/lesson_level.dart';
 import '../models/news.dart';
 import '../providers/news_provider.dart';
+import 'ai_written_tag.dart';
 
-/// Khối "Tin tức mới" trên Trang chủ: 5 bài mới nhất cuộn ngang, thẻ thứ hai
-/// lấp ló ở mép phải để người học biết còn cuộn được.
+/// Khối "Tin tức mới" trên Trang chủ: 5 bài mới nhất hợp trình độ người học
+/// (xem [NewsProvider.loadForLevel]) cuộn ngang, thẻ thứ hai lấp ló ở mép phải
+/// để người học biết còn cuộn được.
 ///
 /// [header] (tiêu đề mục + "Xem tất cả") do Trang chủ truyền vào để cùng kiểu
 /// với các mục khác, và chỉ hiện khi có bài — chưa có bài nào thì cả khối không
@@ -39,7 +43,9 @@ class _NewsCarouselWidgetState extends State<NewsCarouselWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final provider = context.read<NewsProvider>();
-      if (provider.newsList.isEmpty && !provider.listState.isLoading) provider.load();
+      if (provider.newsList.isNotEmpty || provider.listState.isLoading) return;
+      final level = normalizeJlptLevel(Provider.of<AuthProvider?>(context, listen: false)?.user?.currentLevel);
+      level == null ? provider.load() : provider.loadForLevel(level);
     });
   }
 
@@ -91,7 +97,8 @@ class _NewsCard extends StatelessWidget {
       alignment: Alignment.center,
       child: Icon(Icons.newspaper_rounded, size: 40, color: calm.textSecondary),
     );
-    // Chưa có trường chuyên mục / thời gian đọc: dòng phụ là trình độ và ngày đăng.
+    // Chưa có trường chuyên mục / thời gian đọc: dòng phụ là nhãn "AI soạn",
+    // trình độ và ngày đăng.
     final meta = [
       if (news.level != null && news.level!.isNotEmpty) news.level!,
       news.timeAgo
@@ -145,14 +152,22 @@ class _NewsCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Text(
-                      meta,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.ui(
-                          size: 12.5,
-                          weight: FontWeight.w500,
-                          color: calm.textSecondary),
+                    Row(
+                      children: [
+                        const AiWrittenTag(),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            meta,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.ui(
+                                size: 12.5,
+                                weight: FontWeight.w500,
+                                color: calm.textSecondary),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

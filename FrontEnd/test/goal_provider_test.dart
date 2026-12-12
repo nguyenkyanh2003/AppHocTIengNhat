@@ -106,9 +106,9 @@ void main() {
     await provider.delete(provider.state.valueOrNull!.goals.last);
     expect(_titles(provider), ['Mốc N5']);
 
-    service.writeError = ApiException('Không tìm thấy mục tiêu.');
+    service.writeError = ApiException('Không tìm thấy cột mốc.');
     await provider.delete(provider.state.valueOrNull!.goals.single);
-    expect(provider.consumeMessage(), 'Không tìm thấy mục tiêu.');
+    expect(provider.consumeMessage(), 'Không tìm thấy cột mốc.');
     expect(_titles(provider), ['Mốc N5']);
   });
 

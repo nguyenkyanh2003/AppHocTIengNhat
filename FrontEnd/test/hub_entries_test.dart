@@ -123,7 +123,10 @@ void main() {
     };
     final unmatched = [
       for (final path in AppRouter.contract)
+        // Trang mở cho mọi người (chính sách, giới thiệu) đứng ngoài khung
+        // điều hướng như trang đăng nhập, nên không tô sáng mục nào.
         if (!AppRouter.publicPaths.contains(path) &&
+            !AppRouter.openPaths.contains(path) &&
             !outsideShell.contains(path) &&
             AppNavigation.indexOfLocation(
                     destinations, path.replaceAll(RegExp(r':\w+'), 'x')) <

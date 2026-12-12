@@ -14,6 +14,8 @@ import '../models/grammar.dart';
 import '../providers/grammar_provider.dart';
 import '../widgets/grammar_card.dart';
 
+/// Ngữ pháp của một cấp, theo thứ tự người học gặp mẫu trong giáo trình; có
+/// từ khoá thì tìm trên mọi cấp.
 class GrammarListScreen extends StatefulWidget {
   const GrammarListScreen({super.key, this.level});
 
@@ -25,11 +27,9 @@ class GrammarListScreen extends StatefulWidget {
 
 class _GrammarListScreenState extends State<GrammarListScreen> {
   static const _levels = ['N5', 'N4', 'N3', 'N2', 'N1'];
-  static const _sorts = {GrammarSort.popular: 'Phổ biến', GrammarSort.newest: 'Mới nhất'};
 
   final _searchController = TextEditingController();
   late String _level = widget.level ?? 'N5';
-  GrammarSort _sort = GrammarSort.popular;
 
   @override
   void initState() {
@@ -51,7 +51,7 @@ class _GrammarListScreenState extends State<GrammarListScreen> {
     return context.read<GrammarProvider>().load(
           level: search.isEmpty ? _level : null,
           search: search.isEmpty ? null : search,
-          sort: search.isEmpty ? _sort : GrammarSort.title,
+          sort: search.isEmpty ? GrammarSort.course : GrammarSort.title,
         );
   }
 
@@ -95,22 +95,11 @@ class _GrammarListScreenState extends State<GrammarListScreen> {
                   const SizedBox(height: AppSpacing.md),
                   CozySegmentTabs<String>(
                     expand: true,
-                    semanticLabel: 'Chọn cấp độ',
+                    semanticLabel: 'Chọn trình độ',
                     options: [for (final level in _levels) (level, level)],
                     selected: _level,
                     onChanged: (level) {
                       setState(() => _level = level);
-                      _load();
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  CozySegmentTabs<GrammarSort>(
-                    expand: true,
-                    semanticLabel: 'Sắp xếp',
-                    options: [for (final MapEntry(key: sort, value: label) in _sorts.entries) (sort, label)],
-                    selected: _sort,
-                    onChanged: (sort) {
-                      setState(() => _sort = sort);
                       _load();
                     },
                   ),
@@ -141,8 +130,13 @@ class _GrammarListScreenState extends State<GrammarListScreen> {
                   isLoadingMore: provider.isLoadingMore,
                   loadMoreError: provider.loadMoreError,
                   onLoadMore: provider.loadMore,
-                  itemBuilder: (context, grammar) =>
-                      GrammarCard(grammar: grammar, onTap: () => context.push('/grammar/${grammar.id}')),
+                  // Đang xem một cấp thì nhãn cấp trên từng thẻ chỉ lặp lại hàng
+                  // chọn cấp; tìm trên mọi cấp thì nhãn mới có ích.
+                  itemBuilder: (context, grammar) => GrammarCard(
+                    grammar: grammar,
+                    showLevel: _searchController.text.trim().isNotEmpty,
+                    onTap: () => context.push('/grammar/${grammar.id}'),
+                  ),
                 ),
               ),
             ),

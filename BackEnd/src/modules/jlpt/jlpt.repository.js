@@ -3,12 +3,16 @@ import LearningHistory from '../../../model/LearningHistory.js';
 
 /** Người học chỉ thấy đề đã xuất bản và còn hoạt động. */
 const PUBLISHED = { is_published: true, is_active: true };
-const NEWEST_FIRST = { year: -1, month: -1, createdAt: -1, _id: -1 };
+/**
+ * N5 trước, N1 sau (chuỗi 'N5' > 'N1' nên sắp giảm), trong một cấp đề mới trước.
+ * Người học tìm đề theo cấp mình đang ôn, không theo ngày soạn đề.
+ */
+export const EXAM_ORDER = { level: -1, year: -1, month: -1, createdAt: -1, _id: -1 };
 
 /** Truy vấn Mongoose để xem đề, đáp án và luyện nhanh. Phần nộp đề ở `jlpt-submission.repository.js`. */
 export const createJlptRepository = ({ JLPT: examModel = JLPT, LearningHistory: historyModel = LearningHistory } = {}) => ({
   findPublishedPage({ filter, skip, limit }) {
-    return examModel.find({ ...filter, ...PUBLISHED }).sort(NEWEST_FIRST).skip(skip).limit(limit).lean();
+    return examModel.find({ ...filter, ...PUBLISHED }).sort(EXAM_ORDER).skip(skip).limit(limit).lean();
   },
 
   countPublished(filter) {
@@ -21,11 +25,6 @@ export const createJlptRepository = ({ JLPT: examModel = JLPT, LearningHistory: 
       .find({ user: userId, exam: { $in: examIds } })
       .select('exam score max_score is_passed taken_at createdAt')
       .lean();
-  },
-
-  /** Đọc đề và cộng một lượt xem trong cùng một lệnh. */
-  findPublishedAndCountView(id) {
-    return examModel.findOneAndUpdate({ _id: id, ...PUBLISHED }, { $inc: { total_views: 1 } }, { returnDocument: 'after' }).lean();
   },
 
   findPublished(id) {

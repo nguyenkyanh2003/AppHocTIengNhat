@@ -329,3 +329,20 @@ test('giới hạn đăng nhập chỉ đếm lần sai: cả lớp đăng nhậ
   for (let i = 0; i < 21; i += 1) failures.push(await login());
   assert.ok(failures.includes(429), 'đoán sai mật khẩu mãi mà không bị chặn');
 });
+
+test('tự xoá tài khoản: cần mật khẩu; người xoá lấy từ phiên đăng nhập, không từ body', async () => {
+  const calls = [];
+  const service = {
+    async deleteOwnAccount(args) {
+      calls.push(args);
+    },
+  };
+  const app = buildApp({}, { userService: service });
+
+  assert.equal((await request(app).delete('/api/users/me').send({})).status, 400);
+  const response = await request(app).delete('/api/users/me').send({ password: 'mat-khau', userId: 'nguoi-khac' });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.body.data, { deleted: true });
+  assert.deepEqual(calls, [{ actor: { _id: USER_ID, VaiTro: 'user' }, password: 'mat-khau' }]);
+});

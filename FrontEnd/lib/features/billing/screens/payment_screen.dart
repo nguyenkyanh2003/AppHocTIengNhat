@@ -6,7 +6,6 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/line_icon.dart';
-import '../../auth/providers/auth_provider.dart';
 import '../models/payment_plan.dart';
 import '../providers/payment_provider.dart';
 import '../widgets/payment_plan_card.dart';
@@ -30,11 +29,10 @@ class _PaymentView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final payment = context.watch<PaymentProvider>();
-    final signedIn = context.select<AuthProvider, bool>((auth) => auth.user != null);
     final plan = payment.selectedPlan;
 
     return AppScaffold(
-      title: 'Nâng cấp gói dịch vụ',
+      title: 'Gói dịch vụ',
       body: SingleChildScrollView(
         child: ContentPane(
           maxWidth: AppContentWidth.dashboard,
@@ -54,13 +52,13 @@ class _PaymentView extends StatelessWidget {
                   ],
                 ),
               ),
-              if (signedIn) const PaymentCurrentPlan(),
+              const PaymentRequestNote(),
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: SizedBox(
                   width: double.infinity,
                   child: CozyPrimaryButton(
-                    label: payment.isFreePlanSelected ? 'Bạn đang dùng ${plan.name}' : 'Đăng ký ${plan.name}',
+                    label: payment.isFreePlanSelected ? 'Bạn đang dùng ${plan.name}' : 'Gửi yêu cầu ${plan.name}',
                     trailingIcon: payment.isFreePlanSelected ? null : CozyIcon.arrowRight,
                     onPressed: payment.canSubmit ? () => _confirmAndSubmit(context, plan) : null,
                   ),
@@ -86,8 +84,8 @@ class _PaymentView extends StatelessWidget {
       SnackBar(
         content: Text(
           error == null
-              ? 'Đã tạo yêu cầu đăng ký. Quản trị viên sẽ xác nhận sau khi nhận thanh toán.'
-              : 'Không thể tạo yêu cầu: $error',
+              ? 'Đã gửi yêu cầu. Quản trị viên sẽ xác nhận; ứng dụng không trừ tiền tự động.'
+              : 'Chưa gửi được yêu cầu: $error',
         ),
         backgroundColor: error == null ? AppColors.successStrong : AppColors.errorStrong,
       ),

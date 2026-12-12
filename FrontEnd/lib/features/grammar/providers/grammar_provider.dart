@@ -21,7 +21,7 @@ class GrammarProvider extends ChangeNotifier {
   bool get isLoadingMore => _list.isLoadingMore;
   String? get loadMoreError => _list.loadMoreError;
 
-  Future<void> load({String? level, String? search, GrammarSort sort = GrammarSort.title}) =>
+  Future<void> load({String? level, String? search, GrammarSort sort = GrammarSort.course}) =>
       _list.load((page) => _service.list(page: page, level: level, search: search, sort: sort));
 
   /// Nối trang kế tiếp; danh sách đang có giữ nguyên trong lúc tải và khi lỗi.

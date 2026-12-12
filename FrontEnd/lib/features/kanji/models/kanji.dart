@@ -6,7 +6,7 @@ class Kanji {
   final String id;
   final String character; // Chữ Hán: 学
   final String? hanviet; // Hán Việt: Học
-  final List<String> onyomi; // Âm Hán: がく、ガク
+  final List<String> onyomi; // Âm On: がく、ガク
   final List<String> kunyomi; // Âm Kun: まな(ぶ)
   final String? meaning; // Nghĩa: Học
   final String? level; // N5, N4, N3, N2, N1

@@ -102,7 +102,7 @@ class _EditFlashcardCardScreenState extends State<EditFlashcardCardScreen> {
               TextFormField(
                 controller: _frontSubtextController,
                 decoration: flashcardInputDecoration(
-                  label: 'Phụ đề (tùy chọn)',
+                  label: 'Phụ đề (tuỳ chọn)',
                   hint: 'Ví dụ: がくせい, phiên âm, v.v.',
                   icon: Icons.subtitles,
                 ),
@@ -125,7 +125,7 @@ class _EditFlashcardCardScreenState extends State<EditFlashcardCardScreen> {
               TextFormField(
                 controller: _backSubtextController,
                 decoration: flashcardInputDecoration(
-                  label: 'Phụ đề (tùy chọn)',
+                  label: 'Phụ đề (tuỳ chọn)',
                   hint: 'Ví dụ: Người đang học tập',
                   icon: Icons.subtitles_outlined,
                 ),

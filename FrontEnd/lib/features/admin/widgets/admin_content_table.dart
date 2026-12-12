@@ -8,9 +8,9 @@ import 'admin_content_format.dart';
 
 /// Thao tác trên một mục nội dung.
 enum AdminContentAction {
-  edit('Chỉnh sửa', Icons.edit),
-  duplicate('Nhân bản', Icons.copy),
-  delete('Xoá', Icons.delete);
+  edit('Chỉnh sửa', Icons.edit_outlined),
+  duplicate('Nhân bản', Icons.copy_outlined),
+  delete('Xoá', Icons.delete_outline);
 
   const AdminContentAction(this.label, this.icon);
 

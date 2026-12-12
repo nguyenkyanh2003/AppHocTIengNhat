@@ -6,9 +6,6 @@ import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/line_icon.dart';
 import '../models/payment_plan.dart';
 
-/// Chữ đóng dấu của từng gói: sơ (bắt đầu), thượng, cực.
-const _planMarks = {'basic': '初', 'pro': '上', 'premium': '極'};
-
 /// Một gói dịch vụ để chọn.
 class PaymentPlanCard extends StatelessWidget {
   const PaymentPlanCard({
@@ -44,7 +41,7 @@ class PaymentPlanCard extends StatelessWidget {
                 children: [
                   MediaQuery.withNoTextScaling(
                     child: HankoStamp(
-                      _planMarks[plan.id] ?? plan.icon,
+                      plan.mark,
                       size: 44,
                       color: isSelected ? colors.primary : colors.clay,
                     ),
@@ -54,18 +51,10 @@ class PaymentPlanCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Wrap(
-                          spacing: AppSpacing.sm,
-                          runSpacing: AppSpacing.xs,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(
-                              plan.name,
-                              style: AppTypography.ui(
-                                  size: AppTypography.subtitle, weight: FontWeight.w800, color: colors.textPrimary),
-                            ),
-                            if (plan.recommended) const SoftPill('Được khuyến nghị'),
-                          ],
+                        Text(
+                          plan.name,
+                          style: AppTypography.ui(
+                              size: AppTypography.subtitle, weight: FontWeight.w800, color: colors.textPrimary),
                         ),
                         const SizedBox(height: 2),
                         Text(

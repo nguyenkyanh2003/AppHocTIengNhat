@@ -1,6 +1,9 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:apphoctiengnnhat/app/theme/app_theme.dart';
 import 'package:apphoctiengnnhat/core/network/api_client.dart';
+import 'package:apphoctiengnnhat/features/settings/screens/offline_mode_screen.dart';
 import 'package:apphoctiengnnhat/features/settings/models/offline_cache.dart';
 import 'package:apphoctiengnnhat/features/settings/providers/offline_mode_provider.dart';
 import 'package:apphoctiengnnhat/features/settings/services/offline_cache_service.dart';
@@ -81,5 +84,31 @@ void main() {
 
     await provider.clear();
     expect(provider.state.valueOrNull?.isEmpty, isTrue);
+  });
+
+  group('màn ngoại tuyến: mỗi trạng thái một nút chính', () {
+    Future<void> pump(WidgetTester tester, _FakeCache fake) async {
+      await tester.pumpWidget(MaterialApp(theme: AppTheme.lightTheme, home: OfflineModeScreen(service: fake)));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('chưa tải gì: chỉ có nút tải về, không có cập nhật hay xoá', (tester) async {
+      await pump(tester, _FakeCache());
+
+      expect(find.text('Tải nội dung về máy'), findsOneWidget);
+      expect(find.text('Cập nhật bản đã tải'), findsNothing);
+      expect(find.text('Xoá bản đã tải'), findsNothing);
+      expect(find.textContaining('cache'), findsNothing);
+    });
+
+    testWidgets('đã có bản tải: nút chính là cập nhật, tải thêm và xoá chỉ là liên kết', (tester) async {
+      await pump(tester, _FakeCache()..items = 3);
+
+      expect(find.text('Cập nhật bản đã tải'), findsOneWidget);
+      expect(find.text('Tải nội dung về máy'), findsNothing);
+      expect(find.text('Tải thêm nhóm nội dung'), findsOneWidget);
+      expect(find.text('Xoá bản đã tải'), findsOneWidget);
+      expect(find.textContaining('cache'), findsNothing);
+    });
   });
 }

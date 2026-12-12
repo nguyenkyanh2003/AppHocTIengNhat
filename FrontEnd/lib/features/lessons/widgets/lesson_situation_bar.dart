@@ -37,9 +37,11 @@ class LessonSituationBar extends StatelessWidget {
         itemBuilder: (context, index) {
           final code = options[index];
 
+          // Chip chọn được nhận ra nhờ màu nền; dấu tick mặc định vẽ đè lên icon thành một cục.
           return FilterChip(
+            showCheckmark: false,
             avatar: Icon(
-              code == null ? Icons.apps : situationIcon(code),
+              code == null ? Icons.apps_outlined : situationIcon(code),
               size: 18,
             ),
             label: Text(code == null ? 'Mọi chủ đề' : situationLabel(code)),

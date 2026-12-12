@@ -89,7 +89,7 @@ class _ResponseDialogState extends State<_ResponseDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: _sending ? null : () => Navigator.pop(context, false), child: const Text('Hủy')),
+        TextButton(onPressed: _sending ? null : () => Navigator.pop(context, false), child: const Text('Huỷ')),
         ElevatedButton(onPressed: _sending ? null : _send, child: const Text('Gửi')),
       ],
     );
@@ -101,14 +101,14 @@ Future<void> confirmDeleteAdminReport(BuildContext context, AdminReport item) as
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: const Text('Xác nhận xóa'),
+      title: const Text('Xác nhận xoá'),
       content: Text('Xoá báo cáo "${item.report.title}"?'),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Hủy')),
+        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Huỷ')),
         ElevatedButton(
           onPressed: () => Navigator.pop(dialogContext, true),
           style: ElevatedButton.styleFrom(backgroundColor: AppColors.errorStrong, foregroundColor: Colors.white),
-          child: const Text('Xóa'),
+          child: const Text('Xoá'),
         ),
       ],
     ),

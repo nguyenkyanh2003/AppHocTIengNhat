@@ -83,7 +83,8 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
   /// Đất nung: chuỗi ngày, con dấu bài đã xong. Giống nhau ở hai chế độ.
   Color get clay => AppColors.streak;
 
-  /// Cột XP và cột thẻ đến hạn trên trang Tiến độ (xem [AppColors.chartXp]).
+  /// Màu duy nhất của XP trên mọi biểu đồ, thanh cấp; và cột thẻ đến hạn (xem
+  /// [AppColors.chartXp]).
   Color get chartXp => isDark ? AppColors.darkChartXp : AppColors.chartXp;
   Color get chartDue => isDark ? AppColors.darkChartDue : AppColors.chartDue;
 

@@ -129,10 +129,6 @@ export const createUserRepository = ({
     return userModel.findByIdAndUpdate(id, { $set: set }, { returnDocument: 'after', runValidators: true }).select(PUBLIC_FIELDS).lean();
   },
 
-  deleteById(id) {
-    return userModel.findByIdAndDelete(id).select(PUBLIC_FIELDS).lean();
-  },
-
   findPage({ filter, skip, limit }) {
     return userModel.find(filter).select(PUBLIC_FIELDS).sort(NEWEST_FIRST).skip(skip).limit(limit).lean();
   },

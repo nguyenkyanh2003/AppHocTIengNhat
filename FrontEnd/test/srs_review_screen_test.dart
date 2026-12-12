@@ -63,7 +63,7 @@ class _FakeSrsService extends SrsService {
   }
 
   @override
-  Future<int> fetchDueCount() async => 1;
+  Future<int> fetchDueCount({String? itemType}) async => 1;
 
   @override
   Future<SrsStats> fetchStats({String? itemType}) async => SrsStats(
@@ -166,7 +166,7 @@ void main() {
     await tester.tap(find.text('Lật thẻ'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Âm Hán'), findsOneWidget);
+    expect(find.text('Âm On'), findsOneWidget);
     expect(find.text('ガク'), findsOneWidget);
     expect(find.text('Âm Kun'), findsOneWidget);
     expect(find.text('まな.ぶ'), findsOneWidget);

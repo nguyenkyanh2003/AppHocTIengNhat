@@ -62,7 +62,7 @@ test('mỗi nghiệp vụ có quota riêng', async () => {
   assert.equal((await request(app).post('/api/users/login')).status, 200);
   assert.equal((await request(app).post('/api/users/login')).status, 429);
 
-  // Đăng nhập bị khóa không được kéo theo đường khôi phục mật khẩu.
+  // Đăng nhập bị khoá không được kéo theo đường khôi phục mật khẩu.
   assert.equal((await request(app).post('/api/users/forgot-password')).status, 200);
 });
 

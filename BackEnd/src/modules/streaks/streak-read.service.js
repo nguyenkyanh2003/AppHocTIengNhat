@@ -401,6 +401,7 @@ export const createStreakReadService = ({
     /**
      * Bảng xếp hạng. `all` xếp theo tổng XP trọn đời; `week`/`month` xếp theo
      * XP kiếm được trong 7/30 ngày lịch Việt Nam gần nhất, tính cả hôm nay.
+     * Tài khoản quản trị không có mặt ở kỳ nào và không có hạng.
      *
      * Hạng của người đang xem được tính trên **cùng** thứ tự với danh sách —
      * lệch nhau là cách để một người thấy mình hạng 3 mà đứng thứ 5.
@@ -408,18 +409,21 @@ export const createStreakReadService = ({
     async leaderboard({ userId, period = 'all', limit = 50 }) {
       const now = clock();
       const todayKey = dayKey(now);
+      const admins = await repository.adminUserIds();
+      const isAdmin = new Set(admins.map(String));
 
       if (period === 'all') {
         const [top, mine] = await Promise.all([
-          repository.topByTotalXp({ limit }),
+          repository.topByTotalXp({ limit, excludeUserIds: admins }),
           repository.findByUser({ userId }),
         ]);
         const users = await usersById(top.map((row) => row.user));
-        const above = mine
+        const above = mine && !isAdmin.has(String(userId))
           ? await repository.countRankedAbove({
               totalXp: mine.total_xp ?? 0,
               currentStreak: mine.current_streak ?? 0,
               id: mine._id,
+              excludeUserIds: admins,
             })
           : null;
 
@@ -432,7 +436,7 @@ export const createStreakReadService = ({
       }
 
       const totals = await periodTotals({ period, now });
-      const ids = [...totals.entries()].filter(([, xp]) => xp > 0).map(([id]) => id);
+      const ids = [...totals.entries()].filter(([id, xp]) => xp > 0 && !isAdmin.has(id)).map(([id]) => id);
       const summaries = await repository.findSummaries({ userIds: ids });
       const summaryOf = new Map(summaries.map((summary) => [String(summary.user), summary]));
 

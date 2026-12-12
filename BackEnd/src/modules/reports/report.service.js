@@ -32,11 +32,13 @@ export const createReportService = ({ repository, now = () => new Date() }) => {
     /**
      * Xử lý xong thì ghi thời điểm; đổi sang trạng thái khác (mở lại) thì xoá
      * thời điểm cũ, để thời gian xử lý trung bình không tính một lần xong đã bị huỷ.
+     * Mức ưu tiên chỉ quản trị viên đặt, ở đây.
      */
-    async updateStatus({ id, status, adminResponse }) {
+    async updateStatus({ id, status, priority, adminResponse }) {
       const set = {
         status,
         resolved_at: status === 'resolved' ? now() : null,
+        ...(priority !== undefined && { priority }),
         ...(adminResponse !== undefined && { admin_response: adminResponse }),
       };
       const report = await repository.updateStatus({ id, set });

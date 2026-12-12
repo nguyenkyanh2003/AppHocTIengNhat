@@ -59,6 +59,11 @@ const refreshToken = z.string().min(1, 'Thiếu refresh token.').max(200);
 
 export const refreshBody = z.object({ refreshToken });
 
+/** Xoá tài khoản của chính mình: nhập lại mật khẩu, dù phiên đăng nhập còn hạn. */
+export const deleteSelfBody = z.object({
+  password: z.string().min(1, 'Vui lòng nhập mật khẩu.'),
+});
+
 /** Đăng xuất không bắt buộc refresh token: client chỉ còn access token vẫn đăng xuất được. */
 export const logoutBody = z.object({ refreshToken: refreshToken.optional() });
 

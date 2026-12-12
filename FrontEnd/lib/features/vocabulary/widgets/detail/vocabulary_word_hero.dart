@@ -119,8 +119,9 @@ class _SpeakButton extends StatelessWidget {
   }
 }
 
-/// "Đã học" xanh đặc, "Chưa học" viền xám — nhìn là biết trạng thái, bấm là
-/// đổi.
+/// Chưa học: nút chính "Đánh dấu đã học". Đã học: một dòng trạng thái kèm lối
+/// bỏ đánh dấu nhỏ. Trạng thái mà vẽ thành nút đặc thì trông như việc cần bấm,
+/// và bấm vào lại là bỏ từ khỏi lịch ôn.
 class _LearnedButton extends StatelessWidget {
   const _LearnedButton({
     required this.learned,
@@ -135,22 +136,41 @@ class _LearnedButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final onTap = busy ? null : onPressed;
-    return SizedBox(
-      width: double.infinity,
-      child: learned
-          ? CozyPrimaryButton(
-              label: 'Đã học · đang trong lịch ôn tập',
-              leadingIcon: CozyIcon.check,
-              height: 50,
-              fontSize: AppTypography.body,
-              onPressed: onTap,
-            )
-          : CozyOutlineButton(
-              label: 'Chưa học · bấm để đánh dấu',
-              leadingIcon: CozyIcon.ring,
-              height: 50,
-              onPressed: onTap,
-            ),
+    if (!learned) {
+      return SizedBox(
+        width: double.infinity,
+        child: CozyPrimaryButton(
+          label: 'Đánh dấu đã học',
+          leadingIcon: CozyIcon.check,
+          height: 50,
+          fontSize: AppTypography.body,
+          busy: busy,
+          onPressed: onTap,
+        ),
+      );
+    }
+    final colors = context.colors;
+    return Column(
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+          decoration: BoxDecoration(color: colors.tint, borderRadius: AppRadius.mdAll),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              LineIcon(CozyIcon.check, size: 18, strokeWidth: 2, color: colors.primaryStrong),
+              const SizedBox(width: AppSpacing.sm),
+              Flexible(
+                child: Text('Đã học · đang trong lịch ôn tập',
+                    textAlign: TextAlign.center,
+                    style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w700, color: colors.primaryStrong)),
+              ),
+            ],
+          ),
+        ),
+        CozyTextLink(label: 'Bỏ đánh dấu đã học', onPressed: onTap),
+      ],
     );
   }
 }

@@ -48,6 +48,6 @@ export const createKanjiController = (service) => ({
 
   async deleteById(req, res) {
     await service.remove(req.valid.params.id);
-    return ok(res, { deleted: true }, { message: 'Xóa Kanji thành công.' });
+    return ok(res, { deleted: true }, { message: 'Xoá Kanji thành công.' });
   },
 });

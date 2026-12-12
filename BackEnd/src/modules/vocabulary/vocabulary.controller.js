@@ -64,13 +64,13 @@ export const createVocabularyController = (service) => ({
 
   async remove(req, res) {
     await service.remove(req.valid.params.id);
-    return ok(res, { deleted: true }, { message: 'Xóa từ vựng thành công.' });
+    return ok(res, { deleted: true }, { message: 'Xoá từ vựng thành công.' });
   },
 
   async removeMany(req, res) {
     const deletedCount = await service.removeMany(req.valid.body.ids);
     return ok(res, { deletedCount }, {
-      message: `Đã xóa ${deletedCount} từ vựng.`,
+      message: `Đã xoá ${deletedCount} từ vựng.`,
     });
   },
 
@@ -103,7 +103,7 @@ export const createVocabularyController = (service) => ({
       userId: req.user._id,
     });
 
-    return ok(res, { deleted: true }, { message: 'Đã xóa đánh dấu đã học.' });
+    return ok(res, { deleted: true }, { message: 'Đã xoá đánh dấu đã học.' });
   },
 });
 

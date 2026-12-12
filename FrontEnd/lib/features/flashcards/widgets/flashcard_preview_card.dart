@@ -33,47 +33,33 @@ class FlashcardPreviewCard extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               'Mặt trước:',
-              style: TextStyle(
-                  fontSize: AppTypography.caption,
-                  color: context.colors.textSecondary),
+              style: AppTypography.ui(size: AppTypography.caption, color: context.colors.textSecondary),
             ),
             Text(
               frontController.text.isEmpty ? '(Trống)' : frontController.text,
-              style: const TextStyle(
-                fontSize: AppTypography.title,
-                fontWeight: FontWeight.bold,
-              ),
+              style: AppTypography.ui(size: AppTypography.title, weight: FontWeight.bold),
             ),
             if (frontSubtextController.text.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
                 frontSubtextController.text,
-                style: TextStyle(
-                    fontSize: AppTypography.bodySmall,
-                    color: context.colors.textSecondary),
+                style: AppTypography.ui(size: AppTypography.bodySmall, color: context.colors.textSecondary),
               ),
             ],
             const Divider(height: 24),
             Text(
               'Mặt sau:',
-              style: TextStyle(
-                  fontSize: AppTypography.caption,
-                  color: context.colors.textSecondary),
+              style: AppTypography.ui(size: AppTypography.caption, color: context.colors.textSecondary),
             ),
             Text(
               backController.text.isEmpty ? '(Trống)' : backController.text,
-              style: const TextStyle(
-                fontSize: AppTypography.subtitle,
-                fontWeight: FontWeight.w600,
-              ),
+              style: AppTypography.ui(size: AppTypography.subtitle, weight: FontWeight.w600),
             ),
             if (backSubtextController.text.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
                 backSubtextController.text,
-                style: TextStyle(
-                    fontSize: AppTypography.bodySmall,
-                    color: context.colors.textSecondary),
+                style: AppTypography.ui(size: AppTypography.bodySmall, color: context.colors.textSecondary),
               ),
             ],
           ],

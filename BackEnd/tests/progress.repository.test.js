@@ -125,6 +125,17 @@ test('hoạt động trong khoảng lọc theo mốc hoàn thành bài tập và
   ]);
 });
 
+test('bài học hoàn thành trong khoảng lọc theo mốc hoàn thành, không theo lần học gần nhất', async () => {
+  const progress = fakeModel();
+
+  await repositoryWith({ LessonProgress: progress }).findLessonsCompletedBetween({ userId: USER_ID, from: FROM, to: TO });
+
+  assert.deepEqual(progress.calls, [
+    ['find', { user: USER_ID, is_completed: true, completed_at: { $gte: FROM, $lt: TO } }],
+    ['select', 'completed_at'],
+  ]);
+});
+
 test('chuỗi theo ngày của admin chia ngày theo giờ Việt Nam', async () => {
   const users = fakeModel();
 

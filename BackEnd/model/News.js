@@ -10,7 +10,8 @@ const NewsSchema = new mongoose.Schema({
     // Ảnh bìa
     image_url: String,
     
-    // Nguồn bài báo
+    // Nguồn bài báo. Bài hiện có do AI soạn; dữ liệu mẫu từng gán nguồn là
+    // những cơ quan có thật, nên API không trả trường này (news.repository.js).
     source: String,
     
     // Phân loại độ khó
@@ -19,7 +20,7 @@ const NewsSchema = new mongoose.Schema({
     // Audio kèm theo
     audio_url: String,
 
-    // Số lượt xem
+    // Số lượt xem: không còn được đếm hay trả ra; giữ để không sửa dữ liệu cũ.
     views: { type: Number, default: 0 }
 }, { timestamps: true });
 

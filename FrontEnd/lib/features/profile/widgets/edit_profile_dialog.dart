@@ -21,7 +21,7 @@ void showEditProfileDialog(BuildContext context, User user) {
       builder: (dialogContext, setDialogState) => AlertDialog(
         title: Row(
           children: [
-            Icon(Icons.edit, color: context.colors.primary),
+            Icon(Icons.edit_outlined, color: context.colors.primary),
             const SizedBox(width: AppSpacing.sm),
             const Text('Chỉnh sửa thông tin'),
           ],
@@ -35,7 +35,7 @@ void showEditProfileDialog(BuildContext context, User user) {
                 controller: fullNameController,
                 decoration: const InputDecoration(
                   labelText: 'Họ tên',
-                  prefixIcon: Icon(Icons.person),
+                  prefixIcon: Icon(Icons.person_outline),
                 ),
               ),
               const SizedBox(height: 16),
@@ -102,7 +102,7 @@ void showEditProfileDialog(BuildContext context, User user) {
                 value: selectedLevel,
                 decoration: const InputDecoration(
                   labelText: 'Trình độ',
-                  prefixIcon: Icon(Icons.school),
+                  prefixIcon: Icon(Icons.school_outlined),
                 ),
                 items: ['N5', 'N4', 'N3', 'N2', 'N1']
                     .map((level) => DropdownMenuItem(
@@ -122,7 +122,7 @@ void showEditProfileDialog(BuildContext context, User user) {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Hủy'),
+            child: const Text('Huỷ'),
           ),
           ElevatedButton(
             onPressed: () async {

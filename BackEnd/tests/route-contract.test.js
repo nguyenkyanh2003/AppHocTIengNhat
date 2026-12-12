@@ -31,7 +31,7 @@ const routeMounts = new Map([
 ]);
 
 const routePattern = /router\.(get|post|put|patch|delete)\(\s*["']([^"']+)/g;
-const expectedCount = 141;
+const expectedCount = 143;
 // Update this digest only after intentionally reviewing a public route change.
 // 2026-09-14: +1 route `GET /api/lesson/situations` (danh sách tình huống có bài học).
 // 2026-09-20: -4 route ở đợt cutover đường ghi hoạt động (spec streak §3.1, §3.6).
@@ -94,7 +94,13 @@ const expectedCount = 141;
 //   một người dùng thật); +3 route luyện nghe `GET /api/listening/tracks`, `GET /api/listening/tracks/:trackId`
 //   (một lượt nghe kèm câu hỏi, không lộ đáp án) và `POST /api/listening/tracks/:trackId/submit`
 //   (chấm lại theo `seed`, lưu kết quả, XP qua `recordActivity` như bài tập).
-const expectedSignatureHash = 'bbb02bcc1daae461b2637c6d9720ed32bde64766dae0dbb36c5dde4d6f4c8e61';
+// 2026-12-11: +1 route `DELETE /api/users/me` — người học tự xoá tài khoản (nhập lại mật khẩu),
+//   xoá cả mọi dữ liệu học trong một transaction. Chính sách riêng tư hứa điều này, và Google Play
+//   bắt buộc có đường tự xoá tài khoản. Tài khoản quản trị không tự xoá được.
+// 2026-12-12: +1 route `GET /api/progress/home/today` — phần "hôm nay học gì" của Trang chủ (tiến độ
+//   bài học, bài của trình độ đang học, từ của ngày) trong một lần gọi thay cho bốn, năm request nối
+//   nhau. Chỉ đọc; dữ liệu đúng dạng các endpoint cũ, luật chọn bài tiếp theo vẫn ở app.
+const expectedSignatureHash = 'ecf6f511ad5c3e63914ef94714f8fa9f8bba7001163e5645d0a1e55230d7013f';
 
 const collectSignatures = async () => {
   const signatures = [];

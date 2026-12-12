@@ -94,16 +94,16 @@ test('danh sách báo thang chấm của từng đề: đủ phần là 180, thi
 });
 
 test('đề để thi bỏ đáp án và lời giải ở cả câu lẻ lẫn câu trong nhóm; đề không có là 404', async () => {
-  const { calls, service } = build({ findPublishedAndCountView: EXAM() });
+  const { calls, service } = build({ findPublished: EXAM() });
 
   const exam = await service.detail(EXAM_ID);
 
-  assert.deepEqual(calls, [['findPublishedAndCountView', EXAM_ID]]);
+  assert.deepEqual(calls, [['findPublished', EXAM_ID]]);
   assert.deepEqual(exam.sections.moji_goi, [{ question_text: 'A', choices: ['1', '2'] }]);
   assert.deepEqual(exam.sections.dokkai[0], { group_content: 'Đoạn văn', questions: [{ question_text: 'C' }, { question_text: 'D' }] });
   assert.equal(exam.sections.choukai[0].transcript, 'lời thoại');
   assert.equal(JSON.stringify(exam).includes('correct_answer'), false);
-  await assert.rejects(build({ findPublishedAndCountView: null }).service.detail(EXAM_ID), rejectsWith(404));
+  await assert.rejects(build({ findPublished: null }).service.detail(EXAM_ID), rejectsWith(404));
 });
 
 test('đáp án chỉ mở sau khi đã nộp đề: chưa nộp 403, đề không có 404', async () => {

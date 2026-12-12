@@ -15,13 +15,12 @@ class ReportService {
     required String description,
     String? relatedId,
     String? relatedType,
-    String priority = 'medium',
   }) async {
+    // Không gửi mức ưu tiên: quản trị viên đặt khi xem báo cáo.
     final response = await _client.post('/report/create', {
       'type': type,
       'title': title,
       'description': description,
-      'priority': priority,
       if (relatedId != null) 'related_id': relatedId,
       if (relatedType != null) 'related_type': relatedType,
     });

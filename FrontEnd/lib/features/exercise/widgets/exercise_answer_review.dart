@@ -36,13 +36,10 @@ class ExerciseAnswerReview extends StatelessWidget {
             children: [
               Icon(Icons.article, color: context.colors.primary),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Chi tiết đáp án',
-                  style: TextStyle(
-                    fontSize: AppTypography.subtitle,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: AppTypography.ui(size: AppTypography.subtitle, weight: FontWeight.bold),
                 ),
               ),
             ],
@@ -118,10 +115,7 @@ class ExerciseAnswerReview extends StatelessWidget {
               Expanded(
                 child: Text(
                   question.content,
-                  style: const TextStyle(
-                    fontSize: AppTypography.body,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w500),
                 ),
               ),
               Icon(
@@ -189,17 +183,13 @@ class ExerciseAnswerReview extends StatelessWidget {
                   Expanded(
                     child: Text(
                       answer.content,
-                      style: TextStyle(
-                        fontSize: AppTypography.bodySmall,
-                        fontWeight: isCorrectAnswer || isUserAnswer
+                      style: AppTypography.ui(size: AppTypography.bodySmall, weight: isCorrectAnswer || isUserAnswer
                             ? FontWeight.bold
-                            : FontWeight.normal,
-                        color: isCorrectAnswer
+                            : FontWeight.normal, color: isCorrectAnswer
                             ? AppColors.success
                             : (isUserAnswer && !isCorrectAnswer)
                                 ? context.colors.error
-                                : context.colors.textPrimary,
-                      ),
+                                : context.colors.textPrimary),
                     ),
                   ),
                   // Add label for correct/wrong answer
@@ -213,11 +203,7 @@ class ExerciseAnswerReview extends StatelessWidget {
                       ),
                       child: Text(
                         'Đúng',
-                        style: TextStyle(
-                          color: AppColors.onFill(AppColors.success),
-                          fontSize: AppTypography.caption,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.bold, color: AppColors.onFill(AppColors.success)),
                       ),
                     )
                   else if (isUserAnswer && !isCorrectAnswer)
@@ -228,13 +214,9 @@ class ExerciseAnswerReview extends StatelessWidget {
                         color: AppColors.error,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Sai',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: AppTypography.caption,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.bold, color: Colors.white),
                       ),
                     ),
                 ],
@@ -252,16 +234,13 @@ class ExerciseAnswerReview extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.lightbulb,
+                  Icon(Icons.lightbulb_outline,
                       color: context.colors.primaryStrong, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       question.explanation!,
-                      style: TextStyle(
-                        fontSize: AppTypography.caption,
-                        color: context.colors.primaryStrong,
-                      ),
+                      style: AppTypography.ui(size: AppTypography.caption, color: context.colors.primaryStrong),
                     ),
                   ),
                 ],

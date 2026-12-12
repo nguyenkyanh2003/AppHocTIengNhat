@@ -99,7 +99,7 @@ export const createJlptService = ({ repository = jlptRepository, shuffle = shuff
   },
 
   async detail(id) {
-    const exam = await repository.findPublishedAndCountView(id);
+    const exam = await repository.findPublished(id);
     if (!exam) throw examNotFound();
     return { ...exam, sections: hideAnswers(exam.sections) };
   },

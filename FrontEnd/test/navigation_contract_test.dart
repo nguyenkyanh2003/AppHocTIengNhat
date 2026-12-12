@@ -29,6 +29,8 @@ void main() {
         '/forgot-password',
         '/reset-password',
         '/forbidden',
+        '/privacy',
+        '/about',
         '/home',
         '/study',
         '/review',
@@ -120,6 +122,52 @@ void main() {
         declaredPaths(router.configuration.routes),
         AppRouter.contract,
       );
+    });
+
+    test('phiên học, ôn, luyện và thi chiếm toàn khung: nằm ngoài shell', () {
+      // Thanh tab hiện ở phiên này mà ẩn ở phiên kia thì người học không đoán
+      // được bấm tab có làm mất bài đang làm không. Mọi phiên cùng một luật.
+      final router = AppRouter.create(AuthProvider());
+      addTearDown(router.dispose);
+      RouteMatchList match(String location) => router.configuration.findMatch(Uri.parse(location));
+      bool inShell(String location) => match(location).matches.first is ShellRouteMatch;
+
+      for (final session in [
+        '/lessons/1/study',
+        '/jlpt/1/exam',
+        '/flashcards/1/study',
+        '/srs',
+        '/roadmap/review',
+        '/hanviet',
+        '/grammar/practice',
+        '/kanji/1/write',
+        '/kana/practice',
+        '/kana/あ/write',
+        '/exercise/1',
+        '/jlpt-practice',
+        '/listening/1',
+      ]) {
+        expect(match(session).matches, isNotEmpty, reason: session);
+        expect(inShell(session), isFalse, reason: '$session là một phiên, không có thanh tab');
+      }
+
+      // Trang cùng tiền tố vẫn ở trong shell, không bị route phiên bắt nhầm.
+      for (final page in [
+        '/roadmap',
+        '/grammar',
+        '/grammar/1',
+        '/kanji/1',
+        '/kanji/handwriting',
+        '/kana',
+        '/exercise',
+        '/exercise/result/1',
+        '/listening',
+      ]) {
+        expect(match(page).matches, isNotEmpty, reason: page);
+        expect(inShell(page), isTrue, reason: '$page là trang thường, có thanh tab');
+      }
+      expect(match('/exercise/result/1').fullPath, '/exercise/result/:resultId');
+      expect(match('/grammar/practice').fullPath, '/grammar/practice');
     });
 
     test('trang mở bằng push vẫn hiện đúng địa chỉ trên thanh URL của web', () {
@@ -216,6 +264,14 @@ void main() {
       for (final from in ['/login', '/register', '//evil.example.com', 'https://evil.example.com', '']) {
         expect(redirect(location: '/login', from: from), '/home', reason: from);
       }
+    });
+
+    test('chính sách riêng tư và trang giới thiệu mở được dù đã đăng nhập hay chưa', () {
+      for (final location in ['/privacy', '/about']) {
+        expect(redirect(location: location, isAuthenticated: false), isNull, reason: location);
+        expect(redirect(location: location), isNull, reason: location);
+      }
+      expect(AppRouter.contract.containsAll(AppRouter.openPaths), isTrue);
     });
 
     test('đã đăng nhập vẫn vào được link đặt lại mật khẩu trong email', () {

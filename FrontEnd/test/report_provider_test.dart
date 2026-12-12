@@ -20,7 +20,6 @@ class _FakeService implements ReportService {
     required String description,
     String? relatedId,
     String? relatedType,
-    String priority = 'medium',
   }) async {
     if (createFailure != null) throw createFailure!;
     created.add(title);

@@ -46,7 +46,7 @@ class JlptAudioBar extends StatelessWidget {
               Expanded(
                 child: Text(
                   audioName,
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: AppTypography.bodySmall),
+                  style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w600),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -71,8 +71,8 @@ class JlptAudioBar extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(_formatDuration(position), style: const TextStyle(fontSize: AppTypography.caption)),
-                Text(_formatDuration(duration), style: const TextStyle(fontSize: AppTypography.caption)),
+                Text(_formatDuration(position), style: AppTypography.ui(size: AppTypography.caption)),
+                Text(_formatDuration(duration), style: AppTypography.ui(size: AppTypography.caption)),
               ],
             ),
           ),

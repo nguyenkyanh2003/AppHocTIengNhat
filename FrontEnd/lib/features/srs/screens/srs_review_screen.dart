@@ -179,9 +179,8 @@ class _SrsReviewScreenState extends State<SrsReviewScreen> {
                       )
                     : SrsReviewPane(
                         card: cards.first,
-                        queued: cards.length,
                         handled: provider.handledCount,
-                        due: provider.dueCount,
+                        total: provider.sessionTotal,
                         revealed: provider.isRevealed,
                         busy: provider.isBusy,
                         actionError: provider.actionError,

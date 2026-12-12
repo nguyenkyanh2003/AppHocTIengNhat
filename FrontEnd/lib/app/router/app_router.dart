@@ -64,10 +64,12 @@ import '../../features/progress/screens/user_statistics_screen.dart';
 import '../../features/reports/screens/report_screen.dart';
 import '../../features/search/screens/search_screen.dart';
 import '../../features/srs/screens/srs_review_screen.dart';
+import '../../features/settings/screens/about_screen.dart';
 import '../../features/settings/screens/export_screen.dart';
 import '../../features/settings/screens/help_screen.dart';
 import '../../features/settings/screens/notification_settings_screen.dart';
 import '../../features/settings/screens/offline_mode_screen.dart';
+import '../../features/settings/screens/privacy_policy_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
 import '../../features/social/screens/friend_leaderboard_screen.dart';
 import '../../features/streaks/screens/leaderboard_screen.dart';
@@ -106,6 +108,13 @@ abstract final class AppRouter {
     '/reset-password',
   };
 
+  /// Trang ai cũng mở được, đã đăng nhập hay chưa: chính sách riêng tư phải đọc
+  /// được trước khi đăng ký, và vẫn mở được từ Cài đặt sau khi đăng nhập.
+  static const openPaths = {
+    '/privacy',
+    '/about',
+  };
+
   /// Đường dẫn của mọi route có thể mở trực tiếp bằng URL.
   ///
   /// Dùng cho contract test. Route có tham số ghi ở dạng khuôn (`/kanji/:id`).
@@ -117,6 +126,8 @@ abstract final class AppRouter {
     '/forgot-password',
     '/reset-password',
     '/forbidden',
+    '/privacy',
+    '/about',
     // Đích đến chính
     '/home',
     '/study',
@@ -233,6 +244,8 @@ abstract final class AppRouter {
       return target == '/splash' ? '/home' : target;
     }
 
+    if (openPaths.contains(location)) return null;
+
     final isPublic = publicPaths.contains(location);
 
     if (!isAuthenticated) {
@@ -311,6 +324,16 @@ abstract final class AppRouter {
           ),
         ),
 
+        // --- Trang đọc mở được cả khi chưa đăng nhập ---
+        GoRoute(
+          path: '/privacy',
+          builder: (context, state) => const PrivacyPolicyScreen(),
+        ),
+        GoRoute(
+          path: '/about',
+          builder: (context, state) => const AboutScreen(),
+        ),
+
         // --- Phiên học và phiên thi: chiếm toàn khung, cố ý không có rail ---
         GoRoute(
           path: '/lessons/:id/study',
@@ -355,6 +378,53 @@ abstract final class AppRouter {
           ),
         ),
 
+        // Phiên ôn và luyện: cùng luật với học bài và thi JLPT ở trên. Thanh tab
+        // hiện ở phiên này mà ẩn ở phiên kia thì người học không đoán được bấm
+        // tab có làm mất bài đang làm hay không. Khai báo **trước** `ShellRoute`
+        // để `/grammar/practice` không bị `/grammar/:id` bắt nhầm (tương tự với
+        // kana, bài tập). Rời phiên bằng nút quay lại của màn; mở thẳng bằng link
+        // thì nút đó đưa về trang cha (AppScaffold).
+        GoRoute(
+          path: '/srs',
+          builder: (context, state) => const SrsReviewScreen(),
+        ),
+        GoRoute(
+          path: '/roadmap/review',
+          builder: (context, state) => CheckpointReviewScreen.fromQuery(state.uri.queryParameters),
+        ),
+        GoRoute(
+          path: '/hanviet',
+          builder: (context, state) => const HanvietQuizScreen(),
+        ),
+        GoRoute(
+          path: '/grammar/practice',
+          builder: (context, state) => GrammarPracticeScreen.fromQuery(state.uri.queryParameters),
+        ),
+        GoRoute(
+          path: '/kanji/:id/write',
+          builder: (context, state) => KanjiWritingScreen(kanjiId: state.pathParameters['id']!),
+        ),
+        GoRoute(
+          path: '/kana/practice',
+          builder: (context, state) => KanaPracticeScreen.fromQuery(state.uri.queryParameters),
+        ),
+        GoRoute(
+          path: '/kana/:char/write',
+          builder: (context, state) => KanaWritingScreen(character: state.pathParameters['char']!),
+        ),
+        GoRoute(
+          path: '/exercise/:id',
+          builder: (context, state) => ExerciseDetailScreen(exerciseId: state.pathParameters['id']!),
+        ),
+        GoRoute(
+          path: '/jlpt-practice',
+          builder: (context, state) => const JLPTPracticeScreen(),
+        ),
+        GoRoute(
+          path: '/listening/:trackId',
+          builder: (context, state) => ListeningSessionScreen(trackId: state.pathParameters['trackId']!),
+        ),
+
         // --- Mọi trang còn lại nằm trong shell điều hướng ---
         ShellRoute(
           // Nhắc học và báo thông báo mới chỉ chạy trong vùng đã đăng nhập,
@@ -395,12 +465,6 @@ abstract final class AppRouter {
             GoRoute(
               path: '/roadmap',
               builder: (context, state) => const CoursePathScreen(),
-              routes: [
-                GoRoute(
-                  path: 'review',
-                  builder: (context, state) => CheckpointReviewScreen.fromQuery(state.uri.queryParameters),
-                ),
-              ],
             ),
             GoRoute(
               path: '/lessons',
@@ -444,14 +508,6 @@ abstract final class AppRouter {
                   path: ':id',
                   builder: (context, state) =>
                       KanjiDetailScreen(kanjiId: state.pathParameters['id']!),
-                  routes: [
-                    // Luyện viết một chữ: mở từ thẻ "Thứ tự nét" ở trang chi tiết.
-                    GoRoute(
-                      path: 'write',
-                      builder: (context, state) =>
-                          KanjiWritingScreen(kanjiId: state.pathParameters['id']!),
-                    ),
-                  ],
                 ),
               ],
             ),
@@ -460,22 +516,6 @@ abstract final class AppRouter {
             GoRoute(
               path: '/kana',
               builder: (context, state) => const KanaChartScreen(),
-              routes: [
-                GoRoute(
-                  path: 'practice',
-                  builder: (context, state) => KanaPracticeScreen.fromQuery(state.uri.queryParameters),
-                ),
-                GoRoute(
-                  path: ':char/write',
-                  builder: (context, state) => KanaWritingScreen(character: state.pathParameters['char']!),
-                ),
-              ],
-            ),
-            // Cầu Hán Việt: đoán nghĩa qua âm Hán Việt. Mở từ Góc học tập, hub
-            // Học và trang chi tiết một chữ Kanji.
-            GoRoute(
-              path: '/hanviet',
-              builder: (context, state) => const HanvietQuizScreen(),
             ),
             GoRoute(
               path: '/grammar',
@@ -483,11 +523,6 @@ abstract final class AppRouter {
                 level: state.uri.queryParameters['level'],
               ),
               routes: [
-                // Đặt trước `:id` để "practice" không bị bắt làm mã mẫu.
-                GoRoute(
-                  path: 'practice',
-                  builder: (context, state) => GrammarPracticeScreen.fromQuery(state.uri.queryParameters),
-                ),
                 GoRoute(
                   path: ':id',
                   builder: (context, state) => GrammarDetailScreen(
@@ -503,17 +538,10 @@ abstract final class AppRouter {
                 lessonTitle: state.uri.queryParameters['lessonTitle'],
               ),
               routes: [
-                // Đặt trước `:id` để "result" không bị bắt làm mã bài tập.
                 GoRoute(
                   path: 'result/:resultId',
                   builder: (context, state) => ExerciseResultScreen(
                     resultId: state.pathParameters['resultId']!,
-                  ),
-                ),
-                GoRoute(
-                  path: ':id',
-                  builder: (context, state) => ExerciseDetailScreen(
-                    exerciseId: state.pathParameters['id']!,
                   ),
                 ),
               ],
@@ -527,19 +555,8 @@ abstract final class AppRouter {
               builder: (context, state) => const JLPTListScreen(),
             ),
             GoRoute(
-              path: '/jlpt-practice',
-              builder: (context, state) => const JLPTPracticeScreen(),
-            ),
-            GoRoute(
               path: '/listening',
               builder: (context, state) => const ListeningListScreen(),
-              routes: [
-                GoRoute(
-                  path: ':trackId',
-                  builder: (context, state) =>
-                      ListeningSessionScreen(trackId: state.pathParameters['trackId']!),
-                ),
-              ],
             ),
             GoRoute(
               path: '/news',
@@ -592,12 +609,6 @@ abstract final class AppRouter {
                   ],
                 ),
               ],
-            ),
-            // Phiên ôn SRS nằm trong shell: hub `/review` dẫn vào, và người học
-            // vẫn thấy thanh điều hướng để rời phiên bất cứ lúc nào.
-            GoRoute(
-              path: '/srs',
-              builder: (context, state) => const SrsReviewScreen(),
             ),
             GoRoute(
               path: '/streak',

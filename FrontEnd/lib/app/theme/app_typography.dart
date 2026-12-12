@@ -51,14 +51,16 @@ abstract final class AppTypography {
     ]);
   }
 
-  /// Noto Sans JP chỉ ở hai độ đậm: thường và đậm.
+  /// Noto Sans JP chỉ ở hai độ đậm: thường (w500) và đậm (w700).
   ///
-  /// Mỗi độ đậm là một file font vài MB tải lúc chạy; gộp về hai mức thì mở
-  /// bài học không phải chờ tải thêm font nào nữa.
-  static TextStyle _japanese(FontWeight weight) => GoogleFonts.notoSansJp(
-        fontWeight:
-            weight.value >= FontWeight.w600.value ? FontWeight.w700 : FontWeight.w500,
-      );
+  /// Mỗi độ đậm là một file font gần 3 MB đóng gói trong app
+  /// (`assets/google_fonts/`); app chỉ mang hai file đó, nên mọi chỗ dùng chữ
+  /// Nhật đều quy về hai mức này.
+  static FontWeight _japaneseWeight(FontWeight weight) =>
+      weight.value >= FontWeight.w600.value ? FontWeight.w700 : FontWeight.w500;
+
+  static TextStyle _japanese(FontWeight weight) =>
+      GoogleFonts.notoSansJp(fontWeight: _japaneseWeight(weight));
 
   /// Chữ giao diện của bảng màu Cozy (Trang chủ, thanh điều hướng). Cùng mặt
   /// chữ Nunito Sans với `textTheme` để cả app chỉ có một giọng chữ Latin.
@@ -177,7 +179,7 @@ abstract final class AppTypography {
   }) =>
       GoogleFonts.notoSansJp(
         fontSize: size,
-        fontWeight: weight,
+        fontWeight: _japaneseWeight(weight),
         height: 1.4,
         color: color,
       );

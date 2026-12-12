@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sage của app (AppColors.primary), nền icon thích ứng. -->
+    <color name="ic_launcher_background">#56705A</color>
+    <!-- Giấy kem (AppColors.background): nền lúc app đang mở, trùng màu nền app. -->
+    <color name="launch_background">#F3EBDD</color>
+</resources>

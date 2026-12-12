@@ -118,7 +118,7 @@ export const createAuthenticateUser = ({
         }
 
         if (!user) {
-            return rejectSession(res, 'Người dùng không tồn tại hoặc đã bị xóa.');
+            return rejectSession(res, 'Người dùng không tồn tại hoặc đã bị xoá.');
         }
 
         // Đổi mật khẩu tăng `tokenVersion` trong database. Không đối chiếu ở đây
@@ -128,7 +128,7 @@ export const createAuthenticateUser = ({
             return rejectSession(res, 'Phiên đăng nhập đã kết thúc. Vui lòng đăng nhập lại.');
         }
 
-        // Kiểm tra user có bị khóa không
+        // Kiểm tra user có bị khoá không
         if (user.TrangThai !== 'active') {
             return res.status(403).json({
                 message: 'Tài khoản của bạn hiện không hoạt động.'

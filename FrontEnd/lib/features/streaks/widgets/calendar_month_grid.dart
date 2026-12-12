@@ -154,7 +154,7 @@ class CalendarMonthGrid extends StatelessWidget {
                 ),
                 if (kind == CalendarDayKind.frozen ||
                     kind == CalendarDayKind.pendingFrozen)
-                  Icon(Icons.ac_unit,
+                  Icon(Icons.ac_unit_outlined,
                       size: 12,
                       color: kind == CalendarDayKind.frozen
                           ? AppColors.ink

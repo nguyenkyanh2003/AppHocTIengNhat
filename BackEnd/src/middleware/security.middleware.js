@@ -25,13 +25,13 @@ export const productionResponseSanitizer = (nodeEnv) => (req, res, next) => {
 /**
  * Giới hạn số lần thử theo IP cho **một nghiệp vụ**, không theo URL.
  *
- * Khóa bucket phải là định danh cố định do server đặt: Express mặc định không
+ * Khoá bucket phải là định danh cố định do server đặt: Express mặc định không
  * phân biệt hoa/thường và không bắt buộc dấu `/` cuối, nên `/login`, `/Login`
- * và `/login/` cùng vào một handler. Nếu khóa lấy từ `req.path` thì mỗi biến
+ * và `/login/` cùng vào một handler. Nếu khoá lấy từ `req.path` thì mỗi biến
  * thể URL lại mở một ngân sách thử mới và giới hạn coi như không tồn tại.
  *
  * Mỗi nghiệp vụ khai báo `name` riêng để quota của chúng độc lập với nhau:
- * thử sai đăng nhập không được khóa luôn đường khôi phục mật khẩu.
+ * thử sai đăng nhập không được khoá luôn đường khôi phục mật khẩu.
  *
  * [skipSuccessfulRequests]: request trả mã < 400 được trả lại lượt. Lượt vẫn
  * bị trừ **trước** khi xử lý, nên gửi song song nhiều lần đoán mật khẩu không

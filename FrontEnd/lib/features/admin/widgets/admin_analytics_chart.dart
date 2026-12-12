@@ -76,8 +76,7 @@ class AdminAnalyticsChart extends StatelessWidget {
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Text('${values[index].round()}',
-                                    style: const TextStyle(
-                                        fontSize: AppTypography.caption)),
+                                    style: AppTypography.ui(size: AppTypography.caption)),
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -100,8 +99,7 @@ class AdminAnalyticsChart extends StatelessWidget {
                                 fit: BoxFit.scaleDown,
                                 child: Text(
                                   _shortDate(labels[index]),
-                                  style: const TextStyle(
-                                      fontSize: AppTypography.caption),
+                                  style: AppTypography.ui(size: AppTypography.caption),
                                 ),
                               ),
                             ),

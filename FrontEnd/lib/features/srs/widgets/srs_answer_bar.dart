@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/cozy_controls.dart';
-import '../../../shared/widgets/cozy_marks.dart';
 import '../models/srs_progress.dart';
 
 /// "ngày mai" / "sau 7 ngày": khi nào gặp lại thẻ, đọc như câu nói thường.
@@ -67,32 +66,10 @@ class SrsAnswerBar extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Lật là việc chính của lượt này: nút đặc như nút "Nhớ", không phải ô viền đứt trông như đang bị khoá.
           Tooltip(
             message: 'Phím cách',
-            child: Material(
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(16),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: onReveal,
-                child: DashedBox(
-                  radius: 16,
-                  color: colors.border,
-                  width: 1.5,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 64),
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
-                        child: Text('Lật thẻ',
-                            textAlign: TextAlign.center,
-                            style: AppTypography.ui(size: 15, weight: FontWeight.w700, color: colors.textSecondary)),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            child: CozyPrimaryButton(label: 'Lật thẻ', height: 64, onPressed: onReveal),
           ),
           const SizedBox(height: AppSpacing.xs),
           Center(child: CozyTextLink(label: 'Bỏ qua trong phiên này', onPressed: onSkip)),

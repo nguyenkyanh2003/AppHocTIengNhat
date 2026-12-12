@@ -42,20 +42,13 @@ class _SummaryItem extends StatelessWidget {
         children: [
           Text(
             value,
-            style: TextStyle(
-              fontSize: AppTypography.headline,
-              fontWeight: FontWeight.bold,
-              color: context.colors.primaryStrong,
-            ),
+            style: AppTypography.ui(size: AppTypography.headline, weight: FontWeight.bold, color: context.colors.primaryStrong),
           ),
           AppGap.xs,
           Text(
             label,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: AppTypography.caption,
-              color: context.colors.textSecondary,
-            ),
+            style: AppTypography.ui(size: AppTypography.caption, color: context.colors.textSecondary),
           ),
         ],
       ),

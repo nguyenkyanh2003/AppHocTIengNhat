@@ -608,6 +608,7 @@ const FIRST_STEP = Object.freeze({
   name: 'Bước Đầu Tiên',
   description: 'Học 7 ngày liên tiếp',
   icon: '🔥',
+  category: 'streak',
   rarity: 'rare',
 });
 
@@ -675,7 +676,14 @@ test('a newly awarded badge is announced to the learner in the same transaction'
 
   assert.deepEqual(notifications.sent, [{
     userId: 'u1',
-    achievement: { id: 'a1', name: 'Bước Đầu Tiên', description: 'Học 7 ngày liên tiếp', icon: '🔥', rarity: 'rare' },
+    achievement: {
+      id: 'a1',
+      name: 'Bước Đầu Tiên',
+      description: 'Học 7 ngày liên tiếp',
+      icon: '🔥',
+      category: 'streak',
+      rarity: 'rare',
+    },
     xp: 100,
     session: 'sess',
   }]);

@@ -65,7 +65,7 @@ class _JLPTPracticeScreenState extends State<JLPTPracticeScreen> {
                     onRetry: _load,
                     isEmpty: (items) => items.isEmpty,
                     emptyTitle: 'Chưa có câu hỏi',
-                    emptyMessage: 'Thử chọn kỹ năng hoặc cấp độ khác.',
+                    emptyMessage: 'Thử chọn kỹ năng hoặc trình độ khác.',
                     emptyIcon: Icons.quiz_outlined,
                     builder: (context, items) => Column(
                       children: [
@@ -115,7 +115,7 @@ class _JLPTPracticeScreenState extends State<JLPTPracticeScreen> {
           const SizedBox(height: AppSpacing.sm),
           CozySegmentTabs<String?>(
             expand: true,
-            semanticLabel: 'Cấp độ',
+            semanticLabel: 'Trình độ',
             options: [for (final level in const [null, 'N5', 'N4', 'N3', 'N2', 'N1']) (level, level ?? 'Tất cả')],
             selected: _level,
             onChanged: (value) {

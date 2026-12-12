@@ -58,12 +58,12 @@ class GoalCard extends StatelessWidget {
                 ),
                 CozyIconButton(
                     icon: CozyIcon.pencil,
-                    tooltip: 'Sửa mục tiêu',
+                    tooltip: 'Sửa cột mốc',
                     iconSize: 20,
                     color: colors.textSecondary,
                     onPressed: onEdit),
                 IconButton(
-                    tooltip: 'Xoá mục tiêu',
+                    tooltip: 'Xoá cột mốc',
                     icon: Icon(Icons.delete_outline, color: colors.textSecondary),
                     onPressed: onDelete),
               ],

@@ -47,10 +47,12 @@ class _FakeHomeService extends HomeService {
   final Vocabulary? word;
 
   @override
-  Future<NextLesson?> loadNextLesson({required String fallbackLevel}) async => next;
-
-  @override
-  Future<Vocabulary?> loadWordOfDay({required String level, required DateTime today}) async => word;
+  Future<HomeToday> loadToday({
+    required String fallbackLevel,
+    required String wordLevel,
+    required DateTime today,
+  }) async =>
+      (nextLesson: next, wordOfDay: word);
 }
 
 /// Số thông báo chưa đọc giả cho chuông Trang chủ.
@@ -70,7 +72,7 @@ class _FakeSrsService extends SrsService {
   final int due;
 
   @override
-  Future<int> fetchDueCount() async => due;
+  Future<int> fetchDueCount({String? itemType}) async => due;
 }
 
 Lesson _lesson({String id = 'l3', int order = 3, String title = 'Tình huống: Chọn cửa hàng phù hợp'}) =>

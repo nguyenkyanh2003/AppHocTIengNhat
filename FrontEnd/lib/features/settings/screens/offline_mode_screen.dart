@@ -10,15 +10,19 @@ import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/cozy_marks.dart';
 import '../models/offline_cache.dart';
 import '../providers/offline_mode_provider.dart';
+import '../services/offline_cache_service.dart';
 import '../widgets/offline_mode_widgets.dart';
 
+/// Bản tải về máy để học khi mất mạng. [service] chỉ để test truyền service giả.
 class OfflineModeScreen extends StatelessWidget {
-  const OfflineModeScreen({super.key});
+  const OfflineModeScreen({super.key, this.service});
+
+  final OfflineCacheService? service;
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => OfflineModeProvider()..load(),
+      create: (_) => OfflineModeProvider(service: service)..load(),
       child: const _OfflineModeView(),
     );
   }
@@ -49,10 +53,14 @@ class _OfflineModeBody extends StatelessWidget {
   final OfflineCacheStatus status;
   final bool busy;
 
+  /// Mỗi trạng thái chỉ có một nút chính. Chưa tải gì thì nút chính là tải về;
+  /// đã có bản tải thì nút chính là cập nhật bản đó, còn tải thêm nhóm khác chỉ
+  /// là liên kết phụ. Trước đây "Tải nội dung" và "Đồng bộ cache ngay" đứng cạnh
+  /// nhau, cùng cỡ, người học không biết bấm cái nào.
   @override
   Widget build(BuildContext context) {
     final provider = context.read<OfflineModeProvider>();
-    final canUseCache = !busy && !status.isEmpty;
+    final hasCache = !status.isEmpty;
 
     return ListView(
       padding: AppSpacing.page,
@@ -60,30 +68,42 @@ class _OfflineModeBody extends StatelessWidget {
         if (busy) const LinearProgressIndicator(),
         OfflineStatusCard(enabled: status.enabled, onChanged: busy ? null : provider.setEnabled),
         const SizedBox(height: AppSpacing.xl),
-        const SectionLabel('Dữ liệu đã tải'),
+        const SectionLabel('Bản đã tải về máy'),
         const SizedBox(height: AppSpacing.sm),
         OfflineCacheInfoCard(status: status),
         const SizedBox(height: AppSpacing.lg),
-        CozyPrimaryButton(
-          label: 'Tải nội dung để học ngoại tuyến',
-          height: 50,
-          fontSize: AppTypography.body,
-          onPressed: busy ? null : () => _download(context),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        CozyOutlineButton(
-          label: 'Đồng bộ cache ngay',
-          onPressed: canUseCache ? () => _report(context, provider.sync()) : null,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        TextButton.icon(
-          onPressed: canUseCache ? () => _clear(context) : null,
-          icon: Icon(Icons.delete_outline, color: context.colors.error),
-          label: Text('Xóa dữ liệu đã tải', style: TextStyle(color: context.colors.error)),
-        ),
+        if (hasCache) ...[
+          CozyPrimaryButton(
+            label: 'Cập nhật bản đã tải',
+            height: 50,
+            fontSize: AppTypography.body,
+            onPressed: busy ? null : () => _report(context, provider.sync()),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.md,
+            children: [
+              CozyTextLink(label: 'Tải thêm nhóm nội dung', onPressed: busy ? null : () => _download(context)),
+              CozyTextLink(
+                label: 'Xoá bản đã tải',
+                color: context.colors.error,
+                onPressed: busy ? null : () => _clear(context),
+              ),
+            ],
+          ),
+        ] else
+          CozyPrimaryButton(
+            label: 'Tải nội dung về máy',
+            height: 50,
+            fontSize: AppTypography.body,
+            onPressed: busy ? null : () => _download(context),
+          ),
         const SizedBox(height: AppSpacing.lg),
         Text(
-          'Cache chỉ lưu nội dung học tập như bài học, từ vựng, Kanji và ngữ pháp. Dữ liệu đăng nhập không được lưu trong cache này.',
+          'Chỉ lưu nội dung học: bài học, từ vựng, Kanji và ngữ pháp. '
+          'Thông tin đăng nhập và tiến độ học không nằm trong bản tải này.',
           textAlign: TextAlign.center,
           style: AppTypography.ui(size: AppTypography.caption, color: context.colors.textSecondary, height: 1.5),
         ),

@@ -57,9 +57,11 @@ class SrsService {
     return SrsBatch(cards: listOf(response, SrsCard.fromJson), limit: response['limit'] as int? ?? limit);
   }
 
-  /// Tổng thẻ đến hạn của mọi loại — độc lập với đợt đang ôn và danh sách loại trừ.
-  Future<int> fetchDueCount() async {
-    return objectOf(await _client.get('/srs/due/count'), (json) => json['total'] as int? ?? 0);
+  /// Tổng thẻ đến hạn — độc lập với đợt đang ôn và danh sách loại trừ. Không có
+  /// [itemType] thì đếm mọi loại (badge); có thì chỉ đếm loại đó.
+  Future<int> fetchDueCount({String? itemType}) async {
+    final query = itemType == null ? '' : '?${Uri(queryParameters: {'item_type': itemType}).query}';
+    return objectOf(await _client.get('/srs/due/count$query'), (json) => json['total'] as int? ?? 0);
   }
 
   /// Phân bố hộp; không có [itemType] thì gộp mọi loại thẻ.

@@ -1,62 +1,53 @@
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_envelope.dart';
-import '../../lessons/services/lesson_service.dart';
+import '../../lessons/models/lesson.dart';
 import '../../vocabulary/models/vocabulary.dart';
-import '../../vocabulary/services/vocabulary_service.dart';
 import '../models/next_lesson.dart';
 
-/// Dữ liệu riêng của Trang chủ, ghép từ các API sẵn có (không thêm endpoint).
+/// Phần "hôm nay học gì" của Trang chủ: bài học tiếp theo và từ mới hôm nay.
+typedef HomeToday = ({NextLesson? nextLesson, Vocabulary? wordOfDay});
+
+/// Dữ liệu riêng của Trang chủ.
+///
+/// Một lời gọi `/progress/home/today` thay cho bốn, năm request nối nhau (tiến
+/// độ bài, danh sách bài của trình độ, đếm từ, lấy một từ). Server trả nguyên
+/// dạng của các endpoint cũ nên app dùng lại parser sẵn có, và luật chọn bài
+/// tiếp theo ([pickNextLesson]) vẫn chỉ nằm ở đây.
 class HomeService {
-  HomeService({
-    ApiClient? apiClient,
-    LessonService? lessonService,
-    VocabularyService? vocabularyService,
-  })  : _api = apiClient ?? ApiClient(),
-        _lessons = lessonService ?? LessonService(),
-        _vocabulary = vocabularyService ?? VocabularyService();
+  HomeService({ApiClient? apiClient}) : _api = apiClient ?? ApiClient();
 
   final ApiClient _api;
-  final LessonService _lessons;
-  final VocabularyService _vocabulary;
 
-  /// Bài học tiếp theo. Trình độ lấy theo bài vừa học gần nhất; chưa học bài
-  /// nào thì theo [fallbackLevel] (trình độ trong hồ sơ).
-  Future<NextLesson?> loadNextLesson({required String fallbackLevel}) async {
-    final raw = dataOf(await _api.get('/lesson-progress/lessons'));
-    final entries = (raw is List ? raw : const [])
-        .whereType<Map>()
-        .map((e) => Map<String, dynamic>.from(e))
-        .toList();
-    final progress = entries
-        .map(LessonProgressSummary.tryParse)
-        .whereType<LessonProgressSummary>()
-        .toList();
+  /// [fallbackLevel]: trình độ trong hồ sơ, dùng khi chưa học bài nào (server
+  /// lấy trình độ của bài vừa học gần nhất). [wordLevel]: trình độ của từ mới.
+  Future<HomeToday> loadToday({
+    required String fallbackLevel,
+    required String wordLevel,
+    required DateTime today,
+  }) async {
+    final query = Uri(queryParameters: {
+      'level': fallbackLevel,
+      'word_level': wordLevel,
+      'day': '${dayNumber(today)}',
+    }).query;
+    final data = dataOf(await _api.get('/progress/home/today?$query'));
+    if (data is! Map) throw ServerException('Máy chủ trả về dữ liệu không đúng định dạng.');
 
-    // API trả theo lần học gần nhất trước; lấy trình độ của bài đó.
-    final recentLevel = entries
-        .map((e) => e['lesson'])
-        .whereType<Map>()
-        .map((lesson) => lesson['level']?.toString())
-        .firstWhere((level) => level != null && level.isNotEmpty,
-            orElse: () => null);
-    final level = recentLevel ?? fallbackLevel;
+    final level = data['lesson_level']?.toString() ?? fallbackLevel;
+    final progress = [
+      for (final entry in (data['lesson_progress'] as List? ?? const []).whereType<Map>())
+        LessonProgressSummary.tryParse(Map<String, dynamic>.from(entry)),
+    ].whereType<LessonProgressSummary>().toList();
+    final lessons = [
+      for (final lesson in (data['lessons'] as List? ?? const []).whereType<Map>())
+        Lesson.fromJson(Map<String, dynamic>.from(lesson)),
+    ];
+    final word = data['word_of_day'];
 
-    final page = await _lessons.list(level: level, limit: 50);
-    return pickNextLesson(level: level, lessons: page.items, progress: progress);
-  }
-
-  /// "Từ mới hôm nay": một từ thật của trình độ [level], đổi theo ngày và giữ
-  /// nguyên trong ngày (mọi lần mở Trang chủ trong ngày cùng một từ).
-  Future<Vocabulary?> loadWordOfDay(
-      {required String level, required DateTime today}) async {
-    final first =
-        await _vocabulary.getVocabularies(level: level, page: 1, limit: 1);
-    if (first.total == 0 || first.items.isEmpty) return null;
-    final index = dayNumber(today) % first.total;
-    if (index == 0) return first.items.first;
-    final page = await _vocabulary.getVocabularies(
-        level: level, page: index + 1, limit: 1);
-    return page.items.isEmpty ? first.items.first : page.items.first;
+    return (
+      nextLesson: pickNextLesson(level: level, lessons: lessons, progress: progress),
+      wordOfDay: word is Map ? Vocabulary.fromJson(Map<String, dynamic>.from(word)) : null,
+    );
   }
 }
 

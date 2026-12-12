@@ -7,13 +7,13 @@ import '../models/export_document.dart';
 
 /// Tên, mô tả và biểu tượng của từng nhóm dữ liệu xuất được.
 const exportTypeOptions = <String, (String, String, IconData)>{
-  ExportType.fullStats: ('Thống kê tổng quan', 'Tiến độ, phân tích bài học và streak', Icons.analytics_outlined),
+  ExportType.fullStats: ('Thống kê tổng quan', 'Tiến độ, phân tích bài học và chuỗi ngày', Icons.analytics_outlined),
   ExportType.lessonProgress: ('Tiến độ bài học', 'Toàn bộ tiến độ học tập hiện có', Icons.trending_up),
-  ExportType.notebook: ('Ghi chép', 'Danh sách ghi chú cá nhân', Icons.note_alt_outlined),
-  ExportType.achievements: ('Thành tích', 'Thành tích đã mở khóa và đang thực hiện', Icons.emoji_events_outlined),
+  ExportType.notebook: ('Sổ tay', 'Mọi ghi chú trong sổ tay', Icons.note_alt_outlined),
+  ExportType.achievements: ('Thành tích', 'Thành tích đã mở khoá và đang thực hiện', Icons.emoji_events_outlined),
   ExportType.streaks: (
-    'Streak và XP',
-    'Chuỗi học tập, toàn bộ lịch sử điểm và lịch ngày học',
+    'Chuỗi ngày và XP',
+    'Chuỗi ngày, toàn bộ lịch sử XP và lịch ngày học',
     Icons.local_fire_department_outlined,
   ),
   ExportType.allData: ('Toàn bộ dữ liệu', 'Gộp tất cả nhóm dữ liệu phía trên', Icons.archive_outlined),

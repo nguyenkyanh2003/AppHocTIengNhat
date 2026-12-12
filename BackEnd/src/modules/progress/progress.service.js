@@ -198,13 +198,18 @@ export const createProgressService = ({
     /**
      * Hoạt động theo ngày của một kỳ, chỉ gồm ngày có hoạt động.
      *
-     * Ngày chỉ kiếm XP (học từ, ôn SRS) cũng là ngày có học, nên được thêm vào
-     * thay vì chỉ cộng XP vào ngày đã có bài tập hoặc bài học.
+     * `lessons` là số bài học **hoàn thành** trong ngày — cùng định nghĩa với
+     * `lessons_completed` của dashboard, để "bài học xong" trong kỳ và tổng
+     * không bao giờ là hai nghĩa khác nhau. Ngày chỉ kiếm XP (học từ, ôn SRS)
+     * cũng là ngày có học, nên được thêm vào thay vì chỉ cộng XP vào ngày đã có
+     * bài tập hoặc bài học.
      */
     async timeline(userId, period) {
       const todayKey = dayKey(clock());
       const fromKey = addDays(todayKey, -(PERIOD_DAYS[period] - 1));
-      const { exercises, lessons } = await activityBetween(userId, fromKey, todayKey);
+      const range = { userId, ...dayRange(fromKey, todayKey) };
+      const exercises = await repository.findExerciseResultsBetween(range);
+      const lessons = await repository.findLessonsCompletedBetween(range);
       const days = dayBuckets(() => ({ exercises: 0, lessons: 0, time: 0, xp: 0 }));
 
       for (const exercise of exercises) {
@@ -213,7 +218,7 @@ export const createProgressService = ({
         day.time += exercise.time_spent ?? 0;
       }
       for (const lesson of lessons) {
-        days.at(dayKey(lesson.last_studied_at)).lessons += 1;
+        days.at(dayKey(lesson.completed_at)).lessons += 1;
       }
       for (const { amount, earned_at: earnedAt } of await streak.xpHistory(userId)) {
         const key = dayKey(new Date(earnedAt));

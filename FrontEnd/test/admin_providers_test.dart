@@ -76,8 +76,8 @@ class _FakeAdminService extends AdminService {
   }
 
   @override
-  Future<void> updateReport(String id, {required String status, String? response}) async {
-    calls.add('updateReport $id status=$status response=$response');
+  Future<void> updateReport(String id, {required String status, String? response, String? priority}) async {
+    calls.add('updateReport $id status=$status response=$response${priority == null ? '' : ' priority=$priority'}');
     if (writeError != null) throw writeError!;
   }
 }
@@ -175,10 +175,12 @@ void main() {
 
       expect(await provider.respond(report, 'Đã sửa'), isNull);
       expect(await provider.setStatus(report, 'resolved'), isNull);
+      expect(await provider.setPriority(report, 'urgent'), isNull);
 
       expect(service.calls.where((call) => call.startsWith('updateReport')), [
         'updateReport r1 status=in_progress response=Đã sửa',
         'updateReport r1 status=resolved response=null',
+        'updateReport r1 status=${report.report.status} response=null priority=urgent',
       ]);
     });
   });

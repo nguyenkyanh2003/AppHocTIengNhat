@@ -41,7 +41,7 @@ class VocabularySetsTab extends StatelessWidget {
           ),
           child: CozySegmentTabs<String>(
             expand: true,
-            semanticLabel: 'Chọn cấp độ',
+            semanticLabel: 'Chọn trình độ',
             options: [for (final level in VocabularySetProvider.levels) (level, level)],
             selected: provider.level,
             onChanged: provider.selectLevel,
@@ -52,7 +52,7 @@ class VocabularySetsTab extends StatelessWidget {
             state: provider.setsState,
             onRetry: provider.loadSets,
             isEmpty: (sets) => sets.isEmpty,
-            emptyTitle: 'Chưa có bộ từ vựng nào ở cấp này',
+            emptyTitle: 'Chưa có bộ từ vựng nào ở trình độ này',
             emptyIcon: Icons.collections_bookmark_outlined,
             builder: (context, sets) => _SetList(
               sets: sets,

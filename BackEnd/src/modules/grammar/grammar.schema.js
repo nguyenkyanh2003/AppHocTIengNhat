@@ -22,7 +22,7 @@ const difficulty = z.number().int().min(1).max(5);
 export const listQuery = paginationQuery.extend({
   level: optionalQuery(jlptLevel),
   search: optionalQuery(text.min(1)),
-  sortBy: optionalQuery(z.enum(['title', 'popular', 'newest'])),
+  sortBy: optionalQuery(z.enum(['course', 'title', 'newest'])),
 });
 
 export const idParams = z.object({ id: objectId });

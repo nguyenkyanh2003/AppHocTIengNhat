@@ -136,7 +136,7 @@ test('admin update and delete take a valid id', async () => {
   assert.deepEqual(updated.body, { data: { _id: ID, xp_reward: 150 }, message: 'Cập nhật thành công' });
 
   const deleted = await request(app).delete(`/api/achievement/admin/${ID}`);
-  assert.deepEqual(deleted.body, { data: { deleted: true }, message: 'Xóa thành tích thành công' });
+  assert.deepEqual(deleted.body, { data: { deleted: true }, message: 'Xoá thành tích thành công' });
 
   assert.equal((await request(app).delete('/api/achievement/admin/abc')).status, 400);
 });

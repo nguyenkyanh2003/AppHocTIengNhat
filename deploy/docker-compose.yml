@@ -1,0 +1,64 @@
+# Triển khai trên một máy chủ Linux có Docker: API Node, Caddy làm reverse proxy
+# có HTTPS tự động và phục vụ bản web Flutter, cộng MongoDB chạy cùng máy nếu cần.
+#
+#   cd deploy
+#   cp .env.example .env            # ghi tên miền
+#   docker compose up -d --build
+#
+# Các bước trước đó (chép media, build bản web, tạo mật khẩu ứng dụng Gmail) ở
+# mục "Triển khai" của README.
+name: apphoctiengnhat
+
+services:
+  api:
+    build: ../BackEnd
+    restart: unless-stopped
+    # MONGODB_URI, JWT_SECRET, EMAIL_USER, EMAIL_PASSWORD lấy từ BackEnd/.env như khi chạy trên máy.
+    env_file: ../BackEnd/.env
+    # Các giá trị dưới đây đè lên BackEnd/.env vì chúng do cách triển khai này quyết định.
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      # Đứng sau đúng một proxy là Caddy: giới hạn đăng nhập theo IP đọc được IP thật của người dùng.
+      TRUST_PROXY: "1"
+      FRONTEND_URL: https://${DOMAIN}
+      CORS_ORIGINS: https://${DOMAIN}
+    volumes:
+      # Media không nằm trong ảnh. Chép hai thư mục này lên máy chủ vào đúng chỗ như trên máy phát triển.
+      - ../BackEnd/uploads:/app/uploads
+      - ../BackEnd/data/audio:/app/data/audio:ro
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Chưa có DOMAIN - chép deploy/.env.example thành deploy/.env rồi ghi tên miền}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Bản web build sẵn: flutter build web --release --dart-define=API_BASE_URL=https://<DOMAIN>/api
+      - ../FrontEnd/build/web:/srv/web:ro
+      # Chứng chỉ HTTPS. Mất volume này thì Caddy phải xin lại, Let's Encrypt giới hạn số lần xin.
+      - caddy_data:/data
+      - caddy_config:/config
+
+  # Chỉ chạy khi dùng MongoDB trên cùng máy thay cho Atlas:
+  #   docker compose --profile local-db up -d --build
+  # và đặt MONGODB_URI=mongodb://mongo:27017 trong BackEnd/.env. Không mở cổng ra ngoài.
+  mongo:
+    image: mongo:8
+    profiles: [local-db]
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  caddy_data:
+  caddy_config:
+  mongo_data:

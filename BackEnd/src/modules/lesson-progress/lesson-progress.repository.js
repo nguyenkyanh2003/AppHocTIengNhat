@@ -10,7 +10,7 @@ const toIdStrings = (ids) => (ids ?? []).map((id) => String(id));
  * Nội dung bài học ưu tiên đọc từ mảng tham chiếu trong `Lesson`.
  *
  * Dữ liệu cũ có bài mà mảng tham chiếu rỗng trong khi từ vựng/ngữ pháp/kanji lại
- * trỏ ngược về bài qua khóa ngoại. Không có nhánh dự phòng này thì bài có nội
+ * trỏ ngược về bài qua khoá ngoại. Không có nhánh dự phòng này thì bài có nội
  * dung thật vẫn nhận `total` bằng 0 và tiến độ luôn hiển thị 0%.
  */
 const resolveIds = async (referenced, fallback) =>

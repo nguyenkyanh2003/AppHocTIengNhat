@@ -180,7 +180,7 @@ export const createStreakService = ({
     const unlocked = await achievements.findUnlocked({ userId, snapshot, session });
     const awarded = [];
 
-    for (const { id, xpReward, progress, name, description, icon, rarity } of unlocked) {
+    for (const { id, xpReward, progress, name, description, icon, category, rarity } of unlocked) {
       const eventKey = `achievement:${userId}:${id}`;
       if (await repository.findEventByKey({ userId, eventKey, session })) continue;
 
@@ -204,7 +204,7 @@ export const createStreakService = ({
       await achievements.markCompleted({ userId, achievementId: id, progress, earnedAt: occurredAt, session });
       await notifications.achievementUnlocked({
         userId,
-        achievement: { id, name, description, icon, rarity },
+        achievement: { id, name, description, icon, category, rarity },
         xp,
         session,
       });

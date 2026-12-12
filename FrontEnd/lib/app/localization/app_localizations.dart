@@ -16,10 +16,10 @@ class AppLocalizations {
     'vi': {
       // Chung
       'app_name': 'Học Tiếng Nhật',
-      'cancel': 'Hủy',
+      'cancel': 'Huỷ',
       'ok': 'OK',
       'save': 'Lưu',
-      'delete': 'Xóa',
+      'delete': 'Xoá',
       'edit': 'Sửa',
       'search': 'Tìm kiếm',
       'loading': 'Đang tải...',
@@ -66,7 +66,7 @@ class AppLocalizations {
       'continue_learning': 'Hãy tiếp tục hành trình học tiếng Nhật',
       'days': 'ngày',
       'consecutive_days': 'ngày liên tiếp',
-      'streak': 'Chuỗi học',
+      'streak': 'Chuỗi ngày',
       'current_streak': 'Streak hiện tại',
       'points': 'Điểm',
       'xp': 'XP',
@@ -90,7 +90,7 @@ class AppLocalizations {
       'menu_vocabulary_subtitle': 'Học từ mới mỗi ngày',
       'menu_kanji': 'Kanji',
       'menu_kanji_subtitle': 'Học chữ Hán',
-      'menu_exercise': 'Luyện tập',
+      'menu_exercise': 'Bài tập',
       'menu_exercise_subtitle': 'Bài tập và kiểm tra',
       'menu_jlpt': 'JLPT',
       'menu_jlpt_subtitle': 'Luyện thi năng lực',
@@ -99,7 +99,7 @@ class AppLocalizations {
       'menu_notebook': 'Sổ tay',
       'menu_hanviet': 'Hán Việt',
       'menu_notebook_subtitle': 'Ghi chú của bạn',
-      'menu_streak': 'Streak & Thành tích',
+      'menu_streak': 'Chuỗi ngày và thành tích',
       'menu_streak_subtitle': 'Xem tiến độ và XP',
 
       // Stats
@@ -120,7 +120,7 @@ class AppLocalizations {
       'dark': 'Tối',
       'auto': 'Tự động',
       'other': 'Khác',
-      'daily_goal_and_reminder': 'Mục tiêu ngày & nhắc học',
+      'daily_goal_and_reminder': 'Mục tiêu ngày và nhắc học',
       'help_feedback': 'Trợ giúp & Phản hồi',
       'privacy_policy': 'Chính sách riêng tư',
       'about_app': 'Về ứng dụng',

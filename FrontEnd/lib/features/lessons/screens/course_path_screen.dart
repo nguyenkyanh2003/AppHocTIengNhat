@@ -96,6 +96,7 @@ class _CoursePathScreenState extends State<CoursePathScreen> {
                         path: path,
                         onOpen: (lesson) => context.push('/lessons/${lesson.id}'),
                         onBrowseAll: () => context.push('/lessons'),
+                        onOpenKana: () => context.push('/kana'),
                         onOpenCheckpoint: (checkpoint) => _openCheckpoint(context, checkpoint),
                       ),
                     ),

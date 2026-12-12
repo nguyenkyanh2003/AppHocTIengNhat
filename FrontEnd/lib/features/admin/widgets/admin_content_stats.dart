@@ -40,16 +40,12 @@ class _Stat extends StatelessWidget {
         children: [
           Text(
             value,
-            style: TextStyle(
-              fontSize: AppTypography.title,
-              fontWeight: FontWeight.bold,
-              color: context.colors.readable(color),
-            ),
+            style: AppTypography.ui(size: AppTypography.title, weight: FontWeight.bold, color: context.colors.readable(color)),
           ),
           Text(
             label,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: AppTypography.caption, color: context.colors.textSecondary),
+            style: AppTypography.ui(size: AppTypography.caption, color: context.colors.textSecondary),
           ),
         ],
       ),

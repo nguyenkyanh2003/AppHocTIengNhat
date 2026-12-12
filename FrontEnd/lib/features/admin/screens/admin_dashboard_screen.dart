@@ -98,17 +98,17 @@ class _Overview extends StatelessWidget {
       child: ResponsiveGrid(
         children: [
           AdminStatTile(
-            icon: Icons.people,
+            icon: Icons.people_outline,
             value: '${summary.totalUsers}',
             label: 'Người dùng',
           ),
           AdminStatTile(
-            icon: Icons.school,
+            icon: Icons.school_outlined,
             value: '${summary.totalLessons}',
             label: 'Bài học',
           ),
           AdminStatTile(
-            icon: Icons.flag,
+            icon: Icons.flag_outlined,
             value: '${summary.pendingReports}',
             label: 'Báo cáo chờ xử lý',
           ),
@@ -142,13 +142,13 @@ class _QuickActions extends StatelessWidget {
       minTileWidth: 170,
       children: [
         tile('Người dùng', 'Tài khoản và phân quyền', AppColors.primary,
-            Icons.people, '/admin/users'),
+            Icons.people_outline, '/admin/users'),
         tile('Nội dung', 'Bài học, từ vựng, kanji', AppColors.success,
             Icons.library_books, '/admin/content'),
-        tile('Báo cáo', 'Phản hồi từ người học', AppColors.warning, Icons.flag,
+        tile('Báo cáo', 'Phản hồi từ người học', AppColors.warning, Icons.flag_outlined,
             '/admin/reports'),
         tile('Thành tích', 'Huy hiệu và điều kiện', Colors.purple,
-            Icons.emoji_events, '/admin/achievements'),
+            Icons.emoji_events_outlined, '/admin/achievements'),
         tile('Giao dịch', 'Lịch sử thanh toán', AppColors.info,
             Icons.receipt_long, '/admin/transactions'),
         tile('Thống kê', 'Hoạt động hệ thống', AppColors.error, Icons.analytics,
@@ -169,10 +169,7 @@ class _Heading extends StatelessWidget {
       padding: const EdgeInsets.only(top: AppSpacing.xl, bottom: AppSpacing.md),
       child: Text(
         text,
-        style: const TextStyle(
-          fontSize: AppTypography.title,
-          fontWeight: FontWeight.bold,
-        ),
+        style: AppTypography.ui(size: AppTypography.title, weight: FontWeight.bold),
       ),
     );
   }

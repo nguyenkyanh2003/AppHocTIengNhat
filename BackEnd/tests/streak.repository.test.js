@@ -507,11 +507,11 @@ test('usersWithLegacyImport lists users whose history already lives in the journ
   assert.deepEqual(lastCall(ActivityEvent, 'distinct').slice(1), ['user', { type: 'legacy.xp' }]);
 });
 
-test('topByTotalXp sorts by XP then streak and applies the limit', async () => {
+test('topByTotalXp sorts by XP then streak, leaves out excluded users and applies the limit', async () => {
   const UserStreak = fakeModel({ result: [{ user: 'u1' }] });
-  await build({ UserStreak }).topByTotalXp({ limit: 5 });
+  await build({ UserStreak }).topByTotalXp({ limit: 5, excludeUserIds: ['admin'] });
 
-  assert.deepEqual(lastCall(UserStreak, 'find')[1], {});
+  assert.deepEqual(lastCall(UserStreak, 'find')[1], { user: { $nin: ['admin'] } });
   assert.deepEqual(lastCall(UserStreak, 'sort')[1], { total_xp: -1, current_streak: -1, _id: 1 });
   assert.deepEqual(lastCall(UserStreak, 'limit')[1], 5);
 });
@@ -522,18 +522,27 @@ test('countRankedAbove counts with the same order the list uses', async () => {
     totalXp: 30,
     currentStreak: 4,
     id: 's5',
+    excludeUserIds: ['admin'],
   });
 
   assert.equal(above, 2);
   // Cả khoá phụ `_id` cũng phải có mặt: hai người bằng điểm và bằng chuỗi vẫn
   // đứng theo thứ tự `_id` trong danh sách, nên hạng đếm được phải theo đúng thế.
+  // Người bị loại khỏi danh sách cũng không được tính là đứng trên.
   assert.deepEqual(lastCall(UserStreak, 'countDocuments')[1], {
+    user: { $nin: ['admin'] },
     $or: [
       { total_xp: { $gt: 30 } },
       { total_xp: 30, current_streak: { $gt: 4 } },
       { total_xp: 30, current_streak: 4, _id: { $lt: 's5' } },
     ],
   });
+});
+
+test('adminUserIds lists every admin account by role field of the User model', async () => {
+  const User = fakeModel({ result: ['a1'] });
+  assert.deepEqual(await build({ User }).adminUserIds(), ['a1']);
+  assert.deepEqual(lastCall(User, 'distinct').slice(1), ['_id', { VaiTro: 'admin' }]);
 });
 
 test('sumXpByUserBetween groups XP events per user over a Vietnamese day range', async () => {

@@ -53,7 +53,7 @@ class _HandwritingView extends StatelessWidget {
           children: [
             CozySegmentTabs<String>(
               expand: true,
-              semanticLabel: 'Cấp độ',
+              semanticLabel: 'Trình độ',
               options: [for (final level in KanjiHandwritingScreen.levels) (level, level)],
               selected: provider.level,
               onChanged: provider.load,
@@ -65,7 +65,7 @@ class _HandwritingView extends StatelessWidget {
               onRetry: () => provider.load(provider.level),
               isEmpty: (pool) => pool.isEmpty,
               emptyTitle: 'Cấp ${provider.level} chưa có nét mẫu',
-              emptyMessage: 'Chọn cấp độ khác để tìm.',
+              emptyMessage: 'Chọn trình độ khác để tìm.',
               builder: (context, _) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -100,7 +100,7 @@ class _HandwritingView extends StatelessWidget {
                     provider.strokes.isEmpty
                         ? 'Viết chữ vào ô, càng đủ nét càng đúng. Thứ tự nét không cần chuẩn.'
                         : provider.candidates.isEmpty
-                            ? 'Chưa thấy chữ nào gần giống trong ${provider.level}. Viết thêm nét hoặc đổi cấp độ.'
+                            ? 'Chưa thấy chữ nào gần giống trong ${provider.level}. Viết thêm nét hoặc đổi trình độ.'
                             : 'Chữ giống nhất (${provider.strokes.length} nét)',
                     style: AppTypography.ui(size: 14, weight: FontWeight.w700, color: colors.textSecondary),
                   ),

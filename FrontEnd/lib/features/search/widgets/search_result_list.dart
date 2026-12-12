@@ -144,9 +144,9 @@ extension on SearchResultType {
   IconData get icon => switch (this) {
         SearchResultType.vocabulary => Icons.spellcheck,
         SearchResultType.kanji => Icons.draw_outlined,
-        SearchResultType.lesson => Icons.menu_book,
-        SearchResultType.grammar => Icons.school,
-        SearchResultType.news => Icons.newspaper,
+        SearchResultType.lesson => Icons.menu_book_outlined,
+        SearchResultType.grammar => Icons.school_outlined,
+        SearchResultType.news => Icons.newspaper_outlined,
       };
 
   Color get color => switch (this) {

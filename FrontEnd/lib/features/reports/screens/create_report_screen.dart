@@ -26,7 +26,6 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   String _selectedType = 'bug';
-  String _selectedPriority = 'medium';
 
   /// Lỗi của lần gửi gần nhất, hiện ngay dưới nút gửi.
   String? _submitError;
@@ -45,7 +44,6 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
       type: _selectedType,
       title: _titleController.text,
       description: _descriptionController.text,
-      priority: _selectedPriority,
     );
     if (!mounted) return;
 
@@ -61,10 +59,7 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
     _formKey.currentState!.reset();
     _titleController.clear();
     _descriptionController.clear();
-    setState(() {
-      _selectedType = 'bug';
-      _selectedPriority = 'medium';
-    });
+    setState(() => _selectedType = 'bug');
   }
 
   @override
@@ -88,12 +83,6 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                   DropdownMenuItem(value: value, child: Text(label)),
               ],
               onChanged: (value) => setState(() => _selectedType = value ?? 'bug'),
-            ),
-            section,
-            const ReportFieldLabel('Mức độ ưu tiên'),
-            ReportPriorityPicker(
-              selected: _selectedPriority,
-              onSelected: (priority) => setState(() => _selectedPriority = priority),
             ),
             section,
             const ReportFieldLabel('Tiêu đề'),

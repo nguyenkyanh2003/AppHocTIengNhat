@@ -8,7 +8,8 @@ import '../../../shared/widgets/level_badge.dart';
 import '../../../shared/widgets/line_icon.dart';
 import '../models/vocabulary_set.dart';
 
-/// Đầu màn một bộ từ vựng: cấp, tiến độ, nút học và các nút đánh dấu.
+/// Đầu màn một bộ từ vựng: cấp, tên đầy đủ của bộ (không cắt), tiến độ, nút học
+/// và nút đánh dấu.
 class VocabularySetHeader extends StatelessWidget {
   const VocabularySetHeader({
     super.key,
@@ -58,13 +59,21 @@ class VocabularySetHeader extends StatelessWidget {
             ],
           ),
           AppGap.md,
+          Semantics(
+            header: true,
+            child: Text(
+              set.displayTitle,
+              style: AppTypography.ui(size: AppTypography.title, weight: FontWeight.w800, color: colors.textPrimary),
+            ),
+          ),
+          AppGap.xs,
           Text(
             done
                 ? 'Bạn đã học hết bộ này.'
                 : set.learnedCount == 0
                     ? 'Bắt đầu với ${set.wordCount} từ mới'
                     : 'Còn ${set.wordCount - set.learnedCount} từ chưa học',
-            style: AppTypography.ui(size: AppTypography.title, weight: FontWeight.w800, color: colors.textPrimary),
+            style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w700, color: colors.textSecondary),
           ),
           AppGap.md,
           if (set.wordCount > 0 && set.wordCount <= _maxSegments)
@@ -81,6 +90,8 @@ class VocabularySetHeader extends StatelessWidget {
             ),
           ),
           AppGap.md,
+          // Một hành động ngược với trạng thái hiện tại, không bao giờ cả hai cạnh nhau.
+          // Bỏ đánh dấu từng từ vẫn làm được bằng ô tròn của từ đó.
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
@@ -88,12 +99,12 @@ class VocabularySetHeader extends StatelessWidget {
             children: [
               if (!done)
                 CozyOutlineButton(
-                  label: 'Đã thuộc cả bộ',
+                  label: 'Đánh dấu thuộc cả bộ',
                   leadingIcon: CozyIcon.check,
                   height: 44,
                   onPressed: isMarking ? null : onMarkAllLearned,
-                ),
-              if (set.learnedCount > 0)
+                )
+              else
                 TextButton.icon(
                   onPressed: isMarking ? null : onUnmarkAll,
                   style: TextButton.styleFrom(foregroundColor: colors.textSecondary),

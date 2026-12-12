@@ -66,6 +66,7 @@ enum CozyIcon implements LineIconData {
     _circle(12, 12, 3),
     'M4 4l16 16',
   ]);
+  static final info = _Composite([_circle(12, 12, 9), 'M12 11v6', 'M12 7.5h.01']);
   static final target = _Composite([_circle(12, 12, 8), _circle(12, 12, 3)]);
   static final ring = _Composite([_circle(12, 12, 7)]);
   static final headphones = _Composite([

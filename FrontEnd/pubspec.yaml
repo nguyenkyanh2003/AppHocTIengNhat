@@ -62,3 +62,7 @@ flutter:
     - assets/sounds/
     # Nét viết hiragana/katakana từ KanjiVG (CC BY-SA 3.0), cho màn luyện viết Kana.
     - assets/kana/
+    # Nunito Sans và Noto Sans JP (SIL OFL 1.1) đóng gói sẵn: mở app lần đầu khi
+    # mất mạng chữ vẫn đúng font. Noto Sans JP là bản cắt, sinh bằng
+    # tool/subset_noto_sans_jp.py.
+    - assets/google_fonts/

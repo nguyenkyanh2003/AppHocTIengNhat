@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/network/api_envelope.dart';
 import '../../../core/state/paged_list.dart';
 import '../../../core/state/view_state.dart';
+import '../../lessons/models/lesson_level.dart';
 import '../../vocabulary/services/vocabulary_service.dart';
 import '../models/news.dart';
 import '../models/news_reading.dart';
@@ -52,6 +54,30 @@ class NewsProvider extends ChangeNotifier {
 
   Future<void> load({String? level, String? search}) =>
       _list.load((page) => _service.list(page: page, level: level, search: search));
+
+  /// Bài hợp trình độ [level]: đúng cấp đó; cấp đó chưa có bài thì lấy cấp gần
+  /// nhất có bài, ưu tiên khó hơn một bậc (đọc hơi quá sức một chút là vừa).
+  /// Người mới học N5 vì vậy không gặp ngay bài N2, cũng không gặp danh sách
+  /// rỗng khi kho chưa có bài N5. Trả về cấp đang hiện; các trang sau và kéo để
+  /// làm mới dùng đúng cấp đó.
+  Future<String> loadForLevel(String level) async {
+    var shown = level;
+    await _list.load((page) async {
+      if (page > 1) return _service.list(page: page, level: shown);
+      Paged<News>? asked;
+      for (final candidate in nearestLevels(level)) {
+        final result = await _service.list(page: 1, level: candidate);
+        asked ??= result;
+        if (result.items.isNotEmpty) {
+          shown = candidate;
+          return result;
+        }
+      }
+      shown = level;
+      return asked!;
+    });
+    return shown;
+  }
 
   Future<void> loadMore() => _list.loadMore();
 
@@ -129,4 +155,17 @@ class NewsProvider extends ChangeNotifier {
     _disposed = true;
     super.dispose();
   }
+}
+
+/// [level] rồi các cấp còn lại theo khoảng cách tới nó; cùng khoảng cách thì cấp
+/// khó hơn trước. `N5` → N5, N4, N3, N2, N1; `N3` → N3, N2, N4, N1, N5.
+@visibleForTesting
+List<String> nearestLevels(String level) {
+  final start = kJlptLevels.indexOf(level);
+  if (start < 0) return [level];
+  return [
+    for (var distance = 0; distance < kJlptLevels.length; distance++)
+      for (final index in {start + distance, start - distance})
+        if (index >= 0 && index < kJlptLevels.length) kJlptLevels[index],
+  ];
 }

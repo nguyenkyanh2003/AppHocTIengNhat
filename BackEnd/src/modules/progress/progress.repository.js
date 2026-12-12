@@ -72,6 +72,14 @@ export const createProgressRepository = ({
       .lean();
   },
 
+  /** Bài học hoàn thành trong khoảng — cùng nghĩa "bài học xong" với tổng trên dashboard. */
+  findLessonsCompletedBetween({ userId, from, to }) {
+    return progressModel
+      .find({ user: userId, is_completed: true, completed_at: { $gte: from, $lt: to } })
+      .select('completed_at')
+      .lean();
+  },
+
   /** `[{ _id: level, completed, in_progress }]`, N5 trước. */
   lessonsByLevel(userId) {
     return progressModel.aggregate([

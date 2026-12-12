@@ -73,6 +73,17 @@ void main() {
       expect(grammarStem('のに'), isNull);
       expect(grammarStem('る'), isNull);
     });
+
+    test('loại của dạng đoán từ đuôi: kết câu, vị ngữ, trợ từ nối', () {
+      expect(grammarFormKind('そうです'), GrammarFormKind.copula);
+      expect(grammarFormKind('でしょう'), GrammarFormKind.copula);
+      expect(grammarFormKind('なければなりません'), GrammarFormKind.predicate);
+      expect(grammarFormKind('ことができる'), GrammarFormKind.predicate);
+      expect(grammarFormKind('から'), GrammarFormKind.connective);
+      expect(grammarFormKind('ながら'), GrammarFormKind.connective);
+      expect(grammarFormKind('と'), GrammarFormKind.connective);
+      expect(grammarFormKind('まで'), GrammarFormKind.connective, reason: 'quá ngắn để là vị ngữ');
+    });
   });
 
   group('dựng lượt điền', () {
@@ -116,6 +127,27 @@ void main() {
             .where((question) => question.grammar.id == 'ga' && question.after == '欲しいです。');
         for (final question in ga) {
           expect(question.choices, isNot(contains('は')));
+        }
+      }
+    });
+
+    test('đủ dạng cùng loại thì phương án sai cùng loại với đáp án', () {
+      // Chỗ trống cần trợ từ nối mà phương án là "なければなりません" thì loại được ngay.
+      final mixed = [
+        _grammar('kara', '〜から', ['雨だから行きません。\nVì mưa nên không đi.']),
+        _grammar('node', '〜ので', ['寒いので窓を閉めます。\nVì lạnh nên đóng cửa sổ.']),
+        _grammar('noni', '〜のに', ['勉強したのに忘れました。\nĐã học vậy mà vẫn quên.']),
+        _grammar('temo', '〜ても', ['高くても買います。\nDù đắt vẫn mua.']),
+        _grammar('nagara', '〜ながら', ['音楽を聞きながら走ります。\nVừa nghe nhạc vừa chạy.']),
+        ..._set,
+      ];
+      const connectives = {'kara', 'node', 'noni', 'temo', 'nagara'};
+      for (var seed = 0; seed < 20; seed++) {
+        for (final question in buildGrammarCloze(mixed, random: Random(seed), size: 100)) {
+          if (!connectives.contains(question.grammar.id)) continue;
+          for (final choice in question.choices) {
+            expect(grammarFormKind(choice), GrammarFormKind.connective, reason: '"$choice" khác loại với đáp án');
+          }
         }
       }
     });
@@ -185,6 +217,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Chọn phần điền vào chỗ trống'), findsOneWidget);
+    // Câu dịch thường dịch luôn phần bị che: chỉ hiện sau khi trả lời.
+    final opening = tester.widget<GrammarClozeView>(find.byType(GrammarClozeView)).question;
+    expect(find.text(opening.translation!), findsNothing);
     var first = true;
     String? firstMissed;
     while (find.text('Chọn phần điền vào chỗ trống').evaluate().isNotEmpty) {
@@ -193,6 +228,7 @@ void main() {
       await tester.tap(find.text(question.choices[choice]).last);
       await tester.pump();
       if (first) {
+        expect(find.text(question.translation!), findsOneWidget);
         expect(find.text('Chưa đúng: cần điền「${question.answerText}」.'), findsOneWidget);
         expect(find.text(question.grammar.title), findsOneWidget);
         firstMissed = question.grammar.title;

@@ -73,11 +73,13 @@ const GrammarSchema = new mongoose.Schema({
         index: true //  Index cho soft delete
     },
 
+    // Không còn được đếm: cộng mỗi lần mở (kể cả một người mở lại) thì con số
+    // không nói lên gì. Giữ trường để không phải sửa dữ liệu cũ.
     view_count: { 
         type: Number, 
         default: 0,
         min: 0 
-    }, // Số lượt xem
+    },
 
     difficulty: {
         type: Number,
@@ -110,18 +112,5 @@ GrammarSchema.index({
 GrammarSchema.virtual('example_count').get(function() {
     return this.examples.length;
 });
-
-// Method tăng view count
-GrammarSchema.methods.incrementViewCount = function() {
-    this.view_count += 1;
-    return this.save();
-};
-
-// Static method tìm ngữ pháp cùng cấp độ
-GrammarSchema.statics.findByLevel = function(level, limit = 10) {
-    return this.find({ level, is_active: true })
-        .sort({ view_count: -1 })
-        .limit(limit);
-};
 
 export default mongoose.model('Grammar', GrammarSchema);

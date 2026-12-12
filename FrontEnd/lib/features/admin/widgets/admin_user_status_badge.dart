@@ -32,11 +32,7 @@ class AdminUserStatusBadge extends StatelessWidget {
       ),
       child: Text(
         _labels[status] ?? status,
-        style: TextStyle(
-          fontSize: AppTypography.caption,
-          fontWeight: FontWeight.bold,
-          color: context.colors.readable(color),
-        ),
+        style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.bold, color: context.colors.readable(color)),
       ),
     );
   }

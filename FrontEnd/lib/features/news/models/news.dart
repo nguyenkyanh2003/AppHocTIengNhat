@@ -1,15 +1,17 @@
 import '../../../core/network/api_client.dart';
 
+/// Một bài đọc trong mục Tin tức.
+///
+/// Bài hiện có do AI soạn để luyện đọc, không phải tin thời sự, nên model không
+/// có nguồn báo hay lượt xem (API cũng không trả hai trường đó).
 class News {
   const News({
     required this.id,
     required this.title,
     required this.description,
     required this.contentHtml,
-    required this.views,
     required this.createdAt,
     this.imageUrl,
-    this.source,
     this.level,
   });
 
@@ -21,9 +23,7 @@ class News {
       description: json['description'] as String? ?? '',
       contentHtml: json['content_html'] as String? ?? '',
       imageUrl: image == null || image.isEmpty ? null : ApiClient.resolveAssetUrl(image),
-      source: json['source'] as String?,
       level: json['level'] as String?,
-      views: json['views'] as int? ?? 0,
       createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
     );
   }
@@ -34,10 +34,9 @@ class News {
   final String contentHtml;
 
   /// Địa chỉ đầy đủ của ảnh bìa (đường dẫn tương đối của server đã được nối host).
+  /// Ảnh hiện có cũng do AI tạo; nơi hiện ảnh to phải ghi rõ điều đó.
   final String? imageUrl;
-  final String? source;
   final String? level;
-  final int views;
   final DateTime createdAt;
 
   String get timeAgo {

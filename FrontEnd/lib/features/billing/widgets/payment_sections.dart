@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
-import '../models/payment_plan.dart';
+import '../../../shared/widgets/app_dialog.dart';
 import '../../../shared/widgets/cozy_marks.dart';
+import '../models/payment_plan.dart';
 import 'payment_faq_item.dart';
 
-/// Đầu trang chọn gói.
+/// Đầu trang chọn gói. Câu dưới tiêu đề nói thẳng điều người học cần biết
+/// trước khi chọn: gói trả phí không mở thêm gì.
 class PaymentHeader extends StatelessWidget {
   const PaymentHeader({super.key});
 
@@ -14,17 +16,15 @@ class PaymentHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 0),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionLabel('Gói dịch vụ'),
-          const SizedBox(height: AppSpacing.xs),
           Text('Chọn gói phù hợp', style: AppTypography.heroDisplay(size: AppTypography.headline, color: colors.textPrimary)),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Mở khóa tất cả tính năng học tập',
-            style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary),
+            'Mọi tài khoản đều dùng được toàn bộ tính năng. Gói trả phí là cách ủng hộ dự án.',
+            style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary, height: 1.5),
           ),
         ],
       ),
@@ -32,10 +32,10 @@ class PaymentHeader extends StatelessWidget {
   }
 }
 
-/// Gói người dùng đang dùng. Mọi tài khoản bắt đầu ở gói miễn phí; gói trả phí
-/// chỉ có sau khi quản trị viên duyệt yêu cầu.
-class PaymentCurrentPlan extends StatelessWidget {
-  const PaymentCurrentPlan({super.key});
+/// Ghi chú ngay trên nút gửi: ứng dụng chưa nối cổng thanh toán, nên gửi yêu
+/// cầu không trừ tiền.
+class PaymentRequestNote extends StatelessWidget {
+  const PaymentRequestNote({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +47,7 @@ class PaymentCurrentPlan extends StatelessWidget {
         radius: 16,
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const IconSquare(Icons.info_outline),
             const SizedBox(width: AppSpacing.md),
@@ -55,12 +56,13 @@ class PaymentCurrentPlan extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Gói hiện tại',
+                    'Chưa có cổng thanh toán',
                     style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w800, color: colors.textPrimary),
                   ),
+                  const SizedBox(height: 2),
                   Text(
-                    'Bạn đang sử dụng: Gói Cơ Bản (Miễn phí)',
-                    style: AppTypography.ui(size: AppTypography.caption, color: colors.textSecondary),
+                    'Yêu cầu bạn gửi được lưu lại để quản trị viên xác nhận. Ứng dụng không trừ tiền tự động.',
+                    style: AppTypography.ui(size: AppTypography.caption, color: colors.textSecondary, height: 1.5),
                   ),
                 ],
               ),
@@ -90,18 +92,14 @@ class PaymentFaqSection extends StatelessWidget {
             child: Column(
               children: [
                 PaymentFaqItem(
-                  question: 'Yêu cầu được xử lý như thế nào?',
-                  answer: 'Yêu cầu sẽ ở trạng thái chờ cho đến khi quản trị viên xác nhận.',
+                  question: 'Gói trả phí có thêm tính năng không?',
+                  answer: 'Không. Mọi tài khoản đều dùng được toàn bộ tính năng; gói trả phí chỉ để ủng hộ dự án.',
                 ),
                 Divider(indent: AppSpacing.lg, endIndent: AppSpacing.lg),
                 PaymentFaqItem(
-                  question: 'Tôi có thể kiểm tra ở đâu?',
-                  answer: 'Bạn có thể xem trạng thái trong phần lịch sử giao dịch.',
-                ),
-                Divider(indent: AppSpacing.lg, endIndent: AppSpacing.lg),
-                PaymentFaqItem(
-                  question: 'Ứng dụng đã thanh toán tự động chưa?',
-                  answer: 'Chưa. Phiên bản đồ án hiện tạo yêu cầu để quản trị viên duyệt, không tự động thu tiền.',
+                  question: 'Gửi yêu cầu xong thì sao?',
+                  answer: 'Yêu cầu ở trạng thái chờ cho đến khi quản trị viên xác nhận hoặc từ chối. '
+                      'Ứng dụng không lưu thẻ và không tự trừ tiền.',
                 ),
               ],
             ),
@@ -114,31 +112,17 @@ class PaymentFaqSection extends StatelessWidget {
 
 /// Hỏi lại trước khi gửi yêu cầu đăng ký [plan].
 Future<bool> confirmPaymentPlan(BuildContext context, PaymentPlan plan) async {
-  final confirmed = await showDialog<bool>(
+  final confirmed = await showAppDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: const Text('Xác nhận đăng ký'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Bạn chắc chắn muốn nâng cấp không?'),
-          const SizedBox(height: AppSpacing.lg),
-          Text(
-            'Gói: ${plan.name}\nChi phí: ${plan.price}',
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-        ],
+      title: const Text('Gửi yêu cầu đăng ký?'),
+      content: Text(
+        '${plan.name} · ${plan.price}\n\n'
+        'Yêu cầu được lưu để quản trị viên xác nhận. Ứng dụng không trừ tiền tự động.',
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(dialogContext, false),
-          child: const Text('Hủy'),
-        ),
-        ElevatedButton(
-          onPressed: () => Navigator.pop(dialogContext, true),
-          child: const Text('Xác nhận'),
-        ),
+        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Huỷ')),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Gửi yêu cầu')),
       ],
     ),
   );

@@ -1,12 +1,9 @@
+import '../../../core/utils/vnd.dart';
 import '../models/admin_transaction.dart';
 
-String formatTransactionCurrency(num amount) {
-  final value = amount.round().toString().replaceAllMapped(
-        RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-        (match) => '${match[1]}.',
-      );
-  return '$value đ';
-}
+/// Cùng cách viết tiền với trang Gói dịch vụ, để quản trị viên và người học
+/// thấy một con số giống hệt nhau.
+String formatTransactionCurrency(num amount) => formatVnd(amount);
 
 String formatTransactionDate(DateTime? date) {
   if (date == null) return '—';

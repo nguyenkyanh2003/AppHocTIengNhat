@@ -23,6 +23,6 @@ export const createGrammarController = (service) => ({
 
   async remove(req, res) {
     await service.remove(req.valid.params.id);
-    return ok(res, { deleted: true }, { message: 'Xóa ngữ pháp thành công.' });
+    return ok(res, { deleted: true }, { message: 'Xoá ngữ pháp thành công.' });
   },
 });

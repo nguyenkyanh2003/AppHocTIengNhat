@@ -45,7 +45,7 @@ class VocabularyListView extends StatelessWidget {
       onRetry: onRefresh,
       isEmpty: (items) => items.isEmpty,
       emptyTitle: 'Không tìm thấy từ vựng',
-      emptyMessage: 'Thử đổi từ khoá hoặc bỏ bớt bộ lọc cấp độ.',
+      emptyMessage: 'Thử đổi từ khoá hoặc bỏ bớt bộ lọc trình độ.',
       emptyIcon: Icons.search_off,
       builder: (context, items) => RefreshIndicator(
         onRefresh: onRefresh,

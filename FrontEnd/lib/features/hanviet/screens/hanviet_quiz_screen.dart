@@ -14,6 +14,7 @@ import '../models/hanviet.dart';
 import '../providers/hanviet_quiz_provider.dart';
 import '../services/hanviet_service.dart';
 import '../widgets/hanviet_question_view.dart';
+import '../widgets/hanviet_quiz_intro.dart';
 import '../widgets/hanviet_quiz_summary.dart';
 
 /// Cầu Hán Việt: nhìn chữ và âm Hán Việt, đoán nghĩa. Khoảng một phần tư số câu
@@ -43,11 +44,10 @@ class _QuizView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final quiz = context.watch<HanvietQuizProvider>();
-    final asking = quiz.current != null;
+    // Bộ chọn cấp chỉ ở màn mở đầu và màn kết quả, không bao giờ cạnh một câu đang làm.
+    final asking = quiz.hasBegun && quiz.current != null;
     final last = quiz.index == quiz.total - 1;
-    // Đổi cấp giữa lượt là bỏ lượt: chỉ mở bộ chọn cấp lúc chưa trả lời câu nào.
-    final canPickLevel = !asking || (quiz.index == 0 && !quiz.isAnswered);
-    void leave() => context.canPop() ? context.pop() : context.go('/');
+    void leave() => context.canPop() ? context.pop() : context.go('/study');
 
     return QuizScaffold(
       header: asking
@@ -69,7 +69,7 @@ class _QuizView extends StatelessWidget {
               ),
             ),
       body: QuizBody(children: [
-        if (canPickLevel) ...[
+        if (!asking) ...[
           CozySegmentTabs<String>(
             semanticLabel: 'Cấp JLPT',
             expand: true,
@@ -87,7 +87,7 @@ class _QuizView extends StatelessWidget {
           isEmpty: (questions) => questions.isEmpty,
           emptyTitle: 'Cấp này chưa đủ từ để luyện',
           emptyMessage: 'Chọn một cấp khác ở trên nhé.',
-          builder: (context, _) => quiz.isFinished
+          builder: (context, questions) => quiz.isFinished
               ? HanvietQuizSummary(
                   level: quiz.level,
                   correct: quiz.correctCount,
@@ -99,13 +99,15 @@ class _QuizView extends StatelessWidget {
                   reviewAdd: quiz.reviewAdd,
                   onAddToReview: quiz.addMissedToReview,
                 )
-              : HanvietQuestionView(
-                  // Khoá theo câu để trạng thái hiển thị không lẫn sang câu sau.
-                  key: ValueKey(quiz.current!.id),
-                  question: quiz.current!,
-                  picked: quiz.picked,
-                  onPick: quiz.pick,
-                ),
+              : !quiz.hasBegun
+                  ? HanvietQuizIntro(level: quiz.level, count: questions.length, onBegin: quiz.begin)
+                  : HanvietQuestionView(
+                      // Khoá theo câu để trạng thái hiển thị không lẫn sang câu sau.
+                      key: ValueKey(quiz.current!.id),
+                      question: quiz.current!,
+                      picked: quiz.picked,
+                      onPick: quiz.pick,
+                    ),
         ),
       ]),
       bottom: asking && quiz.isAnswered

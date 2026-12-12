@@ -16,7 +16,7 @@ class GrammarService {
     int limit = pageSize,
     String? level,
     String? search,
-    GrammarSort sort = GrammarSort.title,
+    GrammarSort sort = GrammarSort.course,
   }) async {
     final query = Uri(queryParameters: {
       'page': '$page',

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
-import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/line_icon.dart';
 import '../models/vocabulary.dart';
@@ -84,16 +83,16 @@ class VocabularySetWordTile extends StatelessWidget {
                 ],
               ),
             ),
+            // Mỗi nút có chữ ngay dưới icon: một ô tròn và một xấp thẻ không chữ thì
+            // người học phải đoán nghĩa.
             Column(
               children: [
                 _LearnedToggle(learned: learned, onPressed: busy ? null : onToggleLearned),
-                CozyIconButton(
-                  icon: CozyIcon.cards,
+                _TileAction(
+                  label: 'Thêm thẻ',
                   tooltip: 'Thêm vào bộ thẻ của tôi',
-                  color: colors.textSecondary,
-                  iconSize: 22,
-                  strokeWidth: 1.8,
                   onPressed: onAddToFlashcard,
+                  child: LineIcon(CozyIcon.cards, size: 22, strokeWidth: 1.8, color: colors.textSecondary),
                 ),
               ],
             ),
@@ -105,6 +104,7 @@ class VocabularySetWordTile extends StatelessWidget {
 }
 
 /// Ô tròn đánh dấu đã học: rỗng viền mảnh, thuộc rồi thì tô sage kèm dấu tích.
+/// Chữ "Đã học" dưới ô đọc như nhãn của một ô chọn: rỗng là chưa, tích là rồi.
 class _LearnedToggle extends StatelessWidget {
   const _LearnedToggle({required this.learned, required this.onPressed});
 
@@ -114,32 +114,77 @@ class _LearnedToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final tooltip = learned ? 'Bỏ đánh dấu đã học' : 'Đánh dấu đã học';
+    return _TileAction(
+      label: 'Đã học',
+      tooltip: learned ? 'Bỏ đánh dấu đã học' : 'Đánh dấu đã học',
+      toggled: learned,
+      onPressed: onPressed,
+      child: AnimatedContainer(
+        duration: AppDurations.fast,
+        width: 24,
+        height: 24,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: learned ? colors.action : Colors.transparent,
+          border: Border.all(color: learned ? colors.action : colors.textDisabled, width: 1.8),
+        ),
+        child: learned ? Center(child: LineIcon(CozyIcon.check, size: 15, strokeWidth: 2.6, color: colors.onAction)) : null,
+      ),
+    );
+  }
+}
+
+/// Nút nhỏ bên phải thẻ từ: icon trên, chữ ngắn dưới, vùng chạm ít nhất 44 × 44.
+class _TileAction extends StatelessWidget {
+  const _TileAction({
+    required this.label,
+    required this.tooltip,
+    required this.onPressed,
+    required this.child,
+    this.toggled,
+  });
+
+  final String label;
+  final String tooltip;
+  final VoidCallback? onPressed;
+  final Widget child;
+
+  /// Khác `null` thì là nút bật/tắt (đánh dấu đã học).
+  final bool? toggled;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
     return Tooltip(
       message: tooltip,
       child: Semantics(
         button: true,
-        toggled: learned,
+        toggled: toggled,
         enabled: onPressed != null,
         label: tooltip,
+        excludeSemantics: true,
         child: InkWell(
           onTap: onPressed,
-          customBorder: const CircleBorder(),
-          child: SizedBox.square(
-            dimension: 44,
-            child: Center(
-              child: AnimatedContainer(
-                duration: AppDurations.fast,
-                width: 26,
-                height: 26,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: learned ? colors.action : Colors.transparent,
-                  border: Border.all(color: learned ? colors.action : colors.textDisabled, width: 1.8),
-                ),
-                child: learned
-                    ? Center(child: LineIcon(CozyIcon.check, size: 16, strokeWidth: 2.6, color: colors.onAction))
-                    : null,
+          borderRadius: AppRadius.mdAll,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 60, maxWidth: 60, minHeight: 52),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox.square(dimension: 26, child: Center(child: child)),
+                  const SizedBox(height: 2),
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.ui(
+                      size: AppTypography.caption,
+                      weight: FontWeight.w700,
+                      color: onPressed == null ? colors.textDisabled : colors.textSecondary,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

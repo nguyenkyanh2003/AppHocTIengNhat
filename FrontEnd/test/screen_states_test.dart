@@ -242,6 +242,32 @@ void main() {
     }
   });
 
+  group('khuôn màn rỗng có nút tạo', () {
+    // Một nút tạo ngay dưới lời giải thích; không nút nổi trùng việc, không ô
+    // tìm/lọc khi chưa có gì để tìm (AsyncView.emptyAction).
+    for (final (name, build, action) in [
+      ('sổ tay', () => const NotebookListScreen(), 'Tạo ghi chú đầu tiên'),
+      ('bộ thẻ', () => const FlashcardDeckListScreen(), 'Tạo bộ thẻ đầu tiên'),
+      ('cột mốc', () => const LearningGoalsScreen(), 'Đặt cột mốc đầu tiên'),
+    ]) {
+      testWidgets('$name: một nút "$action", không nút nổi, không tìm/lọc', (tester) async {
+        tester.view.physicalSize = const Size(1280, 1000);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        await http.runWithClient(() async {
+          await tester.pumpWidget(_app(build()));
+          await _settle(tester);
+
+          expect(find.text(action), findsOneWidget);
+          expect(find.byType(FloatingActionButton), findsNothing);
+          expect(find.byTooltip('Tìm ghi chú'), findsNothing);
+          expect(find.byTooltip('Lọc theo loại'), findsNothing);
+        }, () => MockClient((request) async => _empty(request)));
+      });
+    }
+  });
+
   group('nút thử lại', () {
     for (final MapEntry(key: name, value: build) in _lists.entries) {
       testWidgets('$name: có mạng trở lại thì bấm thử lại là hết lỗi',

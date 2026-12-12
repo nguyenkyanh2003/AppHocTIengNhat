@@ -118,6 +118,6 @@ test('DELETE /:id xoá mục tiêu của mình; không thuộc mình là 404', a
   assert.deepEqual(response.body, { data: { deleted: true } });
   assert.deepEqual(calls, [['remove', { id: ID, userId: 'user-1' }]]);
 
-  const missing = recording({ remove: ApiError.notFound('Không tìm thấy mục tiêu.') });
+  const missing = recording({ remove: ApiError.notFound('Không tìm thấy cột mốc.') });
   assert.equal((await request(buildApp(missing.service)).delete(`/api/goal/${ID}`)).status, 404);
 });

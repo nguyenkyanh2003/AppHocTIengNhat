@@ -23,10 +23,13 @@ abstract final class AdminReportStatus {
 /// Màu và biểu tượng của loại báo cáo.
 (Color, IconData) adminReportTypeStyle(String type) => switch (type) {
       'bug' => (AppColors.error, Icons.bug_report),
-      'suggestion' => (AppColors.primary, Icons.lightbulb),
+      'suggestion' => (AppColors.primary, Icons.lightbulb_outline),
       'content' => (AppColors.warning, Icons.content_copy),
       _ => (AppColors.neutral, Icons.help),
     };
+
+/// Bốn mức ưu tiên quản trị viên đặt được, từ thấp tới khẩn (khớp `REPORT_PRIORITIES` ở backend).
+const adminReportPriorities = ['low', 'medium', 'high', 'urgent'];
 
 /// Nhãn mức ưu tiên của báo cáo.
 (Color, String) adminReportPriorityStyle(BuildContext context, String priority) => switch (priority) {

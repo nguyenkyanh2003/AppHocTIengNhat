@@ -39,9 +39,9 @@ class AdminUserCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
                 decoration: BoxDecoration(color: Colors.amber, borderRadius: BorderRadius.circular(12)),
-                child: const Text(
+                child: Text(
                   'ADMIN',
-                  style: TextStyle(fontSize: AppTypography.caption, fontWeight: FontWeight.bold, color: AppColors.ink),
+                  style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.bold, color: AppColors.ink),
                 ),
               ),
           ],
@@ -55,15 +55,15 @@ class AdminUserCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Expanded(child: _Info('📅 Tham gia', adminDate(user.joinedAt))),
-                    Expanded(child: _Info('🕐 Đăng nhập', adminDate(user.lastActiveAt))),
+                    Expanded(child: _Info('Tham gia', adminDate(user.joinedAt))),
+                    Expanded(child: _Info('Hoạt động gần nhất', adminDate(user.lastActiveAt))),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Row(
                   children: [
-                    Expanded(child: _Info('✨ Tổng XP', '${user.totalXp}')),
-                    Expanded(child: _Info('🔥 Chuỗi ngày', '${user.streak} ngày')),
+                    Expanded(child: _Info('Tổng XP', '${user.totalXp}')),
+                    Expanded(child: _Info('Chuỗi ngày', '${user.streak} ngày')),
                   ],
                 ),
               ],
@@ -86,9 +86,9 @@ class _Info extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(fontSize: AppTypography.caption, color: context.colors.textSecondary)),
+        Text(label, style: AppTypography.ui(size: AppTypography.caption, color: context.colors.textSecondary)),
         const SizedBox(height: AppSpacing.xs),
-        Text(value, style: const TextStyle(fontSize: AppTypography.bodySmall, fontWeight: FontWeight.bold)),
+        Text(value, style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.bold)),
       ],
     );
   }

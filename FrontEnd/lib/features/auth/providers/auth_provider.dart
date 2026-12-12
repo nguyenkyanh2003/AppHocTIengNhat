@@ -101,6 +101,16 @@ class AuthProvider extends ChangeNotifier {
         await _clearLocalSession();
       });
 
+  /// Xoá vĩnh viễn tài khoản đang đăng nhập. Xong thì phiên trên máy cũng hết:
+  /// màn gọi dọn dữ liệu provider và đưa người dùng về đăng nhập. Dọn dữ liệu
+  /// riêng trên máy hỏng không biến việc xoá đã xong ở server thành "thất bại".
+  Future<String?> deleteAccount(String password) => _run(() async {
+        final userId = _requireUser().id;
+        await _authService.deleteAccount(password);
+        await ViewState.guard(() => _authService.forgetDeviceData(userId));
+        await _clearLocalSession();
+      });
+
   Future<String?> forgotPassword(String email) => _run(() => _authService.forgotPassword(email));
 
   Future<String?> resetPassword(String token, String newPassword) =>

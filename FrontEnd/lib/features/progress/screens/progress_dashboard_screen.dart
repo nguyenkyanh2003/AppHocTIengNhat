@@ -69,7 +69,7 @@ class _ProgressDashboardScreenState extends State<ProgressDashboardScreen> {
                           style: AppTypography.ui(size: 13, weight: FontWeight.w700, color: colors.textSecondary)),
                     CozyIconButton(
                       icon: CozyIcon.target,
-                      tooltip: 'Mục tiêu học tập',
+                      tooltip: 'Cột mốc học tập',
                       onPressed: () => context.push('/goals'),
                     ),
                   ],
@@ -144,7 +144,7 @@ class _ProgressLinks extends StatelessWidget {
           ),
           HubListRow(
             label: 'Thống kê chi tiết',
-            subtitle: 'Số liệu theo kỳ và cấp độ',
+            subtitle: 'Số liệu theo kỳ và trình độ',
             icon: Icons.bar_chart,
             lineIcon: CozyIcon.bars,
             divider: false,

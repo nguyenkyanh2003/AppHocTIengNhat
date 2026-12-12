@@ -244,9 +244,9 @@ void main() {
 
       expect(find.text('Kinh nghiệm'), findsOneWidget);
       expect(find.text('Tiếp theo: Mô tả Gần'), findsOneWidget);
-      expect(find.textContaining('50/100 •'), findsOneWidget);
-      expect(find.text('Cấp 2'), findsOneWidget);
-      expect(find.text('Đã đạt mọi cấp'), findsOneWidget);
+      expect(find.textContaining('50/100 ·'), findsOneWidget);
+      expect(find.text('Bậc 2'), findsOneWidget);
+      expect(find.text('Đã đạt mọi bậc'), findsOneWidget);
       // Ngày đạt nằm trong danh sách cấp, không chen vào thẻ nhóm.
       expect(find.textContaining('01/11/2026'), findsNothing);
     });
@@ -270,7 +270,7 @@ void main() {
       await tester.tap(find.text('Bài học'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Đã đạt 2 trên 2 cấp'), findsOneWidget);
+      expect(find.text('Đã đạt 2 trên 2 bậc'), findsOneWidget);
       expect(find.textContaining('01/11/2026'), findsOneWidget);
       expect(find.text('Gần'), findsNothing);
     });

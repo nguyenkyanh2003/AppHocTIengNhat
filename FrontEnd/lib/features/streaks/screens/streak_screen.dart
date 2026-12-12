@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../core/state/view_state.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/content_pane.dart';
-import '../../../shared/widgets/cozy_controls.dart';
 import '../providers/streak_provider.dart';
 import '../widgets/daily_goal_card.dart';
 import '../widgets/freeze_card.dart';
 import '../widgets/streak_hero_card.dart';
+import '../widgets/streak_links_panel.dart';
 import '../widgets/streak_settings_sheet.dart';
 import '../widgets/xp_history_card.dart';
 import '../widgets/xp_level_card.dart';
@@ -45,27 +44,14 @@ class _StreakScreenState extends State<StreakScreen> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      title: 'Chuỗi ngày & XP',
+      title: 'Chuỗi ngày',
+      // Chỉ cài đặt của chính màn này ở thanh trên; các màn liên quan nằm trong
+      // thân màn, có chữ (StreakLinksPanel).
       actions: [
         IconButton(
-          icon: const Icon(Icons.calendar_month_outlined),
-          tooltip: 'Lịch học',
-          onPressed: () => context.push('/streak/calendar'),
-        ),
-        IconButton(
           icon: const Icon(Icons.tune),
-          tooltip: 'Mục tiêu & nhắc học',
+          tooltip: 'Mục tiêu ngày và nhắc học',
           onPressed: () => showStreakSettingsSheet(context),
-        ),
-        IconButton(
-          icon: const Icon(Icons.emoji_events_outlined),
-          tooltip: 'Thành tích',
-          onPressed: () => context.push('/achievements'),
-        ),
-        IconButton(
-          icon: const Icon(Icons.leaderboard_outlined),
-          tooltip: 'Bảng xếp hạng',
-          onPressed: () => context.push('/leaderboard'),
         ),
       ],
       body: ContentWidthLimit(
@@ -94,11 +80,7 @@ class _StreakScreenState extends State<StreakScreen> {
                   AppGap.md,
                   FreezeCard(streak: streak),
                   AppGap.md,
-                  CozyOutlineButton(
-                    label: 'Xem lịch học',
-                    height: 48,
-                    onPressed: () => context.push('/streak/calendar'),
-                  ),
+                  const StreakLinksPanel(),
                   AppGap.md,
                   XpLevelCard(streak: streak),
                   AppGap.md,

@@ -90,13 +90,16 @@ class _ListeningListScreenState extends State<ListeningListScreen> {
                 emptyTitle: 'Chưa có bài nghe ${book.nameVi}',
                 emptyMessage: 'Kho bài nghe lấy từ giáo trình いろどり. Quyển này chưa được nạp lời thoại.',
                 emptyIcon: Icons.headphones_outlined,
-                builder: (context, tracks) => ListeningTrackList(
-                  tracks: [for (final track in tracks) if (_topic == null || track.topic == _topic) track],
-                  onOpen: (track) => context.push('/listening/${track.id}'),
-                  header: ListeningTopicChips(
-                    tracks: tracks,
-                    selected: _topic,
-                    onSelected: (topic) => setState(() => _topic = topic),
+                builder: (context, tracks) => RefreshIndicator(
+                  onRefresh: () => _load(force: true),
+                  child: ListeningTrackList(
+                    tracks: [for (final track in tracks) if (_topic == null || track.topic == _topic) track],
+                    onOpen: (track) => context.push('/listening/${track.id}'),
+                    header: ListeningTopicChips(
+                      tracks: tracks,
+                      selected: _topic,
+                      onSelected: (topic) => setState(() => _topic = topic),
+                    ),
                   ),
                 ),
               ),

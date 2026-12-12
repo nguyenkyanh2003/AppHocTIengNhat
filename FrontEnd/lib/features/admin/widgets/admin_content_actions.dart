@@ -26,14 +26,14 @@ Future<void> confirmDeleteAdminContent(BuildContext context, JsonObject item) as
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Xác nhận xóa'),
-      content: Text('Xóa “${adminContentTitle(provider.type, item)}”?'),
+      title: const Text('Xác nhận xoá'),
+      content: Text('Xoá “${adminContentTitle(provider.type, item)}”?'),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Hủy')),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Huỷ')),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: AppColors.errorStrong, foregroundColor: Colors.white),
           onPressed: () => Navigator.pop(context, true),
-          child: const Text('Xóa'),
+          child: const Text('Xoá'),
         ),
       ],
     ),
@@ -42,7 +42,7 @@ Future<void> confirmDeleteAdminContent(BuildContext context, JsonObject item) as
 
   final error = await provider.delete(id);
   if (!context.mounted) return;
-  showAdminContentMessage(context, error ?? 'Đã xóa nội dung.', success: error == null);
+  showAdminContentMessage(context, error ?? 'Đã xoá nội dung.', success: error == null);
 }
 
 /// Nhập nội dung từ file CSV.
@@ -174,7 +174,7 @@ Future<void> exportAdminContent(BuildContext context, List<JsonObject> rows) asy
     case ViewData(value: true):
       showAdminContentMessage(context, 'Đã xuất ${rows.length} dòng dữ liệu.', success: true);
     case ViewData():
-      showAdminContentMessage(context, 'Đã hủy xuất tệp.', success: false);
+      showAdminContentMessage(context, 'Đã huỷ xuất tệp.', success: false);
     case ViewFailure(:final message):
       showAdminContentMessage(context, 'Không thể xuất dữ liệu: $message', success: false);
     case ViewIdle() || ViewLoading():

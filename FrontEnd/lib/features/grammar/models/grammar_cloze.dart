@@ -31,7 +31,8 @@ class GrammarCloze {
   /// Vị trí của đáp án đúng trong [choices].
   final int answer;
 
-  /// Nghĩa tiếng Việt của câu, gợi ý ngữ cảnh để biết cần mẫu nào.
+  /// Nghĩa tiếng Việt của câu. Chỉ hiện sau khi trả lời: câu dịch thường dịch
+  /// luôn phần bị che ("Tôi **đã từng** đến Nhật"), hiện trước là lộ đáp án.
   final String? translation;
 
   String get answerText => choices[answer];
@@ -98,6 +99,30 @@ String? grammarStem(String form) {
   return stem != null && stem.length >= 2 ? stem : null;
 }
 
+/// Loại của một dạng mẫu, đoán từ đuôi: phương án sai cùng loại với đáp án thì
+/// không loại được nhờ ngữ pháp bề mặt (chỗ trống cần trợ từ mà phương án lại là
+/// một vị ngữ "〜なければなりません").
+enum GrammarFormKind {
+  /// Kết thúc câu bằng です / でしょう / だ: "そうです", "はずです".
+  copula,
+
+  /// Vị ngữ chia được: "ことができる", "てしまいます", "ほうがいい".
+  predicate,
+
+  /// Trợ từ, liên từ nối câu: "から", "ので", "ても", "ながら", "たら".
+  connective,
+}
+
+final _copulaEnding = RegExp(r'(です|でした|でしょう|だ)$');
+final _predicateEnding = RegExp(r'(ます|ません|ました|ましょう|[るうくすつぬむぶぐい])$');
+
+GrammarFormKind grammarFormKind(String form) {
+  if (_copulaEnding.hasMatch(form)) return GrammarFormKind.copula;
+  // "と", "まで" quá ngắn để là vị ngữ dù đuôi trùng.
+  if (form.characters.length >= 3 && _predicateEnding.hasMatch(form)) return GrammarFormKind.predicate;
+  return GrammarFormKind.connective;
+}
+
 /// Che phần dài nhất của câu khớp một dạng của mẫu; không có thì che gốc chia
 /// của dạng khi sau nó là đuôi chia (ことができ|ます). Không khớp gì thì câu đó
 /// không dùng được.
@@ -126,8 +151,9 @@ _Blank? _blankOf(Grammar grammar, List<String> forms, String example) {
 /// Một lượt điền mẫu từ các mẫu [grammars] (thường là cả một cấp độ).
 ///
 /// Mỗi mẫu góp nhiều nhất một câu, để lượt trải qua nhiều mẫu. Phương án sai
-/// là dạng của mẫu khác, ưu tiên dạng dài gần bằng đáp án để không đoán được
-/// bằng độ dài. Mẫu nào không đủ hai phương án sai thì bỏ.
+/// là dạng của mẫu khác, ưu tiên cùng loại với đáp án ([grammarFormKind]) rồi
+/// dài gần bằng đáp án, để không đoán được bằng loại từ hay độ dài. Mẫu nào
+/// không đủ hai phương án sai thì bỏ.
 List<GrammarCloze> buildGrammarCloze(List<Grammar> grammars, {Random? random, int size = grammarClozeSize}) {
   final rng = random ?? Random();
   final formsOf = {for (final grammar in grammars) grammar.id: grammarForms(grammar)};
@@ -174,9 +200,14 @@ List<GrammarCloze> buildGrammarCloze(List<Grammar> grammars, {Random? random, in
     }.toList()
       ..shuffle(rng)
       ..sort((a, b) => (a.length - blank.form.length).abs().compareTo((b.length - blank.form.length).abs()));
-    // Trong nhóm dài gần nhất vẫn trộn, để cùng một câu không luôn cùng phương án.
-    final near = pool.take(6).toList()..shuffle(rng);
-    final distractors = near.take(3).toList();
+    // Gốc chia đều là vị ngữ nên chỉ chia loại khi che nguyên dạng. Cùng loại
+    // lấy trước, thiếu mới bù loại khác; trong mỗi nhóm lấy 6 dạng dài gần nhất
+    // rồi trộn, để cùng một câu không luôn cùng phương án.
+    final kind = grammarFormKind(blank.form);
+    bool sameKind(String form) => blank.stem || grammarFormKind(form) == kind;
+    final same = pool.where(sameKind).take(6).toList()..shuffle(rng);
+    final other = pool.where((form) => !sameKind(form)).take(6).toList()..shuffle(rng);
+    final distractors = [...same, ...other].take(3).toList();
     if (distractors.length < 2) continue;
 
     final choices = [blank.form, ...distractors]..shuffle(rng);

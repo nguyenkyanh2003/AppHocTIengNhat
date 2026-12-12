@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -161,6 +163,41 @@ void main() {
       await tester.tap(find.byIcon(Icons.refresh));
       await tester.pumpAndSettle();
       expect(refreshed, 1);
+    });
+
+    testWidgets('điện thoại không có nút làm mới: kéo xuống để làm mới', (tester) async {
+      tester.view.physicalSize = const Size(390, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AppScaffold(title: 'Từ vựng', onRefresh: () async {}, body: const SizedBox()),
+        ),
+      );
+      expect(find.byIcon(Icons.refresh), findsNothing);
+    });
+
+    test('màn nào truyền onRefresh cũng có kéo-để-làm-mới cho điện thoại', () {
+      final missing = <String>[];
+      final screens = Directory('lib/features')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((file) => file.path.replaceAll(r'\', '/').contains('/screens/'));
+      for (final screen in screens) {
+        final source = screen.readAsStringSync();
+        final scaffold = source.indexOf('AppScaffold(');
+        if (scaffold < 0 || !source.substring(scaffold).contains('onRefresh:')) continue;
+        // Màn và các widget nó import cùng thư mục feature.
+        final sources = [
+          source,
+          for (final match in RegExp(r"import '(\.\./widgets/[^']+)';").allMatches(source))
+            File('${screen.parent.path}/${match.group(1)}').readAsStringSync(),
+        ];
+        // `AdaptiveTable(onRefresh:)` tự gắn `RefreshIndicator` vào đúng danh sách dọc.
+        final pulls = sources.any((text) => text.contains('RefreshIndicator') || text.contains('AdaptiveTable<'));
+        if (!pulls) missing.add(screen.path);
+      }
+      expect(missing, isEmpty, reason: 'điện thoại ẩn nút làm mới; các màn này mất đường làm mới:\n${missing.join('\n')}');
     });
 
     testWidgets('không có onRefresh thì không thêm nút thừa', (tester) async {

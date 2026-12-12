@@ -22,8 +22,6 @@ import Achievement from '../model/Achievement.js';
 import ActivityEvent from '../model/ActivityEvent.js';
 import Exercise from '../model/Exercise.js';
 import Grammar from '../model/Grammar.js';
-import JLPT from '../model/JLPT.js';
-import News from '../model/News.js';
 import SRSProgress from '../model/SRSProgress.js';
 import User from '../model/User.js';
 
@@ -115,7 +113,7 @@ const expectError = (label, pending, status) => expect(label, pending, { status,
 
 // --------------------------------------------------------- dữ liệu tạm và dọn dẹp
 
-/** Bộ đếm lượt xem/lượt làm bị tăng trong lần chạy, để trả lại khi dọn. */
+/** Bộ đếm lượt làm bài bị tăng trong lần chạy, để trả lại khi dọn. Mở ngữ pháp, tin, đề JLPT không còn đếm lượt xem. */
 const counters = [];
 const countView = (model, id, field) => counters.push({ model, id, field });
 
@@ -232,12 +230,10 @@ async function contentFlow({ a }) {
 
   const grammar = await expect('ngữ pháp: trang đầu', a.api.get('/grammar?page=1&limit=5&level=N5'), { shape: 'paged' });
   await expect('ngữ pháp: chi tiết', a.api.get(`/grammar/${grammar?.[0]?._id}`));
-  countView(Grammar, grammar?.[0]?._id, 'view_count');
 
   const news = await expect('tin tức: trang đầu', a.api.get('/news?page=1&limit=5'), { shape: 'paged' });
   if (news?.[0]) {
     await expect('tin tức: chi tiết', a.api.get(`/news/${news[0]._id}`));
-    countView(News, news[0]._id, 'views');
     await expect('tin tức: liên quan', a.api.get(`/news/${news[0]._id}/related`), { shape: 'list' });
   }
 
@@ -335,7 +331,6 @@ async function learningLoop({ a }, { lesson, word, kanji }) {
   section('Vòng lặp học: JLPT');
   const exams = await expect('đề JLPT', a.api.get('/jlpt?page=1&limit=5'), { shape: 'paged' });
   const exam = await expect('chi tiết đề', a.api.get(`/jlpt/${exams?.[0]?._id}`));
-  countView(JLPT, exams?.[0]?._id, 'total_views');
   await expectError('xem đáp án trước khi nộp → 403', a.api.get(`/jlpt/${exam?._id}/solutions`), 403);
   const firstKey = exam?.sections?.moji_goi?.length ? 'moji_goi_0' : 'bunpou_0';
   const jlptAttempt = { attempt_id: randomUUID(), answers: [{ question_key: firstKey, selected: 0 }], time_spent: 60 };

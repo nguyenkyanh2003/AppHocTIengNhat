@@ -52,7 +52,7 @@ class _JLPTListScreenState extends State<JLPTListScreen> {
               padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xs),
               child: CozySegmentTabs<String?>(
                 expand: true,
-                semanticLabel: 'Cấp độ',
+                semanticLabel: 'Trình độ',
                 options: [(null, 'Tất cả'), for (final level in _levels) (level, level)],
                 selected: provider.level,
                 onChanged: (level) => provider.loadExams(level: level),
@@ -64,7 +64,7 @@ class _JLPTListScreenState extends State<JLPTListScreen> {
                 onRetry: provider.reload,
                 isEmpty: (exams) => exams.isEmpty,
                 emptyTitle: 'Chưa có đề thi nào',
-                emptyMessage: 'Thử chọn cấp độ khác.',
+                emptyMessage: 'Thử chọn trình độ khác.',
                 emptyIcon: Icons.assignment_outlined,
                 builder: (context, exams) => RefreshIndicator(
                   onRefresh: provider.reload,
@@ -146,9 +146,10 @@ class _ExamCard extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         SoftPill(last.isPassed ? 'Đạt' : 'Chưa đạt', outlined: !last.isPassed),
+                        // Bài làm trước khi có thang điểm 180 không có điểm tối đa: chỉ ghi số điểm.
                         Text(
                           'Lần gần nhất: '
-                          '${last.maxScore == null ? '${last.score} điểm (cách tính cũ)' : '${last.score}/${last.maxScore}'}',
+                          '${last.maxScore == null ? '${last.score} điểm' : '${last.score}/${last.maxScore}'}',
                           style: meta,
                         ),
                       ],

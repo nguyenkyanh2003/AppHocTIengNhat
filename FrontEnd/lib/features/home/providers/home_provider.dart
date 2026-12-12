@@ -24,7 +24,8 @@ class HomeProvider extends ChangeNotifier {
   ViewState<NextLesson?> get nextLesson => _nextLesson;
   ViewState<Vocabulary?> get wordOfDay => _wordOfDay;
 
-  /// Nạp (lại) cả hai khối song song. Khối nào lỗi thì chỉ khối đó báo lỗi.
+  /// Nạp (lại) cả hai khối bằng một lời gọi; lỗi thì cả hai cùng báo lỗi (chuỗi
+  /// ngày, nhiệm vụ, tin tức vẫn tải riêng nên không hỏng theo).
   ///
   /// Đang có dữ liệu thì giữ nguyên trong lúc làm mới (kéo xuống để làm mới),
   /// không chớp về trạng thái đang tải.
@@ -36,19 +37,24 @@ class HomeProvider extends ChangeNotifier {
     if (!_wordOfDay.hasData) _wordOfDay = const ViewState.loading();
     notifyListeners();
 
-    final results = await Future.wait([
-      ViewState.guard(
-          () => _service.loadNextLesson(fallbackLevel: lessonLevel)),
-      ViewState.guard(
-          () => _service.loadWordOfDay(level: wordLevel, today: _clock())),
-    ]);
+    final result = await ViewState.guard(() => _service.loadToday(
+          fallbackLevel: lessonLevel,
+          wordLevel: wordLevel,
+          today: _clock(),
+        ));
     // Đăng xuất / đổi tài khoản trong lúc chờ: kết quả của lần nạp cũ bỏ đi.
     if (generation != _generation) return;
 
-    _nextLesson =
-        _keepOnFailure(_nextLesson, results[0] as ViewState<NextLesson?>);
-    _wordOfDay =
-        _keepOnFailure(_wordOfDay, results[1] as ViewState<Vocabulary?>);
+    switch (result) {
+      case ViewData(:final value):
+        _nextLesson = ViewState.data(value.nextLesson);
+        _wordOfDay = ViewState.data(value.wordOfDay);
+      case ViewFailure(:final message):
+        _nextLesson = _keepOnFailure(_nextLesson, ViewState.failure(message));
+        _wordOfDay = _keepOnFailure(_wordOfDay, ViewState.failure(message));
+      case ViewIdle() || ViewLoading():
+        break;
+    }
     notifyListeners();
   }
 

@@ -350,17 +350,18 @@ export const createStreakRepository = ({
    * Bảng xếp hạng trọn đời. `_id` là khoá phụ cuối cùng để hai người bằng điểm
    * không đổi chỗ cho nhau giữa hai lần tải.
    */
-  topByTotalXp({ limit }) {
+  topByTotalXp({ limit, excludeUserIds = [] }) {
     return streakModel
-      .find({})
+      .find({ user: { $nin: excludeUserIds } })
       .sort({ total_xp: -1, current_streak: -1, _id: 1 })
       .limit(limit)
       .lean();
   },
 
-  /** Số người xếp trên, theo **đúng** thứ tự của `topByTotalXp` kể cả khoá phụ. */
-  countRankedAbove({ totalXp, currentStreak, id }) {
+  /** Số người xếp trên, theo **đúng** thứ tự của `topByTotalXp` kể cả khoá phụ và người bị loại. */
+  countRankedAbove({ totalXp, currentStreak, id, excludeUserIds = [] }) {
     return streakModel.countDocuments({
+      user: { $nin: excludeUserIds },
       $or: [
         { total_xp: { $gt: totalXp } },
         { total_xp: totalXp, current_streak: { $gt: currentStreak } },
@@ -389,6 +390,14 @@ export const createStreakRepository = ({
       { $match: { 'xp_history.earned_at': { $gte: since } } },
       { $group: { _id: '$user', total: { $sum: '$xp_history.amount' } } },
     ]);
+  },
+
+  /**
+   * Tài khoản quản trị không xếp hạng: họ thử tính năng chứ không học, và điểm
+   * thử nghiệm của họ đẩy người học thật xuống.
+   */
+  adminUserIds() {
+    return userModel.distinct('_id', { VaiTro: 'admin' });
   },
 
   findSummaries({ userIds }) {

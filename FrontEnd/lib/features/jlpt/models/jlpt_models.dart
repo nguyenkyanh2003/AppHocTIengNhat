@@ -192,6 +192,17 @@ class JLPTExamDetail {
         for (final group in [...dokkai, ...choukai]) ...group.questions,
       ];
 
+  /// Khoá bài làm của từng câu (`moji-0`, `dokkai-1-2`...), cùng thứ tự với
+  /// [allQuestions]: câu thứ i trong đề có khoá `answerKeys[i]`.
+  List<String> get answerKeys => [
+        for (var i = 0; i < mojiGoi.length; i++) 'moji-$i',
+        for (var i = 0; i < bunpou.length; i++) 'bunpou-$i',
+        for (var g = 0; g < dokkai.length; g++)
+          for (var q = 0; q < dokkai[g].questions.length; q++) 'dokkai-$g-$q',
+        for (var g = 0; g < choukai.length; g++)
+          for (var q = 0; q < choukai[g].questions.length; q++) 'choukai-$g-$q',
+      ];
+
   factory JLPTExamDetail.fromJson(JsonObject json) {
     final sections = json['sections'] is Map ? Map<String, dynamic>.from(json['sections'] as Map) : const <String, dynamic>{};
     return JLPTExamDetail(

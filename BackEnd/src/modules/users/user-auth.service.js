@@ -66,10 +66,10 @@ const CONSUMED_RESET_TOKEN = 'Link đặt lại mật khẩu đã được dùng
  *
  * Client web đang chạy hash routing (không nơi nào gọi `usePathUrlStrategy`),
  * nên URL thật của màn reset là `<base>/#/reset-password?token=...`. Link thiếu
- * `#` sẽ được trình duyệt hỏi thẳng web server: tùy cấu hình host mà trả 404
+ * `#` sẽ được trình duyệt hỏi thẳng web server: tuỳ cấu hình host mà trả 404
  * hoặc mở app ở route mặc định, và cả hai đều không tới được form đặt lại.
  *
- * Base URL được chuẩn hóa để `http://host`, `http://host/` và `http://host/app/`
+ * Base URL được chuẩn hoá để `http://host`, `http://host/` và `http://host/app/`
  * đều sinh ra link dùng được.
  */
 export const buildResetLink = (frontendUrl, token) => {

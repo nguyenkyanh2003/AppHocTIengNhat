@@ -22,6 +22,6 @@ export const createNotebookController = (service) => ({
 
   async remove(req, res) {
     await service.remove({ userId: req.user._id, id: req.valid.params.id });
-    return ok(res, { deleted: true }, { message: 'Xóa ghi chú thành công.' });
+    return ok(res, { deleted: true }, { message: 'Xoá ghi chú thành công.' });
   },
 });

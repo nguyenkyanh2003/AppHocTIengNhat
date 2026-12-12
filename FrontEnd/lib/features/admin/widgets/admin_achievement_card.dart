@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../achievements/models/achievement_labels.dart';
+import '../../achievements/widgets/achievement_category_icon.dart';
 import '../../achievements/widgets/achievement_rarity.dart';
 import '../models/admin_achievement.dart';
 import 'admin_achievement_dialogs.dart';
@@ -17,10 +18,7 @@ class AdminAchievementCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final definition = achievement.definition;
     final rarityColor = achievementRarityFill(definition.rarity).first;
-    final caption = TextStyle(
-      fontSize: AppTypography.caption,
-      color: context.colors.textSecondary,
-    );
+    final caption = AppTypography.ui(size: AppTypography.caption, color: context.colors.textSecondary);
 
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -46,12 +44,11 @@ class AdminAchievementCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: rarityColor, width: 2),
             ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                definition.icon,
-                style: const TextStyle(fontSize: AppTypography.display),
-              ),
+            // Cùng icon nhóm mà người học thấy trên huy hiệu.
+            child: Icon(
+              achievementCategoryIcon(definition.category),
+              size: 28,
+              color: context.colors.readable(rarityColor),
             ),
           ),
           title: Wrap(
@@ -61,10 +58,7 @@ class AdminAchievementCard extends StatelessWidget {
             children: [
               Text(
                 definition.displayName,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: AppTypography.body,
-                ),
+                style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.bold),
               ),
               AchievementRarityChip(definition.rarity),
             ],
@@ -114,7 +108,7 @@ class AdminAchievementCard extends StatelessWidget {
                           context,
                           initial: definition,
                         ),
-                        icon: const Icon(Icons.edit, size: 18),
+                        icon: const Icon(Icons.edit_outlined, size: 18),
                         label: const Text('Chỉnh sửa'),
                       ),
                       OutlinedButton.icon(
@@ -123,14 +117,14 @@ class AdminAchievementCard extends StatelessWidget {
                           initial: definition,
                           asCopy: true,
                         ),
-                        icon: const Icon(Icons.copy, size: 18),
+                        icon: const Icon(Icons.copy_outlined, size: 18),
                         label: const Text('Nhân bản'),
                       ),
                       IconButton(
-                        tooltip: 'Xóa',
+                        tooltip: 'Xoá',
                         onPressed: () =>
                             confirmDeleteAchievement(context, achievement),
-                        icon: Icon(Icons.delete, color: context.colors.error),
+                        icon: Icon(Icons.delete_outline, color: context.colors.error),
                       ),
                     ],
                   ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../app/theme/app_typography.dart';
 import '../../../core/state/view_state.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
@@ -9,10 +10,13 @@ import '../../../shared/widgets/content_pane.dart';
 import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/paged_list_view.dart';
+import '../../auth/providers/auth_provider.dart';
+import '../../lessons/models/lesson_level.dart';
 import '../models/news.dart';
 import '../providers/news_provider.dart';
 import '../widgets/news_list_card.dart';
 
+/// Danh sách bài đọc, mở sẵn ở cấp trong hồ sơ của người học.
 class NewsListScreen extends StatefulWidget {
   const NewsListScreen({super.key});
 
@@ -21,17 +25,31 @@ class NewsListScreen extends StatefulWidget {
 }
 
 class _NewsListScreenState extends State<NewsListScreen> {
-  static const _levels = ['N5', 'N4', 'N3', 'N2', 'N1'];
-
   final _searchController = TextEditingController();
   String? _selectedLevel;
+
+  /// Cấp trong hồ sơ khi danh sách đang hiện cấp khác vì cấp đó chưa có bài.
+  String? _missingLevel;
   bool _showBookmarks = false;
 
   @override
   void initState() {
     super.initState();
+    _selectedLevel = normalizeJlptLevel(Provider.of<AuthProvider?>(context, listen: false)?.user?.currentLevel);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _load();
+      if (mounted) _loadProfileLevel();
+    });
+  }
+
+  /// Lần mở đầu: đúng cấp của người học, hoặc cấp gần nhất có bài.
+  Future<void> _loadProfileLevel() async {
+    final level = _selectedLevel;
+    if (level == null) return _load();
+    final shown = await context.read<NewsProvider>().loadForLevel(level);
+    if (!mounted || _selectedLevel != level) return;
+    setState(() {
+      _selectedLevel = shown;
+      _missingLevel = shown == level ? null : level;
     });
   }
 
@@ -47,7 +65,10 @@ class _NewsListScreenState extends State<NewsListScreen> {
   }
 
   void _selectLevel(String? level) {
-    setState(() => _selectedLevel = level);
+    setState(() {
+      _selectedLevel = level;
+      _missingLevel = null;
+    });
     _load();
   }
 
@@ -57,10 +78,10 @@ class _NewsListScreenState extends State<NewsListScreen> {
     // Tin yêu thích lọc trên danh sách đã tải, nên luôn có sẵn, không có nhánh tải hay lỗi.
     final state = _showBookmarks ? ViewState.data(provider.bookmarkedNews) : provider.listState;
     return AppScaffold(
-      title: 'Tin Tức',
+      title: 'Tin tức',
       actions: [
         IconButton(
-          tooltip: _showBookmarks ? 'Xem mọi tin' : 'Tin đã lưu',
+          tooltip: _showBookmarks ? 'Xem mọi bài' : 'Bài đã lưu',
           icon: Icon(_showBookmarks ? Icons.bookmark : Icons.bookmark_border),
           onPressed: () => setState(() => _showBookmarks = !_showBookmarks),
         ),
@@ -100,19 +121,34 @@ class _NewsListScreenState extends State<NewsListScreen> {
               padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
               child: CozySegmentTabs<String?>(
                 expand: true,
-                semanticLabel: 'Lọc theo cấp độ',
-                options: [(null, 'Tất cả'), for (final level in _levels) (level, level)],
+                semanticLabel: 'Lọc theo trình độ',
+                options: [(null, 'Tất cả'), for (final level in kJlptLevels) (level, level)],
                 selected: _selectedLevel,
                 onChanged: _selectLevel,
               ),
             ),
+            if (_missingLevel case final missing? when !_showBookmarks)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
+                child: Text(
+                  'Chưa có bài $missing nên đang hiện bài $_selectedLevel, cấp gần trình độ của bạn nhất.',
+                  style: AppTypography.ui(size: AppTypography.caption, color: context.colors.textSecondary, height: 1.4),
+                ),
+              ),
             Expanded(
               child: AsyncView<List<News>>(
                 state: state,
                 onRetry: _load,
                 isEmpty: (items) => items.isEmpty,
-                emptyTitle: _showBookmarks ? 'Chưa có tin tức yêu thích' : 'Không có tin tức nào',
-                emptyIcon: Icons.newspaper,
+                emptyTitle: _showBookmarks
+                    ? 'Chưa lưu bài nào'
+                    : _selectedLevel == null
+                        ? 'Không có bài nào'
+                        : 'Chưa có bài $_selectedLevel nào',
+                emptyIcon: Icons.newspaper_outlined,
+                emptyAction: _showBookmarks || _selectedLevel == null
+                    ? null
+                    : TextButton(onPressed: () => _selectLevel(null), child: const Text('Xem mọi cấp')),
                 builder: (context, items) => RefreshIndicator(
                   onRefresh: provider.refresh,
                   // Tin đã lưu lọc trên danh sách đang có, nên không có trang sau.

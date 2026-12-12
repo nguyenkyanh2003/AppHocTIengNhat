@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
+import 'package:go_router/go_router.dart';
+
+import '../../app/theme/app_tokens.dart';
+import 'up_navigation.dart';
+
 /// Khung trang chuẩn: `AppBar`, thao tác, tab, `SafeArea` và nút nổi.
 ///
 /// ## Ranh giới trách nhiệm
@@ -14,10 +19,18 @@ import 'package:flutter/material.dart';
 ///
 /// ## Làm mới dữ liệu
 ///
-/// [onRefresh] dựng một **nút** trên `AppBar` — dùng được bằng chuột và bàn
-/// phím, nên là đường làm mới duy nhất có trên desktop. Nếu màn hình còn muốn
-/// kéo-để-làm-mới trên mobile thì tự gắn `RefreshIndicator` vào **đúng danh
+/// [onRefresh] dựng một **nút** trên `AppBar` khi màn rộng từ
+/// [AppBreakpoints.rail] — dùng được bằng chuột và bàn phím, là đường làm mới
+/// duy nhất trên desktop. Trên điện thoại nút bị ẩn: kéo xuống để làm mới là
+/// thói quen sẵn có, thêm nút chỉ chiếm chỗ trên thanh trên. Vì vậy màn nào
+/// truyền [onRefresh] cũng phải tự gắn `RefreshIndicator` vào **đúng danh
 /// sách** cần làm mới, không bọc cả trang.
+///
+/// ## Nút quay lên
+///
+/// Trang mở thẳng bằng link, thông báo hay F5 trên web không có gì để pop, nên
+/// `AppBar` không tự dựng nút Back. Khi đó khung trang dựng nút quay lên dẫn về
+/// trang cha ([UpNavigation]), để người học không bị kẹt ở một trang lẻ.
 ///
 /// ## SafeArea
 ///
@@ -44,7 +57,7 @@ class AppScaffold extends StatefulWidget {
   final Widget body;
   final List<Widget>? actions;
 
-  /// Có giá trị thì thêm nút làm mới vào cuối [actions].
+  /// Có giá trị thì thêm nút làm mới vào cuối [actions] (chỉ ở màn rộng).
   final Future<void> Function()? onRefresh;
   final String refreshTooltip;
 
@@ -83,11 +96,21 @@ class _AppScaffoldState extends State<AppScaffold> {
     }
   }
 
+  /// Nút quay lên khi không có trang nào để pop; `null` để `AppBar` tự lo.
+  Widget? _upButton(BuildContext context) {
+    if (!widget.automaticallyImplyLeading) return null;
+    if (ModalRoute.of(context)?.impliesAppBarDismissal ?? false) return null;
+    final parent = UpNavigation.parentOfCurrent(context);
+    if (parent == null) return null;
+    return BackButton(onPressed: () => context.go(parent));
+  }
+
   @override
   Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= AppBreakpoints.rail;
     final actions = <Widget>[
       ...?widget.actions,
-      if (widget.onRefresh != null)
+      if (widget.onRefresh != null && wide)
         IconButton(
           onPressed: _refreshing ? null : _refresh,
           tooltip: widget.refreshTooltip,
@@ -112,7 +135,7 @@ class _AppScaffoldState extends State<AppScaffold> {
       backgroundColor: widget.backgroundColor,
       appBar: widget.appBar ?? AppBar(
         title: Text(widget.title),
-        leading: widget.leading,
+        leading: widget.leading ?? _upButton(context),
         automaticallyImplyLeading: widget.automaticallyImplyLeading,
         actions: actions.isEmpty ? null : actions,
         bottom: widget.bottom,

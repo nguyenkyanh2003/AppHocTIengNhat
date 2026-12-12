@@ -35,7 +35,7 @@ class KanjiCardFront extends StatelessWidget {
   }
 }
 
-/// Mặt sau thẻ Kanji: Hán Việt, Âm Hán (onyomi), Âm Kun (kunyomi), nghĩa và
+/// Mặt sau thẻ Kanji: Hán Việt, Âm On (onyomi), Âm Kun (kunyomi), nghĩa và
 /// một từ ví dụ.
 class KanjiCardBack extends StatelessWidget {
   const KanjiCardBack({super.key, required this.kanji});
@@ -59,7 +59,7 @@ class KanjiCardBack extends StatelessWidget {
           Center(child: HanVietTag(kanji.hanviet!)),
         ],
         const SizedBox(height: AppSpacing.md),
-        if (kanji.onyomi.isNotEmpty) _Reading(label: 'Âm Hán', value: kanji.onyomi.join('、')),
+        if (kanji.onyomi.isNotEmpty) _Reading(label: 'Âm On', value: kanji.onyomi.join('、')),
         if (kanji.kunyomi.isNotEmpty) _Reading(label: 'Âm Kun', value: kanji.kunyomi.join('、')),
         if (kanji.meaning?.isNotEmpty ?? false) ...[
           const SizedBox(height: AppSpacing.sm),

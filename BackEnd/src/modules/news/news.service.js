@@ -23,7 +23,7 @@ export const createNewsService = ({ repository }) => ({
   },
 
   async getDetail(id) {
-    const news = await repository.findAndCountView(id);
+    const news = await repository.findById(id);
     if (!news) throw notFound();
     return news;
   },

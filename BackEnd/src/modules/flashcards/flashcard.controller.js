@@ -29,7 +29,7 @@ export const createFlashcardController = (service) => {
 
     async removeDeck(req, res) {
       await service.removeDeck(deckKey(req));
-      return ok(res, { deleted: true }, { message: 'Xóa bộ thẻ thành công.' });
+      return ok(res, { deleted: true }, { message: 'Xoá bộ thẻ thành công.' });
     },
 
     async addCard(req, res) {
@@ -43,7 +43,7 @@ export const createFlashcardController = (service) => {
     },
 
     async removeCard(req, res) {
-      return ok(res, await service.removeCard(cardKey(req)), { message: 'Xóa thẻ thành công.' });
+      return ok(res, await service.removeCard(cardKey(req)), { message: 'Xoá thẻ thành công.' });
     },
 
     async recordStudy(req, res) {

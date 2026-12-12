@@ -198,7 +198,7 @@ class _StudyBodyState extends State<_StudyBody> {
         },
         onExercises: () => context.pushReplacement(Uri(
           path: '/exercise',
-          queryParameters: {'lessonId': session.lessonId, 'lessonTitle': session.detail.lesson.title},
+          queryParameters: {'lessonId': session.lessonId, 'lessonTitle': session.detail.lesson.displayTitle},
         ).toString()),
         onDone: () => _leave(session),
       );

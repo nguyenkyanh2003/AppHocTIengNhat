@@ -6,8 +6,17 @@ import { applyPlan, parseFlags, planUpserts, printPlan } from './content-upsert.
 
 dotenv.config({ quiet: true });
 
+/**
+ * Tên cũ của đề này ở DB đã seed trước 2026-12-11 ("Mini Test" là chữ Anh lạc
+ * giữa giao diện tiếng Việt). Seed coi tên cũ là cùng một đề: chạy với
+ * `--overwrite` thì đổi tên tại chỗ (giữ `_id`, giữ lượt làm của người học);
+ * thiếu `--overwrite` thì chỉ báo xung đột ở trường `title`. Không bao giờ tạo
+ * đề thứ hai.
+ */
+const LEGACY_TITLES = Object.freeze(['Đề mẫu JLPT N4 - Mini Test']);
+
 const sampleExam = {
-  title: "Đề mẫu JLPT N4 - Mini Test",
+  title: "Đề mẫu JLPT N4 · Đề rút gọn",
   description: "Đề luyện tập rút gọn gồm từ vựng, ngữ pháp, đọc hiểu, nghe hiểu",
   level: "N4",
   year: 2024,
@@ -95,8 +104,9 @@ const run = async () => {
   console.log(`✅ Đã kết nối MongoDB${flags.dryRun ? ' (--dry-run, không ghi)' : ''}`);
 
   try {
-    const existing = await JLPT.find({ title: sampleExam.title }).lean();
-    const plan = planUpserts({ rows: [sampleExam], existing, keyOf: (exam) => exam.title });
+    const existing = await JLPT.find({ title: { $in: [sampleExam.title, ...LEGACY_TITLES] } }).lean();
+    const keyOf = (exam) => (LEGACY_TITLES.includes(exam.title) ? sampleExam.title : exam.title);
+    const plan = planUpserts({ rows: [sampleExam], existing, keyOf });
     if (!flags.dryRun) await applyPlan({ model: JLPT, plan, overwrite: flags.overwrite });
     printPlan('Đề JLPT', plan, flags);
   } finally {

@@ -285,14 +285,12 @@ class TranscriptCaption extends StatelessWidget {
           romaji.isNotEmpty)
         Text(
           romaji,
-          style: const TextStyle(
-              color: Colors.white70, fontSize: AppTypography.bodySmall),
+          style: AppTypography.ui(size: AppTypography.bodySmall, color: Colors.white70),
         ),
       if (layers.contains(TranscriptLayer.vietnamese))
         Text(
           line.textVi,
-          style: const TextStyle(
-              color: Colors.white, fontSize: AppTypography.subtitle),
+          style: AppTypography.ui(size: AppTypography.subtitle, color: Colors.white),
         ),
     ];
     if (texts.isEmpty) return const SizedBox.shrink();

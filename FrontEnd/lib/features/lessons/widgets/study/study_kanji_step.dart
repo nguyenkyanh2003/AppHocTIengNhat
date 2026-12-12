@@ -81,7 +81,7 @@ class StudyKanjiReviewOffer extends StatelessWidget {
             ? const SizedBox.square(
                 dimension: AppSpacing.lg,
                 child: CircularProgressIndicator(strokeWidth: 2))
-            : const Icon(Icons.event_repeat),
+            : const Icon(Icons.event_repeat_outlined),
         label: Text('Thêm $pending chữ đã nhớ vào ôn tập'),
       );
     }

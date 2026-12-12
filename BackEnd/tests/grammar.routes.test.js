@@ -37,19 +37,20 @@ const recording = (methods) => {
 test('GET / trả một trang theo contract phân trang chung', async () => {
   const { calls, service } = recording({ list: { items: [GRAMMAR], total: 21, page: 2, limit: 10 } });
 
-  const response = await request(buildApp(service)).get('/api/grammar?page=2&limit=10&level=N5&sortBy=popular&search=');
+  const response = await request(buildApp(service)).get('/api/grammar?page=2&limit=10&level=N5&sortBy=course&search=');
 
   assert.equal(response.status, 200);
   assert.deepEqual(response.body, { data: [GRAMMAR], page: 2, limit: 10, total: 21, totalPages: 3 });
   // Ô tìm kiếm bỏ trống đến service như không truyền.
-  assert.deepEqual(calls, [['list', { page: 2, limit: 10, level: 'N5', sortBy: 'popular', search: undefined }]]);
+  assert.deepEqual(calls, [['list', { page: 2, limit: 10, level: 'N5', sortBy: 'course', search: undefined }]]);
 });
 
 test('GET / chặn cấp độ lạ, cách sắp xếp lạ và limit quá 100', async () => {
   const { calls, service } = recording({ list: { items: [], total: 0, page: 1, limit: 20 } });
   const app = buildApp(service);
 
-  for (const query of ['level=N6', 'sortBy=random', 'limit=500']) {
+  // `popular` từng sắp theo lượt xem, nay không còn đếm nên cũng không nhận.
+  for (const query of ['level=N6', 'sortBy=random', 'sortBy=popular', 'limit=500']) {
     assert.equal((await request(app).get(`/api/grammar?${query}`)).status, 400, query);
   }
   assert.deepEqual(calls, []);
@@ -129,7 +130,7 @@ test('DELETE /:id xoá mềm và trả `{ data: { deleted: true } }`', async () 
 
   const response = await request(buildApp(service)).delete(`/api/grammar/${ID}`);
 
-  assert.deepEqual(response.body, { data: { deleted: true }, message: 'Xóa ngữ pháp thành công.' });
+  assert.deepEqual(response.body, { data: { deleted: true }, message: 'Xoá ngữ pháp thành công.' });
   assert.deepEqual(calls, [['remove', ID]]);
 });
 

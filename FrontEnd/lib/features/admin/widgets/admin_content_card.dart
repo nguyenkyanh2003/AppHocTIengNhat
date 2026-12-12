@@ -57,11 +57,11 @@ class AdminContentCard extends StatelessWidget {
   String get _subtitle {
     final level = item['level'] ?? '';
     return switch (type) {
-      AdminContentType.vocabulary => '${item['meaning'] ?? ''} • $level',
+      AdminContentType.vocabulary => '${item['meaning'] ?? ''} · $level',
       AdminContentType.kanji =>
-        'On: ${AdminContentCsv.displayValue(item['onyomi'])} • Kun: ${AdminContentCsv.displayValue(item['kunyomi'])} • $level',
-      AdminContentType.grammar => '${item['structure'] ?? ''} • $level',
-      AdminContentType.lessons => 'Bài ${item['order'] ?? ''} • $level • ${item['type'] ?? 'Chưa phân loại'}',
+        'On: ${AdminContentCsv.displayValue(item['onyomi'])} · Kun: ${AdminContentCsv.displayValue(item['kunyomi'])} · $level',
+      AdminContentType.grammar => '${item['structure'] ?? ''} · $level',
+      AdminContentType.lessons => 'Bài ${item['order'] ?? ''} · $level · ${item['type'] ?? 'Chưa phân loại'}',
     };
   }
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/app_version.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/app_scaffold.dart';
@@ -42,7 +44,7 @@ class HelpScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(
-                            'Tìm câu trả lời nhanh hoặc liên hệ với chúng tôi',
+                            'Tìm câu trả lời nhanh, hoặc gửi câu hỏi cho quản trị viên',
                             style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary, height: 1.4),
                           ),
                         ],
@@ -57,11 +59,11 @@ class HelpScreen extends StatelessWidget {
                 builder: (context, constraints) {
                   final tiles = [
                     HelpQuickActionCard(
-                      icon: Icons.email_outlined,
-                      title: 'Gửi Email',
-                      subtitle: 'Liên hệ trực tiếp',
+                      icon: Icons.chat_bubble_outline,
+                      title: 'Gửi câu hỏi',
+                      subtitle: 'Quản trị viên trả lời',
                       color: AppColors.primary,
-                      onTap: () => sendHelpEmail(context),
+                      onTap: () => showHelpQuestionDialog(context),
                     ),
                     HelpQuickActionCard(
                       icon: Icons.bug_report_outlined,
@@ -80,9 +82,9 @@ class HelpScreen extends StatelessWidget {
                     HelpQuickActionCard(
                       icon: Icons.info_outline,
                       title: 'Về ứng dụng',
-                      subtitle: 'Thông tin & phiên bản',
+                      subtitle: 'Phiên bản và nguồn nội dung',
                       color: AppColors.grammar,
-                      onTap: () => showHelpAboutDialog(context),
+                      onTap: () => context.push('/about'),
                     ),
                   ];
                   // Bốn ô một hàng khi đủ rộng, hai ô một hàng trên điện thoại.
@@ -121,7 +123,7 @@ class HelpScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      'Phiên bản 1.0.0',
+                      'Phiên bản $appVersionLabel',
                       style: AppTypography.ui(size: AppTypography.caption, color: colors.textDisabled),
                     ),
                   ],

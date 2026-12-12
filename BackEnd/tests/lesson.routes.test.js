@@ -230,7 +230,7 @@ test('PUT /:id gọi service.update, PATCH /:id không còn', async () => {
 test('DELETE /:id còn tham chiếu trả 409 kèm details', async () => {
   const app = buildApp({
     remove: async () => {
-      throw ApiError.conflict('Không thể xóa bài học đang có nội dung liên quan.', {
+      throw ApiError.conflict('Không thể xoá bài học đang có nội dung liên quan.', {
         details: { vocabulary: 2, kanji: 0, grammar: 0 },
       });
     },

@@ -17,14 +17,14 @@ export const createReportController = (service) => ({
   },
 
   async updateStatus(req, res) {
-    const { status, admin_response: adminResponse } = req.valid.body;
-    const report = await service.updateStatus({ id: req.valid.params.id, status, adminResponse });
+    const { status, priority, admin_response: adminResponse } = req.valid.body;
+    const report = await service.updateStatus({ id: req.valid.params.id, status, priority, adminResponse });
     return ok(res, report, { message: 'Cập nhật trạng thái báo cáo thành công.' });
   },
 
   async remove(req, res) {
     await service.remove(req.valid.params.id);
-    return ok(res, { deleted: true }, { message: 'Xóa báo cáo thành công.' });
+    return ok(res, { deleted: true }, { message: 'Xoá báo cáo thành công.' });
   },
 
   async stats(_req, res) {

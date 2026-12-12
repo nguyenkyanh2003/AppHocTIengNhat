@@ -142,6 +142,20 @@ void main() {
       expect(service.levels, ['N5', 'N3']);
     });
 
+    test('chọn cấp thì dừng ở màn mở đầu; làm lượt mới thì vào thẳng câu đầu', () async {
+      final provider = HanvietQuizProvider(service: _FakeService());
+      await provider.start(level: 'N5');
+      expect(provider.hasBegun, isFalse, reason: 'chưa bấm Bắt đầu thì chưa vào câu nào');
+
+      provider.begin();
+      expect(provider.hasBegun, isTrue);
+      await provider.start();
+      expect(provider.hasBegun, isTrue, reason: 'Làm lượt mới giữ nguyên cấp đã chọn');
+
+      await provider.start(level: 'N4');
+      expect(provider.hasBegun, isFalse, reason: 'đổi cấp là chọn lại từ màn mở đầu');
+    });
+
     test('đưa từ sai vào lịch ôn: bỏ câu bẫy; lỗi giữa chừng thì lần sau chỉ gửi từ còn thiếu', () async {
       const second = HanvietQuestion(
         id: 'v2',
@@ -201,6 +215,14 @@ void main() {
     await tester.pumpWidget(_app(HanvietQuizScreen(service: _FakeService())));
     await tester.pumpAndSettle();
 
+    // Chọn cấp ở màn mở đầu; vào câu rồi thì dải cấp biến mất, không đổi được giữa lượt.
+    expect(find.text('2 câu ở trình độ N5'), findsOneWidget);
+    expect(find.text('N4'), findsOneWidget);
+    expect(find.text('地下鉄'), findsNothing);
+    await tester.tap(find.text('Bắt đầu'));
+    await tester.pumpAndSettle();
+    expect(find.text('N4'), findsNothing);
+
     expect(find.text('地下鉄'), findsOneWidget);
     expect(find.text('ĐỊA HẠ THIẾT'), findsOneWidget);
     expect(find.text('ちかてつ'), findsNothing, reason: 'cách đọc chỉ hiện sau khi chọn');
@@ -231,6 +253,8 @@ void main() {
     final service = _FakeService();
 
     await tester.pumpWidget(_app(HanvietQuizScreen(service: service)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bắt đầu'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Công viên'));
     await tester.pumpAndSettle();

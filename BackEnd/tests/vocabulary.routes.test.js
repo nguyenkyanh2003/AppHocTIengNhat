@@ -254,7 +254,7 @@ test('xoá một từ trả { deleted: true }, không trả lại document vừa
   const response = await request(app).delete(`/api/vocabulary/${VALID_ID}`);
 
   assert.equal(response.status, 200);
-  assert.deepEqual(response.body, { data: { deleted: true }, message: 'Xóa từ vựng thành công.' });
+  assert.deepEqual(response.body, { data: { deleted: true }, message: 'Xoá từ vựng thành công.' });
 });
 
 test('bỏ đánh dấu đã học trả { deleted: true } kèm message', async () => {
@@ -265,7 +265,7 @@ test('bỏ đánh dấu đã học trả { deleted: true } kèm message', async 
   );
 
   assert.equal(response.status, 200);
-  assert.deepEqual(response.body, { data: { deleted: true }, message: 'Đã xóa đánh dấu đã học.' });
+  assert.deepEqual(response.body, { data: { deleted: true }, message: 'Đã xoá đánh dấu đã học.' });
 });
 
 test('import Excel không kèm file trả về 400', async () => {

@@ -56,10 +56,7 @@ class KanjiListCard extends StatelessWidget {
                       kanji.isMeaningEnglish ? '${kanji.displayMeaning} (EN)' : kanji.displayMeaning!,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: AppTypography.bodySmall,
-                        color: context.colors.textSecondary,
-                      ),
+                      style: AppTypography.ui(size: AppTypography.bodySmall, color: context.colors.textSecondary),
                     ),
                   const SizedBox(height: 8),
                   Row(
@@ -76,11 +73,8 @@ class KanjiListCard extends StatelessWidget {
                               borderRadius: AppRadius.smAll,
                             ),
                             child: Text(
-                              'Âm Hán: ${kanji.onyomi.join(", ")}',
-                              style: TextStyle(
-                                fontSize: AppTypography.caption,
-                                color: context.colors.primaryStrong,
-                              ),
+                              'Âm On: ${kanji.onyomi.join(", ")}',
+                              style: AppTypography.ui(size: AppTypography.caption, color: context.colors.primaryStrong),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -101,10 +95,7 @@ class KanjiListCard extends StatelessWidget {
                             ),
                             child: Text(
                               'Âm Kun: ${kanji.kunyomi.join(", ")}',
-                              style: TextStyle(
-                                fontSize: AppTypography.caption,
-                                color: context.colors.textPrimary,
-                              ),
+                              style: AppTypography.ui(size: AppTypography.caption, color: context.colors.textPrimary),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),

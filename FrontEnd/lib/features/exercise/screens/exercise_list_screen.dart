@@ -47,7 +47,7 @@ class _ExerciseListScreenState extends State<ExerciseListScreen> {
     final provider = context.watch<ExerciseProvider>();
     final filtered = _level != _all || _type != _all;
     return AppScaffold(
-      title: widget.lessonTitle == null ? 'Luyện tập' : 'Bài tập: ${widget.lessonTitle}',
+      title: widget.lessonTitle == null ? 'Bài tập' : 'Bài tập: ${widget.lessonTitle}',
       onRefresh: _load,
       actions: [
         IconButton(

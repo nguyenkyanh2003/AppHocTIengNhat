@@ -39,6 +39,11 @@ class AsyncView<T> extends StatelessWidget {
   final IconData emptyIcon;
 
   /// Nút gợi ý việc làm tiếp ở trạng thái rỗng.
+  ///
+  /// Khuôn chung cho màn danh sách có nút nổi "Tạo...": khi chưa có gì, nút tạo
+  /// nằm ở đây (một nút chính, ngay dưới lời giải thích) và màn ẩn nút nổi cùng
+  /// các nút tìm/lọc — chưa có gì để tìm. Rỗng vì bộ lọc thì nút ở đây là "Bỏ
+  /// lọc", không phải nút tạo.
   final Widget? emptyAction;
   final Widget? loading;
 

@@ -19,7 +19,7 @@ class ProgressStatsOverview extends StatelessWidget {
 
     final tiles = [
       DoneStat('${stats.vocabularyLearned}', 'từ đã học'),
-      DoneStat('${stats.kanjiReviewing}', 'Kanji đang ôn'),
+      DoneStat('${stats.kanjiLearned}', 'Kanji đã học'),
       DoneStat('${stats.lessonsCompleted}', 'bài học xong'),
       DoneStat('${stats.exercisesCompleted}', 'bài tập xong'),
       DoneStat(stats.formattedStudyTime, 'thời gian học'),

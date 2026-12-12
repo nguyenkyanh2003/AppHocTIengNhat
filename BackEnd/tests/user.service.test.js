@@ -36,16 +36,33 @@ const fakeImages = () => {
   };
 };
 
-const build = (results) => {
+const AVATAR = '/uploads/avatars/cu.png';
+
+/**
+ * `erased`: hồ sơ mà kho dữ liệu tài khoản giả trả về khi xoá (`null` là không có
+ * tài khoản). Transaction giả chạy thẳng hàm với một session cố định.
+ */
+const build = (results, { erased = { ...USER, AnhDaiDien: AVATAR } } = {}) => {
   const fake = fakeRepository(results);
   const images = fakeImages();
+  const erasures = [];
   const service = createUserService({
     repository: fake.repository,
-    passwordHasher: { hash: async (plain) => `hashed:${plain}` },
+    accountData: {
+      async eraseAccount(args) {
+        erasures.push(args);
+        return erased;
+      },
+    },
+    unitOfWork: { run: (fn) => fn({ session: 'phien' }) },
+    passwordHasher: {
+      hash: async (plain) => `hashed:${plain}`,
+      compare: async (plain, hashed) => hashed === `hashed:${plain}`,
+    },
     now: () => NOW,
     images,
   });
-  return { ...fake, images, service };
+  return { ...fake, images, erasures, service };
 };
 
 const asUser = { _id: ME, VaiTro: 'user' };
@@ -203,13 +220,44 @@ test('quản trị: sửa người dùng đổi tên trường sang model; khôn
   await assert.rejects(build({ updateById: null }).service.adminUpdate({ userId: ME, changes: { hoTen: 'x' } }), rejectsWith(404));
 });
 
-test('quản trị: không tự xoá tài khoản của mình; người không có là 404', async () => {
-  const { calls, images, service } = build({ deleteById: { ...USER, AnhDaiDien: '/uploads/avatars/cu.png' } });
+test('quản trị: xoá một người là xoá cả dữ liệu học; không tự xoá mình; người không có là 404', async () => {
+  const { erasures, images, service } = build({});
 
   await service.adminRemove({ actor: asAdmin, userId: ME });
-  assert.deepEqual(calls, [['deleteById', ME]]);
-  assert.deepEqual(images.calls, [['remove', '/uploads/avatars/cu.png']], 'xoá tài khoản thì xoá luôn ảnh đại diện');
+  assert.deepEqual(erasures, [{ userId: ME, session: 'phien' }], 'xoá trong một transaction');
+  assert.deepEqual(images.calls, [['remove', AVATAR]], 'xoá tài khoản thì xoá luôn ảnh đại diện');
 
   await assert.rejects(service.adminRemove({ actor: asAdmin, userId: OTHER }), rejectsWith(400));
-  await assert.rejects(build({ deleteById: null }).service.adminRemove({ actor: asAdmin, userId: ME }), rejectsWith(404));
+  await assert.rejects(build({}, { erased: null }).service.adminRemove({ actor: asAdmin, userId: ME }), rejectsWith(404));
+});
+
+test('tự xoá tài khoản: đúng mật khẩu thì xoá tài khoản cùng mọi dữ liệu học, rồi xoá ảnh', async () => {
+  const { calls, erasures, images, service } = build({ findById: { ...USER, MatKhau: 'hashed:dung-mat-khau' } });
+
+  await service.deleteOwnAccount({ actor: asUser, password: 'dung-mat-khau' });
+
+  assert.deepEqual(calls, [['findById', ME]]);
+  assert.deepEqual(erasures, [{ userId: ME, session: 'phien' }]);
+  assert.deepEqual(images.calls, [['remove', AVATAR]]);
+});
+
+test('tự xoá tài khoản: sai mật khẩu, tài khoản quản trị hay tài khoản đã mất thì không xoá gì', async () => {
+  const wrong = build({ findById: { ...USER, MatKhau: 'hashed:dung-mat-khau' } });
+  await assert.rejects(wrong.service.deleteOwnAccount({ actor: asUser, password: 'doan-bua' }), (error) => {
+    rejectsWith(403)(error);
+    assert.equal(error.code, 'WRONG_PASSWORD');
+    return true;
+  });
+
+  const admin = build({});
+  await assert.rejects(admin.service.deleteOwnAccount({ actor: asAdmin, password: 'bat-ky' }), rejectsWith(403));
+  assert.deepEqual(admin.calls, [], 'quản trị viên bị chặn trước khi đọc tài khoản');
+
+  const gone = build({ findById: null });
+  await assert.rejects(gone.service.deleteOwnAccount({ actor: asUser, password: 'bat-ky' }), rejectsWith(404));
+
+  for (const { erasures, images } of [wrong, admin, gone]) {
+    assert.deepEqual(erasures, []);
+    assert.deepEqual(images.calls, []);
+  }
 });

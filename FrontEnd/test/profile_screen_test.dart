@@ -44,15 +44,11 @@ class _FakeAuthService extends AuthService {
 }
 
 class _FakeStreakService extends StreakService {
-  _FakeStreakService({this.fails = false});
-
-  final bool fails;
   int calls = 0;
 
   @override
   Future<UserStreak> getMyStreak() async {
     calls += 1;
-    if (fails) throw Exception('mất mạng');
     return UserStreak.fromJson(const {'current_streak': 3, 'total_xp': 120});
   }
 }
@@ -76,23 +72,15 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('XP và chuỗi ngày lấy từ streak thật, không từ trường cũ của hồ sơ', (tester) async {
+  testWidgets('hồ sơ không lặp XP và chuỗi ngày của trang Tiến độ, chỉ dẫn sang đó', (tester) async {
     final streak = _FakeStreakService();
     await _pump(tester, streak);
 
-    expect(streak.calls, 1, reason: 'mở hồ sơ thì tải streak');
-    expect(find.text('120 XP'), findsOneWidget);
-    expect(find.text('3 ngày'), findsOneWidget);
-    expect(find.text('0 XP'), findsNothing);
-    expect(find.text('0 phút'), findsNothing, reason: 'thời gian học cũ không ai ghi nên không hiện');
-  });
-
-  testWidgets('chưa tải được streak thì hiện gạch, không hiện 0', (tester) async {
-    await _pump(tester, _FakeStreakService(fails: true));
-
-    expect(find.text('—'), findsNWidgets(2));
-    expect(find.text('0 XP'), findsNothing);
-    expect(find.text('0 ngày'), findsNothing);
+    expect(streak.calls, 0, reason: 'số liệu học chỉ nằm ở trang Tiến độ, hồ sơ không tải');
+    expect(find.text('Tiến độ học · trình độ N4'), findsOneWidget);
+    expect(find.textContaining('XP,'), findsOneWidget, reason: 'dòng phụ nói rõ bên kia có gì');
+    expect(find.text('0 XP'), findsNothing, reason: 'không đọc trường thống kê đời cũ của hồ sơ');
+    expect(find.text('0 phút'), findsNothing);
   });
 
   testWidgets('nút đổi ảnh đại diện có nhãn cho trình đọc màn hình và tooltip', (tester) async {

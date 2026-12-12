@@ -25,7 +25,17 @@ class KanjiMnemonicCard extends StatelessWidget {
 
   List<String> get _parts => KanjiStrokes.partsOf(kanji.strokeOrderSvg);
 
-  String get _hint {
+  /// Chữ tự nó là một bộ thủ (木, 人, 日): không chia nhỏ hơn được, nên phép
+  /// cộng hình "木 → 木" và câu gợi ý chỉ lặp lại chính chữ đó.
+  bool get _isOwnRadical {
+    final radical = kanji.radical;
+    return radical != null && (radical.character == kanji.character || radical.variant == kanji.character);
+  }
+
+  /// `null` khi không có gì để nói: chữ không chia thành phần và chưa có bộ thủ
+  /// (hoặc bộ chưa có nghĩa). Một câu chung chung kiểu "nhìn hình chữ rồi nghĩ một
+  /// cảnh" không giúp ai nhớ, nên ẩn hẳn.
+  String? get _hint {
     final meaning = kanji.meaning ?? kanji.meaningEn;
     final sound = kanji.hanviet == null ? '' : ' (${kanji.hanviet})';
     final parts = _parts;
@@ -34,11 +44,12 @@ class KanjiMnemonicCard extends StatelessWidget {
       return 'Chữ ${kanji.character}$sound ghép từ ${_joinParts(parts)}.$ending';
     }
     final radical = kanji.radical;
-    if (radical == null || radical.meaning.isEmpty) {
-      return meaning == null
-          ? 'Nhìn hình chữ ${kanji.character}$sound và nghĩ một cảnh ngắn gắn với nó.'
-          : 'Nghĩ một cảnh ngắn gắn hình chữ ${kanji.character}$sound với nghĩa “$meaning”.';
+    if (radical == null) return null;
+    if (_isOwnRadical) {
+      return 'Chữ ${kanji.character}$sound tự nó là bộ ${radical.name}, không chia nhỏ hơn. '
+          'Nhớ chữ này là có sẵn một mảnh ghép của nhiều chữ khác.';
     }
+    if (radical.meaning.isEmpty) return null;
     final part = radical.variant ?? radical.character;
     final ending = meaning == null ? '' : ' Thử nối “${radical.meaning}” với nghĩa “$meaning” thành một câu.';
     return 'Chữ ${kanji.character}$sound có bộ ${radical.name} $part — “${radical.meaning}”.$ending';
@@ -64,6 +75,8 @@ class KanjiMnemonicCard extends StatelessWidget {
     final saved = note.valueOrNull;
     final radical = kanji.radical;
     final parts = _parts;
+    final hint = _hint;
+    final showsAnatomy = parts.isNotEmpty || (radical != null && !_isOwnRadical);
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
@@ -71,7 +84,7 @@ class KanjiMnemonicCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionLabel('Cấu tạo và mẹo nhớ', size: 12),
+          SectionLabel(showsAnatomy || hint != null ? 'Cấu tạo và mẹo nhớ' : 'Mẹo nhớ', size: 12),
           const SizedBox(height: 12),
           if (parts.isNotEmpty) ...[
             _Anatomy(
@@ -82,15 +95,22 @@ class KanjiMnemonicCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-          ] else if (radical != null) ...[
+          ] else if (showsAnatomy) ...[
             _Anatomy(
               kanji: kanji,
-              pieces: [(radical.variant ?? radical.character, 'bộ ${radical.name} · ${radical.meaning}')],
+              pieces: [
+                (
+                  radical!.variant ?? radical.character,
+                  radical.meaning.isEmpty ? 'bộ ${radical.name}' : 'bộ ${radical.name} · ${radical.meaning}',
+                ),
+              ],
             ),
             const SizedBox(height: 12),
           ],
-          Text(_hint, style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textPrimary, height: 1.5)),
-          const SizedBox(height: 12),
+          if (hint != null) ...[
+            Text(hint, style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textPrimary, height: 1.5)),
+            const SizedBox(height: 12),
+          ],
           Text('Mẹo của riêng bạn',
               style:
                   AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w800, color: colors.textSecondary)),

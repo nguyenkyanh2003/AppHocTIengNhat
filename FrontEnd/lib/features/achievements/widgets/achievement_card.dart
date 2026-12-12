@@ -6,6 +6,7 @@ import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/line_icon.dart';
 import '../models/achievement.dart';
+import 'achievement_category_icon.dart';
 import 'achievement_rarity.dart';
 
 /// Một huy hiệu cùng tiến độ, như một nhãn dán trong sổ: đã đạt thì huy hiệu là
@@ -46,10 +47,7 @@ class AchievementCard extends StatelessWidget {
                   AppGap.xs,
                   Text(
                     achievement.displayDescription,
-                    style: TextStyle(
-                      fontSize: AppTypography.caption,
-                      color: context.colors.textSecondary,
-                    ),
+                    style: AppTypography.ui(size: AppTypography.caption, color: context.colors.textSecondary),
                   ),
                   AppGap.sm,
                   if (done)
@@ -78,6 +76,7 @@ class _BadgeIcon extends StatelessWidget {
     final done = item.isCompleted;
     final colors = context.colors;
     final hue = achievementRarityFill(item.achievement.rarity).first;
+    final fill = Color.alphaBlend(hue.withValues(alpha: 0.22), colors.surface);
 
     // Đã đạt: nhãn dán tròn, viền trắng ngà như được bóc dán lên trang.
     return Container(
@@ -85,9 +84,7 @@ class _BadgeIcon extends StatelessWidget {
       height: 60,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: done
-            ? Color.alphaBlend(hue.withValues(alpha: 0.22), colors.surface)
-            : colors.surfaceVariant,
+        color: done ? fill : colors.surfaceVariant,
         shape: BoxShape.circle,
         border: Border.all(
             color: done ? colors.surface : colors.border, width: done ? 4 : 1),
@@ -101,12 +98,10 @@ class _BadgeIcon extends StatelessWidget {
             : null,
       ),
       child: done
-          ? FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                item.achievement.icon,
-                style: const TextStyle(fontSize: AppTypography.display),
-              ),
+          ? Icon(
+              achievementCategoryIcon(item.achievement.category),
+              size: 28,
+              color: colors.readable(hue, on: fill),
             )
           : LineIcon(CozyIcon.lock, color: colors.textSecondary),
     );
@@ -134,12 +129,8 @@ class _EarnedLine extends StatelessWidget {
         AppGap.xs,
         Expanded(
           child: Text(
-            parts.join(' • '),
-            style: TextStyle(
-              fontSize: AppTypography.caption,
-              color: context.colors.readable(AppColors.success),
-              fontWeight: FontWeight.w600,
-            ),
+            parts.join(' · '),
+            style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w600, color: context.colors.readable(AppColors.success)),
           ),
         ),
       ],
@@ -155,10 +146,7 @@ class _ProgressLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final achievement = item.achievement;
-    final style = TextStyle(
-      fontSize: AppTypography.caption,
-      color: context.colors.textSecondary,
-    );
+    final style = AppTypography.ui(size: AppTypography.caption, color: context.colors.textSecondary);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,7 +162,7 @@ class _ProgressLine extends StatelessWidget {
         Text(
           item.isReadyToClaim
               ? 'Đã đủ điều kiện, sẽ nhận ở lần học tiếp theo'
-              : '${item.progress}/${achievement.requirementValue} • +${achievement.xpReward} XP',
+              : '${item.progress}/${achievement.requirementValue} · +${achievement.xpReward} XP',
           style: style,
         ),
       ],

@@ -22,9 +22,8 @@ class SrsReviewPane extends StatelessWidget {
   const SrsReviewPane({
     super.key,
     required this.card,
-    required this.queued,
     required this.handled,
-    required this.due,
+    required this.total,
     required this.revealed,
     required this.busy,
     required this.actionError,
@@ -40,10 +39,10 @@ class SrsReviewPane extends StatelessWidget {
 
   final SrsCard card;
 
-  /// Số thẻ còn lại trong đợt, kể cả thẻ đang mở.
-  final int queued;
   final int handled;
-  final int? due;
+
+  /// Số thẻ của cả phiên, xem `SrsProvider.sessionTotal`.
+  final int total;
   final bool revealed;
   final bool busy;
 
@@ -71,7 +70,7 @@ class SrsReviewPane extends StatelessWidget {
       children: [
         ContentPane(
           padding: const EdgeInsets.fromLTRB(20, AppSpacing.sm, 20, 0),
-          child: SrsSessionProgress(handled: handled, queued: queued, due: due),
+          child: SrsSessionProgress(handled: handled, total: total),
         ),
         Expanded(
           child: SingleChildScrollView(
@@ -80,12 +79,6 @@ class SrsReviewPane extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Hộp ôn cuộn theo thẻ: trên máy thấp, hàng nút chấm ghim ở đáy
-                  // vẫn còn chỗ.
-                  if (!card.unavailable) ...[
-                    SrsBoxStrip(box: card.progress.box),
-                    const SizedBox(height: 14),
-                  ],
                   Stack(
                     alignment: Alignment.topCenter,
                     children: [

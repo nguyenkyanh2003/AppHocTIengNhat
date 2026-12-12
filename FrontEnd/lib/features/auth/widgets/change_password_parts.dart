@@ -91,12 +91,9 @@ class PasswordRequirements extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Yêu cầu mật khẩu:',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: AppTypography.caption,
-            ),
+            style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           for (final (text, isMet) in rules) _buildRule(context, text, isMet),
@@ -119,10 +116,7 @@ class PasswordRequirements extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: TextStyle(
-                fontSize: AppTypography.caption,
-                color: isMet ? context.colors.readable(AppColors.success) : context.colors.textSecondary,
-              ),
+              style: AppTypography.ui(size: AppTypography.caption, color: isMet ? context.colors.readable(AppColors.success) : context.colors.textSecondary),
             ),
           ),
         ],

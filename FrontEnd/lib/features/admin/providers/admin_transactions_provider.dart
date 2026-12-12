@@ -14,7 +14,7 @@ class AdminTransactionsProvider extends AdminScreenProvider {
     'completed': 'Hoàn thành',
     'failed': 'Thất bại',
     'refunded': 'Hoàn tiền',
-    'cancelled': 'Đã hủy',
+    'cancelled': 'Đã huỷ',
   };
 
   final AdminService _service;

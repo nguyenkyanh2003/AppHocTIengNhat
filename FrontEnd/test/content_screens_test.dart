@@ -34,7 +34,7 @@ class _FakeAdminService extends AdminService {
       const AdminReportStats(total: 0, pending: 0, inProgress: 0, resolved: 0);
 
   @override
-  Future<void> updateReport(String id, {required String status, String? response}) async {
+  Future<void> updateReport(String id, {required String status, String? response, String? priority}) async {
     if (respondError != null) throw respondError!;
     calls.add([id, response, status]);
   }

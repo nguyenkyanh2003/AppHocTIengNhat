@@ -5,6 +5,7 @@ import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../achievements/models/achievement.dart';
 import '../../achievements/providers/achievement_provider.dart';
+import '../../achievements/widgets/achievement_category_icon.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../app/theme/calm_colors.dart';
 import 'progress_panel.dart';
@@ -87,8 +88,8 @@ class _AchievementRow extends StatelessWidget {
       padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: Row(
         children: [
-          Text(achievement.icon,
-              style: AppTypography.ui(size: AppTypography.title)),
+          Icon(achievementCategoryIcon(achievement.category),
+              size: 22, color: calm.textSecondary),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(

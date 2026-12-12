@@ -201,10 +201,10 @@ void main() {
       await http.runWithClient(() async {
         await _pump(tester, const UserStatisticsScreen());
 
-        expect(find.text('137'), findsOneWidget);
-        expect(find.text('29'), findsOneWidget);
-        expect(find.text('11 ngày'), findsOneWidget);
-        expect(find.text('1 giờ 30 phút'), findsOneWidget);
+        // Tổng số từ, Kanji và chuỗi ngày chỉ nằm ở trang Tiến độ (C2).
+        expect(find.text('Từ vựng đã học'), findsNothing);
+        expect(find.text('11 ngày'), findsNothing);
+        expect(find.text('1 giờ 30 phút'), findsNothing, reason: 'tổng thời gian học nằm ở Tiến độ');
         expect(find.text('2/4 bài'), findsOneWidget);
         expect(find.text('81.5%'), findsOneWidget);
 

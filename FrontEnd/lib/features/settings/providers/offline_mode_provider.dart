@@ -35,20 +35,20 @@ class OfflineModeProvider extends ChangeNotifier {
 
   Future<OfflineActionResult> download(OfflineContentSelection selection) => _run(() async {
         final loaded = await _service.download(selection);
-        return (success: true, message: 'Đã tải $loaded nhóm nội dung.');
-      }, failure: 'Không thể tải dữ liệu');
+        return (success: true, message: 'Đã tải $loaded nhóm nội dung về máy.');
+      }, failure: 'Chưa tải được nội dung');
 
   Future<OfflineActionResult> sync() => _run(() async {
         final synced = await _service.sync();
         return synced > 0
-            ? (success: true, message: 'Đã đồng bộ $synced gói nội dung.')
-            : (success: false, message: 'Không thể làm mới cache. Dữ liệu cũ vẫn được giữ.');
-      }, failure: 'Không thể đồng bộ');
+            ? (success: true, message: 'Đã cập nhật $synced gói nội dung.')
+            : (success: false, message: 'Chưa cập nhật được. Bản đã tải cũ vẫn còn nguyên.');
+      }, failure: 'Chưa cập nhật được');
 
   Future<OfflineActionResult> clear() => _run(() async {
         await _service.clear();
-        return (success: true, message: 'Đã xóa cache ngoại tuyến.');
-      }, failure: 'Không thể xóa cache');
+        return (success: true, message: 'Đã xoá bản đã tải.');
+      }, failure: 'Chưa xoá được bản đã tải');
 
   /// Chạy một thao tác, khoá các nút trong lúc chạy và đọc lại trạng thái sau đó.
   Future<OfflineActionResult> _run(Future<OfflineActionResult> Function() action, {required String failure}) async {

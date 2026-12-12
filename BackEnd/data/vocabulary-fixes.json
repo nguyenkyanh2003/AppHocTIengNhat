@@ -2954,5 +2954,21 @@
     "hiragana": "しゅっちょうします",
     "from": "Làm thêm, làm quá giờ",
     "to": "Đi công tác"
+  },
+  {
+    "source": "soát chữ giao diện 2026-12-11: tên ngôn ngữ viết hoa",
+    "action": "set-meaning",
+    "word": "英語",
+    "hiragana": "えいご",
+    "from": "Tiếng anh",
+    "to": "Tiếng Anh"
+  },
+  {
+    "source": "soát chữ giao diện 2026-12-11: tên ngôn ngữ viết hoa",
+    "action": "set-meaning",
+    "word": "日本語",
+    "hiragana": "にほんご",
+    "from": "Tiếng nhật",
+    "to": "Tiếng Nhật"
   }
 ]

@@ -60,7 +60,7 @@ class DailyGoalCard extends StatelessWidget {
           ),
           AppGap.sm,
           Text(
-            goal.reached ? 'Đã đạt mục tiêu hôm nay 🎉' : 'Còn ${goal.remainingXp} XP nữa để đạt mục tiêu.',
+            goal.reached ? 'Đã đạt mục tiêu hôm nay.' : 'Còn ${goal.remainingXp} XP nữa để đạt mục tiêu.',
             style: theme.textTheme.bodyMedium,
           ),
           if (goal.nextTargetXp != null && goal.nextTargetFrom != null) ...[

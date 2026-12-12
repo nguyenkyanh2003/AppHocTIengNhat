@@ -5,6 +5,7 @@ import '../../../app/theme/app_typography.dart';
 import '../models/achievement_ladder.dart';
 import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/line_icon.dart';
+import 'achievement_category_icon.dart';
 import 'achievement_rarity.dart';
 
 /// Một nhóm huy hiệu như một bậc thang: huy chương của cấp cao nhất đã đạt,
@@ -69,6 +70,7 @@ class AchievementMedal extends StatelessWidget {
     final colors = context.colors;
     final best = ladder.best;
     final hue = best == null ? null : achievementRarityFill(best.achievement.rarity).first;
+    final fill = hue == null ? colors.surfaceVariant : Color.alphaBlend(hue.withValues(alpha: 0.18), colors.surface);
     final level = ladder.level;
 
     return SizedBox(
@@ -84,19 +86,17 @@ class AchievementMedal extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color:
-                  hue == null ? colors.surfaceVariant : Color.alphaBlend(hue.withValues(alpha: 0.18), colors.surface),
+              color: fill,
               border: Border.all(
                 color: hue ?? colors.border,
                 width: hue == null ? 1.5 : 3,
               ),
             ),
-            child: Opacity(
-              opacity: hue == null ? 0.4 : 1,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(ladder.icon, style: TextStyle(fontSize: size * 0.42)),
-              ),
+            // Chưa mở cấp nào: icon xám như nhãn dán chưa bóc.
+            child: Icon(
+              achievementCategoryIcon(ladder.category),
+              size: size * 0.44,
+              color: hue == null ? colors.textSecondary : colors.readable(hue, on: fill),
             ),
           ),
           Positioned(
@@ -109,12 +109,8 @@ class AchievementMedal extends StatelessWidget {
                 border: Border.all(color: colors.surface, width: 2),
               ),
               child: Text(
-                level == 0 ? 'Chưa mở' : 'Cấp $level',
-                style: TextStyle(
-                  fontSize: AppTypography.caption,
-                  fontWeight: FontWeight.bold,
-                  color: hue == null ? colors.textSecondary : Colors.white,
-                ),
+                level == 0 ? 'Chưa mở' : 'Bậc $level',
+                style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.bold, color: hue == null ? colors.textSecondary : Colors.white),
               ),
             ),
           ),
@@ -137,7 +133,7 @@ class _TierSteps extends StatelessWidget {
     final total = ladder.tiers.length;
 
     return Semantics(
-      label: 'Đã đạt ${ladder.level} trên $total cấp',
+      label: 'Đã đạt ${ladder.level} trên $total bậc',
       excludeSemantics: true,
       // Wrap chứ không Row: chữ phóng to trên máy hẹp thì "N/M cấp" xuống dòng.
       child: Wrap(
@@ -159,8 +155,8 @@ class _TierSteps extends StatelessWidget {
               ),
             ),
           Text(
-            '${ladder.level}/$total cấp',
-            style: TextStyle(fontSize: AppTypography.caption, color: colors.textSecondary),
+            '${ladder.level}/$total bậc',
+            style: AppTypography.ui(size: AppTypography.caption, color: colors.textSecondary),
           ),
         ],
       ),
@@ -178,7 +174,7 @@ class _NextGoal extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final next = ladder.next;
-    final caption = TextStyle(fontSize: AppTypography.caption, color: colors.textSecondary);
+    final caption = AppTypography.ui(size: AppTypography.caption, color: colors.textSecondary);
 
     if (next == null) {
       final success = colors.readable(AppColors.success);
@@ -188,7 +184,7 @@ class _NextGoal extends StatelessWidget {
           AppGap.xs,
           Expanded(
             child: Text(
-              'Đã đạt mọi cấp',
+              'Đã đạt mọi bậc',
               style: caption.copyWith(color: success, fontWeight: FontWeight.w600),
             ),
           ),
@@ -202,7 +198,7 @@ class _NextGoal extends StatelessWidget {
       children: [
         Text(
           'Tiếp theo: ${achievement.displayDescription}',
-          style: TextStyle(fontSize: AppTypography.bodySmall, color: colors.textPrimary),
+          style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textPrimary),
         ),
         AppGap.sm,
         SoftProgressBar(value: next.completionRatio, fill: colors.primary),
@@ -210,7 +206,7 @@ class _NextGoal extends StatelessWidget {
         Text(
           next.isReadyToClaim
               ? 'Đã đủ điều kiện, sẽ nhận ở lần học tiếp theo'
-              : '${next.progress}/${achievement.requirementValue} • +${achievement.xpReward} XP',
+              : '${next.progress}/${achievement.requirementValue} · +${achievement.xpReward} XP',
           style: caption,
         ),
       ],

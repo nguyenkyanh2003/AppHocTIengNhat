@@ -240,7 +240,7 @@ test('thử lại sau lỗi giữa chừng vẫn nhận đủ thưởng và khô
   assert.equal(repository.state.doc.completion_reward_state, 'granted');
 });
 
-test('bản ghi cũ đã hoàn thành được chuẩn hóa nhưng không nhận thưởng hồi tố', async () => {
+test('bản ghi cũ đã hoàn thành được chuẩn hoá nhưng không nhận thưởng hồi tố', async () => {
   const legacy = new LessonProgress({
     user: USER_ID,
     lesson: LESSON_ID,
@@ -469,7 +469,7 @@ test('gỡ đánh dấu một mục không phải hoạt động học', async (
   assert.equal(service.streak.calls.length, 0);
 });
 
-test('reset xóa tiến độ của bài', async () => {
+test('reset xoá tiến độ của bài', async () => {
   const repository = fakeRepository();
   const service = buildService(repository);
 
@@ -482,7 +482,7 @@ test('reset xóa tiến độ của bài', async () => {
   assert.equal(await service.getProgress({ userId: USER_ID, lessonId: LESSON_ID }), null);
 });
 
-test('nội dung bài lấy từ khóa ngoại khi mảng tham chiếu rỗng', async () => {
+test('nội dung bài lấy từ khoá ngoại khi mảng tham chiếu rỗng', async () => {
   const repository = createLessonProgressRepository({
     Lesson: {
       findById: () => ({

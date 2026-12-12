@@ -1,0 +1,19 @@
+# Một tên miền cho cả app lẫn API: bản web ở "/", API ở "/api", media ở "/uploads"
+# và "/media". Cùng một origin nên bản web không vướng CORS. Caddy tự xin và gia
+# hạn chứng chỉ HTTPS của Let's Encrypt khi bản ghi A của DOMAIN đã trỏ về máy này.
+{$DOMAIN} {
+	encode zstd gzip
+
+	@backend path /api/* /uploads/* /media/*
+	handle @backend {
+		reverse_proxy api:3000
+	}
+
+	handle {
+		root * /srv/web
+		# Flutter không đổi tên main.dart.js theo nội dung, nên trình duyệt phải hỏi lại
+		# mỗi lần (tệp không đổi thì chỉ nhận 304), nếu không người dùng kẹt ở bản cũ.
+		header Cache-Control "no-cache"
+		file_server
+	}
+}

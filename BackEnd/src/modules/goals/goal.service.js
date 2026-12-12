@@ -23,10 +23,10 @@ const toGoalDto = (goal, current) => ({
   created_at: new Date(goal.createdAt).toISOString(),
 });
 
-const notFound = () => ApiError.notFound('Không tìm thấy mục tiêu.');
+const notFound = () => ApiError.notFound('Không tìm thấy cột mốc.');
 
 const alreadyCompleted = () =>
-  ApiError.badRequest('Mục tiêu đã hoàn thành, không đổi số cần đạt được.', { code: 'GOAL_COMPLETED' });
+  ApiError.badRequest('Cột mốc đã đạt, không đổi số cần đạt được.', { code: 'GOAL_COMPLETED' });
 
 /**
  * Mục tiêu học tập tích luỹ. Tiến độ là số đã học **tính đến hiện tại**, kể cả

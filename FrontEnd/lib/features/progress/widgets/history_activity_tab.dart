@@ -106,11 +106,11 @@ class _ActivityTile extends StatelessWidget {
   static final _format = DateFormat("dd/MM/yyyy 'lúc' HH:mm");
 
   (IconData, Color) get _style => switch (xpActivityKindOf(item.reason)) {
-        XpActivityKind.lesson => (Icons.menu_book, AppColors.lesson),
-        XpActivityKind.exercise => (Icons.quiz, AppColors.exercise),
+        XpActivityKind.lesson => (Icons.menu_book_outlined, AppColors.lesson),
+        XpActivityKind.exercise => (Icons.quiz_outlined, AppColors.exercise),
         XpActivityKind.review => (Icons.replay, AppColors.progress),
-        XpActivityKind.reward => (Icons.emoji_events, AppColors.warning),
-        XpActivityKind.other => (Icons.star, AppColors.neutral),
+        XpActivityKind.reward => (Icons.emoji_events_outlined, AppColors.warning),
+        XpActivityKind.other => (Icons.star_outline, AppColors.neutral),
       };
 
   @override

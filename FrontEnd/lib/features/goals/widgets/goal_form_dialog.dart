@@ -141,7 +141,7 @@ class _GoalFormDialogState extends State<GoalFormDialog> {
     final deadline = _deadline;
 
     return AlertDialog(
-      title: Text(_editing ? 'Sửa mục tiêu' : 'Thêm mục tiêu'),
+      title: Text(_editing ? 'Sửa cột mốc' : 'Thêm cột mốc'),
       content: SizedBox(
         width: 440,
         child: Form(
@@ -156,7 +156,7 @@ class _GoalFormDialogState extends State<GoalFormDialog> {
                 else
                   DropdownButtonFormField<GoalType>(
                     value: _type,
-                    decoration: const InputDecoration(labelText: 'Loại mục tiêu'),
+                    decoration: const InputDecoration(labelText: 'Loại cột mốc'),
                     items: [
                       for (final type in GoalType.values) DropdownMenuItem(value: type, child: Text(type.label)),
                     ],
@@ -183,11 +183,11 @@ class _GoalFormDialogState extends State<GoalFormDialog> {
                   maxLength: _titleMax,
                   enabled: !_saving,
                   decoration: InputDecoration(
-                    labelText: 'Tên mục tiêu',
+                    labelText: 'Tên cột mốc',
                     hintText: _editing ? null : 'Để trống: "Đạt N ${_type.unit}"',
                   ),
                   validator: (value) =>
-                      _editing && (value == null || value.trim().isEmpty) ? 'Vui lòng nhập tên mục tiêu.' : null,
+                      _editing && (value == null || value.trim().isEmpty) ? 'Vui lòng nhập tên cột mốc.' : null,
                 ),
                 Row(
                   children: [

@@ -15,7 +15,6 @@ News _news(String id) => News(
       title: 'Tin $id',
       description: '',
       contentHtml: '',
-      views: 0,
       createdAt: DateTime(2026, 9, 1),
     );
 
@@ -24,9 +23,13 @@ class _FakeService implements NewsService {
   Object? relatedFailure;
   Completer<News>? pendingDetail;
 
+  /// Cấp chưa có bài nào: danh sách của cấp đó rỗng.
+  Set<String> emptyLevels = {};
+
   @override
   Future<Paged<News>> list({int page = 1, int limit = NewsService.pageSize, String? level, String? search}) async {
     listCalls.add((page: page, level: level, search: search));
+    if (emptyLevels.contains(level)) return Paged(items: const [], page: page, limit: limit, total: 0, totalPages: 1);
     return Paged(items: [_news('p$page')], page: page, limit: limit, total: 2, totalPages: 2);
   }
 
@@ -101,6 +104,39 @@ void main() {
       (page: 1, level: 'N4', search: 'nhật'),
     ]);
     expect(provider.newsList.map((news) => news.id), ['p1']);
+  });
+
+  test('cấp gần nhất: đúng cấp trước, rồi lần lượt xa dần, cùng khoảng cách thì khó hơn trước', () {
+    expect(nearestLevels('N5'), ['N5', 'N4', 'N3', 'N2', 'N1']);
+    expect(nearestLevels('N3'), ['N3', 'N2', 'N4', 'N1', 'N5']);
+    expect(nearestLevels('N1'), ['N1', 'N2', 'N3', 'N4', 'N5']);
+  });
+
+  test('mở theo trình độ: cấp của người học có bài thì hiện đúng cấp đó', () async {
+    expect(await provider.loadForLevel('N4'), 'N4');
+    expect(service.listCalls, [(page: 1, level: 'N4', search: null)]);
+  });
+
+  test('cấp của người học chưa có bài thì hiện cấp gần nhất có bài; trang sau và làm mới giữ cấp đó', () async {
+    service.emptyLevels = {'N5', 'N4'};
+
+    expect(await provider.loadForLevel('N5'), 'N3');
+    await provider.loadMore();
+
+    expect(service.listCalls, [
+      (page: 1, level: 'N5', search: null),
+      (page: 1, level: 'N4', search: null),
+      (page: 1, level: 'N3', search: null),
+      (page: 2, level: 'N3', search: null),
+    ]);
+    expect(provider.newsList.map((news) => news.id), ['p1', 'p2']);
+  });
+
+  test('không cấp nào có bài thì là danh sách rỗng của đúng cấp người học', () async {
+    service.emptyLevels = {'N5', 'N4', 'N3', 'N2', 'N1'};
+
+    expect(await provider.loadForLevel('N5'), 'N5');
+    expect(provider.listState.valueOrNull, isEmpty);
   });
 
   test('chi tiết hiện ngay; tin liên quan tải hỏng thì khối đó ẩn, bài vẫn đọc được', () async {

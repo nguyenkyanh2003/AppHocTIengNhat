@@ -23,10 +23,24 @@ User _user() => User(
 class _FakeAuthService extends AuthService {
   final List<List<String>> changePasswordCalls = [];
   final List<List<String>> resetPasswordCalls = [];
+  final List<String> deleteAccountCalls = [];
+  final List<String> forgottenUsers = [];
   int logoutCalls = 0;
 
   Object? changePasswordError;
   Object? resetPasswordError;
+  Object? deleteAccountError;
+
+  @override
+  Future<void> deleteAccount(String password) async {
+    deleteAccountCalls.add(password);
+    if (deleteAccountError != null) throw deleteAccountError!;
+  }
+
+  @override
+  Future<void> forgetDeviceData(String userId) async {
+    forgottenUsers.add(userId);
+  }
 
   @override
   Future<void> changePassword(
@@ -124,6 +138,49 @@ void main() {
 
       expect(error, isNotNull);
       expect(service.changePasswordCalls, isEmpty);
+    });
+  });
+
+  group('xoá tài khoản', () {
+    test('xoá xong thì quên dữ liệu riêng trên máy và dọn phiên, không gọi logout', () async {
+      final service = _FakeAuthService();
+      final provider = await _signedInProvider(service);
+
+      final error = await provider.deleteAccount('mat-khau');
+
+      expect(error, isNull);
+      expect(service.deleteAccountCalls, ['mat-khau']);
+      expect(service.forgottenUsers, ['user-1']);
+      expect(provider.user, isNull);
+      expect(provider.isAuthenticated, isFalse);
+      expect(service.logoutCalls, 0, reason: 'phiên ở server đã bị xoá cùng tài khoản');
+    });
+
+    test('sai mật khẩu thì giữ nguyên phiên, không xoá gì trên máy, trả câu báo lỗi', () async {
+      final service = _FakeAuthService()..deleteAccountError = UnauthorizedException('Mật khẩu không đúng.');
+      final provider = await _signedInProvider(service);
+
+      final error = await provider.deleteAccount('doan-bua');
+
+      expect(error, 'Mật khẩu không đúng.');
+      expect(provider.user, isNotNull);
+      expect(service.forgottenUsers, isEmpty);
+    });
+
+    test('dữ liệu riêng trên máy chỉ của đúng tài khoản bị xoá mới mất', () async {
+      SharedPreferences.setMockInitialValues({
+        'kana_progress_v1:user-1': '{}',
+        'kanji_mnemonics_v1:user-1': '{}',
+        'roadmap_checkpoints_v1:user-1': <String>[],
+        'user_data_user-1': '{}',
+        'kana_progress_v1:user-2': '{}',
+        'theme_mode': 'dark',
+      });
+
+      await AuthService().forgetDeviceData('user-1');
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getKeys(), {'kana_progress_v1:user-2', 'theme_mode'});
     });
   });
 

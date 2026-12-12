@@ -121,7 +121,7 @@ class _ExportViewState extends State<_ExportView> {
           bytes: document.bytes,
           mimeType: document.mimeType,
         );
-        if (mounted) _message(saved ? 'Đã xuất tệp ${document.fileName}.' : 'Đã hủy xuất tệp.', saved);
+        if (mounted) _message(saved ? 'Đã xuất tệp ${document.fileName}.' : 'Đã huỷ xuất tệp.', saved);
       }, 'Không thể xuất dữ liệu');
 
   Future<void> _copyJson() => _guarded((data) async {

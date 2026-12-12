@@ -33,17 +33,21 @@ export const createAchievementRepository = ({
   Exercise: exerciseModel = Exercise,
   SRSProgress: srsModel = SRSProgress,
 } = {}) => {
-  /** Số mục khác nhau user đã học qua mọi bài, ví dụ `learned_kanji_ids`. */
-  const countDistinctLessonItems = async ({ userId, field, session }) => {
-    const [row] = await lessonProgressModel
-      .aggregate([
-        { $match: { user: toObjectId(userId) } },
-        { $unwind: `$${field}` },
-        { $group: { _id: `$${field}` } },
-        { $count: 'total' },
-      ])
+  /**
+   * Một mục "đã học" = có thẻ ôn **hoặc** đã bấm "Đã nhớ" trong một bài, mỗi mục
+   * tính một lần. Từ vựng và Kanji dùng chung định nghĩa này, để dashboard không
+   * đặt "43 từ đã học" cạnh "0 Kanji" chỉ vì hai con số đếm theo hai cách. Hai
+   * truy vấn chạy lần lượt: chạy song song trong cùng transaction là cách driver
+   * MongoDB khuyên tránh.
+   */
+  const countLearned = async ({ userId, itemType, lessonField, session }) => {
+    const inReview = await srsModel
+      .distinct('item_id', { user: userId, item_type: itemType })
       .session(session);
-    return row?.total ?? 0;
+    const inLessons = await lessonProgressModel
+      .distinct(lessonField, { user: userId })
+      .session(session);
+    return new Set([...inReview, ...inLessons].map(String)).size;
   };
 
   return {
@@ -89,24 +93,13 @@ export const createAchievementRepository = ({
       );
     },
 
-    /**
-     * Từ đã học = từ có thẻ ôn **hoặc** đã bấm "Đã nhớ" trong một bài, mỗi từ
-     * tính một lần. Chỉ đếm thẻ ôn thì học theo bài không bao giờ làm tăng số
-     * này. Hai truy vấn chạy lần lượt: chạy song song trong cùng transaction
-     * là cách driver MongoDB khuyên tránh.
-     */
-    async countLearnedVocabulary({ userId, session }) {
-      const inReview = await srsModel
-        .distinct('item_id', { user: userId, item_type: 'Vocabulary' })
-        .session(session);
-      const inLessons = await lessonProgressModel
-        .distinct('learned_vocabulary_ids', { user: userId })
-        .session(session);
-      return new Set([...inReview, ...inLessons].map(String)).size;
-    },
+    /** Từ đã học: có thẻ ôn hoặc đã nhớ trong bài. Chỉ đếm thẻ ôn thì học theo bài không bao giờ làm tăng số này. */
+    countLearnedVocabulary: ({ userId, session }) =>
+      countLearned({ userId, itemType: 'Vocabulary', lessonField: 'learned_vocabulary_ids', session }),
 
+    /** Kanji đã học: cùng định nghĩa với từ vựng. */
     countLearnedKanji: ({ userId, session }) =>
-      countDistinctLessonItems({ userId, field: 'learned_kanji_ids', session }),
+      countLearned({ userId, itemType: 'Kanji', lessonField: 'learned_kanji_ids', session }),
 
     /** Số bài tập mẫu câu đã đạt, mỗi bài tính một lần dù làm lại bao nhiêu lần. */
     async countPassedPatternExercises({ userId, session }) {

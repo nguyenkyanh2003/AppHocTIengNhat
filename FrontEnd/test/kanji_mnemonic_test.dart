@@ -124,4 +124,31 @@ void main() {
     expect(find.textContaining('ghép từ 宀 và 豕'), findsOneWidget);
     expect(find.textContaining('“nhà”'), findsOneWidget);
   });
+
+  testWidgets('chữ tự nó là bộ thủ thì không vẽ 木 → 木, chưa có bộ thì ẩn gợi ý', (tester) async {
+    Future<void> show(Kanji kanji) => tester.pumpWidget(MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(
+            body: KanjiMnemonicCard(kanji: kanji, note: const ViewState.data(''), onSave: (_) async => null),
+          ),
+        ));
+
+    await show(const Kanji(
+      id: 'k3',
+      character: '木',
+      hanviet: 'MỘC',
+      meaning: 'cây',
+      radical: KanjiRadical(number: 75, character: '木', name: 'Mộc', meaning: 'cây'),
+    ));
+    expect(find.bySemanticsLabel(RegExp('^Chữ 木 có bộ')), findsNothing);
+    expect(find.textContaining('Thử nối'), findsNothing);
+    expect(find.textContaining('tự nó là bộ Mộc'), findsOneWidget);
+    expect(find.bySemanticsLabel('Cấu tạo và mẹo nhớ'), findsOneWidget);
+
+    await show(const Kanji(id: 'k4', character: '一', hanviet: 'NHẤT', meaning: 'một'));
+    expect(find.bySemanticsLabel('Mẹo nhớ'), findsOneWidget);
+    expect(find.textContaining('Nhìn hình chữ'), findsNothing);
+    expect(find.textContaining('một cảnh ngắn'), findsNothing);
+    expect(find.text('Viết mẹo của bạn'), findsOneWidget);
+  });
 }

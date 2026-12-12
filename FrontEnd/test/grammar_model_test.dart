@@ -15,7 +15,6 @@ void main() {
       {'sentence': '誰が来ましたか。', 'meaning': 'Ai đã đến?'},
       {'sentence': '水が欲しいです。'},
     ],
-    'view_count': 6,
     'createdAt': '2026-09-08 10:09:20',
   };
 
@@ -39,5 +38,19 @@ void main() {
     });
 
     expect(grammar.examples, ['Câu ví dụ']);
+  });
+
+  test('ví dụ tách được thành câu tiếng Nhật và nghĩa; bài đầu tiên dạy mẫu đọc từ lesson_id đã populate', () {
+    final grammar = Grammar.fromJson({
+      ...apiJson,
+      'lesson_id': {'_id': 'l1', 'title': 'Tự giới thiệu', 'level': 'N5'},
+    });
+
+    expect(grammar.exampleLines, [
+      (sentence: '誰が来ましたか。', meaning: 'Ai đã đến?'),
+      (sentence: '水が欲しいです。', meaning: null),
+    ]);
+    expect((grammar.lessonId, grammar.lessonTitle), ('l1', 'Tự giới thiệu'));
+    expect(Grammar.fromJson({...apiJson, 'lesson_id': 'l1'}).lessonTitle, isNull);
   });
 }

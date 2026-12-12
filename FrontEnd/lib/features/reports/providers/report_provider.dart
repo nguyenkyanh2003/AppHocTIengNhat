@@ -32,7 +32,6 @@ class ReportProvider extends ChangeNotifier {
     required String description,
     String? relatedId,
     String? relatedType,
-    String priority = 'medium',
   }) async {
     if (_submitting) return 'Báo cáo trước vẫn đang được gửi.';
     _submitting = true;
@@ -44,7 +43,6 @@ class ReportProvider extends ChangeNotifier {
           description: description,
           relatedId: relatedId,
           relatedType: relatedType,
-          priority: priority,
         ));
     _submitting = false;
     _notify();

@@ -48,7 +48,10 @@ class _AchievementFormDialogState extends State<_AchievementFormDialog> {
   late final TextEditingController _name;
   late final TextEditingController _descriptionVi;
   late final TextEditingController _description;
-  late final TextEditingController _icon;
+  /// Server vẫn bắt buộc trường `icon` (emoji) nên giữ giá trị cũ, huy hiệu mới
+  /// lấy chiếc cúp. App không vẽ emoji nữa mà vẽ icon theo nhóm, nên form không
+  /// hỏi trường này: hỏi một thứ người học không bao giờ thấy chỉ làm admin rối.
+  late final String _icon;
   late final TextEditingController _requirement;
   late final TextEditingController _xp;
   late String _category;
@@ -79,7 +82,7 @@ class _AchievementFormDialogState extends State<_AchievementFormDialog> {
     );
     _descriptionVi = TextEditingController(text: initial?.displayDescription);
     _description = TextEditingController(text: initial?.description);
-    _icon = TextEditingController(text: initial?.icon ?? '🏆');
+    _icon = initial?.icon ?? '🏆';
     _requirement = TextEditingController(
       text: initial == null ? '' : '${initial.requirementValue}',
     );
@@ -96,7 +99,6 @@ class _AchievementFormDialogState extends State<_AchievementFormDialog> {
       _name,
       _descriptionVi,
       _description,
-      _icon,
       _requirement,
       _xp,
     ]) {
@@ -117,7 +119,7 @@ class _AchievementFormDialogState extends State<_AchievementFormDialog> {
       name: _name.text,
       descriptionVi: _descriptionVi.text,
       description: _description.text,
-      icon: _icon.text,
+      icon: _icon,
       category: _category,
       requirementValue: int.parse(_requirement.text.trim()),
       xpReward: int.parse(_xp.text.trim()),
@@ -224,7 +226,6 @@ class _AchievementFormDialogState extends State<_AchievementFormDialog> {
               _textField(_name, 'Tên tiếng Anh (tuỳ chọn)'),
               _textField(_description, 'Mô tả tiếng Anh (tuỳ chọn)',
                   maxLines: 2),
-              _textField(_icon, 'Biểu tượng (emoji)', validator: _required),
               _dropdown(
                 label: 'Tiêu chí',
                 value: _category,
@@ -265,7 +266,7 @@ class _AchievementFormDialogState extends State<_AchievementFormDialog> {
       actions: [
         TextButton(
           onPressed: _isSaving ? null : () => Navigator.pop(context),
-          child: const Text('Hủy'),
+          child: const Text('Huỷ'),
         ),
         ElevatedButton(
           onPressed: _isSaving ? null : _save,
@@ -286,16 +287,16 @@ void confirmDeleteAchievement(
   showDialog<void>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: const Text('Xác nhận xóa'),
+      title: const Text('Xác nhận xoá'),
       content: Text(
-        'Xóa thành tích "${definition.displayName}"?\n\n'
+        'Xoá thành tích "${definition.displayName}"?\n\n'
         '${achievement.unlocked} người đã mở sẽ mất huy hiệu này, XP đã cộng vẫn giữ. '
         'Muốn giữ lại cho họ, hãy sửa và tắt "Hiển thị với người học".',
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialogContext),
-          child: const Text('Hủy'),
+          child: const Text('Huỷ'),
         ),
         ElevatedButton(
           onPressed: () async {
@@ -305,7 +306,7 @@ void confirmDeleteAchievement(
             navigator.pop();
             messenger.showSnackBar(
               SnackBar(
-                content: Text(error ?? 'Đã xóa thành tích!'),
+                content: Text(error ?? 'Đã xoá thành tích!'),
                 backgroundColor: error == null
                     ? AppColors.successStrong
                     : AppColors.errorStrong,
@@ -314,7 +315,7 @@ void confirmDeleteAchievement(
           },
           style:
               ElevatedButton.styleFrom(backgroundColor: AppColors.errorStrong),
-          child: const Text('Xóa'),
+          child: const Text('Xoá'),
         ),
       ],
     ),

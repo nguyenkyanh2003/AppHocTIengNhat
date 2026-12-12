@@ -17,7 +17,7 @@ class CreateFlashcardDeckScreen extends StatefulWidget {
     'vocabulary': 'Từ vựng',
     'kanji': 'Kanji',
     'grammar': 'Ngữ pháp',
-    'custom': 'Tùy chỉnh',
+    'custom': 'Tuỳ chỉnh',
     'other': 'Khác',
   };
 
@@ -89,7 +89,7 @@ class _CreateFlashcardDeckScreenState extends State<CreateFlashcardDeckScreen> {
               TextFormField(
                 controller: _descriptionController,
                 decoration: flashcardInputDecoration(
-                  label: 'Mô tả (tùy chọn)',
+                  label: 'Mô tả (tuỳ chọn)',
                   hint: 'Mô tả ngắn về bộ thẻ này',
                   icon: Icons.description,
                 ),
@@ -114,7 +114,7 @@ class _CreateFlashcardDeckScreenState extends State<CreateFlashcardDeckScreen> {
               DropdownButtonFormField<String>(
                 value: _selectedLevel,
                 isExpanded: true,
-                decoration: flashcardInputDecoration(label: 'Cấp độ (tùy chọn)', icon: Icons.bar_chart),
+                decoration: flashcardInputDecoration(label: 'Trình độ (tuỳ chọn)', icon: Icons.bar_chart),
                 items: [
                   const DropdownMenuItem(
                     value: null,

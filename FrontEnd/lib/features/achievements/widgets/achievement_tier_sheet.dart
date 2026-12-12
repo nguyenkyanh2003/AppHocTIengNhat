@@ -36,8 +36,8 @@ class AchievementTierSheet extends StatelessWidget {
           ),
           AppGap.xs,
           Text(
-            'Đã đạt ${ladder.level} trên ${ladder.tiers.length} cấp',
-            style: TextStyle(fontSize: AppTypography.bodySmall, color: context.colors.textSecondary),
+            'Đã đạt ${ladder.level} trên ${ladder.tiers.length} bậc',
+            style: AppTypography.ui(size: AppTypography.bodySmall, color: context.colors.textSecondary),
           ),
           AppGap.lg,
           for (final tier in ladder.tiers) AchievementCard(userAchievement: tier),

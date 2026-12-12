@@ -102,7 +102,7 @@ test('only definitions whose server-counted metric reaches the goal are unlocked
   });
 });
 
-test('an unlocked badge carries what the learner is told: Vietnamese name and criterion, icon, rarity', async () => {
+test('an unlocked badge carries what the learner is told: Vietnamese name and criterion, category, rarity', async () => {
   const vietnamese = definition({
     name: 'First Words',
     name_vi: 'Những Từ Đầu Tiên',
@@ -128,10 +128,10 @@ test('an unlocked badge carries what the learner is told: Vietnamese name and cr
   const unlocked = await createAchievementService({ repository }).findUnlocked({ userId: 'u1', snapshot: {} });
 
   assert.deepEqual(
-    unlocked.map(({ name, description, icon, rarity }) => ({ name, description, icon, rarity })),
+    unlocked.map(({ name, description, icon, category, rarity }) => ({ name, description, icon, category, rarity })),
     [
-      { name: 'Những Từ Đầu Tiên', description: 'Học 10 từ vựng', icon: '📚', rarity: 'rare' },
-      { name: 'Lesson Starter', description: 'Complete 1 lesson', icon: '📖', rarity: 'common' },
+      { name: 'Những Từ Đầu Tiên', description: 'Học 10 từ vựng', icon: '📚', category: 'vocabulary', rarity: 'rare' },
+      { name: 'Lesson Starter', description: 'Complete 1 lesson', icon: '📖', category: 'lesson', rarity: 'common' },
     ],
   );
 });

@@ -72,7 +72,7 @@ class _PracticeView extends StatelessWidget {
         isEmpty: (questions) => questions.isEmpty,
         emptyTitle: 'Chưa đủ câu để luyện',
         emptyMessage: 'Các mẫu ${practice.level} chưa có đủ câu ví dụ để tạo một lượt điền. '
-            'Thử cấp độ khác nhé.',
+            'Thử trình độ khác nhé.',
         emptyIcon: Icons.edit_note_rounded,
         builder: (context, _) => QuizBody(children: [
           if (practice.isFinished)

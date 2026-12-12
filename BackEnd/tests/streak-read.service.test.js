@@ -23,6 +23,7 @@ const readOnlyRepository = ({
   migratedUsers = [],
   users = [],
   rankedAbove = 0,
+  admins = [],
 } = {}) => {
   const calls = [];
   return {
@@ -55,9 +56,13 @@ const readOnlyRepository = ({
       calls.push(['hasLegacyImport', userId]);
       return legacyImported;
     },
-    async topByTotalXp({ limit }) {
+    async topByTotalXp({ limit, excludeUserIds }) {
       calls.push(['topByTotalXp', limit]);
-      return summaries.slice(0, limit);
+      return summaries.filter((s) => !excludeUserIds.map(String).includes(String(s.user))).slice(0, limit);
+    },
+    async adminUserIds() {
+      calls.push(['adminUserIds']);
+      return admins;
     },
     async countRankedAbove(args) {
       calls.push(['countRankedAbove', args]);
@@ -269,7 +274,34 @@ test('all-time leaderboard ranks by total XP and derives level', async () => {
   assert.equal(board.leaderboard[0].current_streak, 1);
   // Rank của mình dùng đúng thứ tự của danh sách: XP rồi tới chuỗi.
   const [, rankArgs] = repository.calls.find(([name]) => name === 'countRankedAbove');
-  assert.deepEqual(rankArgs, { totalXp: 30, currentStreak: 0, id: 's1' });
+  assert.deepEqual(rankArgs, { totalXp: 30, currentStreak: 0, id: 's1', excludeUserIds: [] });
+});
+
+test('tài khoản quản trị không có mặt ở bảng xếp hạng nào và không có hạng', async () => {
+  const repository = readOnlyRepository({
+    summary: { _id: 's-admin', user: 'admin', total_xp: 900, current_streak: 5 },
+    summaries: [
+      { user: 'admin', total_xp: 900, current_streak: 5 },
+      { user: USER, total_xp: 30, current_streak: 0 },
+    ],
+    eventTotals: [
+      { _id: 'admin', total: 400 },
+      { _id: USER, total: 10 },
+    ],
+    users: [{ _id: 'admin' }, { _id: USER }],
+    admins: ['admin'],
+  });
+  const service = build(repository);
+
+  const allTime = await service.leaderboard({ userId: USER, period: 'all', limit: 50 });
+  assert.deepEqual(allTime.leaderboard.map((row) => String(row.user._id)), [USER]);
+  const week = await service.leaderboard({ userId: USER, period: 'week', limit: 50 });
+  assert.deepEqual(week.leaderboard.map((row) => String(row.user._id)), [USER]);
+  assert.equal(week.user_rank, 1);
+
+  const adminView = await service.leaderboard({ userId: 'admin', period: 'all', limit: 50 });
+  assert.equal(adminView.user_rank, null);
+  assert.equal(repository.calls.filter(([name]) => name === 'countRankedAbove').length, 1, 'chỉ người học được tính hạng');
 });
 
 test('weekly leaderboard sums XP over the last 7 Vietnamese days including today', async () => {

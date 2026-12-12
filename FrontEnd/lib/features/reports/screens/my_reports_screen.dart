@@ -108,7 +108,6 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
               ),
               const SizedBox(height: AppSpacing.md),
               Text(
-                'Mức độ ${_getPriorityLabel(report.priority).toLowerCase()} · '
                 'Gửi ngày ${report.createdAt.day}/${report.createdAt.month}/${report.createdAt.year}',
                 style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w600, color: colors.textSecondary),
               ),
@@ -152,19 +151,6 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
         return 'Vấn đề nội dung';
       default:
         return 'Khác';
-    }
-  }
-
-  String _getPriorityLabel(String priority) {
-    switch (priority) {
-      case 'low':
-        return 'Thấp';
-      case 'medium':
-        return 'Trung bình';
-      case 'high':
-        return 'Cao';
-      default:
-        return priority;
     }
   }
 

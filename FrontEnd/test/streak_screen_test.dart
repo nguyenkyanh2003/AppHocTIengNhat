@@ -125,7 +125,21 @@ void main() {
     await _pumpScreen(tester, _streak(todayXp: 26, studiedToday: true));
 
     expect(find.text('26/20 XP'), findsOneWidget);
-    expect(find.text('Đã đạt mục tiêu hôm nay 🎉'), findsOneWidget);
+    expect(find.text('Đã đạt mục tiêu hôm nay.'), findsOneWidget);
+  });
+
+  testWidgets('thanh trên chỉ còn cài đặt của màn; các màn liên quan có chữ trong thân màn', (tester) async {
+    await _pumpScreen(tester, _streak());
+
+    final appBar = find.byType(AppBar);
+    expect(find.descendant(of: appBar, matching: find.byType(IconButton)), findsOneWidget);
+    expect(find.byTooltip('Mục tiêu ngày và nhắc học'), findsOneWidget);
+    for (final tooltip in ['Lịch học', 'Thành tích', 'Bảng xếp hạng']) {
+      expect(find.byTooltip(tooltip), findsNothing, reason: 'icon không chữ "$tooltip" đã chuyển xuống thân màn');
+    }
+    for (final label in ['Lịch học', 'Thành tích', 'Bảng xếp hạng']) {
+      expect(find.text(label), findsOneWidget);
+    }
   });
 
   testWidgets('sheet: đổi mục tiêu, bật nhắc rồi lưu đúng các trường đã đổi', (tester) async {

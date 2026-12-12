@@ -68,14 +68,16 @@ class AppNotification {
   final DateTime? readAt;
   final DateTime createdAt;
 
-  /// Dữ liệu kèm theo; thông báo huy hiệu có `achievement_id`, `name`, `icon`, `rarity`, `xp`.
+  /// Dữ liệu kèm theo; thông báo huy hiệu có `achievement_id`, `name`, `category`,
+  /// `rarity`, `xp`.
   final Map<String, dynamic> data;
 
   /// Tên huy hiệu, chỉ có ở thông báo huy hiệu.
   String? get badgeName => _text('name');
 
-  /// Biểu tượng (emoji) của huy hiệu, chỉ có ở thông báo huy hiệu.
-  String? get badgeIcon => _text('icon');
+  /// Nhóm của huy hiệu (`vocabulary`, `streak`...) để vẽ icon nhóm. Thông báo
+  /// tạo trước khi server gửi kèm nhóm thì không có, app dùng chiếc cúp chung.
+  String? get badgeCategory => _text('category');
 
   String? _text(String key) {
     final value = data[key];

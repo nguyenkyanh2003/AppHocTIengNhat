@@ -207,7 +207,7 @@ export const createVocabularyService = ({
     },
 
     async remove(id) {
-      if (!(await repository.deleteById(id))) throw ApiError.notFound('Không tìm thấy từ vựng để xóa.');
+      if (!(await repository.deleteById(id))) throw ApiError.notFound('Không tìm thấy từ vựng để xoá.');
     },
 
     removeMany(ids) {
@@ -285,7 +285,7 @@ export const createVocabularyService = ({
       });
 
       if (deletedCount === 0) {
-        throw ApiError.notFound('Không tìm thấy progress để xóa.');
+        throw ApiError.notFound('Không tìm thấy tiến độ để xoá.');
       }
     },
   };

@@ -67,7 +67,7 @@ class _ResetPasswordFormState extends State<ResetPasswordForm> {
               suffixIcon: IconButton(
                 tooltip: _obscurePassword ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
                 icon: Icon(
-                  _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                  _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
                 ),
                 onPressed: () =>
                     setState(() => _obscurePassword = !_obscurePassword),
@@ -94,7 +94,7 @@ class _ResetPasswordFormState extends State<ResetPasswordForm> {
               suffixIcon: IconButton(
                 tooltip: _obscureConfirm ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
                 icon: Icon(
-                  _obscureConfirm ? Icons.visibility_off : Icons.visibility,
+                  _obscureConfirm ? Icons.visibility_off_outlined : Icons.visibility_outlined,
                 ),
                 onPressed: () =>
                     setState(() => _obscureConfirm = !_obscureConfirm),

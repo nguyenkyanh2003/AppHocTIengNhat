@@ -1,3 +1,9 @@
+# Chép thành android/key.properties (đã có trong .gitignore, KHÔNG commit) rồi điền
+# mật khẩu thật. storeFile tính từ thư mục android/app, nên ../keys/... là
+# android/keys/... (mọi tệp .jks đều bị .gitignore chặn). Cách tạo keystore: README,
+# mục "Ký bản phát hành Android". Thiếu tệp này thì bản release ký bằng khoá debug:
+# cài thử được nhưng không đưa lên Google Play được, và khoá debug mỗi máy một khác
+# nên bản sau không cập nhật đè lên bản trước.
 storePassword=replace-with-keystore-password
 keyPassword=replace-with-key-password
 keyAlias=upload

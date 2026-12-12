@@ -73,6 +73,10 @@ class AuthService {
   Future<void> changePassword(String userId, String oldPassword, String newPassword) =>
       _client.put('/users/change-password/$userId', {'oldPassword': oldPassword, 'newPassword': newPassword});
 
+  /// Xoá vĩnh viễn tài khoản đang đăng nhập cùng mọi dữ liệu học; server kiểm
+  /// lại [password]. Phiên ở server bị xoá theo, nên xong việc không gọi logout.
+  Future<void> deleteAccount(String password) => _client.delete('/users/me', {'password': password});
+
   Future<void> forgotPassword(String email) => _client.post('/users/forgot-password', {'email': email});
 
   Future<void> resetPassword(String token, String newPassword) =>
@@ -83,6 +87,17 @@ class AuthService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('user_data_${user.id}', json.encode(user.toJson()));
     await prefs.setString('current_user_id', user.id);
+  }
+
+  /// Dữ liệu học chỉ nằm trên máy (tiến độ bảng chữ cái, mẹo nhớ kanji, chặng
+  /// ôn lộ trình) lưu theo khoá `<tiền tố>:<mã người dùng>`. Tài khoản đã xoá
+  /// thì không còn ai dùng tới chúng nữa.
+  Future<void> forgetDeviceData(String userId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final keys = prefs.getKeys().where((key) => key.endsWith(':$userId') || key == 'user_data_$userId').toList();
+    for (final key in keys) {
+      await prefs.remove(key);
+    }
   }
 
   Future<User?> getUserFromLocal() async {

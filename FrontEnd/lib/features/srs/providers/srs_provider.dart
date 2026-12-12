@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
@@ -44,6 +45,9 @@ class SrsProvider extends ChangeNotifier {
   final Set<String> _handled = {};
   SrsTally _tally = const SrsTally();
   int? _dueCount;
+
+  /// Số thẻ đến hạn của loại đang lọc lúc mở phiên; `null` khi chưa đọc được.
+  int? _sessionDue;
   String? _typeFilter;
 
   bool _revealed = false;
@@ -78,6 +82,17 @@ class SrsProvider extends ChangeNotifier {
 
   /// Số thẻ đến hạn (mọi loại) của toàn tài khoản, `null` khi chưa tải được lần nào.
   int? get dueCount => _dueCount;
+
+  /// Số thẻ của cả phiên: thẻ đến hạn lúc mở phiên, tối đa [sessionLimit].
+  ///
+  /// Server trả từng đợt 20 thẻ; đếm theo đợt thì 38 thẻ đến hạn hiện thành
+  /// "Thẻ 1 / 20", hết 20 thẻ lại nhảy lên 38. Chưa đọc được số đến hạn thì là số
+  /// thẻ đã biết (đã xử lý cộng đợt đang mở).
+  int get sessionTotal {
+    final known = _handled.length + (_session.valueOrNull?.length ?? 0);
+    final due = _sessionDue;
+    return due == null ? known : math.max(known, math.min(due, sessionLimit));
+  }
 
   /// Loại thẻ của phiên ([SrsProgress.itemTypeVocabulary] / [SrsProgress.itemTypeKanji]);
   /// `null` là mọi loại.
@@ -121,10 +136,18 @@ class SrsProvider extends ChangeNotifier {
     _handled.clear();
     _tally = const SrsTally();
     _stats = const ViewState.idle();
+    _sessionDue = null;
     _clearCardState();
     _session = const ViewState.loading();
     _notify();
-    await _fetchNextBatch(generation);
+    await Future.wait([_fetchNextBatch(generation), _loadSessionDue(generation)]);
+  }
+
+  Future<void> _loadSessionDue(int generation) async {
+    final due = await ViewState.guard(() => _service.fetchDueCount(itemType: _typeFilter));
+    if (generation != _generation || _disposed) return;
+    _sessionDue = due.valueOrNull;
+    _notify();
   }
 
   /// Đổi loại thẻ cần ôn. Thẻ đã xử lý và số liệu thuộc phiên cũ, nên đổi bộ

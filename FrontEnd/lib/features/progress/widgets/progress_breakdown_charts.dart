@@ -35,7 +35,7 @@ class ProgressBreakdownCharts extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const _PanelTitle('Bài học theo cấp độ'),
+                  const _PanelTitle('Bài học theo trình độ'),
                   for (final level in breakdown.lessonsByLevel)
                     _ValueBar(
                       label: level.level,

@@ -60,6 +60,7 @@ class _FakeSrsService extends SrsService {
   final List<int> dueLimits = [];
   final List<String?> dueTypes = [];
   final List<String?> statsTypes = [];
+  final List<String?> dueCountTypes = [];
   final List<(String, bool, DateTime)> reviews = [];
   final List<String> reviewTypes = [];
   final List<String> resets = [];
@@ -67,6 +68,7 @@ class _FakeSrsService extends SrsService {
   final List<Object> reviewErrors = [];
   Object? dueError;
   int dueCount = 7;
+  Object? dueCountError;
   Completer<void>? reviewGate;
 
   @override
@@ -83,7 +85,11 @@ class _FakeSrsService extends SrsService {
   }
 
   @override
-  Future<int> fetchDueCount() async => dueCount;
+  Future<int> fetchDueCount({String? itemType}) async {
+    dueCountTypes.add(itemType);
+    if (dueCountError != null) throw dueCountError!;
+    return dueCount;
+  }
 
   @override
   Future<SrsStats> fetchStats({String? itemType}) async {
@@ -160,6 +166,46 @@ void main() {
     expect(provider.tally.isEmpty, isTrue);
     expect(provider.statsState.valueOrNull?.totalCards, 3);
     expect(provider.dueCount, 7);
+  });
+
+  test('the position counts every card due in the session, not just the batch of 20', () async {
+    // 38 thẻ đến hạn mà ghi "Thẻ 1 / 20" thì hết 20 thẻ con số lại nhảy lên 38.
+    final service = _FakeSrsService(batches: [
+      [_card('a'), _card('b')],
+      [_card('c')],
+    ])..dueCount = 3;
+    final provider = SrsProvider(service: service, undoWindow: Duration.zero);
+    await provider.startSession();
+
+    expect(provider.sessionTotal, 3);
+    for (final _ in ['a', 'b']) {
+      provider.reveal();
+      await provider.answer(remembered: true);
+    }
+    expect(provider.currentCard?.itemId, 'c');
+    expect(provider.sessionTotal, 3, reason: 'sang đợt hai tổng không đổi');
+  });
+
+  test('a filtered session totals the due cards of that type only', () async {
+    final (provider, service) = await _started([
+      [_card('a')],
+      [_kanjiCard('k')],
+    ]);
+    expect(service.dueCountTypes.last, isNull);
+
+    await provider.setTypeFilter(SrsProgress.itemTypeKanji);
+    expect(service.dueCountTypes.last, SrsProgress.itemTypeKanji);
+  });
+
+  test('without a due count the total is the cards already known', () async {
+    final service = _FakeSrsService(batches: [
+      [_card('a'), _card('b')],
+    ])..dueCountError = NetworkException('mất mạng');
+    final provider = SrsProvider(service: service, undoWindow: Duration.zero);
+    await provider.startSession();
+
+    expect(provider.currentCard?.itemId, 'a', reason: 'không đọc được số đến hạn vẫn ôn được');
+    expect(provider.sessionTotal, 2);
   });
 
   test('a failed batch load is a failure state that can be retried', () async {

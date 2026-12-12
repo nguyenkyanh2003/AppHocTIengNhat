@@ -10,7 +10,7 @@
 ![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-8-47A248?logo=mongodb&logoColor=white)
 
-[Tính năng](#tính-năng) · [Bắt đầu](#bắt-đầu) · [Tài khoản demo](#tài-khoản-demo) · [Kiểm thử](#kiểm-thử) · [Tài liệu](#tài-liệu)
+[Tính năng](#tính-năng) · [Bắt đầu](#bắt-đầu) · [Tài khoản demo](#tài-khoản-demo) · [Kiểm thử](#kiểm-thử) · [Triển khai](#phát-hành-và-triển-khai)
 
 </div>
 
@@ -72,11 +72,11 @@ MongoDB.
 └───────────────────────────────┬───────────────────────────────────┘
                                 ▼
                   ┌──────────────────────────┐
-                  │  MongoDB — 25 collection │
+                  │  MongoDB — 26 collection │
                   └──────────────────────────┘
 ```
 
-Backend chia bốn tầng, gồm 21 module domain và 260 route công khai. Mỗi endpoint khai báo
+Backend chia bốn tầng, gồm 24 module domain và 143 route công khai. Mỗi endpoint khai báo
 schema zod và controller chỉ đọc dữ liệu đã validate; lỗi nghiệp vụ ném `ApiError` và được gom
 về một middleware duy nhất. Response theo một contract thống nhất: một tài nguyên trả
 `{ data }`, danh sách trả `{ data, total }`, có phân trang trả
@@ -453,7 +453,7 @@ cd FrontEnd; flutter test
 ```
 
 Test backend dùng repository và service giả truyền qua tham số, nên không test nào đụng
-MongoDB hay gọi API bên ngoài. Bộ test bao gồm smoke test Express, contract 141 route khoá
+MongoDB hay gọi API bên ngoài. Bộ test bao gồm smoke test Express, contract 143 route khoá
 bằng sha256, contract model, chấm điểm JLPT và bài tập, lịch ôn SRS, luật streak và import
 từ vựng.
 
@@ -471,16 +471,153 @@ tài khoản), nên thư không tới thì xem log backend hoặc chạy `check-
 CI chạy đúng bộ lệnh trên, cộng thêm `flutter build web --release` và integration test điều
 hướng chạy trong Chrome headless ([ci.yml](.github/workflows/ci.yml)).
 
-Build bản phát hành:
+## Phát hành và triển khai
+
+Bản phát hành phải biết địa chỉ API ngay lúc build, vì app không có ô nhập máy chủ. Thiếu
+`--dart-define=API_BASE_URL` thì bản web gọi `localhost` và bản Android gọi `10.0.2.2`, tức là
+chỉ chạy được trên máy phát triển:
 
 ```powershell
-cd FrontEnd; flutter build web --release
-cd FrontEnd; flutter build apk --release
+cd FrontEnd; flutter build web --release --dart-define=API_BASE_URL=https://<tên miền>/api
+cd FrontEnd; flutter build apk --release --dart-define=API_BASE_URL=https://<tên miền>/api
 ```
 
-Build Android cần Android SDK. Chưa có `FrontEnd/android/key.properties` thì bản release được ký
-tạm bằng khoá debug: cài thử trên máy được, nhưng không đưa lên cửa hàng được. Mẫu cấu hình ký
-bằng khoá phát hành ở `FrontEnd/android/key.properties.example`.
+### Ký bản phát hành Android
+
+Chưa có `FrontEnd/android/key.properties` thì bản release được ký tạm bằng khoá debug: cài thử
+được, nhưng không đưa lên Google Play được, và vì khoá debug mỗi máy một khác nên bản sau không
+cài đè lên bản trước. Tạo khoá phát hành một lần:
+
+```powershell
+cd FrontEnd/android
+New-Item -ItemType Directory -Force keys
+keytool -genkey -v -keystore keys/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+Copy-Item key.properties.example key.properties   # ghi hai mật khẩu vừa đặt vào đây
+```
+
+`keytool` đi kèm JDK; chưa có trong PATH thì dùng bản trong Android Studio
+(`C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe`). `key.properties` và mọi tệp
+`.jks` đã bị `.gitignore` chặn. Sao lưu tệp `.jks` cùng mật khẩu ra ngoài máy: mất khoá thì không
+phát hành được bản cập nhật cho app đã lên cửa hàng.
+
+### Triển khai lên máy chủ
+
+`deploy/` chạy cả hệ thống trên một máy Linux có Docker: API trong container, Caddy làm reverse
+proxy có HTTPS tự động (Let's Encrypt), và cả hai dùng chung một tên miền — bản web ở `/`, API ở
+`/api`, media ở `/uploads` và `/media`. Cùng một origin nên bản web không vướng CORS. MongoDB
+dùng Atlas như lúc phát triển; muốn chạy MongoDB trên cùng máy thì thêm `--profile local-db`
+và đặt `MONGODB_URI=mongodb://mongo:27017`.
+
+1. Trỏ bản ghi A của tên miền về IP máy chủ, mở cổng 80 và 443.
+2. Trên máy chủ: clone repo, tạo `BackEnd/.env` như mục [Cấu hình `.env`](#2-cấu-hình-env).
+   `NODE_ENV`, `PORT`, `TRUST_PROXY`, `FRONTEND_URL` và `CORS_ORIGINS` do
+   `deploy/docker-compose.yml` đặt theo tên miền, không cần ghi.
+3. Chép media từ máy phát triển. Khoảng 3,2 GB không nằm trong git và không nằm trong ảnh
+   Docker, mà được gắn vào container:
+
+   ```powershell
+   scp -r BackEnd/uploads <user>@<máy chủ>:<thư mục repo>/BackEnd/       # ảnh, video bài học (~2,6 GB)
+   scp -r BackEnd/data/audio <user>@<máy chủ>:<thư mục repo>/BackEnd/data/  # bài nghe いろどり (~640 MB)
+   ```
+
+   Container chạy bằng user `node` (uid 1000), nên trên máy chủ chạy
+   `sudo chown -R 1000:1000 BackEnd/uploads` để admin tải ảnh và video lên được.
+4. Build bản web trên máy phát triển với `API_BASE_URL=https://<tên miền>/api` (lệnh ở đầu mục),
+   rồi chép `FrontEnd/build/web` sang `<thư mục repo>/FrontEnd/build/web` trên máy chủ.
+5. Khởi động:
+
+   ```bash
+   cd deploy
+   cp .env.example .env        # ghi DOMAIN
+   docker compose up -d --build
+   docker compose logs -f api  # chờ dòng "Server đang chạy", xem có cảnh báo gửi thư không
+   ```
+
+Cập nhật mã: `git pull` rồi `docker compose up -d --build`; media và chứng chỉ HTTPS nằm ngoài
+container nên giữ nguyên. Chạy script trong container, vd nâng quyền admin:
+`docker compose exec api node scripts/make-admin.js <TenDangNhap>`. Trang chính sách riêng tư
+tĩnh nằm ở `https://<tên miền>/privacy.html`, là địa chỉ cần khai khi đưa app lên Google Play.
+
+Media phục vụ thẳng từ ổ đĩa máy chủ qua Express. Đủ cho buổi demo và một nhóm người học nhỏ;
+nhiều người xem video cùng lúc thì nên chuyển `uploads/lesson-videos` sang kho lưu trữ đối tượng
+có CDN, việc này cần sửa cách lưu đường dẫn video.
+
+**Giới hạn tần suất chỉ đúng khi chạy một instance.** Bộ đếm của `createRateLimiter`
+(`BackEnd/src/middleware/security.middleware.js`) nằm trong RAM của tiến trình: khởi động lại
+container là bộ đếm về 0, và nếu chạy nhiều bản API sau load balancer thì mỗi bản đếm riêng, nên
+giới hạn thực tế nhân lên theo số bản. `deploy/` chạy đúng một container nên giới hạn vẫn đúng.
+Muốn mở rộng ra nhiều instance thì chuyển bộ đếm sang một store dùng chung (Redis, hoặc một
+collection MongoDB có TTL index) trước đã.
+
+**Cảnh báo `npm audit` còn lại.** `npm audit --omit=dev` báo 8 lỗ hổng (2 high, 6 moderate),
+tất cả nằm trong chuỗi phụ thuộc của `exceljs` 4.x (`unzipper`, `archiver`, `glob`, `uuid`).
+"Bản sửa" mà npm gợi ý là hạ xuống `exceljs@1.7.0`, cũ hơn và đổi API, nên không áp. Mức rủi ro
+thực tế thấp: app chỉ dùng `workbook.xlsx.load(buffer)` để đọc file Excel admin tải lên, đọc trong
+bộ nhớ, không giải nén ra ổ đĩa (lỗi Zip Slip của `unzipper` cần bước đó) và không ghi file
+Excel; route nhập Excel chỉ admin gọi được. Khi `exceljs` ra bản vá chuỗi phụ thuộc thì nâng
+lên và chạy lại `npm test`.
+
+### Gửi thư quên mật khẩu
+
+"Quên mật khẩu" gửi thư qua Gmail bằng **mật khẩu ứng dụng**, không phải mật khẩu đăng nhập
+Gmail. Google trả lỗi `535` khi mật khẩu ứng dụng sai hoặc đã bị thu hồi. Cách tạo mật khẩu mới:
+
+1. Bật xác minh 2 bước cho tài khoản Gmail gửi thư.
+2. Vào <https://myaccount.google.com/apppasswords>, tạo một mật khẩu ứng dụng, chép 16 ký tự.
+3. Ghi vào `EMAIL_PASSWORD` trong `BackEnd/.env` (bỏ dấu cách), `EMAIL_USER` là địa chỉ Gmail đó.
+4. `node scripts/check-email.js` để kiểm tra mà không gửi thư.
+
+Server cũng tự kiểm lúc khởi động và in cảnh báo nếu Gmail từ chối, nên không cần đợi tới lúc có
+người quên mật khẩu mới biết.
+
+## Nguồn nội dung và giấy phép
+
+App dùng nội dung của nhiều nguồn với điều kiện khác nhau. Vì vậy **app phải giữ miễn phí, không
+quảng cáo**, và ghi nguồn như dưới đây. Màn **Về ứng dụng** trong Cài đặt hiện đúng danh sách này
+cho người dùng (`FrontEnd/lib/features/settings/models/app_credits.dart`); thêm nguồn thì ghi cả
+hai chỗ.
+
+| Nội dung | Nguồn | Điều kiện |
+| --- | --- | --- |
+| Video và lời thoại 40 bài học tình huống | つながるひろがる にほんごでのくらし (文部科学省) | Ghi nguồn theo quy ước sử dụng của trang |
+| Âm thanh và lời thoại bài nghe | 『いろどり 生活の日本語』 (© The Japan Foundation) | Giáo dục phi thương mại, phải ghi nguồn; app còn ghi nguồn ở danh sách bài nghe và màn kết quả |
+| Từ vựng N5–N4 | *Minna no Nihongo* I, II | Có bản quyền. Dùng được cho đồ án học tập miễn phí; phát hành rộng thì phải xin phép |
+| Từ vựng N3–N1 | *Mimikara Oboeru Goi Training* N3, N2, N1 | Có bản quyền, như trên |
+| Âm đọc, nghĩa tiếng Anh, số nét, bộ thủ của kanji | KANJIDIC2 (EDRDG) | Giấy phép EDRDG (CC BY-SA), ghi nguồn |
+| Thứ tự nét kanji và kana | KanjiVG (© Ulrich Apel) | CC BY-SA 3.0 |
+| Cấp JLPT của kanji | Danh sách của Jonathan Waller (tanos.co.uk) | Ghi nguồn |
+| Một phần câu ví dụ | Tatoeba | CC BY 2.0 FR |
+| Bài đọc ở mục Tin tức và ảnh minh hoạ | Do AI soạn và tạo | Mỗi bài ghi rõ "Bài luyện đọc do AI soạn", không phải tin thời sự |
+| Ngữ pháp, đề luyện JLPT, nghĩa tiếng Việt và âm Hán Việt của kanji | Soạn riêng cho app | — |
+| Phông Nunito Sans và Noto Sans JP | Google Fonts, đóng gói trong `FrontEnd/assets/google_fonts/` | SIL OFL 1.1; văn bản giấy phép đi kèm và hiện trong màn giấy phép của app. Noto Sans JP là bản cắt gọn (`FrontEnd/tool/subset_noto_sans_jp.py`), giữ JIS X 0208 và mọi chữ có trong kho nội dung |
+
+Muốn phát hành rộng (đưa lên cửa hàng cho mọi người, thu phí, đặt quảng cáo) thì có hai đường:
+xin phép nhà xuất bản của hai giáo trình từ vựng, hoặc thay kho từ vựng bằng
+[JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project) (EDRDG, CC BY-SA)
+cộng nghĩa tiếng Việt tự soạn. Bài nghe いろどり thì không dùng thương mại được trong mọi trường hợp.
+
+## Thuật ngữ trong giao diện
+
+Một thứ chỉ mang một tên ở mọi màn. Bảng này được kiểm bằng `FrontEnd/test/copy_guard_test.dart`:
+test đọc mọi chuỗi chữ trong `lib/` và chặn tên cũ quay lại, kèm chặn emoji (icon đi qua `LineIcon`
+hoặc `Icons.*`).
+
+| Khái niệm | Dùng | Không dùng |
+| --- | --- | --- |
+| Số ngày học liên tiếp | Chuỗi ngày | Streak, Chuỗi học |
+| Bậc XP của tài khoản | Cấp | Level |
+| Bậc của một nhóm huy hiệu | Bậc | Cấp |
+| N5–N1 | Trình độ | Cấp độ, Level |
+| Mốc tích luỹ "đạt 200 từ" | Cột mốc | Mục tiêu học tập |
+| XP cần mỗi ngày | Mục tiêu ngày | — |
+| Màn thông tin tài khoản | Hồ sơ | Thông tin cá nhân |
+| Gửi lỗi và ý tưởng | Báo lỗi và góp ý | Báo cáo & góp ý |
+| Danh sách bài theo thứ tự | Lộ trình (chỉ một chỗ) | Lộ trình bài học |
+| Bản tải về máy | Bản đã tải | cache |
+| Thẻ tự tạo | Bộ thẻ | Flashcard (khi nói về bộ) |
+
+Chính tả: dấu đặt kiểu mới (Xoá, Huỷ, Tuỳ, khoá); dấu `·` ngăn các mẩu trên một dòng, dấu `•` chỉ
+đứng đầu dòng liệt kê. Giao diện chỉ có tiếng Việt.
 
 ## Cấu trúc thư mục
 
@@ -491,10 +628,10 @@ BackEnd/
 │   ├── server.js           validate env · kết nối DB · listen · shutdown
 │   ├── config/             env.js · database.js
 │   ├── middleware/         auth · upload · security (rate limit) · error
-│   ├── modules/            22 domain: vocabulary · srs · lessons · kanji
+│   ├── modules/            24 domain: vocabulary · srs · lessons · kanji
 │   │                       grammar · exercise · jlpt · users · streaks…
 │   └── shared/http/        api-error · async-handler · respond · validate
-├── model/                  25 Mongoose model
+├── model/                  26 Mongoose model
 ├── scripts/                seed-* · import-* · make-admin
 └── tests/                  test đơn vị, không cần DB
 
@@ -502,8 +639,11 @@ FrontEnd/
 ├── lib/
 │   ├── app/                App widget · router · theme token · i18n
 │   ├── core/               ApiClient · offline cache · ViewState · responsive
-│   ├── features/           24 feature tự chứa: screens/ widgets/ providers/
+│   ├── features/           28 feature tự chứa: screens/ widgets/ providers/
 │   │                       services/ models/
 │   └── shared/             widget dùng chung nhiều feature
 ├── test/                   widget và unit test
 └── integration_test/       luồng điều hướng trên trình duyệt
+
+deploy/                     docker-compose.yml · Caddyfile (HTTPS) · .env.example
+```

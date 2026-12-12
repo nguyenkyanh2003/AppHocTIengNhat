@@ -9,7 +9,6 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:apphoctiengnnhat/app/localization/app_localizations.dart';
-import 'package:apphoctiengnnhat/app/localization/locale_provider.dart';
 import 'package:apphoctiengnnhat/app/theme/app_theme.dart';
 import 'package:apphoctiengnnhat/app/theme/theme_provider.dart';
 import 'package:apphoctiengnnhat/features/settings/providers/settings_provider.dart';
@@ -46,7 +45,6 @@ class _App extends StatelessWidget {
         providers: [
           ChangeNotifierProvider.value(value: theme),
           ChangeNotifierProvider(create: (_) => AuthProvider()),
-          ChangeNotifierProvider(create: (_) => LocaleProvider()),
           ChangeNotifierProvider(create: (_) => SettingsProvider()..load(), lazy: false),
         ],
         child: Consumer<ThemeProvider>(

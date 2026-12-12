@@ -8,7 +8,6 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../../shared/widgets/cozy_controls.dart';
-import '../../streaks/providers/streak_provider.dart';
 import '../models/dashboard.dart';
 import '../models/timeline_chart.dart';
 import '../providers/progress_provider.dart';
@@ -17,7 +16,6 @@ import '../widgets/progress_level_breakdown.dart';
 import '../widgets/progress_period_selector.dart';
 import '../widgets/progress_stat_tile.dart';
 import '../../../shared/widgets/responsive_grid.dart';
-import '../../streaks/models/user_streak.dart';
 import '../../../app/theme/calm_colors.dart';
 import '../widgets/progress_panel.dart';
 
@@ -37,17 +35,11 @@ class _UserStatisticsScreenState extends State<UserStatisticsScreen> {
     });
   }
 
-  Future<void> _loadData() async {
-    await Future.wait([
-      context.read<StreakProvider>().loadStreak(),
-      context.read<ProgressProvider>().loadDashboardData(),
-    ]);
-  }
+  Future<void> _loadData() => context.read<ProgressProvider>().loadDashboardData();
 
   @override
   Widget build(BuildContext context) {
     final progress = context.watch<ProgressProvider>();
-    final streak = context.watch<StreakProvider>();
 
     return AppScaffold(
       title: 'Thống kê chi tiết',
@@ -56,7 +48,6 @@ class _UserStatisticsScreenState extends State<UserStatisticsScreen> {
         onRetry: _loadData,
         builder: (context, dashboard) {
           final period = TimelineSummary.of(dashboard.timeline);
-          final stats = dashboard.stats;
 
           return RefreshIndicator(
             onRefresh: _loadData,
@@ -73,25 +64,25 @@ class _UserStatisticsScreenState extends State<UserStatisticsScreen> {
                     ResponsiveGrid(
                       children: [
                         ProgressStatTile(
-                          icon: Icons.star,
+                          icon: Icons.star_outline,
                           label: 'XP nhận được',
                           value: '${period.xp}',
                           color: AppColors.warning,
                         ),
                         ProgressStatTile(
-                          icon: Icons.menu_book,
-                          label: 'Bài học đã học',
+                          icon: Icons.menu_book_outlined,
+                          label: 'Bài học hoàn thành',
                           value: '${period.lessons}',
                           color: AppColors.lesson,
                         ),
                         ProgressStatTile(
-                          icon: Icons.quiz,
+                          icon: Icons.quiz_outlined,
                           label: 'Bài tập đã nộp',
                           value: '${period.exercises}',
                           color: AppColors.exercise,
                         ),
                         ProgressStatTile(
-                          icon: Icons.timer,
+                          icon: Icons.timer_outlined,
                           label: 'Thời gian làm bài',
                           value: formatStudySeconds(period.seconds),
                           color: AppColors.progress,
@@ -105,63 +96,9 @@ class _UserStatisticsScreenState extends State<UserStatisticsScreen> {
                         period: progress.selectedPeriod,
                       ),
                     ),
-                    const _Heading('Tổng cộng'),
-                    ResponsiveGrid(
-                      children: [
-                        ProgressStatTile(
-                          icon: Icons.menu_book,
-                          label: 'Bài học hoàn thành',
-                          value: '${stats.lessonsCompleted}',
-                          color: AppColors.lesson,
-                        ),
-                        ProgressStatTile(
-                          icon: Icons.spellcheck,
-                          label: 'Từ vựng đã học',
-                          value: '${stats.vocabularyLearned}',
-                          color: AppColors.vocabulary,
-                        ),
-                        ProgressStatTile(
-                          icon: Icons.draw_outlined,
-                          label: 'Kanji đã học',
-                          value: '${stats.kanjiLearned}',
-                          color: AppColors.kanji,
-                        ),
-                        ProgressStatTile(
-                          icon: Icons.access_time,
-                          label: 'Thời gian làm bài',
-                          value: stats.formattedStudyTime,
-                          color: AppColors.progress,
-                        ),
-                      ],
-                    ),
-                    const _Heading('Chuỗi học'),
-                    AsyncView<UserStreak>(
-                      state: streak.streakState,
-                      compact: true,
-                      onRetry: streak.loadStreak,
-                      builder: (context, value) => ResponsiveGrid(
-                        children: [
-                          ProgressStatTile(
-                            icon: Icons.local_florist_outlined,
-                            label: 'Chuỗi hiện tại',
-                            value: '${value.currentStreak} ngày',
-                            color: AppColors.progress,
-                          ),
-                          ProgressStatTile(
-                            icon: Icons.trending_up,
-                            label: 'Chuỗi dài nhất',
-                            value: '${value.longestStreak} ngày',
-                            color: AppColors.progress,
-                          ),
-                          ProgressStatTile(
-                            icon: Icons.star,
-                            label: 'Tổng XP',
-                            value: '${value.totalXP}',
-                            color: AppColors.warning,
-                          ),
-                        ],
-                      ),
-                    ),
+                    // Tổng số từ, Kanji, bài học và chuỗi ngày nằm ở trang Tiến độ; màn này
+                    // chỉ thêm phần Tiến độ không có: số liệu theo kỳ và theo trình độ.
+                    // Cùng một con số ở năm màn thì người học không biết tin màn nào.
                     const _Heading('Phân tích chi tiết'),
                     ProgressLevelBreakdown(breakdown: dashboard.breakdown),
                     AppGap.xl,

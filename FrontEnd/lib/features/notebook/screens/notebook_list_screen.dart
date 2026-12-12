@@ -6,6 +6,7 @@ import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/paged_list_view.dart';
 import '../models/notebook.dart';
@@ -40,12 +41,19 @@ class _NotebookListScreenState extends State<NotebookListScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<NotebookProvider>();
     final filtered = provider.selectedType != null || provider.searchQuery.isNotEmpty;
+    // Sổ tay trống thật (không phải trống vì lọc): không có gì để tìm hay lọc, và
+    // nút tạo nằm giữa màn rỗng thay cho nút nổi — khuôn ở `AsyncView.emptyAction`.
+    final blank = !filtered && (provider.notes.valueOrNull?.isEmpty ?? false);
     return AppScaffold(
       title: 'Sổ tay',
-      actions: [
-        IconButton(tooltip: 'Tìm ghi chú', icon: LineIcon(CozyIcon.search, size: 22), onPressed: _showSearchDialog),
-        IconButton(tooltip: 'Lọc theo loại', icon: const Icon(Icons.tune_rounded), onPressed: _showFilterDialog),
-      ],
+      actions: blank
+          ? null
+          : [
+              IconButton(
+                  tooltip: 'Tìm ghi chú', icon: LineIcon(CozyIcon.search, size: 22), onPressed: _showSearchDialog),
+              IconButton(
+                  tooltip: 'Lọc theo loại', icon: const Icon(Icons.tune_rounded), onPressed: _showFilterDialog),
+            ],
       body: ContentWidthLimit(
         child: Column(
           children: [
@@ -57,8 +65,17 @@ class _NotebookListScreenState extends State<NotebookListScreen> {
                 onRetry: provider.loadNotes,
                 isEmpty: (notes) => notes.isEmpty,
                 emptyTitle: filtered ? 'Không có ghi chú nào khớp bộ lọc' : 'Chưa có ghi chú nào',
-                emptyMessage: filtered ? 'Thử bỏ bớt bộ lọc ở trên.' : 'Nhấn + để tạo ghi chú mới',
-                emptyIcon: Icons.note_add,
+                emptyMessage: filtered
+                    ? 'Thử từ khoá khác, hoặc bỏ lọc để xem mọi ghi chú.'
+                    : 'Ghi lại mẹo nhớ, câu hay gặp hay điều cần hỏi thầy cô.',
+                emptyIcon: Icons.edit_note_outlined,
+                emptyAction: filtered
+                    ? CozyOutlineButton(label: 'Bỏ lọc', onPressed: _clearFilters)
+                    : CozyPrimaryButton(
+                        label: 'Tạo ghi chú đầu tiên',
+                        leadingIcon: CozyIcon.plus,
+                        onPressed: _createNote,
+                      ),
                 builder: (context, notes) => RefreshIndicator(
                   onRefresh: provider.loadNotes,
                   child: PagedListView<Notebook>(
@@ -76,13 +93,24 @@ class _NotebookListScreenState extends State<NotebookListScreen> {
           ],
         ),
       ),
-      // Lưu xong provider tự tải lại danh sách, nên không cần chờ form đóng.
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Tạo ghi chú',
-        onPressed: () => context.push('/notebook/new'),
-        child: const LineIcon(CozyIcon.plus, size: 26),
-      ),
+      floatingActionButton: blank
+          ? null
+          : FloatingActionButton(
+              tooltip: 'Tạo ghi chú',
+              onPressed: _createNote,
+              child: const LineIcon(CozyIcon.plus, size: 26),
+            ),
     );
+  }
+
+  /// Lưu xong provider tự tải lại danh sách, nên không cần chờ form đóng.
+  void _createNote() => context.push('/notebook/new');
+
+  void _clearFilters() {
+    final provider = context.read<NotebookProvider>();
+    _searchController.clear();
+    if (provider.searchQuery.isNotEmpty) provider.searchNotes('');
+    if (provider.selectedType != null) provider.filterByType(null);
   }
 
   Widget _filterChips(NotebookProvider provider) {
@@ -123,12 +151,12 @@ class _NotebookListScreenState extends State<NotebookListScreen> {
           title: const Text('Tìm kiếm ghi chú'),
           content: TextField(
             controller: _searchController,
-            decoration: const InputDecoration(hintText: 'Nhập từ khóa...'),
+            decoration: const InputDecoration(hintText: 'Nhập từ khoá...'),
             autofocus: true,
             onSubmitted: (_) => search(),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Hủy')),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Huỷ')),
             ElevatedButton(onPressed: search, child: const Text('Tìm')),
           ],
         );

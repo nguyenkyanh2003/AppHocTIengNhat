@@ -41,11 +41,7 @@ class AchievementRarityChip extends StatelessWidget {
       ),
       child: Text(
         achievementRarityLabel(rarity),
-        style: TextStyle(
-          fontSize: AppTypography.caption,
-          fontWeight: FontWeight.bold,
-          color: onFill ? hue : colors.readable(hue, on: tint),
-        ),
+        style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.bold, color: onFill ? hue : colors.readable(hue, on: tint)),
       ),
     );
   }

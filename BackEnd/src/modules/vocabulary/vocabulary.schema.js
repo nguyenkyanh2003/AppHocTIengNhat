@@ -19,7 +19,7 @@ export const listQuery = paginationQuery.extend({
 });
 
 export const searchQuery = z.object({
-  keyword: z.string().trim().min(1, 'Vui lòng nhập từ khóa tìm kiếm.'),
+  keyword: z.string().trim().min(1, 'Vui lòng nhập từ khoá tìm kiếm.'),
   level: optionalQuery(level),
 });
 

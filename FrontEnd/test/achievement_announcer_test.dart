@@ -28,7 +28,7 @@ AppNotification _badge(String id, {String name = 'Bước Đầu Tiên', int min
       type: NotificationType.achievement,
       isRead: false,
       createdAt: DateTime.utc(2026, 11, 9, 8, minute),
-      data: {'achievement_id': 'a-$id', 'name': name, 'icon': '🔥', 'rarity': 'rare', 'xp': 100},
+      data: {'achievement_id': 'a-$id', 'name': name, 'category': 'streak', 'rarity': 'rare', 'xp': 100},
     );
 
 /// Service giả: trả các huy hiệu chưa đọc (mới nhất trước, như API), ghi lại lời gọi.
@@ -261,7 +261,8 @@ void main() {
 
       expect(find.text('Huy hiệu mới: Bước Đầu Tiên'), findsOneWidget);
       expect(find.text('Bạn đã hoàn thành "Học 7 ngày liên tiếp" và được cộng 100 XP.'), findsOneWidget);
-      expect(find.text('🔥'), findsOneWidget);
+      expect(find.byIcon(Icons.local_fire_department_outlined), findsOneWidget,
+          reason: 'icon nhóm Chuỗi ngày, không phải emoji trong dữ liệu');
       expect(feedback, ['âm báo', 'rung']);
       expect(service.marked, ['b1']);
       expect(service.unreadCountCalls, 1, reason: 'chấm trên chuông cập nhật theo');

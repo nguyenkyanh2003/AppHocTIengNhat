@@ -46,8 +46,7 @@ class _VocabularySetScreenState extends State<VocabularySetScreen> {
     });
   }
 
-  Future<void> _load() =>
-      context.read<VocabularySetProvider>().loadSet(widget.setId);
+  Future<void> _load() => context.read<VocabularySetProvider>().loadSet(widget.setId);
 
   /// Mở màn khác rồi tải lại bộ khi quay về, vì trạng thái đã học có thể đổi.
   Future<void> _pushAndReload(String location, {Object? extra}) async {
@@ -118,9 +117,7 @@ class _VocabularySetScreenState extends State<VocabularySetScreen> {
 
   void _toggleWord(Vocabulary word) => _runMarking(
         (provider) => provider.toggleWordLearned(word),
-        (_) => word.isLearned
-            ? 'Đã bỏ đánh dấu "${word.word}".'
-            : 'Đã đánh dấu "${word.word}" là đã học.',
+        (_) => word.isLearned ? 'Đã bỏ đánh dấu "${word.word}".' : 'Đã đánh dấu "${word.word}" là đã học.',
       );
 
   void _addToFlashcard(Vocabulary vocabulary) {
@@ -135,46 +132,47 @@ class _VocabularySetScreenState extends State<VocabularySetScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<VocabularySetProvider>();
-    final detail = provider.detailState.valueOrNull;
-    // Chỉ lấy tiêu đề khi dữ liệu đang hiện đúng là bộ này.
-    final title = detail?.set.id == widget.setId
-        ? detail!.set.displayTitle
-        : 'Bộ từ vựng';
 
+    // Tên bộ dài ("Gia đình và các mối quan hệ · Phần 2/3") bị cắt trên thanh
+    // trên cùng, nên tên đầy đủ nằm ở đầu thân màn (VocabularySetHeader), còn
+    // thanh trên chỉ nói đây là màn gì.
     return AppScaffold(
-      title: title,
+      title: 'Bộ từ vựng',
       onRefresh: _load,
       body: AsyncView<VocabularySetDetail>(
         state: provider.detailState,
         onRetry: _load,
         builder: (context, detail) => ContentPaneList(
-          builder: (context, padding) => ListView.builder(
-            padding: padding,
-            itemCount: detail.words.length + 1,
-            itemBuilder: (context, index) {
-              if (index == 0) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                  child: VocabularySetHeader(
-                    set: detail.set,
-                    isMarking: provider.isMarking,
-                    onStudy: () => _study(detail),
-                    onMarkAllLearned: _markAllLearned,
-                    onUnmarkAll: () => _unmarkAll(detail.set),
-                  ),
-                );
-              }
+          builder: (context, padding) => RefreshIndicator(
+            onRefresh: _load,
+            child: ListView.builder(
+              padding: padding,
+              itemCount: detail.words.length + 1,
+              itemBuilder: (context, index) {
+                if (index == 0) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                    child: VocabularySetHeader(
+                      set: detail.set,
+                      isMarking: provider.isMarking,
+                      onStudy: () => _study(detail),
+                      onMarkAllLearned: _markAllLearned,
+                      onUnmarkAll: () => _unmarkAll(detail.set),
+                    ),
+                  );
+                }
 
-              final word = detail.words[index - 1];
-              return VocabularySetWordTile(
-                index: index,
-                vocabulary: word,
-                busy: provider.isMarking,
-                onTap: () => _pushAndReload('/vocabulary/${word.id}'),
-                onToggleLearned: () => _toggleWord(word),
-                onAddToFlashcard: () => _addToFlashcard(word),
-              );
-            },
+                final word = detail.words[index - 1];
+                return VocabularySetWordTile(
+                  index: index,
+                  vocabulary: word,
+                  busy: provider.isMarking,
+                  onTap: () => _pushAndReload('/vocabulary/${word.id}'),
+                  onToggleLearned: () => _toggleWord(word),
+                  onAddToFlashcard: () => _addToFlashcard(word),
+                );
+              },
+            ),
           ),
         ),
       ),

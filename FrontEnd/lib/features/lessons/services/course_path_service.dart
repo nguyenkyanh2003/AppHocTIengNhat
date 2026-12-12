@@ -6,8 +6,8 @@ import 'lesson_service.dart';
 
 /// Lộ trình một trình độ, ghép từ hai API sẵn có — không thêm endpoint nào.
 ///
-/// Cùng cách làm với `HomeService`: `/lesson-progress/lessons` cho tiến độ,
-/// `/lesson` cho danh sách bài của trình độ.
+/// `/lesson-progress/lessons` cho tiến độ, `/lesson` cho danh sách bài của trình
+/// độ — cùng hai nguồn mà `/progress/home/today` ghép cho Trang chủ.
 class CoursePathService {
   CoursePathService({ApiClient? apiClient, LessonService? lessonService})
       : _api = apiClient ?? ApiClient(),
@@ -19,8 +19,8 @@ class CoursePathService {
   /// Lấy một trang đủ rộng thay vì lật trang: lộ trình phải thấy được từ đầu
   /// tới cuối mới trả lời được "còn bao xa".
   ///
-  /// Đúng 50 như `HomeService`, nên thẻ "Bài học tiếp theo" ở Trang chủ và màn
-  /// này gọi **cùng một** URL và dùng chung bản đã cache của `ApiClient`.
+  /// Đúng 50 như `HOME_LESSON_LIMIT` của server, nên thẻ "Bài học tiếp theo" ở
+  /// Trang chủ và màn này chọn bài trong cùng một danh sách.
   static const int _lessonLimit = 50;
 
   Future<CoursePath> load({required String level}) async {

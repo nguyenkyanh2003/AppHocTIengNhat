@@ -7,12 +7,14 @@ import '../../../shared/widgets/level_badge.dart';
 import '../../../shared/widgets/line_icon.dart';
 import '../models/grammar.dart';
 
-/// Một dòng trong danh sách ngữ pháp: cấp độ, tiêu đề, nghĩa và lượt xem.
+/// Một dòng trong danh sách ngữ pháp: tiêu đề, nghĩa, và cấp độ khi danh sách
+/// trộn nhiều cấp ([showLevel]).
 class GrammarCard extends StatelessWidget {
-  const GrammarCard({super.key, required this.grammar, required this.onTap});
+  const GrammarCard({super.key, required this.grammar, required this.onTap, this.showLevel = false});
 
   final Grammar grammar;
   final VoidCallback onTap;
+  final bool showLevel;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +24,7 @@ class GrammarCard extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
       child: CozyPanel(
         onTap: onTap,
-        radius: 18,
+        radius: AppRadius.lg,
         padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.md, AppSpacing.md),
         child: Row(
           children: [
@@ -35,7 +37,7 @@ class GrammarCard extends StatelessWidget {
                     runSpacing: AppSpacing.xs,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      LevelBadge(grammar.level, compact: true),
+                      if (showLevel) LevelBadge(grammar.level, compact: true),
                       Text(
                         title,
                         style: AppTypography.ui(
@@ -54,28 +56,7 @@ class GrammarCard extends StatelessWidget {
               ),
             ),
             AppGap.sm,
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                LineIcon(CozyIcon.chevronRight, size: 18, color: colors.textDisabled),
-                AppGap.xs,
-                Semantics(
-                  label: '${grammar.viewCount} lượt xem',
-                  excludeSemantics: true,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      LineIcon(CozyIcon.eye, size: 14, color: colors.textSecondary),
-                      const SizedBox(width: 3),
-                      Text(
-                        '${grammar.viewCount}',
-                        style: AppTypography.ui(size: AppTypography.caption, color: colors.textSecondary),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+            LineIcon(CozyIcon.chevronRight, size: 18, color: colors.textDisabled),
           ],
         ),
       ),

@@ -32,7 +32,7 @@ class _StudyDialogueStepState extends State<StudyDialogueStep> {
           child: FilterChip(
             selected: _showTranslation,
             onSelected: (value) => setState(() => _showTranslation = value),
-            avatar: Icon(_showTranslation ? Icons.visibility : Icons.visibility_off_outlined, size: 18),
+            avatar: Icon(_showTranslation ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 18),
             label: Text(_showTranslation ? 'Đang hiện nghĩa tiếng Việt' : 'Hiện nghĩa tiếng Việt'),
             showCheckmark: false,
           ),

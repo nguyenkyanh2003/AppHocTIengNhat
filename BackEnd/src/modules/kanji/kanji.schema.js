@@ -29,7 +29,7 @@ export const listQuery = paginationQuery.extend({
 export const radicalsQuery = z.object({ level: optionalQuery(jlptLevel) });
 
 export const searchQuery = z.object({
-  keyword: z.string().trim().min(1, 'Vui lòng nhập từ khóa tìm kiếm.').max(50),
+  keyword: z.string().trim().min(1, 'Vui lòng nhập từ khoá tìm kiếm.').max(50),
   level: optionalQuery(jlptLevel),
 });
 

@@ -52,7 +52,7 @@ class _NotebookDetailScreenState extends State<NotebookDetailScreen> {
             icon: const LineIcon(CozyIcon.pencil, size: 22),
             onPressed: () => context.push('/notebook/${widget.noteId}/edit'),
           ),
-          IconButton(tooltip: 'Xóa ghi chú', icon: const Icon(Icons.delete_outline), onPressed: _confirmDelete),
+          IconButton(tooltip: 'Xoá ghi chú', icon: const Icon(Icons.delete_outline), onPressed: _confirmDelete),
         ],
       ],
       body: ContentWidthLimit(
@@ -69,14 +69,14 @@ class _NotebookDetailScreenState extends State<NotebookDetailScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Xác nhận xóa'),
-        content: const Text('Bạn có chắc chắn muốn xóa ghi chú này?'),
+        title: const Text('Xác nhận xoá'),
+        content: const Text('Bạn có chắc chắn muốn xoá ghi chú này?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Hủy')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Huỷ')),
           ElevatedButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.errorStrong),
-            child: const Text('Xóa'),
+            child: const Text('Xoá'),
           ),
         ],
       ),
@@ -86,7 +86,7 @@ class _NotebookDetailScreenState extends State<NotebookDetailScreen> {
     final error = await context.read<NotebookProvider>().delete(widget.noteId);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(error ?? 'Đã xóa ghi chú'),
+      content: Text(error ?? 'Đã xoá ghi chú'),
       backgroundColor: error == null ? AppColors.successStrong : AppColors.errorStrong,
     ));
     if (error == null) Navigator.pop(context);

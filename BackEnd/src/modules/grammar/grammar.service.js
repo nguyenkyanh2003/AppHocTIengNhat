@@ -4,10 +4,12 @@ import { toSkip } from '../../shared/http/pagination.js';
 import { withoutUndefined } from '../../shared/utils/object.js';
 import { grammarRepository } from './grammar.repository.js';
 
-/** `_id` đi kèm để hai ngữ pháp cùng tiêu đề/lượt xem luôn ra cùng một thứ tự giữa các trang. */
+/**
+ * Cách sắp ngoài thứ tự giáo trình (`course`, mặc định, xem repository). `_id`
+ * đi kèm để hai ngữ pháp cùng tiêu đề luôn ra cùng một thứ tự giữa các trang.
+ */
 const SORTS = Object.freeze({
   title: { title: 1, _id: 1 },
-  popular: { view_count: -1, _id: 1 },
   newest: { createdAt: -1, _id: -1 },
 });
 
@@ -31,21 +33,25 @@ const rethrowDuplicate = (error, message) => {
 };
 
 export const createGrammarService = ({ repository }) => ({
-  async list({ page, limit, level, search, sortBy = 'title' }) {
+  /** Mặc định theo thứ tự giáo trình, để người học biết nên học mẫu nào trước. */
+  async list({ page, limit, level, search, sortBy = 'course' }) {
     const filter = {
       is_active: true,
       ...(level && { level }),
       ...(search && { $text: { $search: search } }),
     };
+    const skip = toSkip({ page, limit });
     const [items, total] = await Promise.all([
-      repository.findPage({ filter, sort: SORTS[sortBy], skip: toSkip({ page, limit }), limit }),
+      sortBy === 'course'
+        ? repository.findPageInCourseOrder({ filter, skip, limit })
+        : repository.findPage({ filter, sort: SORTS[sortBy], skip, limit }),
       repository.count(filter),
     ]);
     return { items, total, page, limit };
   },
 
   async getDetail(id) {
-    const grammar = await repository.findActiveAndCountView(id);
+    const grammar = await repository.findActive(id);
     if (!grammar) throw ApiError.notFound(NOT_FOUND);
     return grammar;
   },

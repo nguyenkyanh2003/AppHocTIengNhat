@@ -195,7 +195,7 @@ class _TranscriptTimingEditorState extends State<TranscriptTimingEditor> {
                   if (session.isComplete)
                     FilledButton.icon(
                       onPressed: _copyOutput,
-                      icon: const Icon(Icons.copy),
+                      icon: const Icon(Icons.copy_outlined),
                       label: const Text('Sao chép kết quả'),
                     ),
                 ],

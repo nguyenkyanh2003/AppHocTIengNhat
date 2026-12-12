@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../models/vocabulary.dart';
+import '../../../../shared/widgets/cozy_controls.dart';
 import '../../../../shared/widgets/cozy_marks.dart';
 import 'detail_section.dart';
 
@@ -16,11 +18,15 @@ class VocabularyMemoryProgress extends StatelessWidget {
     required this.vocabulary,
     this.onResetSchedule,
     this.resetting = false,
+    this.now,
   });
 
   final Vocabulary vocabulary;
   final VoidCallback? onResetSchedule;
   final bool resetting;
+
+  /// Giờ hiện tại; test truyền vào để ngày đến hạn không phụ thuộc lúc chạy.
+  final DateTime? now;
 
   static const int maxBox = 5;
   static const List<String> _labels = [
@@ -56,7 +62,7 @@ class VocabularyMemoryProgress extends StatelessWidget {
           ),
           if (vocabulary.srsProgress case final progress?) ...[
             AppGap.xs,
-            Text('Lần ôn tới: ${_formatDate(progress.nextReview)}', style: textTheme.bodySmall),
+            ..._nextReview(context, progress.nextReview),
             if (onResetSchedule != null)
               Align(
                 alignment: Alignment.centerLeft,
@@ -70,6 +76,22 @@ class VocabularyMemoryProgress extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// Ngày đã qua thì nói là đã đến hạn và mở lối ôn, không ghi "Lần ôn tới" một ngày trong quá khứ.
+  List<Widget> _nextReview(BuildContext context, DateTime nextReview) {
+    final style = Theme.of(context).textTheme.bodySmall;
+    final current = (now ?? DateTime.now()).toLocal();
+    final local = nextReview.toLocal();
+    if (local.isAfter(current)) return [Text('Lần ôn tới: ${_formatDate(nextReview)}', style: style)];
+
+    final sameDay = local.year == current.year && local.month == current.month && local.day == current.day;
+    String two(int n) => n.toString().padLeft(2, '0');
+    return [
+      Text(sameDay ? 'Đến hạn ôn hôm nay' : 'Quá hạn ôn từ ${two(local.day)}/${two(local.month)}',
+          style: style?.copyWith(fontWeight: FontWeight.w700, color: context.colors.textPrimary)),
+      CozyTextLink(label: 'Ôn ngay', onPressed: () => context.push('/srs')),
+    ];
   }
 
   static String _formatDate(DateTime value) {

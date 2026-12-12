@@ -30,15 +30,10 @@ class LevelBadge extends StatelessWidget {
       ),
       child: Text(
         level.toUpperCase(),
-        style: TextStyle(
-          color: colors.readable(
+        style: AppTypography.ui(size: compact ? 11 : AppTypography.caption, weight: FontWeight.w700, color: colors.readable(
             color,
             on: Color.alphaBlend(background, colors.surface),
-          ),
-          fontSize: compact ? 11 : AppTypography.caption,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.5,
-        ),
+          ), letterSpacing: 0.5),
       ),
     );
   }

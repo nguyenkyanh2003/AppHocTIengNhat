@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nền tối của app (AppColors.darkBackground) lúc app đang mở ở chế độ tối. -->
+    <color name="launch_background">#1E211D</color>
+</resources>

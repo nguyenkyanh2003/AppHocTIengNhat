@@ -8,8 +8,8 @@ export const searchQuery = z.object({
   q: z
     .string()
     .trim()
-    .min(1, 'Vui lòng nhập từ khóa tìm kiếm.')
-    .max(KEYWORD_MAX, `Từ khóa tối đa ${KEYWORD_MAX} ký tự.`),
+    .min(1, 'Vui lòng nhập từ khoá tìm kiếm.')
+    .max(KEYWORD_MAX, `Từ khoá tối đa ${KEYWORD_MAX} ký tự.`),
   limit_per_type: z.coerce
     .number()
     .int()

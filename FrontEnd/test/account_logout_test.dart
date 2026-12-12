@@ -101,7 +101,7 @@ void main() {
     }
   });
 
-  testWidgets('bấm Hủy thì vẫn đăng nhập và ở lại hub', (tester) async {
+  testWidgets('bấm Huỷ thì vẫn đăng nhập và ở lại hub', (tester) async {
     final service = _FakeAuthService();
     await _openAccountHub(tester, AuthProvider(authService: service));
 
@@ -109,7 +109,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Bạn có chắc muốn đăng xuất?'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(TextButton, 'Hủy'));
+    await tester.tap(find.widgetWithText(TextButton, 'Huỷ'));
     await tester.pumpAndSettle();
 
     expect(service.logoutCalls, 0);

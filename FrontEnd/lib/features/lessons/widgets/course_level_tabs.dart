@@ -29,7 +29,7 @@ class CourseLevelTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Semantics(
-      label: 'Cấp độ',
+      label: 'Trình độ',
       container: true,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

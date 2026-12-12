@@ -1,10 +1,17 @@
 import 'progress_outlook.dart';
 
+/// Số liệu tổng của trang Tiến độ.
+///
+/// "Đã học" có một nghĩa duy nhất cho cả từ vựng lẫn Kanji: có thẻ ôn hoặc đã
+/// bấm "Đã nhớ" trong bài — đúng bộ đếm của huy hiệu và mục tiêu. "Bài học
+/// xong" là bài đã qua hết các bước, cả trong tổng lẫn trong từng kỳ.
 class DashboardStats {
   final int vocabularyLearned;
-  final int kanjiLearned; // Kanji đã học trong bài (tiêu chí huy hiệu)
-  final int
-      kanjiReviewing; // Kanji đang có thẻ ôn — cùng nghĩa với vocabularyLearned
+  final int kanjiLearned;
+
+  /// Số thẻ Kanji đang có lịch ôn; màn hình hiện [kanjiLearned], trường này giữ
+  /// cho bản app cũ còn đọc.
+  final int kanjiReviewing;
   final int exercisesCompleted;
   final int lessonsCompleted;
   final int totalStudyTime; // in seconds

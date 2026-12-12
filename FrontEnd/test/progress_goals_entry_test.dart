@@ -15,7 +15,7 @@ final _backend = MockClient((_) async => http.Response(jsonEncode({'data': {}}),
     headers: {'content-type': 'application/json; charset=utf-8'}));
 
 void main() {
-  testWidgets('màn Tiến độ có lối vào Mục tiêu học tập', (tester) async {
+  testWidgets('màn Tiến độ có lối vào Cột mốc học tập', (tester) async {
     await http.runWithClient(() async {
       final router = GoRouter(
         initialLocation: '/progress',
@@ -30,7 +30,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Mục tiêu học tập'));
+      await tester.tap(find.byTooltip('Cột mốc học tập'));
       await tester.pumpAndSettle();
 
       expect(find.text('màn mục tiêu'), findsOneWidget);

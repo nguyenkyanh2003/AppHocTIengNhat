@@ -39,7 +39,7 @@ class _PasswordFormFieldState extends State<PasswordFormField> {
   Widget build(BuildContext context) {
     final toggle = IconButton(
       tooltip: _obscure ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
-      icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility),
+      icon: Icon(_obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined),
       onPressed: () => setState(() => _obscure = !_obscure),
     );
     final decorate = widget.decorate;

@@ -121,15 +121,17 @@ void main() {
     expect(kanjiNarrow.dy, greaterThan(heroNarrow.dy));
   });
 
-  testWidgets('bấm "Chưa học" thì đánh dấu và nút chuyển sang "Đã học"',
+  testWidgets('bấm "Đánh dấu đã học" thì nút chính nhường chỗ cho dòng trạng thái',
       (tester) async {
     final service = await _pump(tester, const Size(1400, 1200));
 
-    await tester.tap(find.text('Chưa học · bấm để đánh dấu'));
+    await tester.tap(find.text('Đánh dấu đã học'));
     await tester.pumpAndSettle();
 
     expect(service.marked, ['v1']);
     expect(find.text('Đã học · đang trong lịch ôn tập'), findsOneWidget);
+    expect(find.text('Đánh dấu đã học'), findsNothing, reason: 'trạng thái không vẽ thành nút chính');
+    expect(find.text('Bỏ đánh dấu đã học'), findsOneWidget);
     expect(find.text('Hộp 1/5'), findsOneWidget);
   });
 
