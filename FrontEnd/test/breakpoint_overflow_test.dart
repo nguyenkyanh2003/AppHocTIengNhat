@@ -155,6 +155,19 @@ void main() {
   });
 
   group('hình dạng điều hướng đổi đúng mốc', () {
+    testWidgets('màn 320 với chữ 170% chừa đủ chỗ cho hai dòng nhãn điều hướng', (tester) async {
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.7;
+      await _pumpAt(tester, 320, _app(location: '/home', page: const SizedBox()));
+      final bar = find.byType(NavigationBar);
+      final home = tester.getRect(find.text('Trang\nchủ'));
+      final review = tester.getRect(find.text('Ôn\ntập'));
+      expect(home.bottom, lessThan(tester.getRect(bar).bottom - 4));
+      expect(home.top, closeTo(review.top, 1));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('dưới 600 dùng thanh dưới, không dùng rail', (tester) async {
       addTearDown(tester.view.reset);
       await _pumpAt(

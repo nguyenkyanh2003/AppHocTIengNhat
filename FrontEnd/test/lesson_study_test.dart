@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import 'package:apphoctiengnnhat/app/theme/app_tokens.dart';
 import 'package:apphoctiengnnhat/core/network/api_client.dart';
@@ -10,6 +12,10 @@ import 'package:apphoctiengnnhat/features/lessons/models/lesson_progress.dart';
 import 'package:apphoctiengnnhat/features/lessons/models/lesson_study_step.dart';
 import 'package:apphoctiengnnhat/features/lessons/models/quick_quiz.dart';
 import 'package:apphoctiengnnhat/features/lessons/providers/lesson_study_session.dart';
+import 'package:apphoctiengnnhat/features/lessons/providers/lesson_progress_provider.dart';
+import 'package:apphoctiengnnhat/features/lessons/providers/lesson_provider.dart';
+import 'package:apphoctiengnnhat/features/lessons/screens/lesson_study_screen.dart';
+import 'package:apphoctiengnnhat/features/streaks/providers/streak_provider.dart';
 import 'package:apphoctiengnnhat/features/lessons/services/lesson_progress_service.dart';
 import 'package:apphoctiengnnhat/features/lessons/widgets/detail/lesson_roadmap.dart';
 import 'package:apphoctiengnnhat/features/lessons/widgets/lesson_content_chips.dart';
@@ -151,7 +157,33 @@ LessonStudySession _kanjiSession({_FakeProgressService? service, _FakeKanjiServi
       kanjiService: kanjiService ?? _FakeKanjiService(),
     );
 
+class _LoadedLessons extends LessonProvider {
+  @override
+  ViewState<LessonDetail> detailOf(String id) => ViewState.data(_detail(videos: false));
+}
+
 void main() {
+  testWidgets('mở thẳng phiên học rồi đóng thì về đúng trang bài học', (tester) async {
+    final router = GoRouter(initialLocation: '/lessons/l1/study', routes: [
+      GoRoute(path: '/lessons/:id/study', builder: (_, state) => const LessonStudyScreen(lessonId: 'l1')),
+      GoRoute(path: '/lessons/:id', builder: (_, state) => Text('Bài ${state.pathParameters['id']}')),
+    ]);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider<LessonProvider>(create: (_) => _LoadedLessons()),
+        ChangeNotifierProvider(create: (_) => LessonProgressProvider()),
+        ChangeNotifierProvider(create: (_) => StreakProvider()),
+      ],
+      child: MaterialApp.router(routerConfig: router),
+    ));
+    await tester.pump();
+    expect(router.canPop(), isFalse);
+    await tester.tap(find.byTooltip('Rời bài học'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bài l1'), findsOneWidget);
+  });
+
   group('lộ trình học', () {
     test('bài có chữ Hán thì có bước Chữ Hán ngay sau từ vựng', () {
       final kinds = buildStudySteps(_detail(kanjis: 2)).map((step) => step.kind).toList();

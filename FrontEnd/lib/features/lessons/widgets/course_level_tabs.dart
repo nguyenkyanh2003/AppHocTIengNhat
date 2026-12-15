@@ -49,6 +49,7 @@ class CourseLevelTabs extends StatelessWidget {
                   button: true,
                   label: '$level${level == userLevel ? ', trình độ của bạn' : ''}',
                   excludeSemantics: true,
+                  onTap: isSelected ? null : () => onChanged(level),
                   child: Material(
                     color: isSelected ? colors.surface : Colors.transparent,
                     shape: RoundedRectangleBorder(

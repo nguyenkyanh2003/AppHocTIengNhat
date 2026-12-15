@@ -19,7 +19,6 @@ class HomeHeader extends StatelessWidget {
     required this.now,
     required this.level,
     required this.streakDays,
-    required this.isNewcomer,
     required this.unreadNotifications,
   });
 
@@ -32,51 +31,66 @@ class HomeHeader extends StatelessWidget {
   /// Số ngày liên tiếp; `null` khi chưa tải được.
   final int? streakDays;
 
-  /// Người mới hoàn toàn: lời chào dài hơn, chuỗi ngày nét đứt.
-  final bool isNewcomer;
   final int unreadNotifications;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final trimmed = name?.trim();
-    final who = trimmed == null || trimmed.isEmpty ? null : trimmed;
-    final greet = switch ((who, isNewcomer)) {
-      (null, _) => 'Chào bạn,',
-      (final who?, true) => 'Chào $who, rất vui được gặp bạn',
-      (final who?, false) => 'Chào $who,',
-    };
-    final kicker = [homeKicker(now), if (level != null) 'Trình độ $level'].join(' · ');
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(kicker,
-                  style: AppTypography.ui(size: 13, weight: FontWeight.w600, color: colors.textSecondary)),
-              const SizedBox(height: 2),
-              Semantics(
-                header: true,
-                child: Text(
-                  greet,
-                  style: AppTypography.ui(
-                      size: 28, weight: FontWeight.w800, color: colors.textPrimary, height: 1.2, letterSpacing: -0.3),
-                ),
-              ),
-            ],
-          ),
+    final who = trimmed == null || trimmed.isEmpty ? 'bạn' : trimmed;
+    return LayoutBuilder(builder: (context, constraints) {
+      final scaledBody = MediaQuery.textScalerOf(context).scale(AppTypography.body);
+      final compact = constraints.maxWidth < 540 * scaledBody / AppTypography.body;
+      final kicker = [homeKicker(now), if (level != null) compact ? level! : 'Trình độ $level'].join(' · ');
+      final parts = who.split(RegExp(r'\s+'));
+      final shortName = parts.length > 2 ? parts.sublist(parts.length - 2).join(' ') : who;
+      final greeting = compact ? 'Chào $shortName!' : 'Chào $who!';
+      final date = Text(kicker, style: AppTypography.ui(
+        size: 13, weight: FontWeight.w600, color: colors.textSecondary,
+      ));
+      final title = Semantics(
+        header: true,
+        child: Text(
+          greeting,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: AppTypography.heroDisplay(size: compact ? 26 : 30, color: colors.textPrimary),
         ),
-        const SizedBox(width: AppSpacing.md),
-        if (unreadNotifications > 0) ...[
-          _Bell(),
-          const SizedBox(width: AppSpacing.xs),
+      );
+      final actions = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (unreadNotifications > 0) _Bell(),
+          Flexible(child: _StreakChip(days: streakDays)),
         ],
-        _StreakChip(days: streakDays),
-      ],
-    );
+      );
+      if (compact) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (constraints.maxWidth < 260 * scaledBody / AppTypography.body)
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: AppSpacing.sm,
+                children: [date, actions],
+              )
+            else
+              Row(children: [Expanded(child: date), const SizedBox(width: AppSpacing.xs), actions]),
+            const SizedBox(height: AppSpacing.xs),
+            title,
+          ],
+        );
+      }
+      return Row(children: [
+        Expanded(child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [date, const SizedBox(height: AppSpacing.xs), title],
+        )),
+        const SizedBox(width: AppSpacing.md),
+        actions,
+      ]);
+    });
   }
 }
 
@@ -90,13 +104,13 @@ class _StreakChip extends StatelessWidget {
     final colors = context.colors;
     final label = switch (days) {
       null => '—',
-      0 => 'Chưa có chuỗi',
       final days => '$days ngày',
     };
     return Semantics(
       button: true,
       label: 'Chuỗi ngày học: $label',
       excludeSemantics: true,
+      onTap: () => context.push('/streak'),
       child: Material(
         color: colors.surface,
         shape: StadiumBorder(side: BorderSide(color: colors.border)),
@@ -112,8 +126,11 @@ class _StreakChip extends StatelessWidget {
                 children: [
                   HankoStamp('続', size: 32, dashed: (days ?? 0) == 0, fontSize: 18),
                   const SizedBox(width: AppSpacing.sm),
-                  Text(label,
-                      style: AppTypography.ui(size: 15, weight: FontWeight.w800, color: colors.textPrimary)),
+                  Flexible(
+                    child: Text(label, style: AppTypography.ui(
+                      size: 15, weight: FontWeight.w800, color: colors.textPrimary,
+                    )),
+                  ),
                 ],
               ),
             ),

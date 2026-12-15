@@ -7,6 +7,8 @@ import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/yuzu_mascot.dart';
+import '../../kana/models/kana.dart';
+import '../../kana/models/kana_progress.dart';
 import '../../lessons/models/lesson.dart';
 import '../../lessons/models/lesson_emblem.dart';
 
@@ -15,7 +17,8 @@ enum TonightMode {
   /// Có việc: ôn thẻ đến hạn và/hoặc học tiếp bài.
   plan,
 
-  /// Người mới hoàn toàn: bắt đầu bằng 5 chữ Hiragana đầu tiên.
+  /// Người mới hoàn toàn: bắt đầu bằng 5 chữ Hiragana đầu tiên, hoặc học tiếp
+  /// hàng chữ còn dở nếu đã luyện bảng chữ cái.
   newcomer,
 
   /// Đủ mục tiêu, không còn thẻ đến hạn.
@@ -33,6 +36,8 @@ class TonightPlanCard extends StatelessWidget {
     required this.period,
     required this.dueCount,
     required this.lesson,
+    this.kana,
+    this.onKanaClosed,
   });
 
   final TonightMode mode;
@@ -44,13 +49,19 @@ class TonightPlanCard extends StatelessWidget {
   /// Bài nên học tiếp; `null` khi đã học hết hoặc chưa tải xong.
   final Lesson? lesson;
 
+  /// Tiến độ bảng chữ trên máy; chỉ thẻ người mới dùng.
+  final KanaProgress? kana;
+
+  /// Gọi khi người học rời bảng chữ, để thẻ đọc lại tiến độ vừa luyện.
+  final VoidCallback? onKanaClosed;
+
   @override
   Widget build(BuildContext context) => CozyPanel(
         radius: 24,
         padding: EdgeInsets.fromLTRB(20, mode == TonightMode.done ? 8 : 20, 20, 20),
         child: switch (mode) {
           TonightMode.plan => _Plan(period: period, dueCount: dueCount, lesson: lesson),
-          TonightMode.newcomer => _Newcomer(lesson: lesson),
+          TonightMode.newcomer => _Newcomer(lesson: lesson, kana: kana, onKanaClosed: onKanaClosed),
           TonightMode.done => _Done(period: period, lesson: lesson),
         },
       );
@@ -83,14 +94,14 @@ class _Plan extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.sm,
           children: [
-            Expanded(
-              child: Text(title,
-                  style: AppTypography.ui(
-                      size: AppTypography.subtitle, weight: FontWeight.w800, color: colors.textPrimary, height: 1.3)),
-            ),
+            Text(title, style: AppTypography.ui(
+              size: AppTypography.subtitle, weight: FontWeight.w800, color: colors.textPrimary, height: 1.3,
+            )),
             if (minutes > 0)
               Text('~$minutes phút',
                   style: AppTypography.ui(size: 13, weight: FontWeight.w600, color: colors.textSecondary)),
@@ -102,7 +113,7 @@ class _Plan extends StatelessWidget {
             number: 1,
             filled: true,
             title: 'Ôn $dueCount thẻ đến hạn',
-            subtitle: 'Từ vựng và Kanji · khoảng $reviewMinutes phút',
+            subtitle: 'Từ vựng và Kanji · ~$reviewMinutes phút',
             art: const _CardStack(),
           ),
         if (hasDue && lesson != null)
@@ -118,7 +129,11 @@ class _Plan extends StatelessWidget {
             number: hasDue ? 2 : 1,
             filled: !hasDue,
             title: lessonTitle!,
-            subtitle: 'Từ mới, ngữ pháp, hội thoại · ~10 phút',
+            subtitle: [
+              if (lesson!.vocabularies.isNotEmpty) '${lesson!.vocabularies.length} từ vựng',
+              if (lesson!.hasDialogue) 'Hội thoại',
+              '~10 phút',
+            ].join(' · '),
             art: _EmblemTile(char: lessonEmblem(lesson!)),
           ),
         const SizedBox(height: 18),
@@ -192,13 +207,14 @@ class _PlanStep extends StatelessWidget {
             children: [
               Text(title,
                   style: AppTypography.ui(size: 17, weight: FontWeight.w800, color: colors.textPrimary, height: 1.3)),
-              Text(subtitle,
-                  style: AppTypography.ui(size: 13, color: colors.textSecondary, height: 1.4)),
+              Text(subtitle, style: AppTypography.ui(size: 13, color: colors.textSecondary, height: 1.4)),
             ],
           ),
         ),
-        const SizedBox(width: AppSpacing.sm),
-        ExcludeSemantics(child: art),
+        if (MediaQuery.textScalerOf(context).scale(16) <= 21) ...[
+          const SizedBox(width: AppSpacing.sm),
+          ExcludeSemantics(child: art),
+        ],
       ],
     );
   }
@@ -282,57 +298,150 @@ class _DottedConnector extends StatelessWidget {
       );
 }
 
+/// Thẻ người mới. Chưa luyện chữ nào thì mời học hàng あ; đã thuộc vài hàng thì
+/// mời học tiếp đúng hàng còn dở; thuộc cả hai bảng thì mời vào bài học.
 class _Newcomer extends StatelessWidget {
-  const _Newcomer({required this.lesson});
+  const _Newcomer({required this.lesson, required this.kana, required this.onKanaClosed});
 
   final Lesson? lesson;
+  final KanaProgress? kana;
+  final VoidCallback? onKanaClosed;
+
+  Future<void> _openKana(BuildContext context, String location) async {
+    await context.push(location);
+    onKanaClosed?.call();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final progress = kana;
+    if (progress == null || !progress.hasStarted) return _intro(context);
+    final resume = progress.resume();
+    if (resume == null) return _kanaDone(context);
+    return _resume(context, progress, resume);
+  }
+
+  Widget _intro(BuildContext context) => _layout(
+        context,
+        title: 'Bước đầu tiên · khoảng 6 phút',
+        row: kanaRows.first,
+        script: KanaScript.hiragana,
+        heading: '5 chữ Hiragana đầu tiên',
+        action: CozyPrimaryButton(label: 'Học 5 chữ đầu tiên', onPressed: () => _openKana(context, '/kana')),
+        linkLabel: lesson == null
+              ? 'Đã biết bảng chữ? Xem lộ trình'
+              : 'Đã biết bảng chữ? Vào Bài ${lesson!.order}',
+      );
+
+  Widget _resume(BuildContext context, KanaProgress progress, KanaResume resume) {
+    final row = kanaRows[resume.row];
+    final label = row.labelOf(resume.script);
+    final learned = progress.learnedIn(allKana, resume.script);
+    return _layout(
+      context,
+      title: '${resume.script.label} · Đã thuộc $learned/${allKana.length} chữ',
+      row: row,
+      script: resume.script,
+      heading: 'Luyện tiếp hàng $label',
+      action: CozyPrimaryButton(
+        label: 'Học tiếp hàng $label',
+        onPressed: () => _openKana(context, '/kana/practice?script=${resume.script.name}&row=${resume.row}'),
+      ),
+      linkLabel: lesson == null ? 'Xem bảng chữ cái' : 'Để sau, vào Bài ${lesson!.order}',
+      onLink: lesson == null ? () => _openKana(context, '/kana') : null,
+    );
+  }
+
+  Widget _kanaDone(BuildContext context) => _layout(
+        context,
+        title: 'Bước tiếp theo của bạn',
+        heading: 'Đã thuộc Hiragana và Katakana',
+        action: CozyPrimaryButton(
+          label: lesson == null ? 'Xem lộ trình' : 'Vào Bài ${lesson!.order}',
+          onPressed: () => _openLesson(context, lesson),
+        ),
+      );
+
+  Widget _layout(
+    BuildContext context, {
+    required String title,
+    KanaRow? row,
+    KanaScript? script,
+    required String heading,
+    required Widget action,
+    String? linkLabel,
+    VoidCallback? onLink,
+  }) {
     final colors = context.colors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Bước đầu tiên của bạn',
-            style: AppTypography.ui(size: AppTypography.subtitle, weight: FontWeight.w800, color: colors.textPrimary)),
+        Text(title, style: AppTypography.ui(size: 14, weight: FontWeight.w700, color: colors.primaryStrong)),
+        const SizedBox(height: AppSpacing.xs),
+        Text(heading, style: AppTypography.heroDisplay(size: 22, color: colors.textPrimary)),
         const SizedBox(height: AppSpacing.lg),
-        Row(
-          children: [
-            ExcludeSemantics(
-              child: Container(
-                width: 84,
-                height: 84,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(color: colors.tint, borderRadius: BorderRadius.circular(18)),
-                child: Text('あ',
-                    style: AppTypography.japaneseDisplay(size: 52, color: colors.textPrimary).copyWith(height: 1.1)),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.lg),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        if (row != null && script != null)
+          _KanaPreview(row: row, script: script)
+        else
+          const Center(child: YuzuMascot(pose: YuzuPose.cheer, semanticLabel: 'Yuzu chúc mừng bạn')),
+        const SizedBox(height: AppSpacing.lg),
+        action,
+        if (linkLabel != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Center(
+            child: CozyTextLink(label: linkLabel, onPressed: onLink ?? () => _openLesson(context, lesson)),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Hiện cả cách đọc để người mới có thể thử đọc ngay từ trang chủ.
+class _KanaPreview extends StatelessWidget {
+  const _KanaPreview({required this.row, required this.script});
+
+  final KanaRow row;
+  final KanaScript script;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      decoration: BoxDecoration(color: colors.tint, borderRadius: AppRadius.lgAll),
+      child: LayoutBuilder(builder: (context, constraints) {
+        final large = constraints.maxWidth >= 360;
+        final showMascot = constraints.maxWidth >= MediaQuery.textScalerOf(context).scale(240);
+        return Row(children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+              child: Wrap(
+                alignment: WrapAlignment.spaceEvenly,
+                runSpacing: AppSpacing.sm,
                 children: [
-                  Text('5 chữ Hiragana đầu tiên',
-                      style: AppTypography.ui(size: 17, weight: FontWeight.w800, color: colors.textPrimary)),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text('あ い う え お — mỗi chữ kèm một mẹo nhớ hình. Khoảng 6 phút.',
-                      style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary, height: 1.45)),
+                  for (final kana in row.kana)
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(kana.of(script), style: AppTypography.japaneseDisplay(
+                          size: large ? 32 : 24, color: colors.textPrimary,
+                        ).copyWith(height: 1.2)),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(kana.romaji, style: AppTypography.ui(
+                          size: 14, weight: FontWeight.w700, color: colors.primaryStrong,
+                        )),
+                      ],
+                    ),
                 ],
               ),
             ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        CozyPrimaryButton(label: 'Học 5 chữ đầu tiên', onPressed: () => context.push('/kana')),
-        const SizedBox(height: AppSpacing.xs),
-        Center(
-          child: CozyTextLink(
-            label: lesson == null ? 'Mình biết bảng chữ rồi, xem lộ trình' : 'Mình biết bảng chữ rồi, vào Bài ${lesson!.order}',
-            onPressed: () => _openLesson(context, lesson),
           ),
-        ),
-      ],
+          if (showMascot)
+            ExcludeSemantics(child: YuzuMascot(size: large ? 112 : 80, semanticLabel: 'Mèo Yuzu')),
+        ]);
+      }),
     );
   }
 }
@@ -354,7 +463,9 @@ class _Done extends StatelessWidget {
             textAlign: TextAlign.center,
             style: AppTypography.ui(size: 22, weight: FontWeight.w800, color: colors.textPrimary)),
         const SizedBox(height: 6),
-        Text('Đủ mục tiêu XP, không còn thẻ đến hạn. Thẻ ôn kế tiếp sẽ tới vào ngày mai.',
+        // Không hẹn ngày ôn kế tiếp: Trang chủ không có lịch ôn, và người chưa
+        // có thẻ nào thì sẽ chẳng có thẻ nào "tới vào ngày mai".
+        Text('Đủ mục tiêu XP, không còn thẻ đến hạn.',
             textAlign: TextAlign.center,
             style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary, height: 1.5)),
         const SizedBox(height: AppSpacing.lg),

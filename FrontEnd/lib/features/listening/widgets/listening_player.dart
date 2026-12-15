@@ -100,6 +100,7 @@ class ListeningPlayButton extends StatelessWidget {
             button: true,
             label: label,
             excludeSemantics: true,
+            onTap: () => audio.toggle(url),
             child: Material(
               color: active ? colors.action : colors.surface,
               shape: CircleBorder(side: BorderSide(color: active ? colors.action : colors.border, width: 1.5)),
@@ -147,6 +148,7 @@ class _SpeedToggle extends StatelessWidget {
         toggled: slow,
         label: label,
         excludeSemantics: true,
+        onTap: audio.toggleSpeed,
         child: Material(
           color: slow ? colors.tint : colors.surface,
           shape: StadiumBorder(side: BorderSide(color: slow ? colors.primary : colors.border, width: 1.5)),

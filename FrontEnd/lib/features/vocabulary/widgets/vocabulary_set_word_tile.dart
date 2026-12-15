@@ -163,6 +163,7 @@ class _TileAction extends StatelessWidget {
         enabled: onPressed != null,
         label: tooltip,
         excludeSemantics: true,
+        onTap: onPressed,
         child: InkWell(
           onTap: onPressed,
           borderRadius: AppRadius.mdAll,

@@ -366,6 +366,7 @@ class QuizChoice extends StatelessWidget {
       button: onTap != null,
       label: position == null ? '$label$verdict' : 'Phương án $position trên $total: $label$verdict',
       excludeSemantics: true,
+      onTap: onTap,
       child: AnimatedOpacity(
         duration: AppDurations.fast,
         opacity: state == QuizChoiceState.faded ? 0.45 : 1,

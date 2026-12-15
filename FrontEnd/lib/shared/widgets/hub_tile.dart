@@ -216,6 +216,7 @@ class HubFeatureTile extends StatelessWidget {
       button: true,
       label: [kicker, label.replaceAll('\n', ' '), subtitle].whereType<String>().join(', '),
       excludeSemantics: true,
+      onTap: onTap,
       child: Material(
         color: colors.action,
         borderRadius: AppRadius.xlAll,

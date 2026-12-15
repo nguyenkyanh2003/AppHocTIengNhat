@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -23,6 +25,10 @@ class _FakeService extends JLPTService {
   Map<String, int>? submitted;
   String? attemptId;
 
+  /// Giữ bài nộp lại giữa chừng, như mạng chậm.
+  Completer<void>? gate;
+  Completer<void>? solutionsGate;
+
   Future<T> _answer<T>(String call, T value) async {
     calls.add(call);
     if (failure != null) throw failure!;
@@ -40,11 +46,16 @@ class _FakeService extends JLPTService {
   Future<JLPTSubmitResult> submit(String id, {required String attemptId, required Map<String, int> answers, required int timeSpent}) {
     submitted = answers;
     this.attemptId = attemptId;
-    return _answer('submit $id', _result);
+    final hold = gate;
+    if (hold == null) return _answer('submit $id', _result);
+    return hold.future.then((_) => _answer('submit $id', _result));
   }
 
   @override
-  Future<List<JLPTQuestion>> solutions(String id) => _answer('solutions $id', const [_question]);
+  Future<List<JLPTQuestion>> solutions(String id) async {
+    if (solutionsGate != null) await solutionsGate!.future;
+    return _answer('solutions $id', const [_question]);
+  }
 }
 
 void main() {
@@ -173,13 +184,103 @@ void main() {
 
     test('hết giờ mà chưa nộp thì báo timeUp; đã nộp thì không', () async {
       await provider.loadExam('e1');
+      provider.setAnswer('moji-0', 1);
       expect(provider.timeUp, isFalse);
       provider.clock.value = 0;
       expect(provider.timeUp, isTrue);
 
-      provider.setAnswer('moji-0', 1);
       await provider.submit();
       expect(provider.timeUp, isFalse);
+    });
+
+    test('hết giờ thì bài làm chốt lại: không chọn thêm hay đổi được', () async {
+      await provider.loadExam('e1');
+      expect(provider.canAnswer, isTrue);
+      provider.clock.value = 0;
+
+      expect(provider.canAnswer, isFalse);
+      provider.setAnswer('moji-0', 1);
+      expect(provider.answers, isEmpty, reason: 'chọn sau khi hết giờ không được tính, cũng không kích hoạt thu bài');
+      expect(await provider.submit(), 'Đã hết giờ mà chưa có câu nào được chọn nên không có bài để nộp.');
+    });
+
+    test('đang nộp thì không đổi được lựa chọn: màn khớp với bộ đáp án đã gửi', () async {
+      await provider.loadExam('e1');
+      provider.setAnswer('moji-0', 1);
+      service.gate = Completer();
+
+      final pending = provider.submit();
+      expect((provider.isSubmitting, provider.canAnswer), (true, false));
+      provider.setAnswer('moji-0', 0);
+      expect(provider.answers['moji-0'], 1);
+
+      service.gate!.complete();
+      expect(await pending, isNull);
+      expect(service.submitted, {'moji-0': 1});
+    });
+
+    test('hết giờ mà nộp lỗi thì nộp lại đúng bộ đáp án đã chốt', () async {
+      await provider.loadExam('e1');
+      provider.setAnswer('moji-0', 1);
+      final attempt = (await drafts.read('e1'))?.attemptId;
+      provider.clock.value = 0;
+      service.failure = ApiException('Mất kết nối');
+
+      expect(await provider.submit(), 'Mất kết nối');
+      provider.setAnswer('moji-0', 0);
+
+      service.failure = null;
+      expect(await provider.submit(), isNull);
+      expect(service.submitted, {'moji-0': 1});
+      expect(service.attemptId, attempt, reason: 'nộp lại cùng lượt thi nên không bị chấm hai lần');
+    });
+
+    test('nộp đề A chậm không khoá đề B hay ghi đè đáp án của B', () async {
+      await provider.loadExam('A');
+      provider.setAnswer('moji-0', 1);
+      service.gate = Completer();
+      final pending = provider.submit();
+      await provider.pause();
+      await provider.loadExam('B');
+      await provider.pause(examId: 'A');
+      expect(provider.canAnswer, isTrue);
+      provider.setAnswer('moji-0', 0);
+      service.gate!.complete();
+      await pending;
+
+      expect(provider.hasSubmitted, isFalse);
+      expect(provider.canAnswer, isTrue);
+      expect(provider.answers, {'moji-0': 0});
+      expect(drafts.drafts.keys, ['B']);
+      expect(provider.solutions, isEmpty);
+    });
+
+    test('lời giải về chậm không xuất hiện ở đề mới', () async {
+      await provider.loadExam('A');
+      provider.setAnswer('moji-0', 1);
+      service.solutionsGate = Completer();
+      final pending = provider.submit();
+      await pumpEventQueue();
+      expect(provider.hasSubmitted, isTrue);
+      await provider.loadExam('B');
+      service.solutionsGate!.complete();
+      await pending;
+      expect(provider.solutions, isEmpty);
+      expect(provider.canAnswer, isTrue);
+    });
+
+    test('mở lại cùng đề khi đang nộp không khôi phục nháp đã chấm', () async {
+      await provider.loadExam('A');
+      provider.setAnswer('moji-0', 1);
+      service.gate = Completer();
+      final pending = provider.submit();
+      await provider.pause();
+      final reopened = provider.loadExam('A');
+      service.gate!.complete();
+      await pending;
+      await reopened;
+      expect(provider.answers, isEmpty);
+      expect(provider.canAnswer, isTrue);
     });
 
     test('đăng xuất bỏ lượt thi đang mở và mọi nháp trên máy', () async {

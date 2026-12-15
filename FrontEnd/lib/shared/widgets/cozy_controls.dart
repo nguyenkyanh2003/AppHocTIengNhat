@@ -447,6 +447,7 @@ class CozySquareButton extends StatelessWidget {
         enabled: enabled,
         label: tooltip,
         excludeSemantics: true,
+        onTap: onPressed,
         child: Material(
           color: Colors.transparent,
           shape: RoundedRectangleBorder(

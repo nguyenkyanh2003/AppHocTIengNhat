@@ -125,6 +125,7 @@ class CalendarMonthGrid extends StatelessWidget {
       button: true,
       label: 'Ngày $day tháng $month: ${style.label}',
       excludeSemantics: true,
+      onTap: () => onTapDay(dayKey, kind, record),
       child: InkWell(
         key: ValueKey('calendar-$dayKey'),
         borderRadius: AppRadius.smAll,

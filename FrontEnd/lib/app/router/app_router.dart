@@ -223,6 +223,10 @@ abstract final class AppRouter {
   ///    `/reset-password` (người đang đăng nhập vẫn có quyền đặt lại mật khẩu
   ///    bằng link trong email).
   /// 4. Thiếu quyền quản trị → `/forbidden`, không im lặng đá về `/home`.
+  ///
+  /// [location] là cả đường dẫn lẫn query (`/reset-password?token=…`): đích
+  /// cất vào `from` phải giữ query, nếu không link đặt lại mật khẩu mở lúc app
+  /// đang khôi phục phiên sẽ mất token. So khớp route chỉ dùng phần path.
   @visibleForTesting
   static String? resolveRedirect({
     required String location,
@@ -231,22 +235,24 @@ abstract final class AppRouter {
     required bool isAuthenticated,
     required bool isAdmin,
   }) {
+    final path = Uri.parse(location).path;
     if (!sessionRestored) {
-      if (location == '/splash') return null;
+      if (path == '/splash') return null;
       return Uri(
         path: '/splash',
         queryParameters: {'from': location},
       ).toString();
     }
 
-    if (location == '/splash') {
-      final target = from == null || from.isEmpty ? '/home' : from;
-      return target == '/splash' ? '/home' : target;
+    if (path == '/splash') {
+      final internal = from != null && from.startsWith('/') && !from.startsWith('//');
+      if (!internal || Uri.parse(from).path == '/splash') return '/home';
+      return from;
     }
 
-    if (openPaths.contains(location)) return null;
+    if (openPaths.contains(path)) return null;
 
-    final isPublic = publicPaths.contains(location);
+    final isPublic = publicPaths.contains(path);
 
     if (!isAuthenticated) {
       if (isPublic) return null;
@@ -259,9 +265,9 @@ abstract final class AppRouter {
     // Đăng nhập xong: chính router đưa về trang định mở trước khi bị chặn.
     // Màn đăng nhập không tự `go` theo sau, vì nó đã bị gỡ khỏi cây route lúc
     // router chuyển trang (hai bên chạy đua, `GoRouterState.of` ném lỗi).
-    if (isPublic && location != '/reset-password') return _returnTarget(from);
+    if (isPublic && path != '/reset-password') return _returnTarget(from);
 
-    if (location.startsWith('/admin') && !isAdmin) return '/forbidden';
+    if (path.startsWith('/admin') && !isAdmin) return '/forbidden';
 
     return null;
   }
@@ -286,7 +292,7 @@ abstract final class AppRouter {
       // của từng nhánh vẫn còn nguyên sau khi đăng nhập hay đổi quyền.
       refreshListenable: auth,
       redirect: (context, state) => resolveRedirect(
-        location: state.uri.path,
+        location: state.uri.toString(),
         from: state.uri.queryParameters['from'],
         sessionRestored: auth.sessionRestored,
         isAuthenticated: auth.isAuthenticated,

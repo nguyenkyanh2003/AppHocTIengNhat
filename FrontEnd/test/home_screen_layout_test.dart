@@ -17,6 +17,8 @@ import 'package:apphoctiengnnhat/features/home/models/next_lesson.dart';
 import 'package:apphoctiengnnhat/features/home/providers/home_provider.dart';
 import 'package:apphoctiengnnhat/features/home/screens/home_screen.dart';
 import 'package:apphoctiengnnhat/features/home/services/home_service.dart';
+import 'package:apphoctiengnnhat/features/home/widgets/home_header.dart';
+import 'package:apphoctiengnnhat/features/home/widgets/home_layout.dart';
 import 'package:apphoctiengnnhat/features/home/widgets/home_stat_tiles.dart';
 import 'package:apphoctiengnnhat/features/home/widgets/tonight_plan_card.dart';
 import 'package:apphoctiengnnhat/features/home/widgets/word_of_day_card.dart';
@@ -43,16 +45,19 @@ MockClient _backend() => MockClient((request) async => http.Response(
 class _FakeHomeService extends HomeService {
   _FakeHomeService({this.next, this.word});
 
-  final NextLesson? next;
+  NextLesson? next;
   final Vocabulary? word;
+  bool offline = false;
 
   @override
   Future<HomeToday> loadToday({
     required String fallbackLevel,
     required String wordLevel,
     required DateTime today,
-  }) async =>
-      (nextLesson: next, wordOfDay: word);
+  }) async {
+    if (offline) throw Exception('Mất kết nối');
+    return (nextLesson: next, wordOfDay: word);
+  }
 }
 
 /// Số thông báo chưa đọc giả cho chuông Trang chủ.
@@ -181,16 +186,82 @@ Future<Object?> _pumpWithData(WidgetTester tester, Size size, ThemeData theme,
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('trên cửa sổ rộng, nội dung bó lại một cột và căn giữa', (tester) async {
+  test('học xong cập nhật bài kế tiếp, đổi tài khoản không giữ bài cũ khi mất mạng', () async {
+    final lessons = [_lesson(), _lesson(id: 'l4', order: 4)];
+    final service = _FakeHomeService(
+      next: pickNextLesson(level: 'N4', lessons: lessons, progress: []),
+      word: _word(),
+    );
+    final home = HomeProvider(service: service);
+    addTearDown(home.dispose);
+    await home.load(userLevel: 'N4', userKey: 'u1');
+    expect(home.nextLesson.valueOrNull?.lesson?.order, 3);
+    service.next = pickNextLesson(level: 'N4', lessons: lessons, progress: [
+      LessonProgressSummary(lessonId: 'l3', isCompleted: true, lastStudiedAt: DateTime(2026, 12, 13)),
+    ]);
+    await home.refreshAfterStudy();
+    expect(home.nextLesson.valueOrNull?.lesson?.order, 4);
+    expect(home.nextLesson.valueOrNull?.completedInLevel, 1);
+    service.offline = true;
+    await home.refreshAfterStudy();
+    expect(home.nextLesson.valueOrNull?.lesson?.order, 4);
+    await home.load(userLevel: 'N5', userKey: 'u2');
+    expect(home.nextLesson.errorOrNull, isNotNull);
+    expect(home.wordOfDay.valueOrNull, isNull);
+  });
+
+  testWidgets('màn rộng đặt tiến độ cạnh bài học và căn giữa cả hai cột', (tester) async {
     await http.runWithClient(() async {
       const windowWidth = 1920.0;
       final error = await _pumpAt(tester, const Size(windowWidth, 1400), AppTheme.lightTheme);
       expect(error, isNull, reason: '$error');
 
       final pane = tester.getRect(find.descendant(of: find.byType(ContentPane), matching: find.byType(Column)).first);
-      expect(pane.width, lessThanOrEqualTo(AppContentWidth.feed + 2 * 20), reason: 'nội dung bị kéo giãn hết bề ngang');
+      expect(pane.width, HomeLayout.wideWidth);
+      final plan = tester.getRect(find.byType(TonightPlanCard));
+      final stats = tester.getRect(find.byType(HomeStatTiles));
+      expect(stats.left, greaterThan(plan.right));
+      expect(stats.top, plan.top);
       expect((pane.left - (windowWidth - pane.right)).abs(), lessThan(1), reason: 'cột nội dung lệch sang một bên');
     }, _backend);
+  });
+
+  testWidgets('màn hẹp tách tên dài khỏi chuông và chuỗi ngày', (tester) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.lightTheme,
+      home: Scaffold(body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: HomeHeader(
+          name: 'Nguyễn Thị Minh Anh', now: DateTime(2026, 12, 13, 20), level: 'N5',
+          streakDays: 0, unreadNotifications: 1,
+        ),
+      )),
+    ));
+    final name = tester.getRect(find.text('Chào Minh Anh!'));
+    expect(name.top, greaterThan(tester.getBottomLeft(find.text('0 ngày')).dy));
+    expect(name.width, 320);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('quay về từ lối tắt Bảng chữ cũng đọc lại tiến độ', (tester) async {
+    var refreshed = 0;
+    final router = GoRouter(initialLocation: '/home', routes: [
+      GoRoute(path: '/home', builder: (_, state) => Scaffold(
+        body: HomeShortcuts(onKanaClosed: () => refreshed++),
+      )),
+      GoRoute(path: '/kana', builder: (_, state) => const Scaffold(body: Text('Kana'))),
+    ]);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(theme: AppTheme.lightTheme, routerConfig: router));
+    await tester.tap(find.text('Bảng chữ'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kana'), findsOneWidget);
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(refreshed, 1);
   });
 
   testWidgets('bốn lối tắt dưới thẻ việc tối nay, cùng một hàng', (tester) async {

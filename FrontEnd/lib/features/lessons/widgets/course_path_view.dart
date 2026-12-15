@@ -238,6 +238,7 @@ class _KanaStartCard extends StatelessWidget {
       button: true,
       label: 'Trước Bài 1: Bảng chữ cái Hiragana và Katakana. Đã thuộc thì bỏ qua.',
       excludeSemantics: true,
+      onTap: onOpen,
       child: Material(
         color: colors.surfaceVariant,
         clipBehavior: Clip.antiAlias,
@@ -332,6 +333,7 @@ class _ChapterCard extends StatelessWidget {
             expanded: open,
             label: 'Chương ${chapter.number}, $range, $status',
             excludeSemantics: true,
+            onTap: onToggle,
             child: InkWell(
               onTap: onToggle,
               child: Container(

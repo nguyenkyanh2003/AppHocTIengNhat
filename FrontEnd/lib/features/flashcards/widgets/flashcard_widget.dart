@@ -32,6 +32,7 @@ class FlashcardWidget extends StatefulWidget {
 }
 
 class _FlashcardWidgetState extends State<FlashcardWidget> with SingleTickerProviderStateMixin {
+  final _focusNode = FocusNode();
   late final AnimationController _controller = AnimationController(
     duration: AppDurations.slow,
     vsync: this,
@@ -40,7 +41,15 @@ class _FlashcardWidgetState extends State<FlashcardWidget> with SingleTickerProv
   late final Animation<double> _animation = CurvedAnimation(parent: _controller, curve: Curves.easeInOutCubic);
 
   @override
+  void initState() {
+    super.initState();
+    // Trong AnimatedSwitcher, thẻ cũ vẫn giữ tiêu điểm khi thẻ mới xuất hiện.
+    _focusNode.requestFocus();
+  }
+
+  @override
   void dispose() {
+    _focusNode.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -60,8 +69,10 @@ class _FlashcardWidgetState extends State<FlashcardWidget> with SingleTickerProv
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Thẻ ${widget.frontText}. Chạm để lật',
-      child: GestureDetector(
+      hint: 'Lật thẻ',
+      child: InkWell(
+        focusNode: _focusNode,
+        borderRadius: AppRadius.xlAll,
         onTap: _flip,
         child: AnimatedBuilder(
           animation: _animation,

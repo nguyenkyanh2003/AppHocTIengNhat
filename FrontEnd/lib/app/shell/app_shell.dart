@@ -54,6 +54,11 @@ class AppShell extends StatelessWidget {
 
     final width = MediaQuery.sizeOf(context).width;
     if (width < AppBreakpoints.rail) {
+      // NavigationBar giới hạn chữ ở 1,3 lần nhưng không tự tăng chiều cao.
+      // Khi nhãn cần hai dòng, chia đồng đều để các biểu tượng vẫn thẳng hàng.
+      final caption = MediaQuery.textScalerOf(context).scale(AppTypography.caption);
+      final scale = (caption / AppTypography.caption).clamp(1.0, 1.3);
+      final twoLines = width / destinations.length < 64 * scale;
       return Scaffold(
         body: child,
         // Viền trên 1px tách thanh dưới khỏi nội dung, thay cho bóng đổ.
@@ -62,6 +67,7 @@ class AppShell extends StatelessWidget {
             border: Border(top: BorderSide(color: context.colors.border)),
           ),
           child: NavigationBar(
+            height: twoLines ? 96 : null,
             selectedIndex: index < 0 ? 0 : index,
             onDestinationSelected: (i) => _onSelect(context, destinations[i]),
             // Quá 5 đích đến thì nhãn luôn hiện sẽ bị cắt trên máy 360px; chỉ
@@ -71,10 +77,14 @@ class AppShell extends StatelessWidget {
                 : NavigationDestinationLabelBehavior.alwaysShow,
             destinations: [
               for (final d in destinations)
-                NavigationDestination(
-                  icon: _NavIcon(destination: d, selected: false),
-                  selectedIcon: _NavIcon(destination: d, selected: true),
-                  label: d.label,
+                DefaultTextStyle.merge(
+                  textAlign: TextAlign.center,
+                  child: NavigationDestination(
+                    icon: _NavIcon(destination: d, selected: false),
+                    selectedIcon: _NavIcon(destination: d, selected: true),
+                    label: twoLines ? d.label.replaceFirst(' ', '\n') : d.label,
+                    tooltip: d.label,
+                  ),
                 ),
             ],
           ),

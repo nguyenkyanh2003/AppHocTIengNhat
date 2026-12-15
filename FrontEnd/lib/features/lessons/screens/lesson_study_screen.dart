@@ -8,6 +8,7 @@ import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/line_icon.dart';
+import '../../home/providers/home_provider.dart';
 import '../../streaks/providers/streak_provider.dart';
 import '../models/lesson.dart';
 import '../models/lesson_emblem.dart';
@@ -15,6 +16,7 @@ import '../models/lesson_study_step.dart';
 import '../providers/lesson_progress_provider.dart';
 import '../providers/lesson_provider.dart';
 import '../providers/lesson_study_session.dart';
+import '../widgets/study/study_bottom_bar.dart';
 import '../widgets/study/study_finish_step.dart';
 import '../widgets/study/study_progress_header.dart';
 import '../widgets/study/study_recap_card.dart';
@@ -40,6 +42,7 @@ class _LessonStudyScreenState extends State<LessonStudyScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       // Bài vừa mở ở màn trước đã có sẵn: không tải lại.
       final lessons = context.read<LessonProvider>();
       if (!lessons.detailOf(widget.lessonId).hasData) lessons.loadLessonDetail(widget.lessonId);
@@ -48,22 +51,39 @@ class _LessonStudyScreenState extends State<LessonStudyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final lessons = context.watch<LessonProvider>();
+    final detailState = context.watch<LessonProvider>().detailOf(widget.lessonId);
     return Scaffold(
       backgroundColor: context.colors.background,
       body: SafeArea(
-        child: AsyncView<LessonDetail>(
-          state: lessons.detailOf(widget.lessonId),
-          onRetry: () => lessons.loadLessonDetail(widget.lessonId),
-          builder: (context, detail) {
-            return ChangeNotifierProvider(
-              create: (_) => LessonStudySession(detail: detail, initialStep: widget.initialStep)..start(),
-              child: const _StudyBody(),
-            );
-          },
-        ),
+        child: Column(children: [
+          if (!detailState.hasData)
+            CozyTopBar(
+              title: 'Bài học',
+              leading: CozyIcon.close,
+              leadingTooltip: 'Rời bài học',
+              onLeading: () => _returnToLesson(context, widget.lessonId),
+            ),
+          Expanded(
+            child: AsyncView<LessonDetail>(
+              state: detailState,
+              onRetry: () => context.read<LessonProvider>().loadLessonDetail(widget.lessonId),
+              builder: (context, detail) => ChangeNotifierProvider(
+                create: (_) => LessonStudySession(detail: detail, initialStep: widget.initialStep)..start(),
+                child: const _StudyBody(),
+              ),
+            ),
+          ),
+        ]),
       ),
     );
+  }
+}
+
+void _returnToLesson(BuildContext context, String lessonId) {
+  if (context.canPop()) {
+    context.pop();
+  } else {
+    context.go('/lessons/$lessonId');
   }
 }
 
@@ -84,6 +104,7 @@ class _StudyBodyState extends State<_StudyBody> {
     // Đọc số dư XP lúc bắt đầu để cuối bài hiện đúng số XP server đã cộng,
     // thay vì tự tính và có thể nói sai.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
       final streak = context.read<StreakProvider>();
       await streak.loadStreak();
       _xpBefore = streak.currentStreak?.totalXP;
@@ -91,9 +112,10 @@ class _StudyBodyState extends State<_StudyBody> {
   }
 
   Future<void> _afterSaved(LessonStudySession session) async {
-    if (!session.completion.hasData) return;
+    if (!mounted || !session.completion.hasData) return;
     final streak = context.read<StreakProvider>();
     final progress = context.read<LessonProgressProvider>();
+    context.read<HomeProvider?>()?.refreshAfterStudy();
     await Future.wait([streak.loadStreak(), progress.loadProgress(session.lessonId)]);
     final after = streak.currentStreak?.totalXP;
     if (mounted && _xpBefore != null && after != null) {
@@ -107,8 +129,9 @@ class _StudyBodyState extends State<_StudyBody> {
   }
 
   void _leave(LessonStudySession session) {
+    if (!session.completion.hasData) context.read<HomeProvider?>()?.refreshAfterStudy();
     context.read<LessonProgressProvider>().loadProgress(session.lessonId);
-    context.pop();
+    _returnToLesson(context, session.lessonId);
   }
 
   Future<void> _close(LessonStudySession session) async {
@@ -157,20 +180,29 @@ class _StudyBodyState extends State<_StudyBody> {
         children: [
           StudyProgressHeader(steps: session.steps, index: session.index, onClose: () => _close(session)),
           Expanded(
-            child: SingleChildScrollView(
-              child: ContentPane(
-                maxWidth: _contentWidth(session),
-                child: AnimatedSwitcher(
-                  duration: MediaQuery.of(context).disableAnimations ? Duration.zero : AppDurations.normal,
-                  child: KeyedSubtree(
-                    key: ValueKey(session.index),
-                    child: session.isFinished ? _finish(session) : StudyStepView(session: session),
-                  ),
+            child: AnimatedSwitcher(
+              duration: MediaQuery.of(context).disableAnimations ? Duration.zero : AppDurations.normal,
+              layoutBuilder: (current, previous) => Stack(
+                alignment: Alignment.topCenter,
+                fit: StackFit.expand,
+                children: [...previous, if (current != null) current],
+              ),
+              child: SingleChildScrollView(
+                key: ValueKey(session.index),
+                primary: false,
+                child: ContentPane(
+                  maxWidth: _contentWidth(session),
+                  child: session.isFinished ? _finish(session) : StudyStepView(session: session),
                 ),
               ),
             ),
           ),
-          if (!session.isFinished) _bottomBar(session),
+          if (!session.isFinished)
+            StudyBottomBar(
+              session: session,
+              maxWidth: _contentWidth(session),
+              onContinue: () => _continue(session),
+            ),
         ],
       ),
     );
@@ -202,37 +234,4 @@ class _StudyBodyState extends State<_StudyBody> {
         ).toString()),
         onDone: () => _leave(session),
       );
-
-  Widget _bottomBar(LessonStudySession session) {
-    final nextIsFinish = session.steps[session.index + 1].kind == StudyStepKind.finish;
-    final label = session.index == 0
-        ? 'Bắt đầu học'
-        : !session.canContinue
-            ? 'Trả lời hết để tiếp tục'
-            : nextIsFinish
-                ? 'Hoàn thành bài học'
-                : 'Tiếp tục';
-
-    return ContentPane(
-      maxWidth: _contentWidth(session),
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, AppSpacing.xl),
-      child: Row(
-        children: [
-          if (session.index > 0) ...[
-            CozySquareButton(icon: CozyIcon.arrowLeft, tooltip: 'Bước trước', onPressed: session.back),
-            const SizedBox(width: AppSpacing.md),
-          ],
-          Expanded(
-            child: CozyPrimaryButton(
-              label: label,
-              height: 56,
-              trailingIcon: nextIsFinish || !session.canContinue ? null : CozyIcon.arrowRight,
-              leadingIcon: nextIsFinish ? CozyIcon.flag : null,
-              onPressed: session.canContinue ? () => _continue(session) : null,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

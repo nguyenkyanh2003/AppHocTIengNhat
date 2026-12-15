@@ -94,6 +94,7 @@ class WordOfDayCard extends StatelessWidget {
                 button: true,
                 label: l10n.listenPronunciation,
                 excludeSemantics: true,
+                onTap: () => _speak(context),
                 child: Material(
                   color: calm.accentSoft,
                   borderRadius: BorderRadius.circular(14),

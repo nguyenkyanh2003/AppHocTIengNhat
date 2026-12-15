@@ -61,6 +61,7 @@ class CurrentLessonCard extends StatelessWidget {
       button: true,
       label: 'Bài ${lesson.order}: ${lesson.displayTitle}, đang học',
       excludeSemantics: true,
+      onTap: onOpen,
       child: CozyPanel(
         radius: 16,
         padding: const EdgeInsets.all(14),
@@ -132,6 +133,7 @@ class PathLessonRow extends StatelessWidget {
       button: true,
       label: 'Bài ${lesson.order}: ${lesson.displayTitle}, ${step.isDone ? 'đã xong' : 'chưa học'}',
       excludeSemantics: true,
+      onTap: onOpen,
       child: InkWell(
         onTap: onOpen,
         borderRadius: AppRadius.mdAll,
@@ -195,6 +197,7 @@ class CheckpointRow extends StatelessWidget {
       button: true,
       label: 'Chặng ôn ${checkpoint.rangeLabel}, $state',
       excludeSemantics: true,
+      onTap: onOpen,
       child: Padding(
         padding: const EdgeInsets.only(top: AppSpacing.xs),
         child: Material(

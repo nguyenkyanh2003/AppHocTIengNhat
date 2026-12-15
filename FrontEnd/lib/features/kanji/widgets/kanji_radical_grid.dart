@@ -41,6 +41,7 @@ class _RadicalTile extends StatelessWidget {
       button: true,
       label: 'Bộ ${radical.name}, ${radical.meaning}, ${radical.count} chữ',
       excludeSemantics: true,
+      onTap: () => context.read<KanjiProvider>().selectRadical(radical),
       child: Material(
         color: colors.surface,
         shape: RoundedRectangleBorder(borderRadius: AppRadius.lgAll, side: BorderSide(color: colors.border)),

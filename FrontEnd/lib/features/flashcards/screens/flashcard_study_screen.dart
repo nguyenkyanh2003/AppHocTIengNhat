@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/line_icon.dart';
@@ -35,6 +36,7 @@ class FlashcardStudyScreen extends StatefulWidget {
 
 class _FlashcardStudyScreenState extends State<FlashcardStudyScreen> {
   FlashcardSession<FlashcardFace>? _session;
+  String? _loadError;
 
   /// Tăng mỗi lần chấm thẻ, để thẻ mới (kể cả thẻ cũ quay lại) luôn mở ở mặt trước.
   int _step = 0;
@@ -51,6 +53,7 @@ class _FlashcardStudyScreenState extends State<FlashcardStudyScreen> {
 
   /// Bộ thẻ tự tạo, danh sách từ được truyền vào, hoặc từ vựng tải theo cấp độ.
   Future<void> _loadCards() async {
+    if (_loadError != null) setState(() => _loadError = null);
     final List<FlashcardFace> cards;
     final deck = widget.flashcardDeck;
     final words = widget.vocabularies;
@@ -64,6 +67,11 @@ class _FlashcardStudyScreenState extends State<FlashcardStudyScreen> {
         await provider.filterByLevel(widget.level);
       } else {
         await provider.loadVocabularies();
+      }
+      if (!mounted) return;
+      if (provider.error case final message?) {
+        setState(() => _loadError = message);
+        return;
       }
       cards = provider.vocabularies.map(faceOfVocabulary).toList();
     }
@@ -108,7 +116,10 @@ class _FlashcardStudyScreenState extends State<FlashcardStudyScreen> {
       return AppScaffold(
         title: _title,
         body: ContentWidthLimit(
-          child: session == null ? const Center(child: CircularProgressIndicator()) : const FlashcardStudyEmpty(),
+          child: switch (_loadError) {
+            final message? => ErrorStateView(message: message, onRetry: _loadCards),
+            null => session == null ? const Center(child: CircularProgressIndicator()) : const FlashcardStudyEmpty(),
+          },
         ),
       );
     }
@@ -120,7 +131,6 @@ class _FlashcardStudyScreenState extends State<FlashcardStudyScreen> {
       body: SafeArea(
         child: ContentWidthLimit(
           child: Focus(
-            autofocus: true,
             onKeyEvent: _handleKey,
             child: Column(
               children: [
@@ -154,7 +164,7 @@ class _FlashcardStudyScreenState extends State<FlashcardStudyScreen> {
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
                         child: AnimatedSwitcher(
-                          duration: AppDurations.normal,
+                          duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : AppDurations.normal,
                           child: FlashcardWidget(
                             key: ValueKey(_step),
                             frontText: card.front,

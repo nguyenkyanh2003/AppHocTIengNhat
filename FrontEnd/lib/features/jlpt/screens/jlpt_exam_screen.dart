@@ -52,25 +52,32 @@ class _JLPTExamScreenState extends State<JLPTExamScreen> {
   void dispose() {
     _exam.removeListener(_onExamChanged);
     // Rời màn theo đường nào cũng dừng đồng hồ và ghi nháp.
-    unawaited(_exam.pause());
+    unawaited(_exam.pause(examId: widget.examId));
     _audio.dispose();
     super.dispose();
   }
 
   Future<void> _loadExam() async {
+    _autoSubmitted = false;
     await _exam.loadExam(widget.examId);
-    if (!mounted) return;
+    if (!mounted || !_exam.examOf(widget.examId).hasData || _exam.timeUp) return;
     final restored = _exam.takeRestoredCount();
     if (restored == 0) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text('Đã mở lại bài làm dở: $restored câu đã chọn.'),
-      action: SnackBarAction(label: 'Làm lại từ đầu', onPressed: _exam.restart),
+      action: SnackBarAction(
+        label: 'Làm lại từ đầu',
+        onPressed: () {
+          if (mounted && _exam.examOf(widget.examId).hasData) _exam.restart();
+        },
+      ),
     ));
   }
 
   /// Hết giờ thì thu bài như phòng thi thật — một lần, và chỉ khi đã có câu để chấm.
   void _onExamChanged() {
     if (!_exam.timeUp || _autoSubmitted || _exam.answeredCount == 0 || _exam.isSubmitting) return;
+    if (!_exam.examOf(widget.examId).hasData) return;
     _autoSubmitted = true;
     _submit(askFirst: false);
   }
@@ -78,13 +85,15 @@ class _JLPTExamScreenState extends State<JLPTExamScreen> {
   Future<void> _submit({bool askFirst = true}) async {
     final total = _exam.examOf(widget.examId).valueOrNull?.answerKeys.length ?? 0;
     final answered = _exam.answeredCount;
-    if (askFirst && answered > 0 && answered < total &&
+    if (askFirst && !_exam.timeUp && answered > 0 && answered < total &&
         !await confirmSubmitJlptExam(context, answered: answered, total: total)) {
       return;
     }
+    if (!mounted || !_exam.examOf(widget.examId).hasData || _exam.isSubmitting || _exam.hasSubmitted) return;
     final error = await _exam.submit();
-    if (!mounted) return;
+    if (!mounted || !_exam.examOf(widget.examId).hasData) return;
     if (error == null) {
+      if (!_exam.hasSubmitted) return;
       // XP và chuỗi ngày trên trang chủ, hồ sơ cập nhật ngay, không chờ mở lại app.
       context.read<StreakProvider>().loadStreak();
       showJlptResultSheet(context, _exam);
@@ -155,19 +164,20 @@ class _JLPTExamScreenState extends State<JLPTExamScreen> {
         title: exam?.title ?? widget.title,
         leading: IconButton(onPressed: _leave, tooltip: 'Rời bài thi', icon: const Icon(Icons.close)),
         actions: [
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-              child: ValueListenableBuilder<int>(
-                valueListenable: provider.clock,
-                builder: (context, seconds, _) => Semantics(
-                  label: seconds > 0 ? 'Còn ${_formatTime(seconds)}' : 'Hết giờ',
-                  excludeSemantics: true,
-                  child: SoftPill(seconds > 0 ? _formatTime(seconds) : 'Hết giờ', outlined: true),
+          if (exam != null)
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                child: ValueListenableBuilder<int>(
+                  valueListenable: provider.clock,
+                  builder: (context, seconds, _) => Semantics(
+                    label: seconds > 0 ? 'Còn ${_formatTime(seconds)}' : 'Hết giờ',
+                    excludeSemantics: true,
+                    child: SoftPill(seconds > 0 ? _formatTime(seconds) : 'Hết giờ', outlined: true),
+                  ),
                 ),
               ),
             ),
-          ),
         ],
         body: ContentWidthLimit(
           child: AsyncView<JLPTExamDetail>(
@@ -183,7 +193,7 @@ class _JLPTExamScreenState extends State<JLPTExamScreen> {
                   submitting: provider.isSubmitting,
                   timeUp: provider.timeUp,
                   onOpenGrid: () => _openGrid(exam),
-                  onSubmit: _submit,
+                  onSubmit: provider.timeUp && provider.answeredCount == 0 ? provider.restart : _submit,
                   onShowResult: () => showJlptResultSheet(context, provider),
                 ),
               ],

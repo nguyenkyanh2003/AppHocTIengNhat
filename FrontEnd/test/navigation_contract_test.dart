@@ -228,6 +228,34 @@ void main() {
       );
     });
 
+    test('link đặt lại mật khẩu mở lúc đang khôi phục phiên vẫn giữ token', () {
+      // Mở link email khi app còn ở splash: đích cất vào `from` phải mang cả
+      // query, nếu không màn đặt lại mật khẩu báo "Link không hợp lệ".
+      final toSplash = redirect(
+        location: '/reset-password?token=abc123',
+        sessionRestored: false,
+        isAuthenticated: false,
+      )!;
+      final from = Uri.parse(toSplash).queryParameters['from'];
+      expect(from, '/reset-password?token=abc123');
+      expect(redirect(location: toSplash, from: from), '/reset-password?token=abc123');
+      expect(redirect(location: '/reset-password?token=abc123', isAuthenticated: false), isNull);
+      expect(redirect(location: '/reset-password?token=abc123'), isNull);
+    });
+
+    test('chưa đăng nhập thì đích cất vào login giữ cả query', () {
+      expect(
+        redirect(location: '/vocabulary?level=N3', isAuthenticated: false),
+        '/login?from=%2Fvocabulary%3Flevel%3DN3',
+      );
+    });
+
+    test('splash không đưa ra ngoài app hay quay lại chính nó', () {
+      for (final from in ['//evil.example.com', 'https://evil.example.com', '/splash?from=%2Fhome']) {
+        expect(redirect(location: '/splash', from: from), '/home', reason: from);
+      }
+    });
+
     test('khôi phục xong mà không có đích thì về trang chủ', () {
       expect(redirect(location: '/splash'), '/home');
     });

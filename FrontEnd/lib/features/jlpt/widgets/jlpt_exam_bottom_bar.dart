@@ -32,6 +32,12 @@ class JlptExamBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final action = switch ((submitted, timeUp, answered)) {
+      (true, _, _) => 'Xem kết quả',
+      (_, true, 0) => 'Làm lại từ đầu',
+      (_, true, _) => 'Hết giờ · Nộp bài',
+      _ => 'Nộp bài',
+    };
     return SafeArea(
       top: false,
       child: Padding(
@@ -51,7 +57,7 @@ class JlptExamBottomBar extends StatelessWidget {
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: CozyPrimaryButton(
-                label: submitted ? 'Xem kết quả' : (timeUp ? 'Hết giờ · Nộp bài' : 'Nộp bài'),
+                label: action,
                 height: 50,
                 fontSize: AppTypography.body,
                 busy: submitting,

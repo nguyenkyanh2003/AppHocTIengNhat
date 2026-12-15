@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../../app/localization/app_localizations.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../news/providers/news_provider.dart';
@@ -25,13 +26,8 @@ import '../widgets/home_stat_tiles.dart';
 import '../widgets/tonight_plan_card.dart';
 import '../widgets/word_of_day_card.dart';
 
-/// Trang chủ theo bản thiết kế Japanese Cozy (2026-12-08): lời chào kèm chuỗi
-/// ngày, thẻ "việc tối nay" với đúng một nút chính (ôn trước, học sau), hai ô
-/// mục tiêu XP và lộ trình, bốn lối tắt. Dưới nếp gấp là nhiệm vụ hôm nay, từ
-/// mới hôm nay và tin tức.
-///
-/// Không có nút làm mới: kéo xuống để làm mới cả màn (kéo bằng chuột cũng được
-/// trên web, để desktop không mất đường làm mới).
+/// Trang chủ ưu tiên một việc học tiếp theo. Khi đủ rộng, mục tiêu và nhiệm
+/// vụ nằm cạnh bài học để xem cùng lúc mà không phải cuộn.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -57,10 +53,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _load() async {
     if (!mounted) return;
-    final level = context.read<AuthProvider>().user?.currentLevel;
+    final user = context.read<AuthProvider>().user;
+    final level = user?.currentLevel;
     await Future.wait([
       context.read<StreakProvider>().loadStreak(),
-      context.read<HomeProvider>().load(userLevel: level),
+      context.read<HomeProvider>().load(userLevel: level, userKey: user?.id),
       context.read<NotificationProvider>().refreshUnreadCount(),
       context.read<SrsProvider>().loadDueCount(),
       context.read<QuestProvider>().load(),
@@ -90,6 +87,55 @@ class _HomeScreenState extends State<HomeScreen> {
     final word = home.wordOfDay;
     final next = home.nextLesson.valueOrNull;
     final mode = tonightMode(streak: streak, next: next, dueCount: due);
+    final header = HomeHeader(
+      name: name,
+      now: now,
+      level: next?.level ?? user?.currentLevel,
+      streakDays: streak?.currentStreak,
+      unreadNotifications: context.watch<NotificationProvider>().unreadCount,
+    );
+    final card = TonightPlanCard(
+      mode: mode,
+      period: tonightPeriod(now),
+      dueCount: dueCount,
+      lesson: next?.lesson,
+      kana: home.kanaProgress,
+      onKanaClosed: home.refreshKana,
+    );
+    final Widget plan;
+    if (home.nextLesson.isLoading && dueCount == 0) {
+      plan = const PlanPlaceholder();
+    } else if (home.nextLesson.errorOrNull != null) {
+      plan = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ErrorStateView(
+            compact: true,
+            message: 'Chưa tải được bài học tiếp theo.',
+            onRetry: () => home.load(userLevel: user?.currentLevel, userKey: user?.id),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          card,
+        ],
+      );
+    } else {
+      plan = card;
+    }
+    final stats = HomeStatTiles(goal: streak?.dailyGoal, path: next);
+    final shortcuts = HomeShortcuts(onKanaClosed: home.refreshKana);
+    final extra = <Widget>[
+      if (word.isLoading || word.valueOrNull != null) ...[
+        const SizedBox(height: HomeLayout.section),
+        HomeSectionHeader(title: l10n.wordOfDay, onSeeAll: () => context.push('/vocabulary')),
+        if (word.valueOrNull case final value?) WordOfDayCard(word: value) else const WordOfDayPlaceholder(),
+      ],
+      NewsCarouselWidget(
+        header: Padding(
+          padding: const EdgeInsets.only(top: HomeLayout.section),
+          child: HomeSectionHeader(title: l10n.latestNews, onSeeAll: () => context.push('/news')),
+        ),
+      ),
+    ];
 
     return AppScaffold(
       title: l10n.appName,
@@ -102,49 +148,46 @@ class _HomeScreenState extends State<HomeScreen> {
           behavior: ScrollConfiguration.of(context).copyWith(dragDevices: {...PointerDeviceKind.values}),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            child: ContentPane(
-              maxWidth: AppContentWidth.feed,
-              padding: const EdgeInsets.fromLTRB(HomeLayout.gutter, 28, HomeLayout.gutter, HomeLayout.section),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  HomeHeader(
-                    name: name,
-                    now: now,
-                    level: next?.level ?? user?.currentLevel,
-                    streakDays: streak?.currentStreak,
-                    isNewcomer: mode == TonightMode.newcomer,
-                    unreadNotifications: context.watch<NotificationProvider>().unreadCount,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  TonightPlanCard(
-                    mode: mode,
-                    period: tonightPeriod(now),
-                    dueCount: dueCount,
-                    lesson: next?.lesson,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  HomeStatTiles(goal: streak?.dailyGoal, path: next),
-                  const SizedBox(height: AppSpacing.lg),
-                  const HomeShortcuts(),
-                  const SizedBox(height: HomeLayout.section),
-                  const DailyQuestCard(),
-                  // Không có từ nào (lỗi mạng, trình độ chưa có từ) thì bỏ cả mục
-                  // chứ không hiện một từ mẫu.
-                  if (word.isLoading || word.valueOrNull != null) ...[
-                    const SizedBox(height: HomeLayout.section),
-                    HomeSectionHeader(title: l10n.wordOfDay, onSeeAll: () => context.push('/vocabulary')),
-                    if (word.valueOrNull case final value?) WordOfDayCard(word: value) else const WordOfDayPlaceholder(),
+            child: LayoutBuilder(builder: (context, constraints) {
+              // Đo phần còn lại sau khi đã trừ thanh điều hướng.
+              final wide = constraints.maxWidth >= HomeLayout.twoColumns;
+              const gap = SizedBox(height: AppSpacing.lg);
+              return ContentPane(
+                maxWidth: wide ? HomeLayout.wideWidth : AppContentWidth.feed,
+                padding: EdgeInsets.fromLTRB(HomeLayout.gutter, wide ? 32 : 14, HomeLayout.gutter, HomeLayout.section),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    header,
+                    SizedBox(height: wide ? AppSpacing.xl : AppSpacing.lg),
+                    if (wide)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 3,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [plan, gap, shortcuts, ...extra],
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.xl),
+                          Expanded(
+                            flex: 2,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [stats, gap, const DailyQuestCard()],
+                            ),
+                          ),
+                        ],
+                      )
+                    else ...[
+                      plan, gap, stats, gap, shortcuts, gap, const DailyQuestCard(), ...extra,
+                    ],
                   ],
-                  NewsCarouselWidget(
-                    header: Padding(
-                      padding: const EdgeInsets.only(top: HomeLayout.section),
-                      child: HomeSectionHeader(title: l10n.latestNews, onSeeAll: () => context.push('/news')),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+                ),
+              );
+            }),
           ),
         ),
       ),

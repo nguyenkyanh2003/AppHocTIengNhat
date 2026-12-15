@@ -186,6 +186,7 @@ class _KanaCell extends StatelessWidget {
       button: true,
       label: '$character, ${kana.romaji}${learned ? ', đã thuộc' : ''}',
       excludeSemantics: true,
+      onTap: onTap,
       child: Material(
         color: learned ? colors.surface : Colors.transparent,
         borderRadius: radius,

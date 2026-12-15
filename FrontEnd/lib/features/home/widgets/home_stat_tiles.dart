@@ -54,6 +54,7 @@ class _Tile extends StatelessWidget {
       button: onTap != null,
       label: semantics,
       excludeSemantics: true,
+      onTap: onTap,
       child: CozyPanel(
         radius: 18,
         padding: const EdgeInsets.all(14),
@@ -97,7 +98,7 @@ class _GoalTile extends StatelessWidget {
     return _Tile(
       label: 'Mục tiêu hôm nay',
       value: goal == null ? '—' : '${goal.todayXp}',
-      unit: '/ ${goal?.targetXp ?? 20} XP',
+      unit: goal == null ? 'XP' : '/ ${goal.targetXp} XP',
       semantics: goal == null
           ? 'Mục tiêu hôm nay: đang tải'
           : 'Mục tiêu hôm nay: ${goal.todayXp} trên ${goal.targetXp} XP',
@@ -136,7 +137,14 @@ class _PathTile extends StatelessWidget {
 
 /// Bốn lối tắt dưới cùng: Từ vựng, Kanji, Bảng chữ, Đọc báo.
 class HomeShortcuts extends StatelessWidget {
-  const HomeShortcuts({super.key});
+  const HomeShortcuts({super.key, this.onKanaClosed});
+
+  final VoidCallback? onKanaClosed;
+
+  Future<void> _open(BuildContext context, String route) async {
+    await context.push(route);
+    if (context.mounted && route == '/kana') onKanaClosed?.call();
+  }
 
   static final _items = <(String, LineIconData, String)>[
     ('Từ vựng', CozyIcon.bookmark, '/vocabulary'),
@@ -160,8 +168,9 @@ class HomeShortcuts extends StatelessWidget {
                 button: true,
                 label: label,
                 excludeSemantics: true,
+                onTap: () => _open(context, route),
                 child: InkWell(
-                  onTap: () => context.push(route),
+                  onTap: () => _open(context, route),
                   borderRadius: AppRadius.lgAll,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),

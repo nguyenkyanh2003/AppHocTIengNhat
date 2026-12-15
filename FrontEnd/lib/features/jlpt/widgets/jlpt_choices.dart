@@ -19,7 +19,7 @@ class JlptChoices extends StatelessWidget {
   final List<String> choices;
   final int? selected;
 
-  /// `null` khi bài đã nộp: lựa chọn chỉ còn để xem lại.
+  /// `null` khi bài đã chốt (hết giờ, đang nộp, đã nộp): lựa chọn chỉ còn để xem.
   final ValueChanged<int>? onSelect;
 
   /// Đáp án đúng, có khi đang xem lại sau khi nộp.
@@ -98,6 +98,7 @@ class _ChoiceTile extends StatelessWidget {
         enabled: onTap != null,
         label: reviewing ? '$label${right ? ', đáp án đúng' : (wrongPick ? ', bạn chọn sai' : '')}' : label,
         excludeSemantics: true,
+        onTap: onTap,
         child: Material(
           color: fill ?? Colors.transparent,
           borderRadius: AppRadius.smAll,

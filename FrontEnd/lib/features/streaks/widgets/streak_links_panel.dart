@@ -73,6 +73,7 @@ class _LinkRow extends StatelessWidget {
       button: true,
       label: '$label. $subtitle',
       excludeSemantics: true,
+      onTap: onTap,
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(

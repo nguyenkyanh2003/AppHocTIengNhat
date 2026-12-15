@@ -142,7 +142,7 @@ class _QuestionCard extends StatelessWidget {
               choices: question.choices,
               selected: provider.answers[answerKey],
               correct: solution?.correctAnswer,
-              onSelect: provider.hasSubmitted ? null : (choice) => provider.setAnswer(answerKey, choice),
+              onSelect: provider.canAnswer ? (choice) => provider.setAnswer(answerKey, choice) : null,
             ),
             if (solution?.explanation != null) ...[
               const Divider(height: AppSpacing.xl),

@@ -148,6 +148,7 @@ class FuriganaToggle extends StatelessWidget {
       button: true,
       label: 'Furigana',
       excludeSemantics: true,
+      onTap: onChanged,
       child: Material(
         color: colors.surface,
         shape: StadiumBorder(side: BorderSide(color: colors.border)),

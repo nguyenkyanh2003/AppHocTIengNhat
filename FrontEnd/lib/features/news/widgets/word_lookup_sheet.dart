@@ -199,6 +199,7 @@ class _Heading extends StatelessWidget {
               button: true,
               label: 'Nghe',
               excludeSemantics: true,
+              onTap: onListen,
               child: Material(
                 color: colors.surfaceVariant,
                 shape: CircleBorder(side: BorderSide(color: colors.border, width: 1.5)),

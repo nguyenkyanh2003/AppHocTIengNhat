@@ -100,6 +100,7 @@ class _QuestionNumber extends StatelessWidget {
       button: true,
       label: 'Câu $number, ${done ? 'đã chọn đáp án' : 'chưa làm'}',
       excludeSemantics: true,
+      onTap: onTap,
       child: Material(
         color: done ? colors.action : Colors.transparent,
         shape: RoundedRectangleBorder(

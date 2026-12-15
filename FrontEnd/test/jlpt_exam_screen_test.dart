@@ -59,6 +59,22 @@ Future<(JLPTExamProvider, MemoryJlptDraftStore, _Service)> _openExam(WidgetTeste
 }
 
 void main() {
+  testWidgets('hết giờ khi chưa chọn câu nào thì làm lại ngay, không gửi bài rỗng', (tester) async {
+    final (exam, _, service) = await _openExam(tester);
+    exam.clock.value = 1;
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(exam.timeUp, isTrue);
+    expect(exam.canAnswer, isFalse);
+    await tester.tap(find.text('Làm lại từ đầu'));
+    await tester.pumpAndSettle();
+    expect(exam.canAnswer, isTrue);
+    expect(service.submitted, isNull);
+    await tester.tap(find.text('しちじ'));
+    await tester.pump();
+    expect(exam.answers, {'moji-0': 3});
+  });
+
   testWidgets('tiêu đề là tên đề thật, không phải nhãn chung', (tester) async {
     await _openExam(tester);
 
