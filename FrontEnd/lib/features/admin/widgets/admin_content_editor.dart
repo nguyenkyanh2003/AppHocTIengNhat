@@ -2,267 +2,116 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/network/api_envelope.dart';
+import '../../../core/state/view_state.dart';
 import '../../../shared/widgets/app_dialog.dart';
 import '../models/admin_content_type.dart';
 import '../providers/admin_content_provider.dart';
-import 'admin_content_format.dart';
+import '../utils/admin_content_format.dart';
+import 'admin_content_draft.dart';
+import 'admin_examples_editor.dart';
+import 'admin_feedback.dart';
+import 'admin_form_dialog.dart';
+import 'admin_lesson_field.dart';
+import 'admin_level_field.dart';
 
 /// Hộp thoại thêm ([item] `null`), sửa, hoặc nhân bản ([duplicate]) một mục
 /// nội dung của loại đang chọn. [context] phải nằm dưới [AdminContentProvider].
 Future<void> showAdminContentEditor(BuildContext context, {JsonObject? item, bool duplicate = false}) async {
   final provider = context.read<AdminContentProvider>();
+  final messenger = ScaffoldMessenger.of(context);
   final type = provider.type;
-  final editing = item != null && !duplicate;
-  final formKey = GlobalKey<FormState>();
-  final controllers = _editorControllers(type, item, duplicate);
-  var level = _levels.contains(item?['level']) ? item!['level'] as String : 'N5';
 
-  // Biểu mẫu này chặn bấm ra ngoài để khỏi mất dữ liệu đang nhập, nhưng Esc
-  // vẫn phải đóng được — `showDialog` gộp hai thứ đó vào một cờ.
-  final payload = await showAppDialog<JsonObject>(
+  final document = item == null ? const ViewState<JsonObject?>.data(null) : await provider.documentOf(item);
+  if (document case ViewFailure(:final message)) return showAdminMessage(messenger, message, success: false);
+  // Đổi loại nội dung trong lúc chờ: mục này không còn trên màn nữa.
+  if (!context.mounted || provider.type != type) return;
+
+  // Biểu mẫu chặn bấm ra ngoài để khỏi mất dữ liệu đang nhập, nhưng Esc vẫn đóng được.
+  final saved = await showAppDialog<bool>(
     context: context,
     dismissOnBarrierTap: false,
-    builder: (dialogContext) => StatefulBuilder(
-      builder: (context, setDialogState) => AlertDialog(
-        title: Text(
-          editing
-              ? 'Chỉnh sửa ${type.label}'
-              : duplicate
-                  ? 'Nhân bản ${type.label}'
-                  : 'Thêm ${type.label}',
-        ),
-        content: SizedBox(
-          width: 520,
-          child: SingleChildScrollView(
-            child: Form(
-              key: formKey,
-              child: _editorFields(type, controllers, level, (value) => setDialogState(() => level = value)),
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Huỷ')),
-          FilledButton(
-            onPressed: () {
-              if (formKey.currentState?.validate() != true) return;
-              Navigator.pop(dialogContext, _editorPayload(type, controllers, level));
-            },
-            child: Text(editing ? 'Lưu' : 'Tạo'),
-          ),
-        ],
-      ),
+    builder: (_) => _ContentEditorDialog(
+      provider: provider,
+      type: type,
+      item: document.valueOrNull,
+      duplicate: duplicate,
     ),
   );
-
-  for (final controller in controllers.values) {
-    controller.dispose();
+  if (saved ?? false) {
+    showAdminMessage(messenger, item != null && !duplicate ? 'Đã cập nhật nội dung.' : 'Đã tạo nội dung mới.');
   }
-  if (payload == null || !context.mounted) return;
-
-  final error = await provider.save(payload, id: editing ? adminContentItemId(item) : null);
-  if (!context.mounted) return;
-  showAdminContentMessage(
-    context,
-    error ?? (editing ? 'Đã cập nhật nội dung.' : 'Đã tạo nội dung mới.'),
-    success: error == null,
-  );
 }
 
-Map<String, TextEditingController> _editorControllers(
-  AdminContentType type,
-  JsonObject? item,
-  bool duplicate,
-) {
-  String text(String key) => item?[key]?.toString() ?? '';
-  String listText(String key) {
-    final value = item?[key];
-    return value is List ? value.join(', ') : value?.toString() ?? '';
-  }
-
-  final firstExample = switch (item?['examples']) {
-    [final Map first, ...] => first,
-    _ => const {},
-  };
-  var title = text(switch (type) {
-    AdminContentType.vocabulary => 'word',
-    AdminContentType.kanji => 'character',
-    AdminContentType.grammar || AdminContentType.lessons => 'title',
+/// Form giữ ô nhập của chính nó: hộp thoại còn dựng lại trong lúc chạy hiệu
+/// ứng đóng, nên huỷ ô nhập ngay khi `showAppDialog` trả kết quả là quá sớm.
+class _ContentEditorDialog extends StatefulWidget {
+  const _ContentEditorDialog({
+    required this.provider,
+    required this.type,
+    required this.item,
+    required this.duplicate,
   });
-  // Mặt chữ Kanji là duy nhất nên bản sao để trống; bài và ngữ pháp thêm hậu tố.
-  if (duplicate && type == AdminContentType.kanji) title = '';
-  if (duplicate && (type == AdminContentType.grammar || type == AdminContentType.lessons)) {
-    title = '$title (bản sao)';
-  }
 
-  return {
-    'title': TextEditingController(text: title),
-    'reading': TextEditingController(text: text('hiragana')),
-    'meaning': TextEditingController(text: text('meaning')),
-    'lesson': TextEditingController(
-      text: adminContentReferenceId(
-              item?[type == AdminContentType.grammar ? 'lesson_id' : 'lesson']) ??
-          adminContentReferenceId(item?['lessonId']) ??
-          '',
-    ),
-    'context': TextEditingController(text: text('usage_context')),
-    'onyomi': TextEditingController(text: listText('onyomi')),
-    'kunyomi': TextEditingController(text: listText('kunyomi')),
-    'hanviet': TextEditingController(text: text('hanviet')),
-    'structure': TextEditingController(text: text('structure')),
-    'usage': TextEditingController(text: text('usage')),
-    'example': TextEditingController(
-      text: firstExample['sentence']?.toString() ?? '',
-    ),
-    'exampleMeaning': TextEditingController(
-      text: firstExample['meaning']?.toString() ?? '',
-    ),
-    'description': TextEditingController(text: text('description')),
-    'content': TextEditingController(text: text('content_html')),
-    'lessonType': TextEditingController(text: text('type')),
-    'order': TextEditingController(
-      text: text('order').isEmpty ? '1' : text('order'),
-    ),
-  };
+  final AdminContentProvider provider;
+  final AdminContentType type;
+  final JsonObject? item;
+  final bool duplicate;
+
+  @override
+  State<_ContentEditorDialog> createState() => _ContentEditorDialogState();
 }
 
-Widget _editorFields(
-  AdminContentType type,
-  Map<String, TextEditingController> controllers,
-  String level,
-  ValueChanged<String> onLevelChanged,
-) {
-  final fields = <Widget>[];
-  void add(Widget child) {
-    if (fields.isNotEmpty) fields.add(const SizedBox(height: 12));
-    fields.add(child);
+class _ContentEditorDialogState extends State<_ContentEditorDialog> {
+  late final _draft = AdminContentDraft(widget.type, item: widget.item, duplicate: widget.duplicate);
+
+  @override
+  void dispose() {
+    _draft.dispose();
+    super.dispose();
   }
 
-  switch (type) {
-    case AdminContentType.vocabulary:
-      add(_field(controllers['title']!, 'Từ vựng', required: true));
-      add(_field(controllers['reading']!, 'Hiragana', required: true));
-      add(_field(controllers['meaning']!, 'Nghĩa', required: true));
-      add(_field(controllers['lesson']!, 'ID bài học', required: true));
-      add(_field(controllers['context']!, 'Tình huống sử dụng'));
-    case AdminContentType.kanji:
-      add(_field(controllers['title']!, 'Ký tự Kanji', required: true));
-      add(_field(controllers['meaning']!, 'Nghĩa', required: true));
-      add(_field(controllers['hanviet']!, 'Âm Hán Việt'));
-      add(_field(controllers['onyomi']!, 'Âm On, cách nhau bằng dấu phẩy'));
-      add(_field(controllers['kunyomi']!, 'Âm Kun, cách nhau bằng dấu phẩy'));
-      add(_field(controllers['lesson']!, 'ID bài học', required: true));
-    case AdminContentType.grammar:
-      add(_field(controllers['title']!, 'Tên ngữ pháp', required: true));
-      add(_field(controllers['structure']!, 'Cấu trúc', required: true));
-      add(_field(controllers['meaning']!, 'Ý nghĩa', required: true));
-      add(_field(controllers['usage']!, 'Cách dùng', lines: 3));
-      add(_field(controllers['lesson']!, 'ID bài học (không bắt buộc)'));
-      add(_field(controllers['example']!, 'Câu ví dụ'));
-      add(_field(controllers['exampleMeaning']!, 'Nghĩa câu ví dụ'));
-    case AdminContentType.lessons:
-      add(_field(controllers['title']!, 'Tiêu đề bài học', required: true));
-      add(_field(controllers['order']!, 'Thứ tự',
-          required: true, number: true));
-      add(_field(controllers['lessonType']!, 'Loại bài học'));
-      add(_field(controllers['description']!, 'Mô tả', lines: 3));
-      add(_field(controllers['content']!, 'Nội dung HTML', lines: 5));
-  }
-  add(
-    DropdownButtonFormField<String>(
-      value: level,
-      decoration: const InputDecoration(
-        labelText: 'Cấp độ',
+  @override
+  Widget build(BuildContext context) {
+    final action = widget.duplicate
+        ? 'Nhân bản'
+        : _draft.isNew
+            ? 'Thêm'
+            : 'Chỉnh sửa';
+    return AdminFormDialog(
+      title: '$action ${widget.type.label.toLowerCase()}',
+      submitLabel: _draft.isNew ? 'Tạo' : 'Lưu',
+      onSubmit: () => widget.provider.save(
+        _draft.toJson(),
+        id: _draft.isNew ? null : adminContentItemId(widget.item),
       ),
-      items: _levels
-          .map((value) => DropdownMenuItem(value: value, child: Text(value)))
-          .toList(),
-      onChanged: (value) {
-        if (value != null) onLevelChanged(value);
-      },
-    ),
-  );
-  return Column(mainAxisSize: MainAxisSize.min, children: fields);
+      children: [
+        for (final field in adminContentFields(widget.type)) _field(field),
+        AdminLevelField(value: _draft.level, onChanged: (level) => _draft.level = level),
+        if (_draft.hasLesson)
+          AdminLessonField(
+            loadLessons: widget.provider.lessonOptions,
+            lessonId: _draft.lessonId,
+            lessonTitle: _draft.lessonTitle,
+            onChanged: _draft.selectLesson,
+          ),
+        if (adminExampleShape(widget.type) case final shape?) AdminExamplesEditor(draft: _draft, max: shape.max),
+      ],
+    );
+  }
+
+  Widget _field(AdminContentField field) => TextFormField(
+        controller: _draft.controllers[field.key],
+        maxLines: field.lines,
+        keyboardType: field.number
+            ? TextInputType.number
+            : field.lines > 1
+                ? TextInputType.multiline
+                : TextInputType.text,
+        decoration: InputDecoration(labelText: field.label),
+        validator: field.number
+            ? adminWholeNumber(1, 9999)
+            : field.required
+                ? adminRequired
+                : null,
+      );
 }
-
-Widget _field(
-  TextEditingController controller,
-  String label, {
-  bool required = false,
-  bool number = false,
-  int lines = 1,
-}) {
-  return TextFormField(
-    controller: controller,
-    maxLines: lines,
-    keyboardType: number ? TextInputType.number : TextInputType.text,
-    decoration: InputDecoration(
-      labelText: label,
-    ),
-    validator: required
-        ? (value) => value == null || value.trim().isEmpty
-            ? 'Vui lòng nhập $label.'
-            : number && int.tryParse(value) == null
-                ? '$label phải là số nguyên.'
-                : null
-        : null,
-  );
-}
-
-JsonObject _editorPayload(
-  AdminContentType type,
-  Map<String, TextEditingController> controllers,
-  String level,
-) {
-  String value(String key) => controllers[key]!.text.trim();
-  List<String> readings(String key) => value(key)
-      .split(RegExp(r'[,;、]'))
-      .map((entry) => entry.trim())
-      .where((entry) => entry.isNotEmpty)
-      .toList();
-
-  return switch (type) {
-    AdminContentType.vocabulary => {
-        'word': value('title'),
-        'hiragana': value('reading'),
-        'meaning': value('meaning'),
-        'level': level,
-        'lesson': value('lesson'),
-        if (value('context').isNotEmpty) 'usage_context': value('context'),
-      },
-    AdminContentType.kanji => {
-        'character': value('title'),
-        'meaning': value('meaning'),
-        'level': level,
-        'lessonId': value('lesson'),
-        'onyomi': readings('onyomi'),
-        'kunyomi': readings('kunyomi'),
-        if (value('hanviet').isNotEmpty) 'hanviet': value('hanviet'),
-      },
-    AdminContentType.grammar => {
-        'title': value('title'),
-        'structure': value('structure'),
-        'meaning': value('meaning'),
-        'level': level,
-        if (value('usage').isNotEmpty) 'usage': value('usage'),
-        if (value('lesson').isNotEmpty) 'lessonID': value('lesson'),
-        if (value('example').isNotEmpty)
-          'examples': [
-            {
-              'sentence': value('example'),
-              'meaning': value('exampleMeaning'),
-            },
-          ],
-      },
-    AdminContentType.lessons => {
-        'title': value('title'),
-        'level': level,
-        'order': int.parse(value('order')),
-        if (value('lessonType').isNotEmpty) 'type': value('lessonType'),
-        if (value('description').isNotEmpty)
-          'description': value('description'),
-        if (value('content').isNotEmpty) 'content_html': value('content'),
-      },
-  };
-}
-
-const _levels = ['N5', 'N4', 'N3', 'N2', 'N1'];

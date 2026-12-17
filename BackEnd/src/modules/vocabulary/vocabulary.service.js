@@ -2,6 +2,7 @@ import { ApiError } from '../../shared/http/api-error.js';
 import { escapeRegExp } from '../../shared/utils/regexp.js';
 import { unitOfWork as defaultUnitOfWork } from '../../shared/db/unit-of-work.js';
 import { goalService } from '../goals/goal.service.js';
+import { lessonContentRepository } from '../lessons/lesson-content.repository.js';
 import { toSrsProgressDto } from '../srs/srs.dto.js';
 import { initialProgress } from '../srs/srs-scheduling.js';
 import { srsRepository } from '../srs/srs.repository.js';
@@ -9,10 +10,10 @@ import { streakService } from '../streaks/streak.service.js';
 import { vocabularyRepository } from './vocabulary.repository.js';
 import { buildSets, levelOfSetId } from './vocabulary-sets.js';
 import { buildKanjiBreakdown, kanjiCharacters } from './vocabulary-kanji.js';
-
-const RELATED_LIMIT = 6;
 import { readWorkbookRows, toVocabularyRows } from './vocabulary-import.service.js';
 
+const RELATED_LIMIT = 6;
+const CONTENT_KIND = 'vocabulary';
 const ITEM_TYPE = 'Vocabulary';
 
 /**
@@ -63,7 +64,12 @@ export const createVocabularyService = ({
   goals = goalService,
   streak = streakService,
   unitOfWork = defaultUnitOfWork,
+  lessonContent = lessonContentRepository,
 }) => {
+  const requireLesson = async (id) => {
+    if (id && !(await repository.lessonExists(id))) throw ApiError.notFound(`Không tìm thấy bài học ${id}.`);
+  };
+
   /** Giới hạn danh sách theo trạng thái đã học của user, trước khi phân trang. */
   const applyStudyStatus = async (filter, { userId, studyStatus }) => {
     if (studyStatus !== 'learned' && studyStatus !== 'unlearned') return filter;
@@ -122,8 +128,8 @@ export const createVocabularyService = ({
       };
     },
 
-    async list({ userId, page, limit, level, studyStatus, sortBy }) {
-      const baseFilter = level ? { level } : {};
+    async list({ userId, page, limit, level, studyStatus, sortBy, search }) {
+      const baseFilter = { ...(level && { level }), ...(search && buildKeywordFilter(search)) };
       const filter = await applyStudyStatus(baseFilter, { userId, studyStatus });
 
       const [items, total] = await Promise.all([
@@ -179,44 +185,49 @@ export const createVocabularyService = ({
     },
 
     async create(payload) {
-      const exists = await repository.lessonExists(payload.lesson);
-      if (!exists) {
-        throw ApiError.notFound(
-          `Không tìm thấy bài học có ID: ${payload.lesson}`,
-        );
-      }
-
-      const created = await repository.create(payload);
-      return repository.findPopulatedById(created._id);
+      await requireLesson(payload.lesson);
+      const id = await unitOfWork.run(async ({ session }) => {
+        const created = await repository.create(payload, { session });
+        await lessonContent.move({ kind: CONTENT_KIND, id: created._id, to: payload.lesson, session });
+        return created._id;
+      });
+      return repository.findPopulatedById(id);
     },
 
+    /** Không gửi `lesson` thì từ ở nguyên bài cũ; gửi `null` là gỡ khỏi bài. */
     async update(id, payload) {
-      if (payload.lesson) {
-        const exists = await repository.lessonExists(payload.lesson);
-        if (!exists) {
-          throw ApiError.notFound(`Không tìm thấy bài học ${payload.lesson}.`);
+      const current = await repository.findById(id);
+      if (!current) throw ApiError.notFound('Không tìm thấy từ vựng để cập nhật.');
+      await requireLesson(payload.lesson);
+
+      return unitOfWork.run(async ({ session }) => {
+        const updated = await repository.updateById(id, payload, { session });
+        if (!updated) throw ApiError.notFound('Không tìm thấy từ vựng để cập nhật.');
+        if (payload.lesson !== undefined) {
+          await lessonContent.move({ kind: CONTENT_KIND, id, from: current.lesson, to: payload.lesson, session });
         }
-      }
-
-      const updated = await repository.updateById(id, payload);
-      if (!updated) {
-        throw ApiError.notFound('Không tìm thấy từ vựng để cập nhật.');
-      }
-
-      return updated;
+        return updated;
+      });
     },
 
+    /**
+     * Còn ai đang ôn từ này thì chặn, như Kanji: xoá đi sẽ biến thẻ của người học
+     * thành thẻ mồ côi. Xoá được thì gỡ luôn khỏi bài học đang liệt kê nó.
+     */
     async remove(id) {
-      if (!(await repository.deleteById(id))) throw ApiError.notFound('Không tìm thấy từ vựng để xoá.');
-    },
-
-    removeMany(ids) {
-      return repository.deleteManyByIds(ids);
+      if (await srs.hasCardsForItem({ itemType: ITEM_TYPE, itemId: id })) {
+        throw ApiError.conflict('Không thể xoá từ này vì vẫn còn người học đang ôn tập nó.', {
+          code: 'VOCABULARY_IN_REVIEW',
+        });
+      }
+      await unitOfWork.run(async ({ session }) => {
+        if (!(await repository.deleteById(id, { session }))) throw ApiError.notFound('Không tìm thấy từ vựng để xoá.');
+        await lessonContent.detach({ kind: CONTENT_KIND, id, session });
+      });
     },
 
     async importFromExcel({ buffer, lesson, level }) {
-      const exists = await repository.lessonExists(lesson);
-      if (!exists) throw ApiError.notFound(`Không tìm thấy bài học ${lesson}.`);
+      await requireLesson(lesson);
 
       const sheetRows = await importer.readWorkbookRows(buffer);
       const rows = importer.toVocabularyRows(sheetRows, { lesson, level });
@@ -244,7 +255,11 @@ export const createVocabularyService = ({
 
       // Index unique (word, hiragana) là chỗ chặn cuối nếu hai lần nhập chạy cùng lúc;
       // transaction đảm bảo khi đó không dòng nào được ghi.
-      return unitOfWork.run(({ session }) => repository.insertMany(rows, { session }));
+      return unitOfWork.run(async ({ session }) => {
+        const inserted = await repository.insertMany(rows, { session });
+        await lessonContent.attach({ kind: CONTENT_KIND, ids: inserted.map((word) => word._id), lessonId: lesson, session });
+        return inserted;
+      });
     },
 
     /**

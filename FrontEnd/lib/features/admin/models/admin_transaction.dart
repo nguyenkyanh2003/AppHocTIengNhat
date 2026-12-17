@@ -1,3 +1,4 @@
+import '../../billing/models/payment_plan.dart';
 import 'admin_json.dart';
 
 /// Một giao dịch ở màn quản trị; server populate người mua vào `user`.
@@ -11,6 +12,8 @@ class AdminTransaction {
     required this.status,
     required this.paymentMethod,
     this.packageId,
+    this.description = '',
+    this.notes = '',
     this.createdAt,
   });
 
@@ -26,6 +29,8 @@ class AdminTransaction {
       status: json['status'] as String? ?? 'pending',
       paymentMethod: json['payment_method'] as String? ?? 'NONE',
       packageId: json['package_id'] as String?,
+      description: json['description'] as String? ?? '',
+      notes: json['notes'] as String? ?? '',
       createdAt: adminDateOf(json['createdAt']),
     );
   }
@@ -38,11 +43,34 @@ class AdminTransaction {
   final String status;
   final String paymentMethod;
   final String? packageId;
+  final String description;
+
+  /// Ghi chú quản trị viên để lại khi duyệt.
+  final String notes;
   final DateTime? createdAt;
 
   /// Tên gói nếu là giao dịch đăng ký gói, ngược lại là loại giao dịch.
-  String get title => packageId ?? type;
+  String get title => paymentPlans.where((plan) => plan.id == packageId).firstOrNull?.name ?? packageId ?? type;
 
   /// Còn chờ quản trị viên duyệt.
   bool get isOpen => status == 'pending' || status == 'processing';
+}
+
+/// Số giao dịch theo trạng thái và tiền đã thu, trên toàn hệ thống.
+class AdminTransactionStats {
+  const AdminTransactionStats({required this.total, required this.open, required this.revenue});
+
+  factory AdminTransactionStats.fromJson(Map<String, dynamic> json) => AdminTransactionStats(
+        total: (json['total'] as num?)?.toInt() ?? 0,
+        open: groupCount(json['byStatus'], 'pending') + groupCount(json['byStatus'], 'processing'),
+        revenue: json['revenue'] as num? ?? 0,
+      );
+
+  final int total;
+
+  /// Còn chờ quản trị viên duyệt.
+  final int open;
+
+  /// Tiền đồng của các giao dịch đã hoàn thành.
+  final num revenue;
 }

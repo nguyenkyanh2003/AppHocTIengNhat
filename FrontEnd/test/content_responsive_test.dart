@@ -21,6 +21,8 @@ import 'package:apphoctiengnnhat/features/admin/screens/admin_achievement_manage
 import 'package:apphoctiengnnhat/features/admin/screens/admin_analytics_screen.dart';
 import 'package:apphoctiengnnhat/features/admin/screens/admin_content_management_screen.dart';
 import 'package:apphoctiengnnhat/features/admin/screens/admin_dashboard_screen.dart';
+import 'package:apphoctiengnnhat/features/admin/screens/admin_exercise_editor_screen.dart';
+import 'package:apphoctiengnnhat/features/admin/screens/admin_exercise_list_screen.dart';
 import 'package:apphoctiengnnhat/features/admin/screens/admin_report_management_screen.dart';
 import 'package:apphoctiengnnhat/features/admin/screens/admin_transaction_screen.dart';
 import 'package:apphoctiengnnhat/features/admin/screens/admin_user_management_screen.dart';
@@ -185,6 +187,8 @@ final Map<String, Widget Function()> _screens = {
   'quản trị tổng quan': () => const AdminDashboardScreen(),
   'quản trị người dùng': () => const AdminUserManagementScreen(),
   'quản trị nội dung': () => const AdminContentManagementScreen(),
+  'quản trị bài tập': () => const AdminExerciseListScreen(),
+  'soạn bài tập': () => AdminExerciseEditorScreen(exerciseId: _id('exercise')),
   'quản trị báo cáo': () => const AdminReportManagementScreen(),
   'quản trị thành tích': () => const AdminAchievementManagementScreen(),
   'quản trị thống kê': () => const AdminAnalyticsScreen(),

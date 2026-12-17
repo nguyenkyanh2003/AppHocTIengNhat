@@ -9,9 +9,12 @@ import '../../../shared/widgets/content_pane.dart';
 import '../models/admin_report.dart';
 import '../providers/admin_reports_provider.dart';
 import '../services/admin_service.dart';
+import '../widgets/admin_filters.dart';
+import '../widgets/admin_report_actions.dart';
 import '../widgets/admin_report_card.dart';
 import '../widgets/admin_report_style.dart';
 import '../widgets/admin_report_table.dart';
+import '../widgets/admin_stat_bar.dart';
 
 /// Báo cáo người học gửi lên. [service] chỉ để test truyền service giả.
 class AdminReportManagementScreen extends StatelessWidget {
@@ -39,10 +42,10 @@ class _ReportsView extends StatelessWidget {
       title: 'Quản lý báo cáo',
       actions: [
         IconButton(tooltip: 'Tải lại', icon: const Icon(Icons.refresh), onPressed: provider.load),
-        IconButton(
-          tooltip: 'Lọc theo loại',
-          icon: Icon(provider.type == null ? Icons.filter_list : Icons.filter_alt),
-          onPressed: () => _pickType(context, provider),
+        AdminTypeFilterButton(
+          options: AdminReportsProvider.types,
+          selected: provider.type,
+          onSelected: provider.selectType,
         ),
       ],
       body: ContentWidthLimit(
@@ -51,18 +54,22 @@ class _ReportsView extends StatelessWidget {
             AsyncView<AdminReportStats>(
               state: provider.stats,
               compact: true,
-              builder: (context, stats) => AdminReportStatsBar(stats: stats),
+              builder: (context, stats) => AdminStatBar(stats: [
+                (label: 'Tổng', value: '${stats.total}', color: null),
+                (label: 'Chờ xử lý', value: '${stats.pending}', color: AdminReportStatus.colorOf('pending')),
+                (label: 'Đang xử lý', value: '${stats.inProgress}', color: AdminReportStatus.colorOf('in_progress')),
+                (label: 'Đã xong', value: '${stats.resolved}', color: AdminReportStatus.colorOf('resolved')),
+              ]),
             ),
-            SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _StatusChip(label: 'Tất cả', status: null, provider: provider),
-                  for (final MapEntry(:key, :value) in AdminReportStatus.labels.entries)
-                    _StatusChip(label: value, status: key, provider: provider),
-                ],
-              ),
+            AppGap.sm,
+            AdminFilterChips<String?>(
+              options: [
+                (null, 'Tất cả'),
+                for (final MapEntry(:key, :value) in AdminReportStatus.labels.entries) (key, value),
+              ],
+              selected: provider.status,
+              onSelected: provider.selectStatus,
+              colorOf: (status) => status == null ? null : AdminReportStatus.colorOf(status),
             ),
             if (provider.isRefreshing) const LinearProgressIndicator(minHeight: 2),
             Expanded(
@@ -79,6 +86,7 @@ class _ReportsView extends StatelessWidget {
                   rowKey: (item) => ValueKey(item.report.id),
                   columns: adminReportColumns(),
                   cardBuilder: (context, item) => AdminReportCard(item: item),
+                  onRowTap: (item) => showAdminReportDetails(context, item),
                   paging: TablePaging(
                     hasMore: provider.hasMore,
                     isLoadingMore: provider.isLoadingMore,
@@ -89,59 +97,6 @@ class _ReportsView extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  void _pickType(BuildContext context, AdminReportsProvider provider) {
-    final options = <(String?, String)>[
-      (null, 'Tất cả'),
-      for (final MapEntry(:key, :value) in AdminReportsProvider.types.entries) (key, value),
-    ];
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => SimpleDialog(
-        title: const Text('Lọc theo loại báo cáo'),
-        children: [
-          for (final (type, label) in options)
-            ListTile(
-              title: Text(label),
-              trailing: provider.type == type ? const Icon(Icons.check) : null,
-              onTap: () {
-                Navigator.pop(dialogContext);
-                provider.selectType(type);
-              },
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.label, required this.status, required this.provider});
-
-  final String label;
-
-  /// `null` là mọi trạng thái.
-  final String? status;
-  final AdminReportsProvider provider;
-
-  @override
-  Widget build(BuildContext context) {
-    final selected = provider.status == status;
-    final color = status == null ? context.colors.textSecondary : AdminReportStatus.colorOf(status!);
-    return Padding(
-      padding: const EdgeInsets.only(right: AppSpacing.sm),
-      child: FilterChip(
-        label: Text(label),
-        selected: selected,
-        onSelected: (_) => provider.selectStatus(status),
-        selectedColor: color.withValues(alpha: 0.3),
-        labelStyle: TextStyle(
-          color: selected ? context.colors.readable(color) : context.colors.textPrimary,
-          fontWeight: selected ? FontWeight.bold : FontWeight.normal,
         ),
       ),
     );

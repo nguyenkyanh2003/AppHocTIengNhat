@@ -91,7 +91,7 @@ Future<void> _openCardAction(WidgetTester tester, String action) async {
 }
 
 Future<void> _save(WidgetTester tester) async {
-  await tester.tap(find.widgetWithText(ElevatedButton, 'Lưu'));
+  await tester.tap(find.widgetWithText(FilledButton, 'Lưu'));
   await tester.pumpAndSettle();
 }
 
@@ -272,7 +272,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('4 người đã mở sẽ mất'), findsOneWidget);
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Xoá'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Xoá'));
       await tester.pumpAndSettle();
 
       expect(service.deleted, ['a1']);

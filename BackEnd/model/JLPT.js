@@ -6,11 +6,11 @@ const QuestionSchema = new mongoose.Schema({
     image: String,
     audio: String,
 
-    // Mảng 4 đáp án
+    // Bốn phương án; câu nghe 問題3–4 của N5/N4 (và 即時応答 các cấp) chỉ có ba.
     choices: {
         type: [String],
         required: true,
-        validate: v => v.length === 4 // Đảm bảo có đúng 4 đáp án
+        validate: v => v.length === 3 || v.length === 4
     },
 
     // Index đáp án đúng

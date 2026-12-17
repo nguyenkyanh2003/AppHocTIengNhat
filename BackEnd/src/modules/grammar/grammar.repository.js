@@ -21,7 +21,7 @@ export const createGrammarRepository = ({ Grammar: model, Lesson: lessonModel })
   /**
    * Một trang theo [COURSE_ORDER]. Thứ tự nằm ở bài học nên phải nối sang
    * `lessons`; kết quả giữ đúng hình dạng của `findPage`, với `lesson_id` là
-   * `{ _id, title, level }` hoặc `null`. `$match` đứng đầu để `$text` dùng được.
+   * `{ _id, title, level }` hoặc `null`. `$match` đứng đầu để lọc xong mới nối.
    */
   findPageInCourseOrder({ filter, skip, limit }) {
     return model.aggregate([
@@ -66,18 +66,26 @@ export const createGrammarRepository = ({ Grammar: model, Lesson: lessonModel })
   },
 
   /** Bật lại bản đã xoá mềm có đúng khoá tự nhiên `(level, title)`, ghi nội dung mới. */
-  reviveInactive({ level, title, set }) {
+  reviveInactive({ level, title, set }, { session } = {}) {
     return model
-      .findOneAndUpdate({ level, title, is_active: false }, { $set: { ...set, is_active: true } }, { returnDocument: 'after', runValidators: true })
+      .findOneAndUpdate({ level, title, is_active: false }, { $set: { ...set, is_active: true } }, { returnDocument: 'after', runValidators: true, session })
       .lean();
   },
 
-  async create(doc) {
-    return (await model.create(doc)).toObject();
+  /** Mảng một phần tử vì `session` chỉ có tác dụng khi `create` nhận mảng. */
+  async create(doc, { session } = {}) {
+    const [created] = await model.create([doc], { session });
+    return created.toObject();
   },
 
-  updateById({ id, set }) {
-    return model.findByIdAndUpdate(id, { $set: set }, { returnDocument: 'after', runValidators: true }).lean();
+  /** ID bài đang gắn, để biết chuyển bài từ đâu; `undefined` khi không có ngữ pháp này. */
+  async findLessonId(id) {
+    const grammar = await model.findById(id).select('lesson_id').lean();
+    return grammar ? (grammar.lesson_id ?? null) : undefined;
+  },
+
+  updateById({ id, set }, { session } = {}) {
+    return model.findByIdAndUpdate(id, { $set: set }, { returnDocument: 'after', runValidators: true, session }).lean();
   },
 
   deactivate(id) {

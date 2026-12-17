@@ -43,16 +43,18 @@ export const createKanjiRepository = ({ Kanji: kanjiModel = Kanji, Lesson: lesso
     return found.map(String);
   },
 
-  async create(doc) {
-    return (await kanjiModel.create(doc)).toObject();
+  /** Mảng một phần tử vì `session` chỉ có tác dụng khi `create` nhận mảng. */
+  async create(doc, { session } = {}) {
+    const [created] = await kanjiModel.create([doc], { session });
+    return created.toObject();
   },
 
   insertMany(docs, { session } = {}) {
     return kanjiModel.insertMany(docs, { session });
   },
 
-  updateById({ id, set }) {
-    return kanjiModel.findByIdAndUpdate(id, { $set: set }, { returnDocument: 'after', runValidators: true }).lean();
+  updateById({ id, set }, { session } = {}) {
+    return kanjiModel.findByIdAndUpdate(id, { $set: set }, { returnDocument: 'after', runValidators: true, session }).lean();
   },
 
   /** Bài học đang liệt kê chữ này trong mảng `kanjis`. */

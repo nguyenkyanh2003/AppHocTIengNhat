@@ -19,6 +19,7 @@ class AdminTransactionsProvider extends AdminScreenProvider {
 
   final AdminService _service;
   late final _transactions = PagedList<AdminTransaction>(onChanged: notify);
+  ViewState<AdminTransactionStats> _stats = const ViewState.idle();
   String? _status;
 
   ViewState<List<AdminTransaction>> get transactions => _transactions.state;
@@ -26,24 +27,35 @@ class AdminTransactionsProvider extends AdminScreenProvider {
   bool get isLoadingMore => _transactions.isLoadingMore;
   String? get loadMoreError => _transactions.loadMoreError;
   bool get isRefreshing => _transactions.isRefreshing;
+  ViewState<AdminTransactionStats> get stats => _stats;
 
   /// `null` là mọi trạng thái.
   String? get status => _status;
 
-  Future<void> load({bool keepCurrent = false}) {
-    final status = _status;
-    return _transactions.load((page) => _service.transactions(page: page, status: status), keepCurrent: keepCurrent);
-  }
+  /// Tải danh sách theo bộ lọc đang chọn cùng số liệu toàn hệ thống.
+  Future<void> load() => Future.wait([_loadTransactions(), _loadStats()]);
 
   Future<void> loadMore() => _transactions.loadMore();
 
   Future<void> selectStatus(String? status) {
     _status = status;
-    return load(keepCurrent: true);
+    return _loadTransactions(keepCurrent: true);
   }
 
   Future<String?> updateStatus(AdminTransaction transaction, String status) => write(
         () => _service.updateTransactionStatus(transaction.id, status),
-        refresh: () => _transactions.reload(keepCurrent: true),
+        refresh: () => Future.wait([_transactions.reload(keepCurrent: true), _loadStats()]),
       );
+
+  Future<void> _loadTransactions({bool keepCurrent = false}) {
+    final status = _status;
+    return _transactions.load((page) => _service.transactions(page: page, status: status), keepCurrent: keepCurrent);
+  }
+
+  /// Số liệu chỉ là phần phụ: hỏng thì giữ số cũ, danh sách vẫn dùng được.
+  Future<void> _loadStats() async {
+    final result = await ViewState.guard(_service.transactionStats);
+    if (result.hasData || !_stats.hasData) _stats = result;
+    notify();
+  }
 }

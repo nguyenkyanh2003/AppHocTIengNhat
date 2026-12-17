@@ -147,7 +147,14 @@ export const createUserService = ({
       return { items: items.map(withStreak), total, page, limit };
     },
 
-    adminUpdate({ userId, changes }) {
+    /**
+     * Quản trị viên không đổi vai trò hay trạng thái của chính mình: người tự hạ
+     * quyền có thể là quản trị viên cuối cùng, và khi đó không ai vào lại được.
+     */
+    async adminUpdate({ actor, userId, changes }) {
+      if (isSelf(actor, userId) && (changes.vaiTro !== undefined || changes.trangThai !== undefined)) {
+        throw ApiError.badRequest('Bạn không thể tự đổi vai trò hay khoá tài khoản của mình.');
+      }
       return update(userId, changes);
     },
 

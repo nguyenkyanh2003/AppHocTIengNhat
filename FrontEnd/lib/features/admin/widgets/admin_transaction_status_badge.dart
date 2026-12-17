@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../providers/admin_transactions_provider.dart';
-import 'admin_report_style.dart';
+import 'admin_badge.dart';
 
 /// Nhãn trạng thái của một giao dịch.
 class AdminTransactionStatusBadge extends StatelessWidget {
@@ -17,7 +17,7 @@ class AdminTransactionStatusBadge extends StatelessWidget {
       'pending' => AppColors.warning,
       'processing' => AppColors.primary,
       'failed' => AppColors.error,
-      'refunded' => Colors.purple,
+      'refunded' => AppColors.info,
       _ => AppColors.neutral,
     };
     return AdminBadge(label: AdminTransactionsProvider.statuses[status] ?? status, color: color);

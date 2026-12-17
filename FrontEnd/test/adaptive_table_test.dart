@@ -166,6 +166,8 @@ void main() {
               ),
             );
 
+        // Dựng mới hẳn cho từng bề rộng, không giữ vị trí cuộn của lượt trước.
+        await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpWidget(table());
         expect(loads, 0, reason: 'chưa cuộn thì chưa tải ở bề rộng $width');
         // Ô cuối có vòng xoay chạy mãi, nên không chờ "settle".

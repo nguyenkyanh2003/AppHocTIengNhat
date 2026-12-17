@@ -81,12 +81,6 @@ export const createVocabularyRoutes = ({
     validate({ params: schema.idParams }),
     asyncHandler(controller.remove),
   );
-  router.delete(
-    '/',
-    authorizeAdmin,
-    validate({ body: schema.deleteManyBody }),
-    asyncHandler(controller.removeMany),
-  );
   router.post(
     '/upload',
     authorizeAdmin,

@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/utils/vnd.dart';
 import '../../../shared/widgets/adaptive_table.dart';
 import '../models/admin_transaction.dart';
-import 'admin_transaction_format.dart';
+import '../utils/admin_format.dart';
+import 'admin_transaction_actions.dart';
 import 'admin_transaction_status_badge.dart';
 
 /// Cột bảng giao dịch trên vùng rộng; cùng dữ liệu với thẻ ở màn hẹp.
-List<AdaptiveColumn<AdminTransaction>> adminTransactionColumns({
-  required void Function(AdminTransaction transaction, String status) updateStatus,
-}) =>
-    [
+List<AdaptiveColumn<AdminTransaction>> adminTransactionColumns() => [
       AdaptiveColumn(
         label: 'Người dùng',
         minWidth: 200,
@@ -24,12 +23,12 @@ List<AdaptiveColumn<AdminTransaction>> adminTransactionColumns({
         label: 'Số tiền',
         width: 130,
         alignEnd: true,
-        cell: (context, tx) => Text(formatTransactionCurrency(tx.amount)),
+        cell: (context, tx) => Text(formatVnd(tx.amount)),
       ),
       AdaptiveColumn(
         label: 'Thời gian',
         width: 150,
-        cell: (context, tx) => Text(formatTransactionDate(tx.createdAt)),
+        cell: (context, tx) => Text(adminDateTime(tx.createdAt)),
       ),
       AdaptiveColumn(
         label: 'Trạng thái',
@@ -43,16 +42,6 @@ List<AdaptiveColumn<AdminTransaction>> adminTransactionColumns({
         label: 'Thao tác',
         width: 72,
         alignEnd: true,
-        cell: (context, tx) {
-          final steps = transactionNextSteps(tx);
-          if (steps.isEmpty) return const SizedBox.shrink();
-          return PopupMenuButton<String>(
-            tooltip: 'Thao tác',
-            onSelected: (status) => updateStatus(tx, status),
-            itemBuilder: (context) => [
-              for (final (status, label) in steps) PopupMenuItem(value: status, child: Text(label)),
-            ],
-          );
-        },
+        cell: (context, tx) => AdminTransactionMenu(transaction: tx),
       ),
     ];

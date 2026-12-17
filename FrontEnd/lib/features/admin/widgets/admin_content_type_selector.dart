@@ -11,10 +11,10 @@ class AdminContentTypeSelector extends StatelessWidget {
   final ValueChanged<AdminContentType> onSelect;
 
   static (IconData, Color) _style(AdminContentType type) => switch (type) {
-        AdminContentType.vocabulary => (Icons.book_outlined, AppColors.primary),
-        AdminContentType.kanji => (Icons.text_fields, Colors.purple),
-        AdminContentType.grammar => (Icons.list, AppColors.warning),
-        AdminContentType.lessons => (Icons.school_outlined, AppColors.success),
+        AdminContentType.vocabulary => (Icons.book_outlined, AppColors.vocabulary),
+        AdminContentType.kanji => (Icons.text_fields, AppColors.kanji),
+        AdminContentType.grammar => (Icons.list, AppColors.grammar),
+        AdminContentType.lessons => (Icons.school_outlined, AppColors.lesson),
       };
 
   @override

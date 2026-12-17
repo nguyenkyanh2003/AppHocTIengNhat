@@ -1,3 +1,4 @@
+import Exercise from '../../../model/Exercise.js';
 import Grammar from '../../../model/Grammar.js';
 import Kanji from '../../../model/Kanji.js';
 import Lesson from '../../../model/Lesson.js';
@@ -27,6 +28,7 @@ export const createLessonRepository = ({
   Vocabulary: vocabularyModel,
   Grammar: grammarModel,
   Kanji: kanjiModel,
+  Exercise: exerciseModel,
 }) => ({
   findMany({ filter, sort, skip, limit }) {
     return lessonModel
@@ -41,11 +43,12 @@ export const createLessonRepository = ({
     return lessonModel.countDocuments(filter);
   },
 
+  /** Ngữ pháp đã xoá mềm vẫn còn ID trong mảng, nên lọc lúc populate để bài không hiện nó. */
   findById(id) {
     return lessonModel
       .findById(id)
       .populate('vocabularies')
-      .populate('grammars')
+      .populate({ path: 'grammars', match: { is_active: true } })
       .populate('kanjis')
       .lean();
   },
@@ -104,13 +107,15 @@ export const createLessonRepository = ({
     return lessonModel.findByIdAndDelete(id);
   },
 
+  /** Ngữ pháp đã xoá mềm không tính: quản trị viên không thấy nó để gỡ khỏi bài. */
   async countRelated(lessonIds) {
-    const [vocabulary, kanji, grammar] = await Promise.all([
+    const [vocabulary, kanji, grammar, exercise] = await Promise.all([
       vocabularyModel.countDocuments({ lesson: { $in: lessonIds } }),
       kanjiModel.countDocuments({ lessonId: { $in: lessonIds } }),
-      grammarModel.countDocuments({ lesson_id: { $in: lessonIds } }),
+      grammarModel.countDocuments({ lesson_id: { $in: lessonIds }, is_active: true }),
+      exerciseModel.countDocuments({ lesson_id: { $in: lessonIds } }),
     ]);
-    return { vocabulary, kanji, grammar };
+    return { vocabulary, kanji, grammar, exercise };
   },
 });
 
@@ -119,6 +124,7 @@ export const lessonRepository = createLessonRepository({
   Vocabulary,
   Grammar,
   Kanji,
+  Exercise,
 });
 
 export default lessonRepository;

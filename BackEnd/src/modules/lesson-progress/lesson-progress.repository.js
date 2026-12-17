@@ -50,7 +50,10 @@ export const createLessonProgressRepository = ({
       .lean();
   },
 
-  /** ID nội dung thật của bài học; `null` khi bài không tồn tại. */
+  /**
+   * ID nội dung thật của bài học; `null` khi bài không tồn tại. Ngữ pháp đã xoá
+   * mềm không tính: người học không mở được nó nữa nên bài sẽ không bao giờ đủ.
+   */
   async findLessonContent(lessonId) {
     const lesson = await lessonModel.findById(lessonId).lean();
     if (!lesson) return null;
@@ -60,9 +63,12 @@ export const createLessonProgressRepository = ({
       resolveIds(lesson.vocabularies, () =>
         vocabularyModel.distinct('_id', { lesson: lesson._id }),
       ),
-      resolveIds(lesson.grammars, () =>
-        grammarModel.distinct('_id', { lesson_id: lesson._id }),
-      ),
+      grammarModel
+        .distinct('_id', {
+          is_active: true,
+          ...(lesson.grammars?.length > 0 ? { _id: { $in: lesson.grammars } } : { lesson_id: lesson._id }),
+        })
+        .then(toIdStrings),
       resolveIds(lesson.kanjis, () =>
         kanjiModel.distinct('_id', { lessonId: lesson._id }),
       ),

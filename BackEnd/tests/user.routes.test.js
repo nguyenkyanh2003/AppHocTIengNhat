@@ -303,7 +303,7 @@ test('quản trị: danh sách phân trang, sửa, xoá một người, thống 
 
   assert.deepEqual(calls, [
     ['adminList', { page: 1, limit: 20, role: 'admin' }],
-    ['adminUpdate', { userId: USER_ID, changes: { trangThai: 'banned' } }],
+    ['adminUpdate', { actor: { _id: USER_ID, VaiTro: 'admin' }, userId: USER_ID, changes: { trangThai: 'banned' } }],
     ['adminRemove', { actor: { _id: USER_ID, VaiTro: 'admin' }, userId: USER_ID }],
     ['adminStats', undefined],
   ]);

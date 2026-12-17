@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../models/admin_user.dart';
+import '../utils/admin_format.dart';
+import 'admin_badge.dart';
 import 'admin_user_actions_menu.dart';
 import 'admin_user_status_badge.dart';
 import 'admin_user_style.dart';
@@ -35,15 +37,7 @@ class AdminUserCard extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             AdminUserStatusBadge(status: user.status),
-            if (user.isAdmin)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
-                decoration: BoxDecoration(color: Colors.amber, borderRadius: BorderRadius.circular(12)),
-                child: Text(
-                  'ADMIN',
-                  style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.bold, color: AppColors.ink),
-                ),
-              ),
+            if (user.isAdmin) const AdminBadge(label: 'ADMIN', color: AppColors.accent, filled: true),
           ],
         ),
         subtitle: Text(user.email, maxLines: 1, overflow: TextOverflow.ellipsis),

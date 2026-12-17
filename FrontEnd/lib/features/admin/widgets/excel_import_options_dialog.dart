@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../lessons/models/lesson.dart';
+import '../../lessons/models/lesson_level.dart';
+import 'admin_level_field.dart';
 
 /// Bài học và cấp độ áp cho toàn bộ tệp Excel khi import từ vựng.
 class ExcelImportOptions {
@@ -21,8 +23,6 @@ class ExcelImportOptions {
 class ExcelImportOptionsDialog extends StatefulWidget {
   const ExcelImportOptionsDialog({super.key, required this.lessons});
 
-  static const List<String> levels = ['N5', 'N4', 'N3', 'N2', 'N1'];
-
   final List<Lesson> lessons;
 
   @override
@@ -41,7 +41,7 @@ class _ExcelImportOptionsDialogState extends State<ExcelImportOptionsDialog> {
       // Cấp độ mặc định lấy theo bài học đã chọn để tránh gán nhầm từ N5 vào
       // một bài N4; admin vẫn đổi lại được.
       for (final lesson in widget.lessons) {
-        if (lesson.id == lessonId && ExcelImportOptionsDialog.levels.contains(lesson.level)) {
+        if (lesson.id == lessonId && kJlptLevels.contains(lesson.level)) {
           _level = lesson.level;
         }
       }
@@ -84,18 +84,7 @@ class _ExcelImportOptionsDialogState extends State<ExcelImportOptionsDialog> {
                 onChanged: _selectLesson,
               ),
             const SizedBox(height: AppSpacing.lg),
-            DropdownButtonFormField<String>(
-              value: _level,
-              isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'Cấp độ',
-              ),
-              items: [
-                for (final level in ExcelImportOptionsDialog.levels)
-                  DropdownMenuItem(value: level, child: Text(level)),
-              ],
-              onChanged: (value) => setState(() => _level = value),
-            ),
+            AdminLevelField(value: _level, onChanged: (level) => setState(() => _level = level)),
           ],
         ),
       ),

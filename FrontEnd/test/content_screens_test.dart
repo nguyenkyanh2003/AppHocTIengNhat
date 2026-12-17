@@ -154,7 +154,7 @@ void main() {
       await tester.tap(find.text('Phản hồi').first);
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).last, 'Đã sửa xong');
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Gửi'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Gửi'));
       await tester.pumpAndSettle();
 
       expect(service.calls, [

@@ -1,9 +1,13 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../models/admin_content_type.dart';
+import 'admin_content_format.dart';
+
+/// Đọc và ghi nội dung quản trị dạng CSV (UTF-8 có BOM để Excel mở đúng dấu).
 abstract final class AdminContentCsv {
   static List<Map<String, dynamic>> decode(
-    String contentType,
+    AdminContentType type,
     List<int> bytes,
   ) {
     final csv =
@@ -21,7 +25,7 @@ abstract final class AdminContentCsv {
       for (var index = 0; index < headers.length; index++) {
         raw[headers[index]] = index < row.length ? row[index].trim() : '';
       }
-      return _normalize(contentType, raw);
+      return _normalize(type, raw);
     }).toList();
     if (rows.isEmpty) {
       throw const FormatException('Tệp CSV không có dữ liệu.');
@@ -30,10 +34,10 @@ abstract final class AdminContentCsv {
   }
 
   static Uint8List encode(
-    String contentType,
+    AdminContentType type,
     List<Map<String, dynamic>> rows,
   ) {
-    final selectedColumns = columns(contentType);
+    final selectedColumns = _exportColumns(type);
     final buffer = StringBuffer()
       ..writeln(selectedColumns.map(_cell).join(','));
     for (final row in rows) {
@@ -51,48 +55,18 @@ abstract final class AdminContentCsv {
     ]);
   }
 
-  static List<String> columns(String type) => switch (type) {
-        'vocabulary' => [
-            '_id',
-            'lesson',
-            'word',
-            'hiragana',
-            'meaning',
-            'level',
-            'usage_context',
-          ],
-        'kanji' => [
-            '_id',
-            'lessonId',
-            'character',
-            'hanviet',
-            'onyomi',
-            'kunyomi',
-            'meaning',
-            'level',
-          ],
-        'grammar' => [
-            '_id',
-            'title',
-            'structure',
-            'meaning',
-            'usage',
-            'level',
-            'lesson_id',
-            'difficulty',
-            'is_active',
-          ],
-        'lessons' => [
-            '_id',
-            'title',
-            'level',
-            'order',
-            'description',
-            'type',
-            'content_html',
-          ],
-        _ => throw ArgumentError('Loại nội dung không hợp lệ: $type'),
+  /// Các cột đọc được khi nhập, theo tên trường của document.
+  static List<String> importColumns(AdminContentType type) => switch (type) {
+        AdminContentType.vocabulary => ['lesson', 'word', 'hiragana', 'meaning', 'level', 'usage_context'],
+        AdminContentType.kanji => ['lessonId', 'character', 'hanviet', 'onyomi', 'kunyomi', 'meaning', 'level'],
+        AdminContentType.grammar => ['title', 'structure', 'meaning', 'usage', 'level', 'lesson_id', 'difficulty'],
+        AdminContentType.lessons => ['title', 'level', 'order', 'description', 'type', 'content_html'],
       };
+
+  /// Cột của tệp xuất. Không có `content_html`: API danh sách bài học không trả
+  /// trường này, xuất ra sẽ là một cột luôn trống.
+  static List<String> _exportColumns(AdminContentType type) =>
+      ['_id', ...importColumns(type).where((column) => column != 'content_html')];
 
   static String displayValue(dynamic value) {
     if (value is List) return value.join('|');
@@ -144,59 +118,49 @@ abstract final class AdminContentCsv {
     return rows;
   }
 
-  static Map<String, dynamic> _normalize(
-    String type,
-    Map<String, dynamic> row,
-  ) {
-    String value(String key, [String? alias]) =>
-        (row[key] ?? (alias == null ? null : row[alias]) ?? '')
-            .toString()
-            .trim();
-    List<String> list(String key) => value(key)
-        .split(RegExp(r'[|,;、]'))
-        .map((entry) => entry.trim())
-        .where((entry) => entry.isNotEmpty)
-        .toList();
+  static Map<String, dynamic> _normalize(AdminContentType type, Map<String, dynamic> row) {
+    String value(String key, [String? alias]) => '${row[key] ?? row[alias] ?? ''}'.trim();
+
+    // Ô trống của cột không bắt buộc thì bỏ hẳn, để server dùng giá trị mặc định.
+    Map<String, dynamic> optional(Map<String, String> fields) => {
+          for (final MapEntry(:key, :value) in fields.entries)
+            if (value.isNotEmpty) key: value,
+        };
 
     return switch (type) {
-      'vocabulary' => {
+      AdminContentType.vocabulary => {
           'word': value('word'),
           'hiragana': value('hiragana', 'reading'),
           'meaning': value('meaning'),
           'level': value('level'),
-          'lesson': value('lesson', 'lessonId'),
-          if (value('usage_context').isNotEmpty)
-            'usage_context': value('usage_context'),
+          ...optional({'lesson': value('lesson', 'lessonId'), 'usage_context': value('usage_context')}),
         },
-      'kanji' => {
+      AdminContentType.kanji => {
           'character': value('character'),
           'meaning': value('meaning'),
           'level': value('level'),
-          'lessonId': value('lessonId', 'lesson'),
-          'onyomi': list('onyomi'),
-          'kunyomi': list('kunyomi'),
-          if (value('hanviet').isNotEmpty) 'hanviet': value('hanviet'),
+          'onyomi': splitAdminList(value('onyomi')),
+          'kunyomi': splitAdminList(value('kunyomi')),
+          ...optional({'lessonId': value('lessonId', 'lesson'), 'hanviet': value('hanviet')}),
         },
-      'grammar' => {
+      AdminContentType.grammar => {
           'title': value('title'),
           'structure': value('structure', 'pattern'),
           'meaning': value('meaning'),
           'level': value('level'),
-          if (value('usage').isNotEmpty) 'usage': value('usage'),
-          if (value('lesson_id', 'lessonID').isNotEmpty)
-            'lessonID': value('lesson_id', 'lessonID'),
+          if (int.tryParse(value('difficulty')) case final difficulty?) 'difficulty': difficulty,
+          ...optional({'usage': value('usage'), 'lessonID': value('lesson_id', 'lessonID')}),
         },
-      'lessons' => {
+      AdminContentType.lessons => {
           'title': value('title'),
           'level': value('level'),
           'order': int.tryParse(value('order')) ?? 1,
-          if (value('description').isNotEmpty)
+          ...optional({
             'description': value('description'),
-          if (value('type').isNotEmpty) 'type': value('type'),
-          if (value('content_html').isNotEmpty)
+            'type': value('type'),
             'content_html': value('content_html'),
+          }),
         },
-      _ => throw ArgumentError('Loại nội dung không hợp lệ: $type'),
     };
   }
 

@@ -76,7 +76,7 @@ MongoDB.
                   └──────────────────────────┘
 ```
 
-Backend chia bốn tầng, gồm 24 module domain và 143 route công khai. Mỗi endpoint khai báo
+Backend chia bốn tầng, gồm 24 module domain và 148 route công khai. Mỗi endpoint khai báo
 schema zod và controller chỉ đọc dữ liệu đã validate; lỗi nghiệp vụ ném `ApiError` và được gom
 về một middleware duy nhất. Response theo một contract thống nhất: một tài nguyên trả
 `{ data }`, danh sách trả `{ data, total }`, có phân trang trả
@@ -228,6 +228,7 @@ liệu nằm trong `BackEnd/data/content/`.
 | `import-vocab-hanviet.js [--apply]` | kho Kanji | Ghép âm Hán Việt của từ từ âm từng chữ (自転車 → TỰ CHUYỂN XA); từ có chữ ngoài kho hoặc chữ đa âm (二行 → NHỊ HÀNG) lấy âm soạn tay trong `HANVIET_OVERRIDES` |
 | `import-grammar-catalog.js [--apply] [--relink=N3]` | `grammar-n5.json`, `grammar-n4.json`, `grammar-n3.json` | 107 mẫu (N5 42, N4 45, N3 20), mỗi mẫu 3 câu ví dụ; gắn vào bài học có lời thoại dùng mẫu đó, mẫu đúng cấp của bài xếp trước (tối đa 6 mẫu/bài). Không có `--apply` thì chỉ in kế hoạch; `--relink=N3` xếp lại ngữ pháp cho bài N3 đã gắn trước đây |
 | `import-jlpt-mock.js [--dry-run]` | `jlpt-mock-n{5,4,3,2,1}.json` | Đề luyện tập soạn riêng: Từ vựng, Ngữ pháp, Đọc hiểu, có giải thích tiếng Việt; chưa có phần Nghe |
+| `import-jlpt-n5-2024-07.js [--dry-run]` | `jlpt-n5-2024-07.json`, file nghe ở `data/jlpt/n5-2024-07/` (không có trong git) | Đề N5 7/2024 kèm phần Nghe 7/2017, đủ bốn phần; đáp án và giải thích soạn riêng |
 
 ### Bài nghe いろどり
 
@@ -453,7 +454,7 @@ cd FrontEnd; flutter test
 ```
 
 Test backend dùng repository và service giả truyền qua tham số, nên không test nào đụng
-MongoDB hay gọi API bên ngoài. Bộ test bao gồm smoke test Express, contract 143 route khoá
+MongoDB hay gọi API bên ngoài. Bộ test bao gồm smoke test Express, contract 148 route khoá
 bằng sha256, contract model, chấm điểm JLPT và bài tập, lịch ôn SRS, luật streak và import
 từ vựng.
 
@@ -588,7 +589,8 @@ hai chỗ.
 | Cấp JLPT của kanji | Danh sách của Jonathan Waller (tanos.co.uk) | Ghi nguồn |
 | Một phần câu ví dụ | Tatoeba | CC BY 2.0 FR |
 | Bài đọc ở mục Tin tức và ảnh minh hoạ | Do AI soạn và tạo | Mỗi bài ghi rõ "Bài luyện đọc do AI soạn", không phải tin thời sự |
-| Ngữ pháp, đề luyện JLPT, nghĩa tiếng Việt và âm Hán Việt của kanji | Soạn riêng cho app | — |
+| Đề JLPT N5 7/2024 và file nghe N5 7/2017 | Đề thi của The Japan Foundation và JEES, lấy từ bản chia sẻ trên mạng | Có bản quyền. Chỉ dùng tạm để thử trong đồ án; gỡ trước khi phát hành |
+| Ngữ pháp, đề luyện JLPT soạn riêng, nghĩa tiếng Việt và âm Hán Việt của kanji | Soạn riêng cho app | — |
 | Phông Nunito Sans và Noto Sans JP | Google Fonts, đóng gói trong `FrontEnd/assets/google_fonts/` | SIL OFL 1.1; văn bản giấy phép đi kèm và hiện trong màn giấy phép của app. Noto Sans JP là bản cắt gọn (`FrontEnd/tool/subset_noto_sans_jp.py`), giữ JIS X 0208 và mọi chữ có trong kho nội dung |
 
 Muốn phát hành rộng (đưa lên cửa hàng cho mọi người, thu phí, đặt quảng cáo) thì có hai đường:

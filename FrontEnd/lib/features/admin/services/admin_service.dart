@@ -6,6 +6,7 @@ import '../models/admin_achievement.dart';
 import '../models/admin_analytics.dart';
 import '../models/admin_content_type.dart';
 import '../models/admin_dashboard_summary.dart';
+import '../models/admin_exercise.dart';
 import '../models/admin_report.dart';
 import '../models/admin_transaction.dart';
 import '../models/admin_user.dart';
@@ -21,23 +22,28 @@ class AdminService {
 
   final ApiClient _client;
 
-  /// Số mục mỗi trang của các danh sách quản trị; nội dung đọc tới trần server cho phép.
+  /// Số mục mỗi trang của các danh sách quản trị.
   static const pageSize = 20;
   static const contentPageSize = 50;
+
+  /// Trần một trang server cho phép, dùng khi cần đọc hết (xuất CSV, ô chọn bài học).
+  static const maxPageSize = 100;
 
   // ---------------------------------------------------------------- Tổng quan
 
   Future<AdminDashboardSummary> dashboard() async {
-    final [users, lessons, reports, analytics] = await Future.wait([
+    final [users, lessons, reports, transactions, analytics] = await Future.wait([
       _client.get('/users/admin/stats'),
       _client.get('/lesson/stats/overview'),
       _client.get('/report/admin/stats'),
+      _client.get('/transactions/admin/stats'),
       _client.get('/progress/admin/analytics?period=7d'),
     ]);
     return AdminDashboardSummary.fromStats({
       'users': dataOf(users),
       'lessons': dataOf(lessons),
       'reports': dataOf(reports),
+      'transactions': dataOf(transactions),
       'analytics': dataOf(analytics),
     });
   }
@@ -62,14 +68,30 @@ class AdminService {
   Future<AdminUserStats> userStats() async =>
       objectOf(await _client.get('/users/admin/stats'), AdminUserStats.fromJson);
 
-  /// Đổi vai trò (`user`/`admin`) hoặc trạng thái (`active`/`banned`).
-  Future<AdminUser> updateUser(String id, {String? role, String? status}) async => objectOf(
+  /// Đổi vai trò (`user`/`admin`), trạng thái (`active`/`banned`) hoặc thông tin
+  /// của một tài khoản; trường bỏ trống giữ nguyên.
+  Future<AdminUser> updateUser(
+    String id, {
+    String? role,
+    String? status,
+    String? name,
+    String? email,
+    String? level,
+  }) async =>
+      objectOf(
         await _client.put('/users/admin/users/$id', {
           if (role != null) 'vaiTro': role,
           if (status != null) 'trangThai': status,
+          if (name != null) 'hoTen': name,
+          if (email != null) 'email': email,
+          if (level != null) 'trinhDo': level,
         }),
         AdminUser.fromJson,
       );
+
+  /// Đặt mật khẩu mới cho người khác; server đăng xuất họ khỏi mọi thiết bị.
+  Future<void> resetPassword(String id, String newPassword) =>
+      _client.put('/users/change-password/$id', {'newPassword': newPassword});
 
   Future<void> deleteUser(String id) => _client.delete('/users/admin/users/$id');
 
@@ -103,10 +125,20 @@ class AdminService {
 
   // ----------------------------------------------------------------- Nội dung
 
-  Future<Paged<JsonObject>> content(AdminContentType type, {int page = 1}) async => Paged.fromJson(
-        await _client.get('${type.path}${_query({'page': page, 'limit': contentPageSize})}'),
-        (json) => json,
-      );
+  Future<Paged<JsonObject>> content(
+    AdminContentType type, {
+    int page = 1,
+    int limit = contentPageSize,
+    String? search,
+    String? level,
+  }) async {
+    final query = _query({'page': page, 'limit': limit, 'search': search, 'level': level});
+    return Paged.fromJson(await _client.get('${type.path}$query'), (json) => json);
+  }
+
+  /// Document đầy đủ của một mục: danh sách bài học không kèm `content_html`.
+  Future<JsonObject> contentDetail(AdminContentType type, String id) async =>
+      objectOf(await _client.get('${type.path}/$id'), (json) => json);
 
   Future<void> createContent(AdminContentType type, JsonObject document) => _client.post(type.path, document);
 
@@ -134,17 +166,50 @@ class AdminService {
   Future<void> importKanjiExcel(List<int> bytes, String fileName) =>
       _client.postMultipart('/kanji/upload', const {}, 'fileExcel', bytes, fileName);
 
-  /// Mọi bài học, để chọn bài gán cho tệp Excel từ vựng. Đọc hết các trang.
+  /// Mọi bài học, cho các ô chọn bài học. Đọc hết các trang.
   Future<List<Lesson>> lessonOptions() async {
     final lessons = <Lesson>[];
     Paged<Lesson> page;
     var number = 1;
     do {
-      page = Paged.fromJson(await _client.get('/lesson?page=${number++}&limit=100'), Lesson.fromJson);
+      page = Paged.fromJson(await _client.get('/lesson?page=${number++}&limit=$maxPageSize'), Lesson.fromJson);
       lessons.addAll(page.items);
     } while (page.hasMore);
     return lessons;
   }
+
+  // ------------------------------------------------------------------ Bài tập
+
+  Future<Paged<AdminExercise>> exercises({
+    int page = 1,
+    String? search,
+    String? level,
+    String? type,
+    AdminExerciseFilter filter = AdminExerciseFilter.all,
+  }) async {
+    final query = _query({
+      'page': page,
+      'limit': pageSize,
+      'search': search,
+      'level': level,
+      'type': type,
+      'status': filter.status,
+    });
+    return Paged.fromJson(await _client.get('/exercise/admin/all$query'), AdminExercise.fromJson);
+  }
+
+  /// Một bài tập kèm câu hỏi, đáp án đúng và lời giải.
+  Future<AdminExercise> exercise(String id) async =>
+      objectOf(await _client.get('/exercise/admin/$id'), AdminExercise.fromJson);
+
+  Future<void> createExercise(ExerciseDraft draft) => _client.post('/exercise/admin', draft.toJson());
+
+  Future<void> updateExercise(String id, ExerciseDraft draft) => _client.put('/exercise/admin/$id', draft.toJson());
+
+  Future<void> setExerciseActive(String id, {required bool active}) =>
+      _client.put('/exercise/admin/$id', {'is_active': active});
+
+  Future<void> deleteExercise(String id) => _client.delete('/exercise/admin/$id');
 
   // ------------------------------------------------------------------ Báo cáo
 
@@ -184,6 +249,9 @@ class AdminService {
     final query = _query({'page': page, 'limit': pageSize, 'status': status});
     return Paged.fromJson(await _client.get('/transactions/admin/all$query'), AdminTransaction.fromJson);
   }
+
+  Future<AdminTransactionStats> transactionStats() async =>
+      objectOf(await _client.get('/transactions/admin/stats'), AdminTransactionStats.fromJson);
 
   Future<void> updateTransactionStatus(String id, String status) =>
       _client.put('/transactions/admin/$id/status', {'status': status});

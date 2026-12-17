@@ -34,7 +34,6 @@ const fakeVocabularyRepository = (overrides = {}) => {
     create: async (payload) => ({ _id: 'new-id', ...payload }),
     updateById: async (id, data) => ({ _id: id, ...data }),
     deleteById: async () => VOCABULARY,
-    deleteManyByIds: async (ids) => ids.length,
     insertMany: async (rows) => rows,
     findExistingWords: async () => [],
     lessonExists: async () => true,
@@ -53,6 +52,7 @@ const fakeSrsRepository = (overrides = {}) => ({
     created: true,
   }),
   deleteProgress: async () => 1,
+  hasCardsForItem: async () => false,
   ...overrides,
 });
 
@@ -61,13 +61,21 @@ const NO_GOALS = Object.freeze({ recordReached: async () => [] });
 const NO_BADGES = Object.freeze({ awardEarnedAchievements: async () => [] });
 const DIRECT_UNIT_OF_WORK = Object.freeze({ run: (fn) => fn({ session: 'session' }) });
 
-const buildService = ({ repository, srs, importer, goals, streak, unitOfWork } = {}) =>
+/** Ghi lại mọi lần đồng bộ mảng nội dung của bài học. */
+const recordingLessonContent = () => {
+  const calls = [];
+  const record = (name) => async (args) => { calls.push([name, args]); };
+  return { calls, attach: record('attach'), detach: record('detach'), move: record('move') };
+};
+
+const buildService = ({ repository, srs, importer, goals, streak, unitOfWork, lessonContent } = {}) =>
   createVocabularyService({
     vocabularyRepository: repository ?? fakeVocabularyRepository(),
     srsRepository: srs ?? fakeSrsRepository(),
     goals: goals ?? NO_GOALS,
     streak: streak ?? NO_BADGES,
     unitOfWork: unitOfWork ?? DIRECT_UNIT_OF_WORK,
+    lessonContent: lessonContent ?? recordingLessonContent(),
     ...(importer ? { importer } : {}),
   });
 
@@ -237,6 +245,60 @@ test('cập nhật từ vựng không tồn tại trả về lỗi 404', async (
   );
 });
 
+test('danh sách lọc theo từ khoá cùng cấp độ, ngay ở truy vấn', async () => {
+  const repository = fakeVocabularyRepository();
+
+  await buildService({ repository }).list({ page: 1, limit: 20, level: 'N5', search: 'học' });
+
+  const [, { filter }] = repository.calls.find(([name]) => name === 'findPage');
+  assert.equal(filter.level, 'N5');
+  assert.ok(filter.$or.length > 1, 'khớp từ, cách đọc hoặc nghĩa');
+});
+
+test('thêm từ vào bài thì bài liệt kê luôn từ đó; từ không thuộc bài nào vẫn thêm được', async () => {
+  const lessonContent = recordingLessonContent();
+  const service = buildService({ lessonContent });
+
+  await service.create({ word: '本', lesson: 'l1' });
+  await service.create({ word: '水' });
+
+  assert.deepEqual(lessonContent.calls, [
+    ['move', { kind: 'vocabulary', id: 'new-id', to: 'l1', session: 'session' }],
+    ['move', { kind: 'vocabulary', id: 'new-id', to: undefined, session: 'session' }],
+  ]);
+});
+
+test('đổi bài của từ thì chuyển mảng của cả hai bài; sửa nghĩa thì không đụng tới bài', async () => {
+  const lessonContent = recordingLessonContent();
+  const repository = fakeVocabularyRepository({ findById: async () => ({ ...VOCABULARY, lesson: 'l1' }) });
+  const service = buildService({ repository, lessonContent });
+
+  await service.update('v1', { meaning: 'học sinh' });
+  await service.update('v1', { lesson: 'l2' });
+  await service.update('v1', { lesson: null });
+
+  assert.deepEqual(lessonContent.calls.map(([, { from, to }]) => [from, to]), [['l1', 'l2'], ['l1', null]]);
+});
+
+test('xoá từ: còn người ôn thì 409 và không xoá; xoá được thì gỡ khỏi mọi bài', async () => {
+  const deleted = [];
+  const repository = fakeVocabularyRepository({ deleteById: async (id) => { deleted.push(id); return VOCABULARY; } });
+
+  await assert.rejects(
+    buildService({ repository, srs: fakeSrsRepository({ hasCardsForItem: async () => true }) }).remove('v1'),
+    { status: 409, code: 'VOCABULARY_IN_REVIEW' },
+  );
+  assert.deepEqual(deleted, []);
+
+  const lessonContent = recordingLessonContent();
+  await buildService({ repository, lessonContent }).remove('v1');
+  assert.deepEqual(deleted, ['v1']);
+  assert.deepEqual(lessonContent.calls, [['detach', { kind: 'vocabulary', id: 'v1', session: 'session' }]]);
+
+  const gone = fakeVocabularyRepository({ deleteById: async () => null });
+  await assert.rejects(buildService({ repository: gone }).remove('v404'), { status: 404 });
+});
+
 test('đánh dấu đã học tạo tiến độ box 1 khi chưa có', async () => {
   let ensured = null;
   const srs = fakeSrsRepository({
@@ -400,18 +462,20 @@ test('import Excel có một từ lặp hai lần trong tệp: báo trước khi
 
 test('import Excel ghi mọi dòng trong một transaction', async () => {
   const sessions = [];
+  const lessonContent = recordingLessonContent();
   const repository = fakeVocabularyRepository({
     findExistingWords: async () => [],
     insertMany: async (rows, { session } = {}) => {
       sessions.push(session);
-      return rows;
+      return rows.map((row, index) => ({ _id: `v${index}`, ...row }));
     },
   });
 
-  await buildService({ repository, importer: importerOf([{ word: '本', hiragana: 'ほん' }]) })
+  await buildService({ repository, lessonContent, importer: importerOf([{ word: '本', hiragana: 'ほん' }]) })
     .importFromExcel({ buffer: Buffer.from(''), lesson: 'l1', level: 'N5' });
 
   assert.deepEqual(sessions, ['session']);
+  assert.deepEqual(lessonContent.calls, [['attach', { kind: 'vocabulary', ids: ['v0'], lessonId: 'l1', session: 'session' }]]);
 });
 
 test('chi tiết từ vựng kèm phân tích chữ Hán và từ liên quan', async () => {

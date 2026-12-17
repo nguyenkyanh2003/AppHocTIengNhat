@@ -24,6 +24,7 @@ import Exercise from '../model/Exercise.js';
 import Grammar from '../model/Grammar.js';
 import SRSProgress from '../model/SRSProgress.js';
 import User from '../model/User.js';
+import Vocabulary from '../model/Vocabulary.js';
 
 const API = process.env.SMOKE_API_URL ?? `http://localhost:${env.port}/api`;
 const PREFIX = 'zz_smoke_';
@@ -120,7 +121,7 @@ const countView = (model, id, field) => counters.push({ model, id, field });
 const collectionOf = (model) => mongoose.connection.db.collection(model.collection.name);
 
 /** Thứ tạo trong lần chạy mà không tìm lại được theo tên: tài khoản admin đã xoá, nội dung admin thêm. */
-const created = { users: [], grammar: [], achievements: [] };
+const created = { users: [], grammar: [], achievements: [], vocabulary: [], exercises: [] };
 
 const collectionCounts = async () => {
   const counts = {};
@@ -143,6 +144,8 @@ const purgeSmokeData = async () => {
     await collectionOf(User).deleteMany({ _id: { $in: ids } });
   }
   await Grammar.deleteMany({ $or: [{ _id: { $in: created.grammar } }, { title: { $regex: `^${PREFIX}` } }] });
+  await Vocabulary.deleteMany({ $or: [{ _id: { $in: created.vocabulary } }, { word: { $regex: `^${PREFIX}` } }] });
+  await Exercise.deleteMany({ $or: [{ _id: { $in: created.exercises } }, { title: { $regex: `^${PREFIX}` } }] });
   await Achievement.deleteMany({ $or: [{ _id: { $in: created.achievements } }, { name: { $regex: `^${PREFIX}` } }] });
   return ids.length;
 };
@@ -478,6 +481,7 @@ async function adminFlow({ a, b, admin }) {
   await expect('mở khoá B', admin.api.put(`/users/admin/users/${b.id}`, { trangThai: 'active' }));
   await expect('nâng B lên quản trị', admin.api.put(`/users/admin/users/${b.id}`, { vaiTro: 'admin' }));
   await expect('hạ B xuống người học', admin.api.put(`/users/admin/users/${b.id}`, { vaiTro: 'user' }));
+  await expectError('admin không tự hạ quyền mình → 400', admin.api.put(`/users/admin/users/${admin.id}`, { vaiTro: 'user' }), 400);
   await expectError('admin không tự xoá mình → 400', admin.api.delete(`/users/admin/users/${admin.id}`), 400);
 
   await expect('gửi thông báo cho A', admin.api.post('/notifications', { recipient_id: a.id, title: 'Smoke', message: 'Thông báo thử' }), { status: 201 });
@@ -503,6 +507,9 @@ async function adminFlow({ a, b, admin }) {
   const pending = await expect('admin xem giao dịch chờ', admin.api.get('/transactions/admin/all?status=pending'), { shape: 'paged' });
   check('giao dịch của A có người mua đã populate', isObject(pending?.find((row) => row._id === transaction?._id)?.user));
   await expect('admin duyệt giao dịch', admin.api.put(`/transactions/admin/${transaction?._id}/status`, { status: 'completed' }));
+  await expectError('giao dịch đã duyệt không huỷ được nữa → 409', admin.api.put(`/transactions/admin/${transaction?._id}/status`, { status: 'cancelled' }), 409);
+  const money = await expect('số liệu giao dịch toàn hệ thống', admin.api.get('/transactions/admin/stats'));
+  check('doanh thu đã tính giao dịch vừa duyệt', money?.revenue >= 99000 && isCount(money?.total), JSON.stringify(money));
 
   const badges = await expect('admin xem huy hiệu', admin.api.get('/achievement/admin/all'), { shape: 'list' });
   check('huy hiệu kèm số người đã mở', badges?.every((badge) => isCount(badge.unlocked)));
@@ -520,11 +527,54 @@ async function adminFlow({ a, b, admin }) {
   created.grammar.push(grammar?._id);
   await expect('admin sửa ngữ pháp', admin.api.put(`/grammar/${grammar?._id}`, { meaning: 'là (sửa)' }));
   await expect('admin xoá ngữ pháp', admin.api.delete(`/grammar/${grammar?._id}`), { shape: 'deleted' });
+  const partial = await expect('tìm ngữ pháp bằng một phần chuỗi', a.api.get(`/grammar?level=N5&search=${encodeURIComponent('です')}`), { shape: 'paged' });
+  check('một phần chuỗi tiếng Nhật ra kết quả', partial?.length > 0);
   await expectError('người học thêm ngữ pháp → 403', a.api.post('/grammar', { title: 'x', structure: 'x', meaning: 'x', level: 'N5' }), 403);
+
+  const word = await expect('admin thêm từ không thuộc bài nào', admin.api.post('/vocabulary', {
+    word: `${PREFIX}${stamp}`, hiragana: 'すもく', meaning: 'thử', level: 'N5',
+  }), { status: 201 });
+  created.vocabulary.push(word?._id);
+  const foundWords = await expect('tìm từ theo từ khoá và cấp độ', admin.api.get(`/vocabulary?level=N5&search=${PREFIX}${stamp}`), { shape: 'paged' });
+  check('tìm ra đúng từ vừa thêm', foundWords?.length === 1 && foundWords[0]._id === word?._id);
+  await expect('B đánh dấu đã học từ đó', b.api.post(`/vocabulary/${word?._id}/mark-learned`));
+  await expectError('từ còn người ôn không xoá được → 409', admin.api.delete(`/vocabulary/${word?._id}`), 409);
+  await expect('B bỏ đánh dấu', b.api.delete(`/vocabulary/${word?._id}/mark-learned`));
+  await expect('admin xoá từ', admin.api.delete(`/vocabulary/${word?._id}`), { shape: 'deleted' });
+
+  await exerciseAdminFlow({ a, admin });
 
   await expect('phân tích 30 ngày', admin.api.get('/progress/admin/analytics?period=30d'));
   await expect('thống kê bài học', admin.api.get('/lesson/stats/overview'));
   await expect('admin xoá tài khoản B', admin.api.delete(`/users/admin/users/${b.id}`), { shape: 'deleted' });
+}
+
+/** Bài tạo ra luôn ở trạng thái ẩn: nó nằm trong một bài học thật, người học đang dùng app không được thấy. */
+async function exerciseAdminFlow({ a, admin }) {
+  const [lesson] = await expect('bài học để gắn bài tập', admin.api.get('/lesson?page=1&limit=1'), { shape: 'paged' });
+  const answers = [{ content: 'sách', is_correct: true }, { content: 'bút', is_correct: false }];
+  const draft = {
+    lesson_id: lesson?._id, title: `${PREFIX}exercise_${stamp}`, type: 'Từ vựng', level: 'N5', is_active: false,
+    questions: [{ content: '本?', answers }],
+  };
+  const exercise = await expect('admin thêm bài tập (ẩn)', admin.api.post('/exercise/admin', draft), { status: 201 });
+  created.exercises.push(exercise?._id);
+  await expectError('trùng tên trong cùng bài học → 409', admin.api.post('/exercise/admin', draft), 409);
+  await expectError('câu không có đáp án đúng → 400', admin.api.post('/exercise/admin', {
+    ...draft, questions: [{ content: '本?', answers: answers.map((answer) => ({ ...answer, is_correct: false })) }],
+  }), 400);
+  await expectError('bài đang ẩn: người học không mở được → 404', a.api.get(`/exercise/${exercise?._id}`), 404);
+  await expectError('người học gọi quản trị bài tập → 403', a.api.get('/exercise/admin/all'), 403);
+
+  const hidden = await expect('lọc bài đang ẩn', admin.api.get(`/exercise/admin/all?status=hidden&search=${PREFIX}`), { shape: 'paged' });
+  check('danh sách có số câu, không kéo cả đề', hidden?.[0]?.question_count === 1 && !('questions' in (hidden?.[0] ?? {})));
+  const detail = await expect('mở bài để sửa', admin.api.get(`/exercise/admin/${exercise?._id}`));
+  const saved = await expect('sửa lời giải', admin.api.put(`/exercise/admin/${exercise?._id}`, {
+    questions: detail?.questions.map((question) => ({ ...question, explanation: '本 là sách' })),
+  }));
+  check('sửa bài giữ nguyên _id câu hỏi và đáp án',
+    saved?.questions[0]._id === detail?.questions[0]._id && saved?.questions[0].answers[0]._id === detail?.questions[0].answers[0]._id);
+  await expect('admin xoá bài tập', admin.api.delete(`/exercise/admin/${exercise?._id}`), { shape: 'deleted' });
 }
 
 async function removedRoutesFlow({ a }) {

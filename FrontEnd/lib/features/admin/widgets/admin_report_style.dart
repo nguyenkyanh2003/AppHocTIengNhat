@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import 'admin_badge.dart';
 
 /// Màu và nhãn của từng trạng thái báo cáo, dùng chung cho số đếm, bộ lọc,
 /// thẻ và bảng.
@@ -14,7 +15,7 @@ abstract final class AdminReportStatus {
 
   static Color colorOf(String status) => switch (status) {
         'pending' => AppColors.warning,
-        'in_progress' => Colors.purple,
+        'in_progress' => AppColors.info,
         'resolved' => AppColors.success,
         _ => AppColors.neutral,
       };
@@ -28,42 +29,25 @@ abstract final class AdminReportStatus {
       _ => (AppColors.neutral, Icons.help),
     };
 
-/// Bốn mức ưu tiên quản trị viên đặt được, từ thấp tới khẩn (khớp `REPORT_PRIORITIES` ở backend).
-const adminReportPriorities = ['low', 'medium', 'high', 'urgent'];
-
-/// Nhãn mức ưu tiên của báo cáo.
-(Color, String) adminReportPriorityStyle(BuildContext context, String priority) => switch (priority) {
+/// Màu và nhãn mức ưu tiên của báo cáo.
+(Color, String) adminReportPriorityStyle(String priority) => switch (priority) {
       'urgent' => (AppColors.error, 'Khẩn cấp'),
       'high' => (AppColors.error, 'Cao'),
       'medium' => (AppColors.warning, 'Trung bình'),
-      _ => (context.colors.textSecondary, 'Thấp'),
+      _ => (AppColors.neutral, 'Thấp'),
     };
 
-/// Nhãn bo tròn, nền nhạt theo [color].
-class AdminBadge extends StatelessWidget {
-  const AdminBadge({super.key, required this.label, required this.color, this.filled = false});
+/// Nhãn trạng thái của một báo cáo.
+class AdminReportStatusBadge extends StatelessWidget {
+  const AdminReportStatusBadge({super.key, required this.status, this.filled = false});
 
-  final String label;
-  final Color color;
-
-  /// Nền đặc màu thay vì nền nhạt.
+  final String status;
   final bool filled;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-      decoration: BoxDecoration(
-        color: filled ? color : color.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: filled ? AppColors.onFill(color) : context.colors.readable(color),
-            ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AdminBadge(
+        label: AdminReportStatus.labels[status] ?? status,
+        color: AdminReportStatus.colorOf(status),
+        filled: filled,
+      );
 }

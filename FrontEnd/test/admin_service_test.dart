@@ -78,7 +78,7 @@ void main() {
     expect((stats.total, stats.admins, stats.active, stats.banned), (9, 2, 7, 2));
   });
 
-  test('tổng quan ghép phần data của bốn API thống kê', () async {
+  test('tổng quan ghép phần data của năm API thống kê', () async {
     final (summary, requests) = await _run(
       (service) => service.dashboard(),
       (url) => {
@@ -90,6 +90,13 @@ void main() {
                 {'_id': 'pending', 'count': 3},
               ],
             },
+          '/api/transactions/admin/stats' => {
+              'byStatus': [
+                {'_id': 'processing', 'count': 1},
+                {'_id': 'pending', 'count': 1},
+                {'_id': 'completed', 'count': 8},
+              ],
+            },
           _ => {
               'metrics': {'active_today': 5},
             },
@@ -97,7 +104,8 @@ void main() {
       },
     );
 
-    expect(requests, hasLength(4));
+    expect(requests, hasLength(5));
+    expect(summary.pendingTransactions, 2);
     expect((summary.totalUsers, summary.totalLessons, summary.pendingReports, summary.activeToday), (12, 40, 3, 5));
   });
 
@@ -124,13 +132,13 @@ void main() {
 
   test('nội dung đi theo đường dẫn của từng loại', () async {
     final (_, requests) = await _run((service) async {
-      await service.content(AdminContentType.lessons, page: 3);
+      await service.content(AdminContentType.lessons, page: 3, search: 'tàu', level: 'N5');
       await service.deleteContent(AdminContentType.kanji, 'k1');
       await service.updateContent(AdminContentType.grammar, 'g1', {'title': 'は'});
     }, (url) => url.path.startsWith('/api/lesson') ? _paged(const []) : {'data': {}});
 
     expect(requests.map((r) => '${r.method} ${r.url.path} ${r.url.query}'.trim()), [
-      'GET /api/lesson page=3&limit=50',
+      'GET /api/lesson page=3&limit=50&search=t%C3%A0u&level=N5',
       'DELETE /api/kanji/k1',
       'PUT /api/grammar/g1',
     ]);

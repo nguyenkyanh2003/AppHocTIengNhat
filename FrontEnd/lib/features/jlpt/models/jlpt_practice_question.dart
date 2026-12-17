@@ -15,7 +15,11 @@ class JlptPracticeQuestion {
   });
 
   factory JlptPracticeQuestion.fromJson(Map<String, dynamic> json) {
-    final audio = json['group_audio'] as String?;
+    // Câu có đoạn nghe riêng thì phát đoạn đó; file chung của cả phần dài cả nửa giờ.
+    final audio = [json['audio'], json['group_audio']]
+        .whereType<String>()
+        .where((path) => path.isNotEmpty)
+        .firstOrNull;
     return JlptPracticeQuestion(
       questionText: (json['question_text'] ?? '').toString(),
       choices: (json['choices'] as List? ?? const [])
@@ -24,9 +28,7 @@ class JlptPracticeQuestion {
       correctAnswer: (json['correct_answer'] as num?)?.toInt() ?? -1,
       explanation: json['explanation'] as String?,
       passage: json['group_content'] as String?,
-      audioUrl: audio == null || audio.isEmpty
-          ? null
-          : ApiClient.resolveAssetUrl(audio),
+      audioUrl: audio == null ? null : ApiClient.resolveAssetUrl(audio),
       transcript: json['transcript'] as String?,
       level: json['level'] as String?,
       examTitle: json['exam_title'] as String?,

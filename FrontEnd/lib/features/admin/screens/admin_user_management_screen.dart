@@ -9,6 +9,8 @@ import '../../../shared/widgets/content_pane.dart';
 import '../models/admin_user.dart';
 import '../providers/admin_users_provider.dart';
 import '../services/admin_service.dart';
+import '../widgets/admin_filters.dart';
+import '../widgets/admin_stat_bar.dart';
 import '../widgets/admin_user_actions.dart';
 import '../widgets/admin_user_card.dart';
 import '../widgets/admin_user_table.dart';
@@ -30,26 +32,8 @@ class AdminUserManagementScreen extends StatelessWidget {
   }
 }
 
-class _UsersView extends StatefulWidget {
+class _UsersView extends StatelessWidget {
   const _UsersView();
-
-  @override
-  State<_UsersView> createState() => _UsersViewState();
-}
-
-class _UsersViewState extends State<_UsersView> {
-  final _searchController = TextEditingController();
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  void _clearSearch(AdminUsersProvider provider) {
-    _searchController.clear();
-    provider.searchUsers('');
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,53 +52,24 @@ class _UsersViewState extends State<_UsersView> {
       body: ContentWidthLimit(
         child: Column(
           children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              color: context.colors.surfaceVariant,
-              child: Column(
-                children: [
-                  TextField(
-                    controller: _searchController,
-                    textInputAction: TextInputAction.search,
-                    decoration: InputDecoration(
-                      hintText: 'Tìm theo tên, tên đăng nhập hoặc email…',
-                      prefixIcon: const Icon(Icons.search),
-                      suffixIcon: provider.search == null
-                          ? null
-                          : IconButton(
-                              tooltip: 'Xoá tìm kiếm',
-                              icon: const Icon(Icons.clear),
-                              onPressed: () => _clearSearch(provider),
-                            ),
-                      filled: true,
-                      fillColor: context.colors.surface,
-                    ),
-                    onSubmitted: provider.searchUsers,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (final filter in AdminUserFilter.values)
-                          Padding(
-                            padding: const EdgeInsets.only(right: AppSpacing.sm),
-                            child: FilterChip(
-                              label: Text(filter.label),
-                              selected: provider.filter == filter,
-                              onSelected: (_) => provider.selectFilter(filter),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
             AsyncView<AdminUserStats>(
               state: provider.stats,
               compact: true,
-              builder: (context, stats) => AdminUserStatsBar(stats: stats),
+              builder: (context, stats) => AdminStatBar(stats: [
+                (label: 'Tài khoản', value: '${stats.total}', color: null),
+                (label: 'Hoạt động', value: '${stats.active}', color: AppColors.success),
+                (label: 'Quản trị', value: '${stats.admins}', color: AppColors.primary),
+                (label: 'Bị khoá', value: '${stats.banned}', color: AppColors.error),
+              ]),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xs),
+              child: AdminSearchField(hint: 'Tìm theo tên, tên đăng nhập hoặc email…', onSearch: provider.searchUsers),
+            ),
+            AdminFilterChips<AdminUserFilter>(
+              options: [for (final filter in AdminUserFilter.values) (filter, filter.label)],
+              selected: provider.filter,
+              onSelected: provider.selectFilter,
             ),
             if (provider.isRefreshing) const LinearProgressIndicator(minHeight: 2),
             Expanded(

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../app/theme/app_tokens.dart';
+import '../../../shared/widgets/app_dialog.dart';
 import '../../achievements/models/achievement.dart';
 import '../../achievements/models/achievement_labels.dart';
 import '../models/admin_achievement.dart';
 import '../providers/admin_achievements_provider.dart';
+import 'admin_feedback.dart';
+import 'admin_form_dialog.dart';
 
 /// Form thêm huy hiệu ([initial] null), sửa ([initial]) hoặc nhân bản
 /// ([initial] kèm [asCopy]: tạo huy hiệu mới từ nội dung có sẵn).
@@ -16,17 +18,20 @@ Future<void> showAchievementFormDialog(
   BuildContext context, {
   Achievement? initial,
   bool asCopy = false,
-}) {
+}) async {
   final provider = context.read<AdminAchievementsProvider>();
-  return showDialog<void>(
+  final messenger = ScaffoldMessenger.of(context);
+  final editing = initial != null && !asCopy;
+  final saved = await showAppDialog<bool>(
     context: context,
+    dismissOnBarrierTap: false,
     builder: (_) => _AchievementFormDialog(
       initial: initial,
       asCopy: asCopy,
-      onSubmit: (draft) =>
-          initial != null && !asCopy ? provider.update(initial.id, draft) : provider.create(draft),
+      onSubmit: (draft) => editing ? provider.update(initial.id, draft) : provider.create(draft),
     ),
   );
+  if (saved ?? false) showAdminMessage(messenger, editing ? 'Đã cập nhật!' : 'Đã thêm thành tích mới!');
 }
 
 class _AchievementFormDialog extends StatefulWidget {
@@ -43,24 +48,15 @@ class _AchievementFormDialog extends StatefulWidget {
 }
 
 class _AchievementFormDialogState extends State<_AchievementFormDialog> {
-  final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameVi;
   late final TextEditingController _name;
   late final TextEditingController _descriptionVi;
   late final TextEditingController _description;
-  /// Server vẫn bắt buộc trường `icon` (emoji) nên giữ giá trị cũ, huy hiệu mới
-  /// lấy chiếc cúp. App không vẽ emoji nữa mà vẽ icon theo nhóm, nên form không
-  /// hỏi trường này: hỏi một thứ người học không bao giờ thấy chỉ làm admin rối.
-  late final String _icon;
   late final TextEditingController _requirement;
   late final TextEditingController _xp;
   late String _category;
   late String _rarity;
   late bool _isActive;
-  bool _isSaving = false;
-  String? _error;
-
-  bool get _isEditing => widget.initial != null && !widget.asCopy;
 
   String get _title {
     if (widget.initial == null) return 'Thêm thành tích';
@@ -71,21 +67,15 @@ class _AchievementFormDialogState extends State<_AchievementFormDialog> {
   void initState() {
     super.initState();
     final initial = widget.initial;
-    final copySuffix = widget.asCopy ? ' (bản sao)' : '';
-    _nameVi = TextEditingController(
-      text: initial == null ? '' : '${initial.displayName}$copySuffix',
-    );
-    _name = TextEditingController(
-      text: initial == null || initial.name.isEmpty
-          ? ''
-          : '${initial.name}${widget.asCopy ? ' (copy)' : ''}',
-    );
+    // Tên để trống thì bản sao cũng trống, không phải mỗi chữ "(bản sao)".
+    String named(String? value, String copySuffix) =>
+        value == null || value.isEmpty || !widget.asCopy ? value ?? '' : '$value $copySuffix';
+
+    _nameVi = TextEditingController(text: named(initial?.displayName, '(bản sao)'));
+    _name = TextEditingController(text: named(initial?.name, '(copy)'));
     _descriptionVi = TextEditingController(text: initial?.displayDescription);
     _description = TextEditingController(text: initial?.description);
-    _icon = initial?.icon ?? '🏆';
-    _requirement = TextEditingController(
-      text: initial == null ? '' : '${initial.requirementValue}',
-    );
+    _requirement = TextEditingController(text: '${initial?.requirementValue ?? ''}');
     _xp = TextEditingController(text: '${initial?.xpReward ?? 100}');
     _category = initial?.category ?? 'vocabulary';
     _rarity = initial?.rarity ?? 'common';
@@ -94,230 +84,95 @@ class _AchievementFormDialogState extends State<_AchievementFormDialog> {
 
   @override
   void dispose() {
-    for (final controller in [
-      _nameVi,
-      _name,
-      _descriptionVi,
-      _description,
-      _requirement,
-      _xp,
-    ]) {
+    for (final controller in [_nameVi, _name, _descriptionVi, _description, _requirement, _xp]) {
       controller.dispose();
     }
     super.dispose();
   }
 
-  Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
-    setState(() {
-      _isSaving = true;
-      _error = null;
-    });
+  Future<String?> _submit() => widget.onSubmit(AchievementDraft(
+        nameVi: _nameVi.text,
+        name: _name.text,
+        descriptionVi: _descriptionVi.text,
+        description: _description.text,
+        // Server vẫn bắt buộc emoji `icon` nên giữ giá trị cũ, huy hiệu mới lấy
+        // chiếc cúp. App vẽ icon theo nhóm, nên form không hỏi trường này.
+        icon: widget.initial?.icon ?? '🏆',
+        category: _category,
+        requirementValue: int.parse(_requirement.text.trim()),
+        xpReward: int.parse(_xp.text.trim()),
+        rarity: _rarity,
+        isActive: _isActive,
+      ));
 
-    final draft = AchievementDraft(
-      nameVi: _nameVi.text,
-      name: _name.text,
-      descriptionVi: _descriptionVi.text,
-      description: _description.text,
-      icon: _icon,
-      category: _category,
-      requirementValue: int.parse(_requirement.text.trim()),
-      xpReward: int.parse(_xp.text.trim()),
-      rarity: _rarity,
-      isActive: _isActive,
-    );
-    final error = await widget.onSubmit(draft);
-    if (!mounted) return;
-
-    // Lỗi thì giữ hộp thoại: đóng lại sẽ mất những gì admin vừa nhập.
-    if (error != null) {
-      setState(() {
-        _isSaving = false;
-        _error = error;
-      });
-      return;
-    }
-
-    final messenger = ScaffoldMessenger.of(context);
-    Navigator.pop(context);
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(_isEditing ? 'Đã cập nhật!' : 'Đã thêm thành tích mới!'),
-        backgroundColor: AppColors.successStrong,
-      ),
+  @override
+  Widget build(BuildContext context) {
+    return AdminFormDialog(
+      title: _title,
+      onSubmit: _submit,
+      children: [
+        _text(_nameVi, 'Tên hiển thị (tiếng Việt)', validator: adminRequired),
+        _text(_descriptionVi, 'Mô tả (tiếng Việt)', validator: adminRequired, lines: 2),
+        _text(_name, 'Tên tiếng Anh (tuỳ chọn)'),
+        _text(_description, 'Mô tả tiếng Anh (tuỳ chọn)', lines: 2),
+        _options('Tiêu chí', _category, achievementCriterionLabels, (value) => _category = value),
+        _text(_requirement, 'Số cần đạt', number: true, validator: adminWholeNumber(1, 1000000)),
+        _text(_xp, 'XP thưởng', number: true, validator: adminWholeNumber(0, 100000)),
+        _options('Độ hiếm', _rarity, achievementRarityLabels, (value) => _rarity = value),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Hiển thị với người học'),
+          subtitle: const Text('Tắt để ẩn mà không xoá: người đã đạt vẫn giữ huy hiệu.'),
+          value: _isActive,
+          onChanged: (value) => setState(() => _isActive = value),
+        ),
+      ],
     );
   }
 
-  static String? _required(String? value) =>
-      value == null || value.trim().isEmpty ? 'Vui lòng nhập' : null;
-
-  static String? Function(String?) _wholeNumber(int min, int max) {
-    return (value) {
-      final number = int.tryParse(value?.trim() ?? '');
-      return number == null || number < min || number > max
-          ? 'Nhập số nguyên từ $min đến $max'
-          : null;
-    };
-  }
-
-  Widget _textField(
+  Widget _text(
     TextEditingController controller,
     String label, {
     String? Function(String?)? validator,
-    bool isNumber = false,
-    int maxLines = 1,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: TextFormField(
+    bool number = false,
+    int lines = 1,
+  }) =>
+      TextFormField(
         controller: controller,
         validator: validator,
-        maxLines: maxLines,
-        keyboardType: isNumber ? TextInputType.number : null,
-        decoration: InputDecoration(
-          labelText: label,
-        ),
-      ),
-    );
-  }
+        maxLines: lines,
+        keyboardType: number ? TextInputType.number : null,
+        decoration: InputDecoration(labelText: label),
+      );
 
-  Widget _dropdown({
-    required String label,
-    required String value,
-    required Map<String, String> options,
-    required ValueChanged<String> onChanged,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: DropdownButtonFormField<String>(
+  Widget _options(String label, String value, Map<String, String> options, ValueChanged<String> onChanged) =>
+      DropdownButtonFormField<String>(
         value: value,
         isExpanded: true,
-        decoration: InputDecoration(
-          labelText: label,
-        ),
+        decoration: InputDecoration(labelText: label),
         items: [
           for (final MapEntry(:key, value: text) in options.entries)
-            DropdownMenuItem(
-              value: key,
-              child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis),
-            ),
+            DropdownMenuItem(value: key, child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis)),
         ],
         onChanged: (selected) {
           if (selected != null) onChanged(selected);
         },
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(_title),
-      content: SingleChildScrollView(
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _textField(_nameVi, 'Tên hiển thị (tiếng Việt)',
-                  validator: _required),
-              _textField(_descriptionVi, 'Mô tả (tiếng Việt)',
-                  validator: _required, maxLines: 2),
-              _textField(_name, 'Tên tiếng Anh (tuỳ chọn)'),
-              _textField(_description, 'Mô tả tiếng Anh (tuỳ chọn)',
-                  maxLines: 2),
-              _dropdown(
-                label: 'Tiêu chí',
-                value: _category,
-                options: achievementCriterionLabels,
-                onChanged: (value) => setState(() => _category = value),
-              ),
-              _textField(_requirement, 'Số cần đạt',
-                  isNumber: true, validator: _wholeNumber(1, 1000000)),
-              _textField(_xp, 'XP thưởng',
-                  isNumber: true, validator: _wholeNumber(0, 100000)),
-              _dropdown(
-                label: 'Độ hiếm',
-                value: _rarity,
-                options: achievementRarityLabels,
-                onChanged: (value) => setState(() => _rarity = value),
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Hiển thị với người học'),
-                subtitle: const Text(
-                  'Tắt để ẩn mà không xoá: người đã đạt vẫn giữ huy hiệu.',
-                ),
-                value: _isActive,
-                onChanged: (value) => setState(() => _isActive = value),
-              ),
-              if (_error != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.sm),
-                  child: Text(
-                    _error!,
-                    style: TextStyle(color: context.colors.error),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _isSaving ? null : () => Navigator.pop(context),
-          child: const Text('Huỷ'),
-        ),
-        ElevatedButton(
-          onPressed: _isSaving ? null : _save,
-          child: Text(_isSaving ? 'Đang lưu...' : 'Lưu'),
-        ),
-      ],
-    );
-  }
+      );
 }
 
 /// Xác nhận rồi xoá huy hiệu, nói rõ ảnh hưởng tới người đã đạt.
-void confirmDeleteAchievement(
-  BuildContext context,
-  AdminAchievement achievement,
-) {
+Future<void> confirmDeleteAchievement(BuildContext context, AdminAchievement achievement) async {
   final provider = context.read<AdminAchievementsProvider>();
   final definition = achievement.definition;
-  showDialog<void>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: const Text('Xác nhận xoá'),
-      content: Text(
-        'Xoá thành tích "${definition.displayName}"?\n\n'
+  final confirmed = await confirmAdminAction(
+    context,
+    title: 'Xác nhận xoá',
+    message: 'Xoá thành tích "${definition.displayName}"?\n\n'
         '${achievement.unlocked} người đã mở sẽ mất huy hiệu này, XP đã cộng vẫn giữ. '
         'Muốn giữ lại cho họ, hãy sửa và tắt "Hiển thị với người học".',
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(dialogContext),
-          child: const Text('Huỷ'),
-        ),
-        ElevatedButton(
-          onPressed: () async {
-            final messenger = ScaffoldMessenger.of(dialogContext);
-            final navigator = Navigator.of(dialogContext);
-            final error = await provider.delete(definition.id);
-            navigator.pop();
-            messenger.showSnackBar(
-              SnackBar(
-                content: Text(error ?? 'Đã xoá thành tích!'),
-                backgroundColor: error == null
-                    ? AppColors.successStrong
-                    : AppColors.errorStrong,
-              ),
-            );
-          },
-          style:
-              ElevatedButton.styleFrom(backgroundColor: AppColors.errorStrong),
-          child: const Text('Xoá'),
-        ),
-      ],
-    ),
+    confirmLabel: 'Xoá',
+    danger: true,
   );
+  if (!confirmed || !context.mounted) return;
+  await runAdminWrite(context, () => provider.delete(definition.id), done: 'Đã xoá thành tích!');
 }

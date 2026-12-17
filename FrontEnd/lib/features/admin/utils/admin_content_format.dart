@@ -1,6 +1,3 @@
-import 'package:flutter/material.dart';
-
-import '../../../app/theme/app_tokens.dart';
 import '../../../core/network/api_envelope.dart';
 import '../models/admin_content_type.dart';
 
@@ -29,12 +26,8 @@ String? adminContentReferenceId(Object? value) {
 
 String? adminContentItemId(JsonObject? item) => item == null ? null : adminContentReferenceId(item['_id']);
 
-/// Báo kết quả thao tác nội dung.
-void showAdminContentMessage(BuildContext context, String message, {required bool success}) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(message),
-      backgroundColor: success ? AppColors.successStrong : AppColors.errorStrong,
-    ),
-  );
-}
+/// Tách ô nhiều giá trị ("ニチ、ジツ") thành danh sách; nhận cả dấu `|` của CSV.
+List<String> splitAdminList(String text) => [
+      for (final entry in text.split(RegExp(r'[|,;、]')))
+        if (entry.trim().isNotEmpty) entry.trim(),
+    ];

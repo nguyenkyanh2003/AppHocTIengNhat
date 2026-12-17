@@ -21,6 +21,10 @@ export const createReportRepository = ({ Report: model }) => ({
     return model.countDocuments(filter);
   },
 
+  findById(id) {
+    return model.findById(id).lean();
+  },
+
   updateStatus({ id, set }) {
     return model
       .findByIdAndUpdate(id, { $set: set }, { returnDocument: 'after', runValidators: true })

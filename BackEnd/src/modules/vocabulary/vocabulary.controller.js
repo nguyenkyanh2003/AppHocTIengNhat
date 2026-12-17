@@ -67,13 +67,6 @@ export const createVocabularyController = (service) => ({
     return ok(res, { deleted: true }, { message: 'Xoá từ vựng thành công.' });
   },
 
-  async removeMany(req, res) {
-    const deletedCount = await service.removeMany(req.valid.body.ids);
-    return ok(res, { deletedCount }, {
-      message: `Đã xoá ${deletedCount} từ vựng.`,
-    });
-  },
-
   async importExcel(req, res) {
     if (!req.file) throw ApiError.badRequest('Vui lòng upload file Excel.');
 

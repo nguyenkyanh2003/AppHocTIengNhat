@@ -103,6 +103,14 @@ test('GET /admin/all: bộ lọc sai hay khoảng ngày ngược là 400; ngư�
   assert.deepEqual(calls, []);
 });
 
+test('GET /admin/stats trả số liệu toàn hệ thống; người thường bị chặn', async () => {
+  const stats = { total: 12, byStatus: [{ _id: 'pending', count: 3 }], revenue: 790000 };
+  const { service } = recording({ stats });
+
+  assert.deepEqual((await request(buildApp(service)).get('/api/transactions/admin/stats')).body, { data: stats });
+  assert.equal((await request(buildApp(service, { admin: false })).get('/api/transactions/admin/stats')).status, 403);
+});
+
 test('PUT /admin/:id/status đổi trạng thái kèm ghi chú; trạng thái lạ 400, không có giao dịch 404', async () => {
   const { calls, service } = recording({ updateStatus: { ...TRANSACTION, status: 'completed' } });
 

@@ -2,6 +2,8 @@ import { ApiError } from '../../shared/http/api-error.js';
 import { escapeRegExp } from '../../shared/utils/regexp.js';
 import { lessonRepository } from './lesson.repository.js';
 
+const RELATED_LABELS = Object.freeze({ vocabulary: 'từ vựng', kanji: 'Kanji', grammar: 'ngữ pháp', exercise: 'bài tập' });
+
 /**
  * Rule nghiệp vụ của domain bài học. Không biết `req`/`res`, không import model —
  * mọi truy cập dữ liệu đi qua repository được tiêm vào.
@@ -90,8 +92,10 @@ export const createLessonService = ({ lessonRepository: repository }) => ({
 
   async remove(id) {
     const related = await repository.countRelated([id]);
-    if (Object.values(related).some((count) => count > 0)) {
-      throw ApiError.conflict('Không thể xoá bài học đang có nội dung liên quan.', {
+    const remaining = Object.entries(related).filter(([, count]) => count > 0);
+    if (remaining.length > 0) {
+      const content = remaining.map(([kind, count]) => `${count} ${RELATED_LABELS[kind]}`).join(', ');
+      throw ApiError.conflict(`Không thể xoá: bài học còn ${content}.`, {
         details: related,
       });
     }

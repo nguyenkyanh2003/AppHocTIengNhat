@@ -1,34 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../app/theme/app_tokens.dart';
+import '../../../shared/widgets/app_dialog.dart';
 import '../models/admin_user.dart';
 import '../providers/admin_users_provider.dart';
-import 'admin_user_style.dart';
+import '../utils/admin_format.dart';
+import 'admin_detail_row.dart';
+import 'admin_feedback.dart';
+import 'admin_user_dialogs.dart';
+import 'admin_user_status_badge.dart';
 import 'send_notification_dialog.dart';
 
 /// Thao tác trên một tài khoản, chọn từ menu của dòng đó.
-enum AdminUserAction { view, notify, toggleAdmin, toggleBan, delete }
+enum AdminUserAction { view, edit, notify, resetPassword, toggleAdmin, toggleBan, delete }
 
 /// Hộp thoại xem chi tiết một người dùng.
 void showAdminUserDetails(BuildContext context, AdminUser user) {
-  showDialog<void>(
+  showAppDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(user.displayName.isEmpty ? 'Chi tiết người dùng' : user.displayName),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final (icon, label, value) in [
-            (Icons.email_outlined, 'Email', user.email.isEmpty ? 'Chưa cập nhật' : user.email),
-            (Icons.badge_outlined, 'Vai trò', user.isAdmin ? 'Quản trị viên' : 'Người học'),
-            (Icons.school_outlined, 'Trình độ', user.level),
-            (Icons.star_outline, 'Tổng XP', '${user.totalXp}'),
-            (Icons.event_outlined, 'Tham gia', adminDate(user.joinedAt)),
-            (Icons.schedule, 'Đăng nhập gần nhất', adminDate(user.lastActiveAt)),
-          ])
-            ListTile(leading: Icon(icon), title: Text(label), subtitle: Text(value)),
-        ],
+      scrollable: true,
+      content: SizedBox(
+        width: 420,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AdminDetailRow('Tên đăng nhập', user.username),
+            AdminDetailRow('Email', user.email),
+            AdminDetailRow('Vai trò', user.isAdmin ? 'Quản trị viên' : 'Người học'),
+            AdminDetailRow('Trạng thái', adminUserStatusLabel(user.status)),
+            AdminDetailRow('Trình độ', user.level),
+            AdminDetailRow('Tổng XP', '${user.totalXp}'),
+            AdminDetailRow('Chuỗi ngày', '${user.streak} ngày'),
+            AdminDetailRow('Tham gia', adminDate(user.joinedAt)),
+            AdminDetailRow('Đăng nhập gần nhất', adminDate(user.lastActiveAt)),
+          ],
+        ),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Đóng')),
@@ -37,66 +45,69 @@ void showAdminUserDetails(BuildContext context, AdminUser user) {
   );
 }
 
-/// Thực hiện [action] trên [user]; thao tác ghi báo kết quả bằng snackbar.
-/// [context] phải nằm dưới [AdminUsersProvider] của màn quản lý người dùng.
+/// Thực hiện [action] trên [user]; thao tác ghi hỏi lại trước và báo kết quả bằng
+/// snackbar. [context] phải nằm dưới [AdminUsersProvider] của màn quản lý người dùng.
 Future<void> runAdminUserAction(BuildContext context, AdminUserAction action, AdminUser user) async {
+  final users = context.read<AdminUsersProvider>();
   final name = user.displayName;
+
+  Future<void> confirmed({
+    required String title,
+    required String message,
+    required String confirmLabel,
+    required Future<String?> Function() write,
+    required String done,
+    bool danger = false,
+  }) async {
+    final agreed = await confirmAdminAction(
+      context,
+      title: title,
+      message: message,
+      confirmLabel: confirmLabel,
+      danger: danger,
+    );
+    if (agreed && context.mounted) await runAdminWrite(context, write, done: done);
+  }
+
   switch (action) {
     case AdminUserAction.view:
       showAdminUserDetails(context, user);
+    case AdminUserAction.edit:
+      await showAdminUserInfoForm(context, user);
     case AdminUserAction.notify:
       await openSendNotificationForm(context, user: user);
+    case AdminUserAction.resetPassword:
+      await showAdminPasswordForm(context, user);
     case AdminUserAction.toggleAdmin:
-      await _write(
-        context,
-        (users) => users.setAdmin(user, !user.isAdmin),
+      await confirmed(
+        title: user.isAdmin ? 'Hạ xuống người học?' : 'Nâng lên quản trị viên?',
+        message: user.isAdmin
+            ? '"$name" không vào được trang quản trị nữa.'
+            : '"$name" sẽ sửa, xoá được mọi nội dung và tài khoản khác.',
+        confirmLabel: user.isAdmin ? 'Hạ quyền' : 'Nâng quyền',
+        write: () => users.setAdmin(user, !user.isAdmin),
         done: user.isAdmin ? 'Đã hạ quyền $name xuống người học.' : 'Đã nâng quyền $name lên quản trị viên.',
       );
+    case AdminUserAction.toggleBan when user.isBanned:
+      await runAdminWrite(context, () => users.setBanned(user, false), done: 'Đã mở khoá $name.');
     case AdminUserAction.toggleBan:
-      await _write(
-        context,
-        (users) => users.setBanned(user, !user.isBanned),
-        done: user.isBanned ? 'Đã mở khoá $name.' : 'Đã khoá $name.',
+      await confirmed(
+        title: 'Khoá tài khoản?',
+        message: '"$name" không đăng nhập được cho tới khi được mở khoá. Tiến độ học vẫn giữ nguyên.',
+        confirmLabel: 'Khoá',
+        danger: true,
+        write: () => users.setBanned(user, true),
+        done: 'Đã khoá $name.',
       );
     case AdminUserAction.delete:
-      if (await _confirmDelete(context, user) && context.mounted) {
-        await _write(context, (users) => users.delete(user), done: 'Đã xoá $name.');
-      }
+      await confirmed(
+        title: 'Xoá tài khoản?',
+        message: 'Tài khoản "$name" bị xoá vĩnh viễn và không đăng nhập lại được. '
+            'Muốn tạm chặn thì dùng "Khoá tài khoản" — mở khoá được.',
+        confirmLabel: 'Xoá',
+        danger: true,
+        write: () => users.delete(user),
+        done: 'Đã xoá $name.',
+      );
   }
-}
-
-Future<void> _write(
-  BuildContext context,
-  Future<String?> Function(AdminUsersProvider users) action, {
-  required String done,
-}) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final error = await action(context.read<AdminUsersProvider>());
-  messenger.showSnackBar(SnackBar(
-    content: Text(error ?? done),
-    backgroundColor: error == null ? AppColors.successStrong : AppColors.errorStrong,
-  ));
-}
-
-/// Xoá tài khoản không hoàn tác được: hỏi lại, nói rõ tên người bị xoá.
-Future<bool> _confirmDelete(BuildContext context, AdminUser user) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('Xoá tài khoản?'),
-      content: Text(
-        'Tài khoản "${user.displayName}" bị xoá vĩnh viễn và không đăng nhập lại được. '
-        'Muốn tạm chặn thì dùng "Khoá tài khoản" — mở khoá được.',
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Huỷ')),
-        FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: AppColors.errorStrong, foregroundColor: Colors.white),
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text('Xoá'),
-        ),
-      ],
-    ),
-  );
-  return confirmed ?? false;
 }

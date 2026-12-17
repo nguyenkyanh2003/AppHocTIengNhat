@@ -329,6 +329,239 @@
     ]
    }
   },
+  "/exercise/admin/all?page=1&limit=20": {
+   "data": [
+    {
+     "_id": "6ab388abf610c0926d31506d",
+     "lesson_id": {
+      "_id": "6aa8bb4dd74d9e1f048f4a62",
+      "title": "Tình huống: Tự giới thiệu",
+      "level": "N5"
+     },
+     "title": "Nghĩa của từ — Tự giới thiệu",
+     "type": "Từ vựng",
+     "level": "N5",
+     "description": "Chọn nghĩa đúng của các từ trong bài \"Tự giới thiệu\".",
+     "time_limit": 0,
+     "pass_score": 60,
+     "is_active": true,
+     "total_attempts": 0,
+     "__v": 0,
+     "createdAt": "2026-09-23 15:07:08",
+     "updatedAt": "2026-11-05 12:13:46",
+     "question_count": 6
+    },
+    {
+     "_id": "6ab388acf610c0926d31554a",
+     "lesson_id": {
+      "_id": "6aa8bb4dd74d9e1f048f4a62",
+      "title": "Tình huống: Tự giới thiệu",
+      "level": "N5"
+     },
+     "title": "Nghĩa của từ — Tự giới thiệu",
+     "type": "Từ vựng",
+     "level": "N5",
+     "description": "Chọn nghĩa đúng của các từ trong bài \"Tự giới thiệu\".",
+     "time_limit": 0,
+     "pass_score": 60,
+     "is_active": false,
+     "total_attempts": 0,
+     "__v": 0,
+     "createdAt": "2026-09-23 15:07:08",
+     "updatedAt": "2026-11-05 12:13:46",
+     "question_count": 6
+    }
+   ],
+   "page": 1,
+   "limit": 20,
+   "total": 2,
+   "totalPages": 1
+  },
+  "/exercise/admin/6ab388abf610c0926d31506d": {
+   "data": {
+    "_id": "6ab388abf610c0926d31506d",
+    "lesson_id": {
+     "_id": "6aa8bb4dd74d9e1f048f4a62",
+     "title": "Tình huống: Tự giới thiệu",
+     "level": "N5"
+    },
+    "title": "Nghĩa của từ — Tự giới thiệu",
+    "type": "Từ vựng",
+    "level": "N5",
+    "description": "Chọn nghĩa đúng của các từ trong bài \"Tự giới thiệu\".",
+    "questions": [
+     {
+      "content": "「名前」（なまえ）nghĩa là gì?",
+      "answers": [
+       {
+        "_id": "6ab388abf610c0926d31506f",
+        "content": "tên",
+        "is_correct": true
+       },
+       {
+        "_id": "6ab388abf610c0926d315070",
+        "content": "đất nước",
+        "is_correct": false
+       },
+       {
+        "_id": "6ab388abf610c0926d315071",
+        "content": "công việc",
+        "is_correct": false
+       },
+       {
+        "_id": "6ab388abf610c0926d315072",
+        "content": "nhân viên công ty",
+        "is_correct": false
+       }
+      ],
+      "_id": "6ab388abf610c0926d31506e",
+      "explanation": "Từ này xuất hiện trong bài Tự giới thiệu."
+     },
+     {
+      "content": "「国」（くに）nghĩa là gì?",
+      "answers": [
+       {
+        "_id": "6ab388abf610c0926d315074",
+        "content": "công việc",
+        "is_correct": true
+       },
+       {
+        "_id": "6ab388abf610c0926d315075",
+        "content": "đất nước",
+        "is_correct": false
+       },
+       {
+        "_id": "6ab388abf610c0926d315076",
+        "content": "nhân viên công ty",
+        "is_correct": false
+       },
+       {
+        "_id": "6ab388abf610c0926d315077",
+        "content": "học sinh, sinh viên",
+        "is_correct": false
+       }
+      ],
+      "_id": "6ab388abf610c0926d315073",
+      "explanation": "Từ này xuất hiện trong bài Tự giới thiệu."
+     },
+     {
+      "content": "「仕事」（しごと）nghĩa là gì?",
+      "answers": [
+       {
+        "_id": "6ab388abf610c0926d315079",
+        "content": "nhân viên công ty",
+        "is_correct": true
+       },
+       {
+        "_id": "6ab388abf610c0926d31507a",
+        "content": "học sinh, sinh viên",
+        "is_correct": false
+       },
+       {
+        "_id": "6ab388abf610c0926d31507b",
+        "content": "công việc",
+        "is_correct": false
+       },
+       {
+        "_id": "6ab388abf610c0926d31507c",
+        "content": "giáo viên",
+        "is_correct": false
+       }
+      ],
+      "_id": "6ab388abf610c0926d315078",
+      "explanation": "Từ này xuất hiện trong bài Tự giới thiệu."
+     },
+     {
+      "content": "「会社員」（かいしゃいん）nghĩa là gì?",
+      "answers": [
+       {
+        "_id": "6ab388abf610c0926d31507e",
+        "content": "học sinh, sinh viên",
+        "is_correct": true
+       },
+       {
+        "_id": "6ab388abf610c0926d31507f",
+        "content": "giáo viên",
+        "is_correct": false
+       },
+       {
+        "_id": "6ab388abf610c0926d315080",
+        "content": "bạn bè",
+        "is_correct": false
+       },
+       {
+        "_id": "6ab388abf610c0926d315081",
+        "content": "nhân viên công ty",
+        "is_correct": false
+       }
+      ],
+      "_id": "6ab388abf610c0926d31507d",
+      "explanation": "Từ này xuất hiện trong bài Tự giới thiệu."
+     },
+     {
+      "content": "「学生」（がくせい）nghĩa là gì?",
+      "answers": [
+       {
+        "_id": "6ab388abf610c0926d315083",
+        "content": "học sinh, sinh viên",
+        "is_correct": true
+       },
+       {
+        "_id": "6ab388abf610c0926d315084",
+        "content": "giáo viên",
+        "is_correct": false
+       },
+       {
+        "_id": "6ab388abf610c0926d315085",
+        "content": "bạn bè",
+        "is_correct": false
+       },
+       {
+        "_id": "6ab388abf610c0926d315086",
+        "content": "việc học",
+        "is_correct": false
+       }
+      ],
+      "_id": "6ab388abf610c0926d315082",
+      "explanation": "Từ này xuất hiện trong bài Tự giới thiệu."
+     },
+     {
+      "content": "「先生」（せんせい）nghĩa là gì?",
+      "answers": [
+       {
+        "_id": "6ab388abf610c0926d315088",
+        "content": "bạn bè",
+        "is_correct": true
+       },
+       {
+        "_id": "6ab388abf610c0926d315089",
+        "content": "giáo viên",
+        "is_correct": false
+       },
+       {
+        "_id": "6ab388abf610c0926d31508a",
+        "content": "việc học",
+        "is_correct": false
+       },
+       {
+        "_id": "6ab388abf610c0926d31508b",
+        "content": "tôi",
+        "is_correct": false
+       }
+      ],
+      "_id": "6ab388abf610c0926d315087",
+      "explanation": "Từ này xuất hiện trong bài Tự giới thiệu."
+     }
+    ],
+    "time_limit": 0,
+    "pass_score": 60,
+    "is_active": true,
+    "total_attempts": 0,
+    "__v": 0,
+    "createdAt": "2026-09-23 15:07:08",
+    "updatedAt": "2026-11-05 12:13:46"
+   }
+  },
   "/exercise/6ab388abf610c0926d31506d": {
    "data": {
     "_id": "6ab388abf610c0926d31506d",
@@ -4017,6 +4250,22 @@
    "limit": 20,
    "total": 0,
    "totalPages": 0
+  },
+  "/transactions/admin/stats": {
+   "data": {
+    "total": 12,
+    "byStatus": [
+     {
+      "_id": "completed",
+      "count": 9
+     },
+     {
+      "_id": "pending",
+      "count": 3
+     }
+    ],
+    "revenue": 12790000
+   }
   },
   "/users/admin/stats": {
    "data": {

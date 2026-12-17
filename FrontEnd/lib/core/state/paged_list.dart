@@ -20,12 +20,16 @@ class PagedList<T> {
   Future<Paged<T>> Function(int page)? _fetch;
   int _page = 1;
   int _totalPages = 1;
+  int _total = 0;
   bool _isLoadingMore = false;
   bool _isRefreshing = false;
   String? _loadMoreError;
   int _generation = 0;
 
   ViewState<List<T>> get state => _state;
+
+  /// Số mục khớp truy vấn trên toàn server, không phải số mục đã tải.
+  int get total => _state.hasData ? _total : 0;
   bool get hasMore => _state.hasData && _page < _totalPages;
   bool get isLoadingMore => _isLoadingMore;
 
@@ -95,6 +99,7 @@ class PagedList<T> {
   List<T> _accept(Paged<T> page) {
     _page = page.page;
     _totalPages = page.totalPages;
+    _total = page.total;
     return page.items;
   }
 }

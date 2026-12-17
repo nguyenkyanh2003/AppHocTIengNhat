@@ -137,9 +137,12 @@ test('quản trị thêm chữ: 201, mặc định âm đọc rỗng; thiếu tr
     character: '学', meaning: 'học', level: 'N5', lessonId: LESSON, hanviet: 'HỌC', onyomi: ['ガク'], kunyomi: [], examples: [],
   }]]);
 
-  for (const invalid of [{ ...body, character: '' }, { ...body, level: 'N6' }, { ...body, lessonId: '' }, { ...body, onyomi: 'ガク' }]) {
+  for (const invalid of [{ ...body, character: '' }, { ...body, level: 'N6' }, { ...body, lessonId: 'abc' }, { ...body, onyomi: 'ガク' }]) {
     assert.equal((await request(app).post('/api/kanji').send(invalid)).status, 400, JSON.stringify(invalid));
   }
+
+  assert.equal((await request(app).post('/api/kanji').send({ ...body, lessonId: '' })).status, 201, 'bài học không bắt buộc');
+  assert.equal(service.calls.at(-1)[1].lessonId, null);
 });
 
 test('quản trị sửa chữ: chỉ gửi trường đổi; ô bài học bỏ trống là gỡ bài; body rỗng 400', async () => {

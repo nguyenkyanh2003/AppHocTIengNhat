@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/app_dialog.dart';
 import '../../notifications/models/notification.dart';
 import '../models/admin_user.dart';
 import '../providers/admin_users_provider.dart';
+import 'admin_feedback.dart';
+import 'admin_form_dialog.dart';
 
 /// Gửi một thông báo; trả thông báo lỗi để form hiện, `null` khi đã gửi.
 typedef SendNotification = Future<String?> Function(
@@ -29,6 +30,7 @@ Future<void> openSendNotificationForm(BuildContext context, {AdminUser? user}) a
   var sent = 0;
   final done = await showAppDialog<bool>(
     context: context,
+    dismissOnBarrierTap: false,
     builder: (_) => SendNotificationDialog(
       recipientName: name,
       onSend: (title, message, type) async {
@@ -38,10 +40,9 @@ Future<void> openSendNotificationForm(BuildContext context, {AdminUser? user}) a
       },
     ),
   );
-  if (done != true) return;
-  messenger.showSnackBar(SnackBar(
-    content: Text(user == null ? 'Đã gửi thông báo cho $sent người học.' : 'Đã gửi thông báo cho $name.'),
-  ));
+  if (done ?? false) {
+    showAdminMessage(messenger, user == null ? 'Đã gửi thông báo cho $sent người học.' : 'Đã gửi thông báo cho $name.');
+  }
 }
 
 /// Form gửi thông báo: tiêu đề, nội dung, loại. Đóng với kết quả `true` khi
@@ -59,12 +60,9 @@ class SendNotificationDialog extends StatefulWidget {
 }
 
 class _SendNotificationDialogState extends State<SendNotificationDialog> {
-  final _formKey = GlobalKey<FormState>();
   final _title = TextEditingController();
   final _message = TextEditingController();
   NotificationType _type = NotificationType.system;
-  bool _sending = false;
-  String? _error;
 
   @override
   void dispose() {
@@ -73,86 +71,42 @@ class _SendNotificationDialogState extends State<SendNotificationDialog> {
     super.dispose();
   }
 
-  static String? _required(String? value, String message) =>
-      value == null || value.trim().isEmpty ? message : null;
-
-  Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
-    setState(() {
-      _sending = true;
-      _error = null;
-    });
-    final error = await widget.onSend(_title.text.trim(), _message.text.trim(), _type);
-    if (!mounted) return;
-    if (error == null) return Navigator.pop(context, true);
-    setState(() {
-      _sending = false;
-      _error = error;
-    });
-  }
+  static String? Function(String?) _required(String message) =>
+      (value) => value == null || value.trim().isEmpty ? message : null;
 
   @override
   Widget build(BuildContext context) {
     final recipient = widget.recipientName;
-
-    return AlertDialog(
-      title: const Text('Gửi thông báo'),
-      content: SizedBox(
-        width: 480,
-        child: Form(
-          key: _formKey,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  recipient == null ? 'Gửi tới: tất cả người học' : 'Gửi tới: $recipient',
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-                AppGap.md,
-                TextFormField(
-                  controller: _title,
-                  maxLength: _titleMax,
-                  decoration: const InputDecoration(labelText: 'Tiêu đề'),
-                  validator: (value) => _required(value, 'Vui lòng nhập tiêu đề.'),
-                ),
-                TextFormField(
-                  controller: _message,
-                  minLines: 3,
-                  maxLines: 6,
-                  maxLength: _messageMax,
-                  decoration: const InputDecoration(labelText: 'Nội dung', alignLabelWithHint: true),
-                  validator: (value) => _required(value, 'Vui lòng nhập nội dung.'),
-                ),
-                DropdownButtonFormField<NotificationType>(
-                  value: _type,
-                  decoration: const InputDecoration(labelText: 'Loại'),
-                  items: [
-                    for (final type in NotificationType.sendable)
-                      DropdownMenuItem(value: type, child: Text(type.label)),
-                  ],
-                  onChanged: _sending ? null : (type) => setState(() => _type = type ?? _type),
-                ),
-                if (_error != null) ...[
-                  AppGap.md,
-                  Text(_error!, style: TextStyle(color: context.colors.error)),
-                ],
-              ],
-            ),
-          ),
+    return AdminFormDialog(
+      title: 'Gửi thông báo',
+      submitLabel: 'Gửi',
+      onSubmit: () => widget.onSend(_title.text.trim(), _message.text.trim(), _type),
+      children: [
+        Text(
+          recipient == null ? 'Gửi tới: tất cả người học' : 'Gửi tới: $recipient',
+          style: Theme.of(context).textTheme.titleSmall,
         ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _sending ? null : () => Navigator.pop(context, false),
-          child: const Text('Huỷ'),
+        TextFormField(
+          controller: _title,
+          maxLength: _titleMax,
+          decoration: const InputDecoration(labelText: 'Tiêu đề'),
+          validator: _required('Vui lòng nhập tiêu đề.'),
         ),
-        FilledButton(
-          onPressed: _sending ? null : _submit,
-          child: _sending
-              ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Text('Gửi'),
+        TextFormField(
+          controller: _message,
+          minLines: 3,
+          maxLines: 6,
+          maxLength: _messageMax,
+          decoration: const InputDecoration(labelText: 'Nội dung', alignLabelWithHint: true),
+          validator: _required('Vui lòng nhập nội dung.'),
+        ),
+        DropdownButtonFormField<NotificationType>(
+          value: _type,
+          decoration: const InputDecoration(labelText: 'Loại'),
+          items: [
+            for (final type in NotificationType.sendable) DropdownMenuItem(value: type, child: Text(type.label)),
+          ],
+          onChanged: (type) => _type = type ?? _type,
         ),
       ],
     );

@@ -5,7 +5,7 @@ import '../../../app/theme/app_tokens.dart';
 import '../../../core/network/api_envelope.dart';
 import '../models/admin_content_type.dart';
 import '../utils/admin_content_csv.dart';
-import 'admin_content_format.dart';
+import '../utils/admin_content_format.dart';
 import 'admin_content_table.dart';
 
 /// Một mục nội dung ở khổ hẹp.
@@ -38,6 +38,7 @@ class AdminContentCard extends StatelessWidget {
         ),
         subtitle: Text(_subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
         trailing: AdminContentMenu(item: item, onAction: onAction),
+        onTap: () => onAction(AdminContentAction.edit, item),
       ),
     );
   }
@@ -56,12 +57,13 @@ class AdminContentCard extends StatelessWidget {
 
   String get _subtitle {
     final level = item['level'] ?? '';
+    final lessonType = '${item['type'] ?? ''}';
     return switch (type) {
       AdminContentType.vocabulary => '${item['meaning'] ?? ''} · $level',
       AdminContentType.kanji =>
         'On: ${AdminContentCsv.displayValue(item['onyomi'])} · Kun: ${AdminContentCsv.displayValue(item['kunyomi'])} · $level',
       AdminContentType.grammar => '${item['structure'] ?? ''} · $level',
-      AdminContentType.lessons => 'Bài ${item['order'] ?? ''} · $level · ${item['type'] ?? 'Chưa phân loại'}',
+      AdminContentType.lessons => 'Bài ${item['order'] ?? ''} · $level · ${lessonType.isEmpty ? 'Chưa phân loại' : lessonType}',
     };
   }
 }

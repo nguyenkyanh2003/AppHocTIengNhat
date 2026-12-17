@@ -23,7 +23,6 @@ class AdminUsersProvider extends AdminScreenProvider {
   bool get isRefreshing => _users.isRefreshing;
   ViewState<AdminUserStats> get stats => _stats;
   AdminUserFilter get filter => _filter;
-  String? get search => _search;
 
   /// Tải danh sách theo bộ lọc đang chọn cùng số đếm toàn hệ thống.
   Future<void> load() => Future.wait([_loadUsers(), _loadStats()]);
@@ -35,9 +34,8 @@ class AdminUsersProvider extends AdminScreenProvider {
     return _loadUsers(keepCurrent: true);
   }
 
-  Future<void> searchUsers(String query) {
-    final trimmed = query.trim();
-    _search = trimmed.isEmpty ? null : trimmed;
+  Future<void> searchUsers(String keyword) {
+    _search = keyword.isEmpty ? null : keyword;
     return _loadUsers(keepCurrent: true);
   }
 
@@ -46,6 +44,12 @@ class AdminUsersProvider extends AdminScreenProvider {
 
   Future<String?> setAdmin(AdminUser user, bool admin) =>
       write(() => _service.updateUser(user.id, role: admin ? 'admin' : 'user'), refresh: _refresh);
+
+  Future<String?> updateInfo(AdminUser user, {required String name, required String email, required String level}) =>
+      write(() => _service.updateUser(user.id, name: name, email: email, level: level), refresh: _refresh);
+
+  Future<String?> resetPassword(AdminUser user, String newPassword) =>
+      write(() => _service.resetPassword(user.id, newPassword));
 
   Future<String?> delete(AdminUser user) => write(() => _service.deleteUser(user.id), refresh: _refresh);
 

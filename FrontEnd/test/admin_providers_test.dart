@@ -42,7 +42,14 @@ class _FakeAdminService extends AdminService {
   }
 
   @override
-  Future<AdminUser> updateUser(String id, {String? role, String? status}) async {
+  Future<AdminUser> updateUser(
+    String id, {
+    String? role,
+    String? status,
+    String? name,
+    String? email,
+    String? level,
+  }) async {
     calls.add('updateUser $id role=$role status=$status');
     if (writeError != null) throw writeError!;
     return _user(id, status: status ?? 'active');
@@ -100,7 +107,7 @@ void main() {
 
       await provider.load();
       await provider.selectFilter(AdminUserFilter.banned);
-      await provider.searchUsers('  lan ');
+      await provider.searchUsers('lan');
       await provider.selectFilter(AdminUserFilter.admins);
 
       expect(service.calls.where((call) => call.startsWith('users')), [

@@ -31,7 +31,7 @@ const routeMounts = new Map([
 ]);
 
 const routePattern = /router\.(get|post|put|patch|delete)\(\s*["']([^"']+)/g;
-const expectedCount = 143;
+const expectedCount = 148;
 // Update this digest only after intentionally reviewing a public route change.
 // 2026-09-14: +1 route `GET /api/lesson/situations` (danh sách tình huống có bài học).
 // 2026-09-20: -4 route ở đợt cutover đường ghi hoạt động (spec streak §3.1, §3.6).
@@ -100,7 +100,11 @@ const expectedCount = 143;
 // 2026-12-12: +1 route `GET /api/progress/home/today` — phần "hôm nay học gì" của Trang chủ (tiến độ
 //   bài học, bài của trình độ đang học, từ của ngày) trong một lần gọi thay cho bốn, năm request nối
 //   nhau. Chỉ đọc; dữ liệu đúng dạng các endpoint cũ, luật chọn bài tiếp theo vẫn ở app.
-const expectedSignatureHash = 'ecf6f511ad5c3e63914ef94714f8fa9f8bba7001163e5645d0a1e55230d7013f';
+// 2026-12-17: hoàn thiện quản trị — +5 route `/api/exercise/admin/*` (danh sách, chi tiết, thêm, sửa,
+//   xoá bài tập; trước đó chỉ nhập được bằng script) và `GET /api/transactions/admin/stats` (số liệu
+//   toàn hệ thống, app từng cộng tay trên trang đã tải). Gỡ `DELETE /api/vocabulary` (xoá hàng loạt):
+//   không màn hình nào gọi, và nó bỏ qua luật không xoá từ còn người đang ôn.
+const expectedSignatureHash = '61a1a1c4c4347f8dea96dd9b857247eb0150415cd117670ca20945da02eeb618';
 
 const collectSignatures = async () => {
   const signatures = [];

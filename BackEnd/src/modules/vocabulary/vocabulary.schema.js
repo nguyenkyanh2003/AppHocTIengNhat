@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { paginationQuery } from '../../shared/http/pagination.js';
-import { jlptLevel, objectId, optionalQuery } from '../../shared/http/schemas.js';
+import { jlptLevel, lessonRef, objectId, optionalQuery } from '../../shared/http/schemas.js';
 import { SET_ID_PATTERN } from './vocabulary-sets.js';
 
 const level = jlptLevel;
@@ -16,6 +16,7 @@ export const listQuery = paginationQuery.extend({
   level: optionalQuery(level),
   studyStatus: optionalQuery(z.enum(['learned', 'unlearned'])),
   sortBy: optionalQuery(z.enum(['alphabet', 'difficulty', 'newest'])),
+  search: optionalQuery(z.string().trim().min(1).max(100)),
 });
 
 export const searchQuery = z.object({
@@ -33,8 +34,9 @@ export const setIdParams = z.object({
 
 export const lessonIdParams = z.object({ lessonId: objectId });
 
+/** Từ không bắt buộc thuộc bài nào: phần lớn kho chưa chia bài (xem `model/Vocabulary.js`). */
 export const createBody = z.object({
-  lesson: objectId,
+  lesson: lessonRef.optional(),
   word: z.string().trim().min(1),
   hiragana: z.string().trim().min(1),
   meaning: z.string().trim().min(1),
@@ -51,7 +53,7 @@ export const createBody = z.object({
  * default sẽ biến một update một field thành ghi đè cả `examples`.
  */
 export const updateBody = z.object({
-  lesson: objectId.optional(),
+  lesson: lessonRef.optional(),
   word: z.string().trim().min(1).optional(),
   hiragana: z.string().trim().min(1).optional(),
   meaning: z.string().trim().min(1).optional(),
@@ -61,10 +63,6 @@ export const updateBody = z.object({
   image_url: z.string().nullish(),
   examples: z.array(example).optional(),
   related_kanjis: z.array(objectId).optional(),
-});
-
-export const deleteManyBody = z.object({
-  ids: z.array(objectId).min(1, 'Danh sách ID không hợp lệ.'),
 });
 
 export const uploadBody = z.object({

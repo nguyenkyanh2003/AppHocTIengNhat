@@ -15,7 +15,7 @@ const fakeRepository = (overrides = {}) => ({
   create: async (input) => ({ _id: 'new', ...input }),
   updateById: async () => null,
   deleteById: async () => null,
-  countRelated: async () => ({ vocabulary: 0, kanji: 0, grammar: 0 }),
+  countRelated: async () => ({ vocabulary: 0, kanji: 0, grammar: 0, exercise: 0 }),
   ...overrides,
 });
 
@@ -138,13 +138,14 @@ test('getDetail giữ mảng đã populate khi không rỗng, không gọi fallb
 
 test('remove chặn 409 kèm details khi còn tham chiếu', async () => {
   const repository = fakeRepository({
-    countRelated: async () => ({ vocabulary: 2, kanji: 0, grammar: 0 }),
+    countRelated: async () => ({ vocabulary: 2, kanji: 0, grammar: 0, exercise: 1 }),
   });
   const service = createLessonService({ lessonRepository: repository });
 
   await assert.rejects(service.remove('l1'), (error) => {
     assert.equal(error.status, 409);
-    assert.deepEqual(error.details, { vocabulary: 2, kanji: 0, grammar: 0 });
+    assert.deepEqual(error.details, { vocabulary: 2, kanji: 0, grammar: 0, exercise: 1 });
+    assert.match(error.message, /còn 2 từ vựng, 1 bài tập/);
     return true;
   });
 });

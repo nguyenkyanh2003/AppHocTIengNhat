@@ -4,6 +4,7 @@ import { readSheetRows } from '../../shared/excel/sheet.js';
 import { ApiError } from '../../shared/http/api-error.js';
 import { toSkip } from '../../shared/http/pagination.js';
 import { escapeRegExp } from '../../shared/utils/regexp.js';
+import { lessonContentRepository } from '../lessons/lesson-content.repository.js';
 import { toSrsProgressDto } from '../srs/srs.dto.js';
 import { srsRepository } from '../srs/srs.repository.js';
 import { initialProgress } from '../srs/srs-scheduling.js';
@@ -12,6 +13,7 @@ import { radicalInfo } from './kanji-radicals.js';
 import { kanjiRepository } from './kanji.repository.js';
 
 const ITEM_TYPE = 'Kanji';
+const CONTENT_KIND = 'kanji';
 const SEARCH_LIMIT = 50;
 const SEARCHED_FIELDS = ['character', 'hanviet', 'onyomi', 'kunyomi', 'meaning', 'meaning_en'];
 
@@ -19,6 +21,12 @@ const kanjiNotFound = () => ApiError.notFound('Không tìm thấy Kanji.');
 
 /** Kèm tên và nghĩa của bộ thủ, để app hiện "Bộ Thủy 水" mà không phải giữ bảng 214 bộ. */
 const withRadical = (kanji) => (kanji.radical ? { ...kanji, radical_info: radicalInfo(kanji.radical) } : kanji);
+
+/** Từ khoá khớp nguyên văn, không phân biệt hoa thường, ở bất kỳ trường nào trong `SEARCHED_FIELDS`. */
+const matching = (keyword) => {
+  const pattern = { $regex: escapeRegExp(keyword), $options: 'i' };
+  return { $or: SEARCHED_FIELDS.map((field) => ({ [field]: pattern })) };
+};
 
 const duplicateKanji = (message) => ApiError.conflict(message, { code: 'DUPLICATE_KANJI' });
 
@@ -41,6 +49,7 @@ export const createKanjiService = ({
   clock = () => new Date(),
   unitOfWork = defaultUnitOfWork,
   readSheet = readSheetRows,
+  lessonContent = lessonContentRepository,
 } = {}) => {
   const assertLessonsExist = async (ids) => {
     const existing = new Set(await repository.existingLessonIds(ids));
@@ -49,8 +58,8 @@ export const createKanjiService = ({
   };
 
   return {
-    async list({ page, limit, level, radical }) {
-      const filter = { ...(level && { level }), ...(radical && { radical }) };
+    async list({ page, limit, level, radical, search }) {
+      const filter = { ...(level && { level }), ...(radical && { radical }), ...(search && matching(search)) };
       const [items, total] = await Promise.all([
         repository.findPage({ filter, skip: toSkip({ page, limit }), limit }),
         repository.count(filter),
@@ -71,13 +80,9 @@ export const createKanjiService = ({
         .sort((a, b) => b.count - a.count || a.number - b.number);
     },
 
-    /** Từ khoá khớp nguyên văn, không phân biệt hoa thường; không thấy là danh sách rỗng. */
+    /** Không thấy là danh sách rỗng. */
     async search({ keyword, level }) {
-      const pattern = { $regex: escapeRegExp(keyword), $options: 'i' };
-      const filter = {
-        ...(level && { level }),
-        $or: SEARCHED_FIELDS.map((field) => ({ [field]: pattern })),
-      };
+      const filter = { ...(level && { level }), ...matching(keyword) };
       return (await repository.search({ filter, limit: SEARCH_LIMIT })).map(withRadical);
     },
 
@@ -109,16 +114,31 @@ export const createKanjiService = ({
     },
 
     async create(input) {
-      await assertLessonsExist([input.lessonId]);
-      return repository.create(input).catch(rethrowDuplicate);
+      if (input.lessonId) await assertLessonsExist([input.lessonId]);
+      return unitOfWork
+        .run(async ({ session }) => {
+          const kanji = await repository.create(input, { session });
+          await lessonContent.move({ kind: CONTENT_KIND, id: kanji._id, to: input.lessonId, session });
+          return kanji;
+        })
+        .catch(rethrowDuplicate);
     },
 
     /** Đổi sang bài khác thì bài đó phải có thật; gỡ khỏi bài (`null`) thì không cần kiểm. */
     async update(id, changes) {
+      const current = await repository.findById(id);
+      if (!current) throw kanjiNotFound();
       if (changes.lessonId) await assertLessonsExist([changes.lessonId]);
-      const kanji = await repository.updateById({ id, set: changes }).catch(rethrowDuplicate);
-      if (!kanji) throw kanjiNotFound();
-      return kanji;
+      return unitOfWork
+        .run(async ({ session }) => {
+          const kanji = await repository.updateById({ id, set: changes }, { session });
+          if (!kanji) throw kanjiNotFound();
+          if (changes.lessonId !== undefined) {
+            await lessonContent.move({ kind: CONTENT_KIND, id, from: current.lessonId, to: changes.lessonId, session });
+          }
+          return kanji;
+        })
+        .catch(rethrowDuplicate);
     },
 
     /** Nhập cả file hoặc không nhập gì: lỗi ở bất kỳ dòng nào cũng bỏ cả file. */
@@ -134,7 +154,13 @@ export const createKanjiService = ({
       if (taken.length > 0) throw duplicateKanji(`Kho đã có các chữ: ${taken.join(', ')}.`);
 
       const inserted = await unitOfWork
-        .run(({ session }) => repository.insertMany(documents, { session }))
+        .run(async ({ session }) => {
+          const kanjis = await repository.insertMany(documents, { session });
+          for (const kanji of kanjis) {
+            await lessonContent.move({ kind: CONTENT_KIND, id: kanji._id, to: kanji.lessonId, session });
+          }
+          return kanjis;
+        })
         .catch(rethrowDuplicate);
       return { insertedCount: inserted.length };
     },
@@ -152,9 +178,10 @@ export const createKanjiService = ({
       }
       const lessons = await repository.findLessonsUsing(id);
       if (lessons.length > 0) {
-        throw ApiError.conflict('Không thể xoá Kanji này vì chữ đang thuộc bài học.', {
+        const titles = lessons.map((lesson) => lesson.title);
+        throw ApiError.conflict(`Không thể xoá Kanji này vì chữ đang thuộc bài học: ${titles.join(', ')}.`, {
           code: 'KANJI_IN_LESSON',
-          details: { lessons: lessons.map((lesson) => lesson.title) },
+          details: { lessons: titles },
         });
       }
       if (!(await repository.deleteById(id))) throw kanjiNotFound();

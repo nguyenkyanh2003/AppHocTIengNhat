@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { paginationQuery } from '../../shared/http/pagination.js';
-import { jlptLevel, objectId, optionalQuery } from '../../shared/http/schemas.js';
+import { jlptLevel, lessonRef, objectId, optionalQuery } from '../../shared/http/schemas.js';
 
 const required = (label) => z.string().trim().min(1, `Vui lòng nhập ${label}.`);
 const text = z.string().trim();
@@ -11,9 +11,6 @@ const example = z.object({
   meaning: required('nghĩa câu ví dụ'),
   audio_url: text.optional(),
 });
-
-/** Ô bài học bỏ trống nghĩa là không gắn bài nào. */
-const lessonRef = z.preprocess((value) => (value === '' ? null : value), objectId.nullable());
 
 /** Giới hạn khớp model `Grammar`: tối đa 10 ví dụ, độ khó 1–5. */
 const examples = z.array(example).max(10, 'Tối đa 10 ví dụ.');

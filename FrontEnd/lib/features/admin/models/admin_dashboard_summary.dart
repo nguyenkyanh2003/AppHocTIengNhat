@@ -1,4 +1,5 @@
 import 'admin_json.dart';
+import 'admin_transaction.dart';
 
 /// Một sự kiện gần đây trên bảng điều khiển quản trị.
 class AdminActivity {
@@ -26,11 +27,12 @@ class AdminDashboardSummary {
     required this.totalUsers,
     required this.totalLessons,
     required this.pendingReports,
+    required this.pendingTransactions,
     required this.activeToday,
     required this.activities,
   });
 
-  /// [stats] gom phần `data` của bốn API: `users`, `lessons`, `reports`, `analytics`.
+  /// [stats] gom phần `data` của năm API: `users`, `lessons`, `reports`, `transactions`, `analytics`.
   factory AdminDashboardSummary.fromStats(Map<String, dynamic> stats) {
     final users = _map(stats['users']);
     final lessons = _map(stats['lessons']);
@@ -60,6 +62,7 @@ class AdminDashboardSummary {
       totalUsers: _int(users['totalUsers']),
       totalLessons: _int(lessons['totalLessons']),
       pendingReports: groupCount(reports['byStatus'], 'pending'),
+      pendingTransactions: AdminTransactionStats.fromJson(_map(stats['transactions'])).open,
       activeToday: _int(_map(analytics['metrics'])['active_today']),
       activities: activities.take(6).toList(),
     );
@@ -68,6 +71,7 @@ class AdminDashboardSummary {
   final int totalUsers;
   final int totalLessons;
   final int pendingReports;
+  final int pendingTransactions;
   final int activeToday;
   final List<AdminActivity> activities;
 

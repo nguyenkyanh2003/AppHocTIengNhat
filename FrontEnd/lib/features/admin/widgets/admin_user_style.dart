@@ -10,7 +10,3 @@ String adminUserInitial(AdminUser user) {
   final name = user.displayName.trim();
   return name.isEmpty ? '?' : name.characters.first.toUpperCase();
 }
-
-/// Ngày dạng `d/M/yyyy`; không có ngày thì là [fallback].
-String adminDate(DateTime? date, {String fallback = 'Chưa có'}) =>
-    date == null ? fallback : '${date.day}/${date.month}/${date.year}';

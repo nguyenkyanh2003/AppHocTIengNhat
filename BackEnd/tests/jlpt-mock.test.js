@@ -44,6 +44,15 @@ test('bắt lỗi đề: thiếu lựa chọn, lựa chọn trùng, đáp án ng
   assert.equal(problems.length, 5);
 });
 
+test('câu nghe được có ba phương án như đề thật, các phần khác thì không', () => {
+  const three = { ...question(), choices: ['1', '2', '3'] };
+  const raw = (sections) => ({ title: 'Đề N5', level: 'N5', sections });
+  assert.deepEqual(validateMockExam(raw({ choukai: [{ mondai: 3, questions: [three] }] })), []);
+  assert.equal(validateMockExam(raw({ dokkai: [{ mondai: 4, questions: [three] }] })).length, 1);
+  const outOfRange = { ...three, correct_answer: 3 };
+  assert.equal(validateMockExam(raw({ choukai: [{ mondai: 3, questions: [outOfRange] }] })).length, 1);
+});
+
 test('năm đề soạn sẵn N5–N1 hợp lệ, mỗi đề một cấp, đáp án không dồn vào một vị trí', () => {
   const levels = ['N5', 'N4', 'N3', 'N2', 'N1'];
   for (const level of levels) {

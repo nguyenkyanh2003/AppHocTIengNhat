@@ -18,6 +18,8 @@ import 'package:apphoctiengnnhat/features/admin/screens/admin_achievement_manage
 import 'package:apphoctiengnnhat/features/admin/screens/admin_analytics_screen.dart';
 import 'package:apphoctiengnnhat/features/admin/screens/admin_content_management_screen.dart';
 import 'package:apphoctiengnnhat/features/admin/screens/admin_dashboard_screen.dart';
+import 'package:apphoctiengnnhat/features/admin/screens/admin_exercise_editor_screen.dart';
+import 'package:apphoctiengnnhat/features/admin/screens/admin_exercise_list_screen.dart';
 import 'package:apphoctiengnnhat/features/admin/screens/admin_report_management_screen.dart';
 import 'package:apphoctiengnnhat/features/admin/screens/admin_transaction_screen.dart';
 import 'package:apphoctiengnnhat/features/admin/screens/admin_user_management_screen.dart';
@@ -92,6 +94,7 @@ final Map<String, Widget Function()> _lists = {
   'quản trị báo cáo': () => const AdminReportManagementScreen(),
   'quản trị thành tích': () => const AdminAchievementManagementScreen(),
   'quản trị giao dịch': () => const AdminTransactionScreen(),
+  'quản trị bài tập': () => const AdminExerciseListScreen(),
   'quản trị nội dung': () => const AdminContentManagementScreen(),
 };
 
@@ -115,6 +118,7 @@ final Map<String, Widget Function()> _details = {
   'lịch sử học': () => const LearningHistoryScreen(),
   'thống kê chi tiết': () => const UserStatisticsScreen(),
   'quản trị tổng quan': () => const AdminDashboardScreen(),
+  'soạn bài tập': () => const AdminExerciseEditorScreen(exerciseId: _id),
   'quản trị thống kê': () => const AdminAnalyticsScreen(),
   'cài đặt thông báo': () => const NotificationSettingsScreen(),
 };
@@ -134,6 +138,9 @@ final _emptyBodies = {
   }),
   '/api/users/admin/stats': jsonEncode({
     'data': {'totalUsers': 0, 'byRole': [], 'byStatus': [], 'byLevel': [], 'recentUsers': [], 'activeUsers': []},
+  }),
+  '/api/transactions/admin/stats': jsonEncode({
+    'data': {'total': 0, 'byStatus': [], 'revenue': 0},
   }),
   '/api/report/admin/stats': jsonEncode({
     'data': {'total': 0, 'byStatus': [], 'byType': [], 'byPriority': [], 'recentReports': [], 'avgResolutionTimeHours': 0},

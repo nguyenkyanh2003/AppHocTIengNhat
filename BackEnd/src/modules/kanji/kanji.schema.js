@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { paginationQuery } from '../../shared/http/pagination.js';
-import { jlptLevel, objectId, optionalQuery } from '../../shared/http/schemas.js';
+import { jlptLevel, lessonRef, objectId, optionalQuery } from '../../shared/http/schemas.js';
 
 const required = (label) => z.string().trim().min(1, `Vui lòng nhập ${label}.`);
 const readings = z.array(z.string().trim().min(1)).max(20);
@@ -13,9 +13,6 @@ const example = z.object({
 });
 const examples = z.array(example).max(20, 'Tối đa 20 ví dụ.');
 
-/** Ô bài học bỏ trống khi sửa nghĩa là gỡ chữ khỏi bài. */
-const lessonRef = z.preprocess((value) => (value === '' ? null : value), objectId.nullable());
-
 export const idParams = z.object({ id: objectId });
 
 /** Số bộ thủ Khang Hy (1–214), xem `kanji-radicals.js`. */
@@ -24,6 +21,7 @@ const radicalNumber = z.coerce.number().int().min(1).max(214);
 export const listQuery = paginationQuery.extend({
   level: optionalQuery(jlptLevel),
   radical: optionalQuery(radicalNumber),
+  search: optionalQuery(z.string().trim().min(1).max(50)),
 });
 
 export const radicalsQuery = z.object({ level: optionalQuery(jlptLevel) });
@@ -38,7 +36,7 @@ export const createBody = z.object({
   character: required('chữ Kanji').max(10),
   meaning: required('nghĩa'),
   level: jlptLevel,
-  lessonId: objectId,
+  lessonId: lessonRef.optional(),
   hanviet: z.string().trim().max(50).optional(),
   onyomi: readings.default([]),
   kunyomi: readings.default([]),

@@ -11,6 +11,10 @@ export const createTransactionController = (service) => ({
     return paginated(res, await service.listAll(req.valid.query));
   },
 
+  async stats(_req, res) {
+    return ok(res, await service.stats());
+  },
+
   async updateStatus(req, res) {
     const transaction = await service.updateStatus({ id: req.valid.params.id, ...req.valid.body });
     return ok(res, transaction, { message: 'Cập nhật trạng thái thành công.' });

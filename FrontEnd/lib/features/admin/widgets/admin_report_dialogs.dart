@@ -1,118 +1,59 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../app/theme/app_tokens.dart';
+import '../../../shared/widgets/app_dialog.dart';
 import '../models/admin_report.dart';
 import '../providers/admin_reports_provider.dart';
+import 'admin_feedback.dart';
+import 'admin_form_dialog.dart';
 
-/// Thao tác ghi trên báo cáo, báo kết quả bằng snackbar. [context] phải nằm
-/// dưới [AdminReportsProvider] của màn quản lý báo cáo.
-Future<void> runAdminReportAction(
-  BuildContext context,
-  Future<String?> Function(AdminReportsProvider reports) action, {
-  required String done,
-}) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final error = await action(context.read<AdminReportsProvider>());
-  messenger.showSnackBar(SnackBar(
-    content: Text(error ?? done),
-    backgroundColor: error == null ? AppColors.successStrong : AppColors.errorStrong,
-  ));
-}
-
-/// Hộp thoại phản hồi một báo cáo. Lỗi gửi hiện ngay trong hộp thoại, giữ
-/// nguyên nội dung đã nhập.
-Future<void> showAdminReportResponseDialog(BuildContext context, AdminReport item) async {
+/// Hộp thoại phản hồi một báo cáo; đã phản hồi trước đó thì mở ra để sửa lại.
+/// [context] phải nằm dưới [AdminReportsProvider] của màn quản lý báo cáo.
+Future<void> showAdminReportResponseForm(BuildContext context, AdminReport item) async {
   final reports = context.read<AdminReportsProvider>();
   final messenger = ScaffoldMessenger.of(context);
-  final sent = await showDialog<bool>(
+  final sent = await showAppDialog<bool>(
     context: context,
-    builder: (_) => _ResponseDialog(onSend: (text) => reports.respond(item, text)),
+    dismissOnBarrierTap: false,
+    builder: (_) => _ResponseDialog(item: item, reports: reports),
   );
-  if (sent == true) {
-    messenger.showSnackBar(
-      const SnackBar(content: Text('Đã gửi phản hồi.'), backgroundColor: AppColors.successStrong),
-    );
-  }
+  if (sent ?? false) showAdminMessage(messenger, 'Đã gửi phản hồi.');
 }
 
 class _ResponseDialog extends StatefulWidget {
-  const _ResponseDialog({required this.onSend});
+  const _ResponseDialog({required this.item, required this.reports});
 
-  final Future<String?> Function(String response) onSend;
+  final AdminReport item;
+  final AdminReportsProvider reports;
 
   @override
   State<_ResponseDialog> createState() => _ResponseDialogState();
 }
 
 class _ResponseDialogState extends State<_ResponseDialog> {
-  final _controller = TextEditingController();
-  bool _sending = false;
-  String? _error;
+  late final _response = TextEditingController(text: widget.item.report.adminResponse);
 
   @override
   void dispose() {
-    _controller.dispose();
+    _response.dispose();
     super.dispose();
-  }
-
-  Future<void> _send() async {
-    final text = _controller.text.trim();
-    if (text.isEmpty) {
-      setState(() => _error = 'Vui lòng nhập phản hồi.');
-      return;
-    }
-    setState(() {
-      _sending = true;
-      _error = null;
-    });
-    final error = await widget.onSend(text);
-    if (!mounted) return;
-    if (error == null) return Navigator.pop(context, true);
-    setState(() {
-      _sending = false;
-      _error = error;
-    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Phản hồi báo cáo'),
-      content: TextField(
-        autofocus: true,
-        controller: _controller,
-        maxLines: 5,
-        decoration: InputDecoration(
-          hintText: 'Nhập phản hồi của bạn...',
-          errorText: _error,
+    return AdminFormDialog(
+      title: 'Phản hồi báo cáo',
+      submitLabel: 'Gửi',
+      onSubmit: () => widget.reports.respond(widget.item, _response.text.trim()),
+      children: [
+        TextFormField(
+          autofocus: true,
+          controller: _response,
+          maxLines: 5,
+          decoration: const InputDecoration(labelText: 'Phản hồi', alignLabelWithHint: true),
+          validator: adminRequired,
         ),
-      ),
-      actions: [
-        TextButton(onPressed: _sending ? null : () => Navigator.pop(context, false), child: const Text('Huỷ')),
-        ElevatedButton(onPressed: _sending ? null : _send, child: const Text('Gửi')),
       ],
     );
   }
-}
-
-/// Xác nhận rồi xoá một báo cáo.
-Future<void> confirmDeleteAdminReport(BuildContext context, AdminReport item) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: const Text('Xác nhận xoá'),
-      content: Text('Xoá báo cáo "${item.report.title}"?'),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Huỷ')),
-        ElevatedButton(
-          onPressed: () => Navigator.pop(dialogContext, true),
-          style: ElevatedButton.styleFrom(backgroundColor: AppColors.errorStrong, foregroundColor: Colors.white),
-          child: const Text('Xoá'),
-        ),
-      ],
-    ),
-  );
-  if (confirmed != true || !context.mounted) return;
-  await runAdminReportAction(context, (reports) => reports.delete(item), done: 'Đã xoá báo cáo.');
 }

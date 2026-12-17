@@ -31,23 +31,23 @@ class AdminAnalyticsChart extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(AppTypography.caption) * 1.4;
 
     return Card(
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Icon(icon, color: context.colors.readable(color)),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(title,
                       style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             if (count == 0)
               const SizedBox(
                 height: 80,
@@ -79,10 +79,11 @@ class AdminAnalyticsChart extends StatelessWidget {
                                     style: AppTypography.ui(size: AppTypography.caption)),
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: AppSpacing.xs),
                             Container(
                               width: 24,
-                              height: 8 + normalized * 95,
+                              // Ngày bằng 0 không có cột; ngày có số thì cao tối thiểu 8 để còn thấy.
+                              height: values[index] == 0 ? 0 : 8 + normalized * 95,
                               decoration: BoxDecoration(
                                 color: context.colors
                                     .readable(color)
@@ -92,7 +93,7 @@ class AdminAnalyticsChart extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: AppSpacing.xs),
                             SizedBox(
                               height: labelHeight,
                               child: FittedBox(

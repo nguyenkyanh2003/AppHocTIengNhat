@@ -35,7 +35,11 @@ export const createUserController = (service) => ({
   },
 
   async adminUpdate(req, res) {
-    const user = await service.adminUpdate({ userId: req.valid.params.id, changes: req.valid.body });
+    const user = await service.adminUpdate({
+      actor: req.user,
+      userId: req.valid.params.id,
+      changes: req.valid.body,
+    });
     return ok(res, user, { message: 'Cập nhật người dùng thành công' });
   },
 

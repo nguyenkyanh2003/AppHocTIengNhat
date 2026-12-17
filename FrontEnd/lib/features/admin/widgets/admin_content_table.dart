@@ -4,7 +4,7 @@ import '../../../app/theme/app_tokens.dart';
 import '../../../core/network/api_envelope.dart';
 import '../../../shared/widgets/adaptive_table.dart';
 import '../models/admin_content_type.dart';
-import 'admin_content_format.dart';
+import '../utils/admin_content_format.dart';
 
 /// Thao tác trên một mục nội dung.
 enum AdminContentAction {
@@ -61,11 +61,11 @@ List<AdaptiveColumn<JsonObject>> adminContentColumns(
         cell: (context, item) =>
             Text(adminContentHeadline(type, item), maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
-      AdaptiveColumn(
-        label: 'Nghĩa',
-        minWidth: 200,
-        cell: (context, item) => Text('${item['meaning'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis),
-      ),
+      if (type == AdminContentType.lessons) ...[
+        _textColumn('Mô tả', 'description'),
+        AdaptiveColumn(label: 'Thứ tự', width: 88, cell: (context, item) => Text('${item['order'] ?? ''}')),
+      ] else
+        _textColumn('Nghĩa', 'meaning'),
       AdaptiveColumn(
         label: 'Cấp độ',
         width: 96,
@@ -78,3 +78,9 @@ List<AdaptiveColumn<JsonObject>> adminContentColumns(
         cell: (context, item) => AdminContentMenu(item: item, onAction: onAction),
       ),
     ];
+
+AdaptiveColumn<JsonObject> _textColumn(String label, String key) => AdaptiveColumn(
+      label: label,
+      minWidth: 200,
+      cell: (context, item) => Text('${item[key] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis),
+    );

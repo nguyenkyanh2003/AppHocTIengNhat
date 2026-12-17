@@ -76,13 +76,22 @@ test('đổi trạng thái kèm ghi chú; ghi chú bỏ trống thì giữ ghi c
   await transactions.updateStatus({ id: ID, status: 'cancelled' });
 
   assert.deepEqual(calls, [
-    ['updateStatus', { id: ID, set: { status: 'completed', notes: 'Đã nhận tiền' } }],
-    ['updateStatus', { id: ID, set: { status: 'cancelled' } }],
+    ['updateStatus', { id: ID, from: ['pending', 'processing'], set: { status: 'completed', notes: 'Đã nhận tiền' } }],
+    ['updateStatus', { id: ID, from: ['pending', 'processing'], set: { status: 'cancelled' } }],
   ]);
 });
 
+test('chỉ hoàn tiền giao dịch đã hoàn thành; giao dịch đã kết thúc không mở lại được', async () => {
+  const { calls, service: transactions } = service({ updateStatus: null, exists: { _id: ID } });
+
+  await assert.rejects(transactions.updateStatus({ id: ID, status: 'refunded' }), { status: 409, code: 'TRANSACTION_STATUS_CONFLICT' });
+  await assert.rejects(transactions.updateStatus({ id: ID, status: 'pending' }), { status: 409 });
+
+  assert.deepEqual(calls.filter(([name]) => name === 'updateStatus').map(([, { from }]) => from), [['completed'], []]);
+});
+
 test('đổi trạng thái giao dịch không tồn tại là 404', async () => {
-  const { service: transactions } = service({ updateStatus: null });
+  const { service: transactions } = service({ updateStatus: null, exists: null });
 
   await assert.rejects(
     transactions.updateStatus({ id: ID, status: 'completed' }),

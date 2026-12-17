@@ -14,6 +14,9 @@ data/Video_baihoc/
 # Âm thanh いろどり cho luyện nghe (~640 MB, 1129 file mp3): tải lại từ irodori.jpf.go.jp
 data/audio/
 
+# Đề JLPT gốc (PDF, file nghe): có bản quyền, chỉ giữ ở máy
+data/jlpt/
+
 # Logs
 logs/
 *.log

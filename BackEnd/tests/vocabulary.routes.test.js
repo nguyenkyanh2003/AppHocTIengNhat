@@ -195,8 +195,8 @@ test('tạo từ vựng thiếu trường bắt buộc trả về 400 kèm chi t
 
   assert.equal(response.status, 400);
   const paths = response.body.details.map((detail) => detail.path);
-  assert.ok(paths.includes('lesson'));
   assert.ok(paths.includes('meaning'));
+  assert.ok(!paths.includes('lesson'), 'phần lớn từ trong kho không thuộc bài nào, nên bài học không bắt buộc');
 });
 
 test('cập nhật chỉ gửi field cần đổi, không tự chèn mảng rỗng', async () => {
@@ -216,18 +216,17 @@ test('cập nhật chỉ gửi field cần đổi, không tự chèn mảng rỗ
   assert.deepEqual(received.payload, { meaning: 'nghĩa mới' });
 });
 
-test('xoá nhiều cần danh sách id hợp lệ', async () => {
-  const app = buildApp({ removeMany: async (ids) => ids.length });
+test('ô bài học bỏ trống khi sửa là gỡ từ khỏi bài; từ khoá tìm kiếm tới được service', async () => {
+  const received = [];
+  const app = buildApp({
+    update: async (_id, payload) => { received.push(payload); return payload; },
+    list: async (query) => { received.push(query.search); return { items: [], total: 0, page: 1, limit: 20 }; },
+  });
 
-  const rejected = await request(app).delete('/api/vocabulary').send({ ids: [] });
-  assert.equal(rejected.status, 400);
+  await request(app).put(`/api/vocabulary/${VALID_ID}`).send({ lesson: '' });
+  await request(app).get('/api/vocabulary?search=%20hoc%20');
 
-  const accepted = await request(app)
-    .delete('/api/vocabulary')
-    .send({ ids: [VALID_ID, OTHER_ID] });
-
-  assert.equal(accepted.status, 200);
-  assert.deepEqual(accepted.body.data, { deletedCount: 2 });
+  assert.deepEqual(received, [{ lesson: null }, 'hoc']);
 });
 
 test('đánh dấu đã học trả về tiến độ và message', async () => {

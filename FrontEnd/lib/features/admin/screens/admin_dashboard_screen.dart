@@ -59,7 +59,7 @@ class _DashboardView extends StatelessWidget {
                 children: [
                   _Overview(summary: summary),
                   const _Heading('Quản lý nhanh'),
-                  const _QuickActions(),
+                  _QuickActions(summary: summary),
                   const _Heading('Hoạt động gần đây'),
                   if (summary.activities.isEmpty)
                     Text(
@@ -124,7 +124,9 @@ class _Overview extends StatelessWidget {
 }
 
 class _QuickActions extends StatelessWidget {
-  const _QuickActions();
+  const _QuickActions({required this.summary});
+
+  final AdminDashboardSummary summary;
 
   @override
   Widget build(BuildContext context) {
@@ -141,22 +143,32 @@ class _QuickActions extends StatelessWidget {
     return ResponsiveGrid(
       minTileWidth: 170,
       children: [
-        tile('Người dùng', 'Tài khoản và phân quyền', AppColors.primary,
-            Icons.people_outline, '/admin/users'),
-        tile('Nội dung', 'Bài học, từ vựng, kanji', AppColors.success,
-            Icons.library_books, '/admin/content'),
-        tile('Báo cáo', 'Phản hồi từ người học', AppColors.warning, Icons.flag_outlined,
-            '/admin/reports'),
-        tile('Thành tích', 'Huy hiệu và điều kiện', Colors.purple,
-            Icons.emoji_events_outlined, '/admin/achievements'),
-        tile('Giao dịch', 'Lịch sử thanh toán', AppColors.info,
-            Icons.receipt_long, '/admin/transactions'),
-        tile('Thống kê', 'Hoạt động hệ thống', AppColors.error, Icons.analytics,
-            '/admin/analytics'),
+        tile('Người dùng', 'Tài khoản và phân quyền', AppColors.primary, Icons.people_outline, '/admin/users'),
+        tile('Nội dung', 'Bài học, từ vựng, kanji', AppColors.success, Icons.library_books, '/admin/content'),
+        tile('Bài tập', 'Câu hỏi và đáp án', AppColors.exercise, Icons.quiz_outlined, '/admin/exercises'),
+        tile(
+          'Báo cáo',
+          _waiting(summary.pendingReports, 'báo cáo chờ xử lý', orElse: 'Phản hồi từ người học'),
+          AppColors.warning,
+          Icons.flag_outlined,
+          '/admin/reports',
+        ),
+        tile('Thành tích', 'Huy hiệu và điều kiện', AppColors.kanji, Icons.emoji_events_outlined, '/admin/achievements'),
+        tile(
+          'Giao dịch',
+          _waiting(summary.pendingTransactions, 'giao dịch chờ duyệt', orElse: 'Lịch sử thanh toán'),
+          AppColors.info,
+          Icons.receipt_long,
+          '/admin/transactions',
+        ),
+        tile('Thống kê', 'Hoạt động hệ thống', AppColors.error, Icons.analytics, '/admin/analytics'),
       ],
     );
   }
 }
+
+/// Việc đang chờ thì nói số lượng ngay trên ô, hết việc thì giới thiệu màn.
+String _waiting(int count, String what, {required String orElse}) => count == 0 ? orElse : '$count $what';
 
 class _Heading extends StatelessWidget {
   const _Heading(this.text);

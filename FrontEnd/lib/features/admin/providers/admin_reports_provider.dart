@@ -47,9 +47,10 @@ class AdminReportsProvider extends AdminScreenProvider {
     return _loadReports(keepCurrent: true);
   }
 
-  /// Gửi phản hồi: báo cáo chuyển sang "đang xử lý", trừ khi đã xong.
+  /// Gửi phản hồi: báo cáo đang chờ chuyển sang "đang xử lý"; đã xong hay đã từ
+  /// chối thì giữ nguyên, phản hồi chỉ là lời giải thích thêm.
   Future<String?> respond(AdminReport item, String response) {
-    final status = item.report.status == 'resolved' ? 'resolved' : 'in_progress';
+    final status = item.report.status == 'pending' ? 'in_progress' : item.report.status;
     return write(() => _service.updateReport(item.report.id, status: status, response: response), refresh: _refresh);
   }
 

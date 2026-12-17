@@ -214,10 +214,21 @@ test('hồ sơ không trả các trường XP/chuỗi ngày cũ (luôn 0, gây h
 test('quản trị: sửa người dùng đổi tên trường sang model; không có 404', async () => {
   const { calls, service } = build({ emailTaken: false, updateById: (args) => ({ ...USER, ...args.set }) });
 
-  await service.adminUpdate({ userId: ME, changes: { vaiTro: 'admin', trangThai: 'banned' } });
+  await service.adminUpdate({ actor: asAdmin, userId: ME, changes: { vaiTro: 'admin', trangThai: 'banned' } });
   assert.deepEqual(calls, [['updateById', { id: ME, set: { VaiTro: 'admin', TrangThai: 'banned' } }]]);
 
-  await assert.rejects(build({ updateById: null }).service.adminUpdate({ userId: ME, changes: { hoTen: 'x' } }), rejectsWith(404));
+  await assert.rejects(build({ updateById: null }).service.adminUpdate({ actor: asAdmin, userId: ME, changes: { hoTen: 'x' } }), rejectsWith(404));
+});
+
+test('quản trị không tự hạ quyền hay khoá mình, để hệ thống luôn còn người quản trị; sửa tên mình thì được', async () => {
+  const { calls, service } = build({ updateById: (args) => ({ ...USER, ...args.set }) });
+
+  await assert.rejects(service.adminUpdate({ actor: asAdmin, userId: OTHER, changes: { vaiTro: 'user' } }), rejectsWith(400));
+  await assert.rejects(service.adminUpdate({ actor: asAdmin, userId: OTHER, changes: { trangThai: 'banned' } }), rejectsWith(400));
+  assert.deepEqual(calls, []);
+
+  await service.adminUpdate({ actor: asAdmin, userId: OTHER, changes: { hoTen: 'Tên mới' } });
+  assert.equal(calls.length, 1);
 });
 
 test('quản trị: xoá một người là xoá cả dữ liệu học; không tự xoá mình; người không có là 404', async () => {

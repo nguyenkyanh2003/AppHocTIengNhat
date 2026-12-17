@@ -153,7 +153,7 @@ class _AdaptiveTableState<T> extends State<AdaptiveTable<T>> {
       padding: padding,
       itemCount: widget.items.length + (footer ? 1 : 0),
       itemBuilder: (context, i) => i == widget.items.length
-          ? LoadMoreFooter(error: paging!.error, onRetry: paging.onLoadMore)
+          ? LoadMoreFooter(error: paging!.error, isLoading: paging.isLoadingMore, onLoadMore: paging.onLoadMore)
           : itemBuilder(context, i),
     );
     if (paging != null) {

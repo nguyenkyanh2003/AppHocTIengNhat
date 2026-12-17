@@ -18,6 +18,7 @@ export const createTransactionRoutes = ({
 
   router.post('/create', authenticate, validate({ body: schema.createBody }), asyncHandler(controller.create));
   router.get('/admin/all', authorizeAdmin, validate({ query: schema.adminQuery }), asyncHandler(controller.listAll));
+  router.get('/admin/stats', authorizeAdmin, asyncHandler(controller.stats));
   router.put(
     '/admin/:id/status',
     authorizeAdmin,

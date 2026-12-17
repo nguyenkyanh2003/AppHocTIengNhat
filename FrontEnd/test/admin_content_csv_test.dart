@@ -2,12 +2,13 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:apphoctiengnnhat/features/admin/models/admin_content_type.dart';
 import 'package:apphoctiengnnhat/features/admin/utils/admin_content_csv.dart';
 
 void main() {
   test('CSV decoder handles quoted commas and vocabulary aliases', () {
     final rows = AdminContentCsv.decode(
-      'vocabulary',
+      AdminContentType.vocabulary,
       utf8.encode(
         'word,reading,meaning,level,lesson,usage_context\r\n'
         '学生,がくせい,"học sinh, sinh viên",N5,lesson-1,trường học\r\n',
@@ -22,7 +23,7 @@ void main() {
 
   test('CSV decoder normalizes Kanji reading lists', () {
     final rows = AdminContentCsv.decode(
-      'kanji',
+      AdminContentType.kanji,
       utf8.encode(
         'character,meaning,level,lessonId,onyomi,kunyomi\n'
         '日,ngày,N5,lesson-1,"ニチ; ジツ","ひ、か"\n',
@@ -34,7 +35,7 @@ void main() {
   });
 
   test('CSV encoder preserves nested values and Excel UTF-8 BOM', () {
-    final bytes = AdminContentCsv.encode('kanji', [
+    final bytes = AdminContentCsv.encode(AdminContentType.kanji, [
       {
         '_id': '1',
         'character': '日',

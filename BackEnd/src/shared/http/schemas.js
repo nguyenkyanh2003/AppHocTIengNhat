@@ -15,6 +15,9 @@ export const JLPT_LEVELS = Object.freeze(['N5', 'N4', 'N3', 'N2', 'N1']);
 
 export const jlptLevel = z.enum(JLPT_LEVELS);
 
+/** Bài học của một nội dung: ô bỏ trống nghĩa là không gắn bài nào. */
+export const lessonRef = z.preprocess((value) => (value === '' ? null : value), objectId.nullable());
+
 /**
  * Tham số query không bắt buộc. Ô bỏ trống (`?level=`) được coi như không
  * truyền, vì form và bộ lọc phía client thường gửi chuỗi rỗng cho "tất cả".

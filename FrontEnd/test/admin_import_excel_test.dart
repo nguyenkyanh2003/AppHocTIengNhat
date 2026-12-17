@@ -44,7 +44,13 @@ class _FakeAdminService extends AdminService {
   }
 
   @override
-  Future<Paged<JsonObject>> content(AdminContentType type, {int page = 1}) async {
+  Future<Paged<JsonObject>> content(
+    AdminContentType type, {
+    int page = 1,
+    int limit = AdminService.contentPageSize,
+    String? search,
+    String? level,
+  }) async {
     reloads.add(type);
     return const Paged(items: [], page: 1, limit: 50, total: 0, totalPages: 0);
   }
@@ -94,7 +100,7 @@ void main() {
         {'fileName': 'tu-vung.xlsx', 'lesson': _lessonId, 'level': 'N4'},
       ]);
       expect(service.reloads, [AdminContentType.vocabulary]);
-      expect(provider.isImporting, isFalse);
+      expect(provider.isBusy, isFalse);
     });
 
     test('thiếu lesson hoặc level thì không gửi request và nói rõ cần chọn gì', () async {

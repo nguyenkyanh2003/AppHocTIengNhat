@@ -60,21 +60,33 @@ test('quản trị xem mọi báo cáo, lọc theo trạng thái, loại, mức 
 });
 
 test('xử lý xong thì ghi thời điểm; mở lại thì xoá thời điểm cũ; phản hồi trống không ghi đè phản hồi cũ', async () => {
-  const { calls, service: reports } = service({ updateStatus: { _id: ID } });
+  const { calls, service: reports } = service({ findById: { _id: ID, status: 'pending' }, updateStatus: { _id: ID } });
 
   await reports.updateStatus({ id: ID, status: 'resolved', adminResponse: 'Đã sửa' });
   await reports.updateStatus({ id: ID, status: 'in_progress' });
   await reports.updateStatus({ id: ID, status: 'pending', priority: 'urgent' });
 
-  assert.deepEqual(calls, [
+  assert.deepEqual(calls.filter(([name]) => name === 'updateStatus'), [
     ['updateStatus', { id: ID, set: { status: 'resolved', resolved_at: NOW, admin_response: 'Đã sửa' } }],
     ['updateStatus', { id: ID, set: { status: 'in_progress', resolved_at: null } }],
     ['updateStatus', { id: ID, set: { status: 'pending', resolved_at: null, priority: 'urgent' } }],
   ]);
 });
 
+test('phản hồi thêm cho báo cáo đã xong không dời thời điểm xong, để thời gian xử lý trung bình không phình ra', async () => {
+  const resolvedAt = new Date('2026-11-10T03:00:00.000Z');
+  const { calls, service: reports } = service({
+    findById: { _id: ID, status: 'resolved', resolved_at: resolvedAt },
+    updateStatus: { _id: ID },
+  });
+
+  await reports.updateStatus({ id: ID, status: 'resolved', adminResponse: 'Bổ sung' });
+
+  assert.deepEqual(calls.at(-1)[1].set.resolved_at, resolvedAt);
+});
+
 test('báo cáo không có là 404 khi đổi trạng thái hay xoá', async () => {
-  await assert.rejects(service({ updateStatus: null }).service.updateStatus({ id: ID, status: 'resolved' }), { status: 404 });
+  await assert.rejects(service({ findById: null }).service.updateStatus({ id: ID, status: 'resolved' }), { status: 404 });
   await assert.rejects(service({ deleteById: null }).service.remove(ID), { status: 404 });
 });
 

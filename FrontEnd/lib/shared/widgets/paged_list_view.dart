@@ -43,7 +43,7 @@ class PagedListView<T> extends StatelessWidget {
         padding: padding,
         itemCount: items.length + (showFooter ? 1 : 0),
         itemBuilder: (context, index) => index == items.length
-            ? LoadMoreFooter(error: loadMoreError, onRetry: onLoadMore)
+            ? LoadMoreFooter(error: loadMoreError, isLoading: isLoadingMore, onLoadMore: onLoadMore)
             : itemBuilder(context, items[index]),
       ),
     );

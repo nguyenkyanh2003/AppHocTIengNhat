@@ -391,6 +391,14 @@ abstract final class AppNavigation {
             group: 'Nội dung',
           ),
           AppNavEntry(
+            path: '/admin/exercises',
+            label: 'Bài tập',
+            subtitle: 'Câu hỏi và đáp án',
+            icon: Icons.quiz_outlined,
+            color: AppColors.exercise,
+            group: 'Nội dung',
+          ),
+          AppNavEntry(
             path: '/admin/achievements',
             label: 'Thành tích',
             subtitle: 'Huy hiệu và điều kiện',

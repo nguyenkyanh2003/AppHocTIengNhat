@@ -104,24 +104,21 @@ export const createVocabularyRepository = ({
       .lean();
   },
 
-  create(payload) {
-    return vocabularyModel.create(payload);
+  /** Mảng một phần tử vì `session` chỉ có tác dụng khi `create` nhận mảng. */
+  async create(payload, { session } = {}) {
+    const [created] = await vocabularyModel.create([payload], { session });
+    return created;
   },
 
-  updateById(id, data) {
+  updateById(id, data, { session } = {}) {
     return vocabularyModel
-      .findByIdAndUpdate(id, data, { returnDocument: 'after', runValidators: true })
+      .findByIdAndUpdate(id, data, { returnDocument: 'after', runValidators: true, session })
       .populate('lesson', LESSON_FIELDS)
       .lean();
   },
 
-  deleteById(id) {
-    return vocabularyModel.findByIdAndDelete(id).lean();
-  },
-
-  async deleteManyByIds(ids) {
-    const result = await vocabularyModel.deleteMany({ _id: { $in: ids } });
-    return result.deletedCount ?? 0;
+  deleteById(id, { session } = {}) {
+    return vocabularyModel.findByIdAndDelete(id, { session }).lean();
   },
 
   insertMany(rows, { session } = {}) {

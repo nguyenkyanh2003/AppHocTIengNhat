@@ -27,13 +27,15 @@ const unitOfWork = { run: (fn) => fn({ session: 'tx' }) };
 
 const build = ({ results, sheetRows = [] } = {}) => {
   const { calls, repository } = recordingRepository(results);
+  const moves = [];
   const service = createKanjiService({
     repository,
     srs: {},
     unitOfWork,
     readSheet: async () => sheetRows,
+    lessonContent: { move: async (args) => { moves.push(args); } },
   });
-  return { calls, service };
+  return { calls, moves, service };
 };
 
 const rejectsWith = (status, code) => (error) => {
@@ -55,6 +57,15 @@ test('danh sách theo cấp độ, phân trang; không chọn cấp thì lấy m
     ['findPage', { filter: {}, skip: 0, limit: 20 }],
     ['count', {}],
   ]);
+});
+
+test('danh sách lọc theo từ khoá ngay ở truy vấn, đếm đúng bộ lọc đó', async () => {
+  const { calls, service } = build({ results: { findPage: [KANJI], count: 1 } });
+
+  await service.list({ page: 1, limit: 20, level: 'N5', search: 'học' });
+
+  assert.equal(calls[0][1].filter.$or.length, 6);
+  assert.deepEqual(calls[1][1], calls[0][1].filter);
 });
 
 test('lọc theo bộ thủ, mỗi chữ kèm tên và nghĩa của bộ', async () => {
@@ -96,9 +107,14 @@ test('tìm nguyên văn trên chữ, Hán Việt, âm On/Kun và nghĩa; không 
 test('thêm chữ: bài học phải tồn tại; chữ đã có là 409', async () => {
   const input = { character: '学', meaning: 'học', level: 'N5', lessonId: LESSON, onyomi: ['ガク'], kunyomi: [], examples: [] };
 
-  const { calls, service } = build({ results: { existingLessonIds: [LESSON], create: (doc) => ({ _id: 'k1', ...doc }) } });
+  const { calls, moves, service } = build({ results: { existingLessonIds: [LESSON], create: (doc) => ({ _id: 'k1', ...doc }) } });
   assert.equal((await service.create(input))._id, 'k1');
-  assert.deepEqual(calls, [['existingLessonIds', [LESSON]], ['create', input]]);
+  assert.deepEqual(calls, [['existingLessonIds', [LESSON]], ['create', input, { session: 'tx' }]]);
+  assert.deepEqual(moves, [{ kind: 'kanji', id: 'k1', to: LESSON, session: 'tx' }], 'bài học liệt kê luôn chữ mới');
+
+  const free = build({ results: { create: { _id: 'k2' } } });
+  await free.service.create({ ...input, lessonId: null });
+  assert.deepEqual(free.calls.map(([name]) => name), ['create'], 'chữ không thuộc bài nào thì không có bài để kiểm');
 
   const missing = build({ results: { existingLessonIds: [] } });
   await assert.rejects(missing.service.create(input), rejectsWith(404));
@@ -109,29 +125,37 @@ test('thêm chữ: bài học phải tồn tại; chữ đã có là 409', async
 });
 
 test('sửa chữ: chỉ kiểm bài học khi đổi bài; gỡ bài (null) không cần kiểm; không có chữ là 404', async () => {
-  const { calls, service } = build({ results: { existingLessonIds: [OTHER_LESSON], updateById: ({ set }) => ({ ...KANJI, ...set }) } });
+  const { calls, moves, service } = build({
+    results: { findById: KANJI, existingLessonIds: [OTHER_LESSON], updateById: ({ set }) => ({ ...KANJI, ...set }) },
+  });
 
   assert.equal((await service.update('k1', { meaning: 'học tập' })).meaning, 'học tập');
   await service.update('k1', { lessonId: OTHER_LESSON });
   await service.update('k1', { lessonId: null });
 
-  assert.deepEqual(calls, [
-    ['updateById', { id: 'k1', set: { meaning: 'học tập' } }],
+  const tx = { session: 'tx' };
+  assert.deepEqual(calls.filter(([name]) => name !== 'findById'), [
+    ['updateById', { id: 'k1', set: { meaning: 'học tập' } }, tx],
     ['existingLessonIds', [OTHER_LESSON]],
-    ['updateById', { id: 'k1', set: { lessonId: OTHER_LESSON } }],
-    ['updateById', { id: 'k1', set: { lessonId: null } }],
+    ['updateById', { id: 'k1', set: { lessonId: OTHER_LESSON } }, tx],
+    ['updateById', { id: 'k1', set: { lessonId: null } }, tx],
   ]);
+  assert.deepEqual(moves.map(({ from, to }) => [from, to]), [[LESSON, OTHER_LESSON], [LESSON, null]]);
 
-  const gone = build({ results: { updateById: null } });
+  const gone = build({ results: { findById: null } });
   await assert.rejects(gone.service.update('k1', { meaning: 'x' }), rejectsWith(404));
 });
 
 const row = (overrides = {}) => ({ BaiHocID: LESSON, KyTuKanji: '学', AmOn: 'ガク', AmKun: 'まな.ぶ', Nghia: 'học', CapDo: 'N5', ...overrides });
 
 test('nhập Excel: cả file vào một transaction, trả số chữ đã thêm', async () => {
-  const { calls, service } = build({
+  const { calls, moves, service } = build({
     sheetRows: [row(), row({ KyTuKanji: '日', AmOn: 'ニチ; ジツ', AmKun: '' })],
-    results: { existingLessonIds: [LESSON], findCharacters: [], insertMany: (docs) => docs },
+    results: {
+      existingLessonIds: [LESSON],
+      findCharacters: [],
+      insertMany: (docs) => docs.map((doc) => ({ _id: doc.character, ...doc })),
+    },
   });
 
   assert.deepEqual(await service.importSheet(Buffer.from('xlsx')), { insertedCount: 2 });
@@ -139,6 +163,7 @@ test('nhập Excel: cả file vào một transaction, trả số chữ đã thê
   const [, documents, options] = calls.at(-1);
   assert.equal(calls.at(-1)[0], 'insertMany');
   assert.deepEqual(options, { session: 'tx' });
+  assert.deepEqual(moves.map(({ id, to }) => [id, to]), [['学', LESSON], ['日', LESSON]]);
   assert.deepEqual(documents[1], { lessonId: LESSON, character: '日', meaning: 'học', level: 'N5', onyomi: ['ニチ', 'ジツ'], kunyomi: [] });
 });
 

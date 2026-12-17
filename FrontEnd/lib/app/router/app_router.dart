@@ -6,6 +6,8 @@ import '../../features/admin/screens/admin_achievement_management_screen.dart';
 import '../../features/admin/screens/admin_analytics_screen.dart';
 import '../../features/admin/screens/admin_content_management_screen.dart';
 import '../../features/admin/screens/admin_dashboard_screen.dart';
+import '../../features/admin/screens/admin_exercise_editor_screen.dart';
+import '../../features/admin/screens/admin_exercise_list_screen.dart';
 import '../../features/admin/screens/admin_report_management_screen.dart';
 import '../../features/admin/screens/admin_transaction_screen.dart';
 import '../../features/admin/screens/admin_user_management_screen.dart';
@@ -204,6 +206,9 @@ abstract final class AppRouter {
     '/admin/dashboard',
     '/admin/users',
     '/admin/content',
+    '/admin/exercises',
+    '/admin/exercises/new',
+    '/admin/exercises/:id',
     '/admin/reports',
     '/admin/achievements',
     '/admin/analytics',
@@ -734,6 +739,20 @@ abstract final class AppRouter {
             GoRoute(
               path: '/admin/content',
               builder: (context, state) => const AdminContentManagementScreen(),
+            ),
+            GoRoute(
+              path: '/admin/exercises',
+              builder: (context, state) => const AdminExerciseListScreen(),
+            ),
+            GoRoute(
+              path: '/admin/exercises/new',
+              builder: (context, state) => const AdminExerciseEditorScreen(),
+            ),
+            GoRoute(
+              path: '/admin/exercises/:id',
+              builder: (context, state) => AdminExerciseEditorScreen(
+                exerciseId: state.pathParameters['id']!,
+              ),
             ),
             GoRoute(
               path: '/admin/reports',

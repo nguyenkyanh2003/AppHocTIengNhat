@@ -7,13 +7,14 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../achievements/models/achievement_labels.dart';
-import '../../achievements/widgets/achievement_rarity.dart';
 import '../models/admin_achievement.dart';
 import '../providers/admin_achievements_provider.dart';
 import '../services/admin_service.dart';
 import '../widgets/admin_achievement_card.dart';
 import '../widgets/admin_achievement_dialogs.dart';
-import '../widgets/admin_achievement_summary.dart';
+import '../widgets/admin_achievement_table.dart';
+import '../widgets/admin_filters.dart';
+import '../widgets/admin_stat_bar.dart';
 
 /// Quản lý huy hiệu. [service] chỉ để test truyền service giả.
 class AdminAchievementManagementScreen extends StatelessWidget {
@@ -54,8 +55,20 @@ class _AchievementsViewState extends State<_AchievementsView> {
       body: ContentWidthLimit(
         child: Column(
           children: [
-            AdminAchievementSummary(achievements: all),
-            _rarityFilter(),
+            AdminStatBar(stats: [
+              (label: 'Tổng', value: '${all.length}', color: null),
+              (label: 'Lượt mở khoá', value: '${all.fold<int>(0, (sum, a) => sum + a.unlocked)}', color: AppColors.primary),
+              (label: 'Đang ẩn', value: '${all.where((a) => !a.definition.isActive).length}', color: AppColors.neutral),
+            ]),
+            AppGap.sm,
+            AdminFilterChips<String?>(
+              options: [
+                (null, 'Tất cả'),
+                for (final MapEntry(:key, :value) in achievementRarityLabels.entries) (key, value),
+              ],
+              selected: _selectedRarity,
+              onSelected: (rarity) => setState(() => _selectedRarity = rarity),
+            ),
             Expanded(
               child: AsyncView<List<AdminAchievement>>(
                 state: provider.achievements.map(_visible),
@@ -69,8 +82,9 @@ class _AchievementsViewState extends State<_AchievementsView> {
                   items: items,
                   onRefresh: provider.load,
                   rowKey: (a) => ValueKey(a.definition.id),
-                  columns: _columns(),
+                  columns: adminAchievementColumns(),
                   cardBuilder: (context, achievement) => AdminAchievementCard(achievement: achievement),
+                  onRowTap: (achievement) => showAchievementFormDialog(context, initial: achievement.definition),
                 ),
               ),
             ),
@@ -88,104 +102,4 @@ class _AchievementsViewState extends State<_AchievementsView> {
   List<AdminAchievement> _visible(List<AdminAchievement> items) => _selectedRarity == null
       ? items
       : [for (final item in items) if (item.definition.rarity == _selectedRarity) item];
-
-  Widget _rarityFilter() {
-    Widget chip(String label, String? rarity) => Padding(
-          padding: const EdgeInsets.only(right: AppSpacing.sm),
-          child: FilterChip(
-            label: Text(label),
-            selected: _selectedRarity == rarity,
-            onSelected: (_) => setState(() => _selectedRarity = rarity),
-          ),
-        );
-
-    return SingleChildScrollView(
-      padding: AppSpacing.page,
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          chip('Tất cả', null),
-          for (final MapEntry(:key, :value) in achievementRarityLabels.entries)
-            chip(value, key),
-        ],
-      ),
-    );
-  }
-
-  /// Cột bảng thành tích trên vùng rộng; cùng dữ liệu với thẻ ở màn hẹp.
-  List<AdaptiveColumn<AdminAchievement>> _columns() {
-    return [
-      AdaptiveColumn(
-        label: 'Huy hiệu',
-        minWidth: 220,
-        cell: (context, a) => Text(
-          a.definition.isActive
-              ? a.definition.displayName
-              : '${a.definition.displayName} (đang ẩn)',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ),
-      AdaptiveColumn(
-        label: 'Nhóm',
-        width: 120,
-        cell: (context, a) => Text(
-          achievementCategoryLabels[a.definition.category] ??
-              a.definition.category,
-        ),
-      ),
-      AdaptiveColumn(
-        label: 'Độ hiếm',
-        width: 120,
-        cell: (context, a) => Align(
-          alignment: Alignment.centerLeft,
-          child: AchievementRarityChip(a.definition.rarity),
-        ),
-      ),
-      AdaptiveColumn(
-        label: 'Cần đạt',
-        width: 80,
-        alignEnd: true,
-        cell: (context, a) => Text('${a.definition.requirementValue}'),
-      ),
-      AdaptiveColumn(
-        label: 'XP',
-        width: 72,
-        alignEnd: true,
-        cell: (context, a) => Text('${a.definition.xpReward}'),
-      ),
-      AdaptiveColumn(
-        label: 'Đã mở',
-        width: 72,
-        alignEnd: true,
-        cell: (context, a) => Text('${a.unlocked}'),
-      ),
-      AdaptiveColumn(
-        label: 'Thao tác',
-        width: 96,
-        alignEnd: true,
-        cell: (context, a) => PopupMenuButton<String>(
-          tooltip: 'Thao tác',
-          onSelected: (action) {
-            if (action == 'edit') {
-              showAchievementFormDialog(context, initial: a.definition);
-            }
-            if (action == 'duplicate') {
-              showAchievementFormDialog(
-                context,
-                initial: a.definition,
-                asCopy: true,
-              );
-            }
-            if (action == 'delete') confirmDeleteAchievement(context, a);
-          },
-          itemBuilder: (context) => const [
-            PopupMenuItem(value: 'edit', child: Text('Sửa')),
-            PopupMenuItem(value: 'duplicate', child: Text('Nhân bản')),
-            PopupMenuItem(value: 'delete', child: Text('Xoá')),
-          ],
-        ),
-      ),
-    ];
-  }
 }

@@ -42,7 +42,7 @@ test('findMany truyền đúng filter cho Lesson.find và trả kết quả từ
   assert.deepEqual(capturedProjection, { content_html: 0, 'videos.transcript': 0, 'videos.vocabulary': 0 });
 });
 
-test('findById populate đủ ba mảng tham chiếu vocabularies/grammars/kanjis', async () => {
+test('findById populate đủ ba mảng tham chiếu, bỏ ngữ pháp đã xoá mềm', async () => {
   const populated = [];
   const Lesson = {
     findById() {
@@ -56,7 +56,7 @@ test('findById populate đủ ba mảng tham chiếu vocabularies/grammars/kanji
 
   const lesson = await repository.findById('l1');
 
-  assert.deepEqual(populated, ['vocabularies', 'grammars', 'kanjis']);
+  assert.deepEqual(populated, ['vocabularies', { path: 'grammars', match: { is_active: true } }, 'kanjis']);
   assert.equal(lesson._id, 'l1');
 });
 
@@ -110,7 +110,7 @@ test('distinctSituations bỏ bài chưa gắn tình huống, lọc theo cấp �
   assert.deepEqual(calls[1], ['situation', { situation: { $ne: null }, level: 'N3' }]);
 });
 
-test('countRelated đếm đúng cả ba model với đúng tên field tham chiếu', async () => {
+test('countRelated đếm đúng cả bốn model với đúng tên field tham chiếu', async () => {
   const Vocabulary = {
     countDocuments: async (filter) => {
       assert.deepEqual(filter, { lesson: { $in: ['l1'] } });
@@ -125,14 +125,20 @@ test('countRelated đếm đúng cả ba model với đúng tên field tham chi�
   };
   const Grammar = {
     countDocuments: async (filter) => {
-      assert.deepEqual(filter, { lesson_id: { $in: ['l1'] } });
+      assert.deepEqual(filter, { lesson_id: { $in: ['l1'] }, is_active: true });
       return 1;
     },
   };
-  const repository = createLessonRepository({ Lesson: {}, Vocabulary, Grammar, Kanji });
+  const Exercise = {
+    countDocuments: async (filter) => {
+      assert.deepEqual(filter, { lesson_id: { $in: ['l1'] } });
+      return 3;
+    },
+  };
+  const repository = createLessonRepository({ Lesson: {}, Vocabulary, Grammar, Kanji, Exercise });
 
   const result = await repository.countRelated(['l1']);
 
-  assert.deepEqual(result, { vocabulary: 2, kanji: 0, grammar: 1 });
+  assert.deepEqual(result, { vocabulary: 2, kanji: 0, grammar: 1, exercise: 3 });
 });
 

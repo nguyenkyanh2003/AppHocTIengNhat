@@ -1,7 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
-import '../../../app/theme/app_typography.dart';
+import 'admin_badge.dart';
+
+/// Nhãn tiếng Việt của trạng thái tài khoản.
+String adminUserStatusLabel(String status) => switch (status) {
+      'active' => 'Hoạt động',
+      'inactive' => 'Ngưng dùng',
+      'locked' => 'Tạm khoá',
+      'banned' => 'Bị khoá',
+      _ => status,
+    };
 
 /// Nhãn trạng thái tài khoản.
 class AdminUserStatusBadge extends StatelessWidget {
@@ -9,31 +18,13 @@ class AdminUserStatusBadge extends StatelessWidget {
 
   final String status;
 
-  static const _labels = {
-    'active': 'Hoạt động',
-    'inactive': 'Ngưng dùng',
-    'locked': 'Tạm khoá',
-    'banned': 'Bị khoá',
-  };
-
   @override
-  Widget build(BuildContext context) {
-    final color = switch (status) {
-      'active' => AppColors.success,
-      'banned' || 'locked' => AppColors.error,
-      _ => context.colors.textSecondary,
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color),
-      ),
-      child: Text(
-        _labels[status] ?? status,
-        style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.bold, color: context.colors.readable(color)),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AdminBadge(
+        label: adminUserStatusLabel(status),
+        color: switch (status) {
+          'active' => AppColors.success,
+          'banned' || 'locked' => AppColors.error,
+          _ => AppColors.neutral,
+        },
+      );
 }

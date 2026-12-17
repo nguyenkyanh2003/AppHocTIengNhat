@@ -1,7 +1,10 @@
 import { isDuplicateKeyError } from '../../shared/db/duplicate-key.js';
+import { unitOfWork as defaultUnitOfWork } from '../../shared/db/unit-of-work.js';
 import { ApiError } from '../../shared/http/api-error.js';
 import { toSkip } from '../../shared/http/pagination.js';
 import { withoutUndefined } from '../../shared/utils/object.js';
+import { escapeRegExp } from '../../shared/utils/regexp.js';
+import { lessonContentRepository } from '../lessons/lesson-content.repository.js';
 import { grammarRepository } from './grammar.repository.js';
 
 /**
@@ -32,13 +35,30 @@ const rethrowDuplicate = (error, message) => {
   throw error;
 };
 
-export const createGrammarService = ({ repository }) => ({
+const CONTENT_KIND = 'grammar';
+const SEARCHED_FIELDS = ['title', 'structure', 'meaning'];
+
+/**
+ * Khớp một phần chuỗi, không phân biệt hoa thường. Không dùng `$text`: nó chỉ khớp
+ * trọn một "từ" ngăn bởi dấu cách, mà tiếng Nhật viết liền nên gõ `てもいい` không
+ * ra `〜てもいいです`.
+ */
+const matching = (keyword) => {
+  const pattern = { $regex: escapeRegExp(keyword), $options: 'i' };
+  return { $or: SEARCHED_FIELDS.map((field) => ({ [field]: pattern })) };
+};
+
+export const createGrammarService = ({
+  repository,
+  unitOfWork = defaultUnitOfWork,
+  lessonContent = lessonContentRepository,
+}) => ({
   /** Mặc định theo thứ tự giáo trình, để người học biết nên học mẫu nào trước. */
   async list({ page, limit, level, search, sortBy = 'course' }) {
     const filter = {
       is_active: true,
       ...(level && { level }),
-      ...(search && { $text: { $search: search } }),
+      ...(search && matching(search)),
     };
     const skip = toSkip({ page, limit });
     const [items, total] = await Promise.all([
@@ -65,19 +85,33 @@ export const createGrammarService = ({ repository }) => ({
   async create(input) {
     const document = toDocument(input);
     try {
-      const revived = await repository.reviveInactive({ level: document.level, title: document.title, set: document });
-      if (revived) return { grammar: revived, revived: true };
-      return { grammar: await repository.create(document), revived: false };
+      return await unitOfWork.run(async ({ session }) => {
+        const revived = await repository.reviveInactive(
+          { level: document.level, title: document.title, set: document },
+          { session },
+        );
+        const grammar = revived ?? (await repository.create(document, { session }));
+        await lessonContent.move({ kind: CONTENT_KIND, id: grammar._id, to: document.lesson_id, session });
+        return { grammar, revived: Boolean(revived) };
+      });
     } catch (error) {
       return rethrowDuplicate(error, `Cấp ${document.level} đã có ngữ pháp "${document.title}". Hãy đặt tiêu đề khác.`);
     }
   },
 
   async update(id, changes) {
+    const set = toDocument(changes);
+    const currentLesson = await repository.findLessonId(id);
+    if (currentLesson === undefined) throw ApiError.notFound(NOT_FOUND);
     try {
-      const grammar = await repository.updateById({ id, set: toDocument(changes) });
-      if (!grammar) throw ApiError.notFound(NOT_FOUND);
-      return grammar;
+      return await unitOfWork.run(async ({ session }) => {
+        const grammar = await repository.updateById({ id, set }, { session });
+        if (!grammar) throw ApiError.notFound(NOT_FOUND);
+        if (set.lesson_id !== undefined) {
+          await lessonContent.move({ kind: CONTENT_KIND, id, from: currentLesson, to: set.lesson_id, session });
+        }
+        return grammar;
+      });
     } catch (error) {
       return rethrowDuplicate(error, 'Cấp độ này đã có ngữ pháp khác cùng tiêu đề (kể cả bản đã xoá). Hãy đặt tiêu đề khác.');
     }

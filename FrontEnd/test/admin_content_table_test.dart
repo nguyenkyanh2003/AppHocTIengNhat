@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:apphoctiengnnhat/features/admin/models/admin_content_type.dart';
-import 'package:apphoctiengnnhat/features/admin/widgets/admin_content_format.dart';
+import 'package:apphoctiengnnhat/features/admin/utils/admin_content_format.dart';
 
 void main() {
   test('cột nội dung của bảng quản trị có chữ cho mọi loại, kể cả từ vựng', () {

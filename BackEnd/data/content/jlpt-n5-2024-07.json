@@ -1,0 +1,137 @@
+{
+  "title": "Kỳ thi JLPT N5 tháng 7.2024 (phần Nghe 7.2017)",
+  "description": "Chữ – Từ vựng, Ngữ pháp và Đọc hiểu theo đề N5 tháng 7/2024; phần Nghe dùng file nghe N5 tháng 7/2017. Từ được hỏi nằm trong 【 】. Tài liệu không kèm đáp án chính thức nên đáp án và giải thích do ứng dụng soạn; phương án 問題1–2 của phần Nghe cũng được soạn lại theo lời thoại.",
+  "level": "N5",
+  "year": 2024,
+  "month": 7,
+  "time_limit": 90,
+  "sections": {
+    "moji_goi": [
+      { "mondai": 1, "question_text": "いま　【店】の　まえにいます。", "choices": ["いえ", "えき", "みせ", "へや"], "correct_answer": 2, "explanation": "店 (みせ): cửa hàng. いえ là 家 (nhà), えき là 駅 (nhà ga), へや là 部屋 (phòng)." },
+      { "mondai": 1, "question_text": "たなかさんは　いま　【外国】に　います。", "choices": ["がいしゃ", "かいしゃ", "かいこく", "がいこく"], "correct_answer": 3, "explanation": "外国 (がいこく): nước ngoài. Chú ý âm đục が; かいしゃ là 会社 (công ty)." },
+      { "mondai": 1, "question_text": "さとうさんは　【話】が　じょうずです。", "choices": ["うた", "はなし", "え", "じ"], "correct_answer": 1, "explanation": "話 (はなし): câu chuyện, việc nói chuyện. うた là 歌 (bài hát), え là 絵 (tranh), じ là 字 (chữ)." },
+      { "mondai": 1, "question_text": "はやしさんも　【読んで】　ください。", "choices": ["あそんで", "ならんで", "よんで", "えらんで"], "correct_answer": 2, "explanation": "読む (よむ): đọc → thể て là よんで." },
+      { "mondai": 1, "question_text": "あたらしい　こうえんは　まちの　【北がわ】に　あります。", "choices": ["ひがしがわ", "みなみがわ", "にしがわ", "きたがわ"], "correct_answer": 3, "explanation": "北 (きた): phía bắc. 東 ひがし: đông, 南 みなみ: nam, 西 にし: tây." },
+      { "mondai": 1, "question_text": "わたしは　【九月】に　けっこんします。", "choices": ["くがつ", "きゅうがつ", "くげつ", "きゅうげつ"], "correct_answer": 0, "explanation": "九月 đọc là くがつ (tháng 9). Với tháng, 九 đọc く chứ không đọc きゅう." },
+      { "mondai": 1, "question_text": "きのう　【来なかった】　ひとは　だれですか。", "choices": ["きなかった", "こなかった", "いなかった", "ねなかった"], "correct_answer": 1, "explanation": "来る (くる) là động từ bất quy tắc: 来ます đọc きます nhưng 来ない đọc こない → こなかった." },
+      { "mondai": 2, "question_text": "【てんき】が　わるいですから、うちに　いましょう。", "choices": ["天汽", "矢気", "天気", "矢汽"], "correct_answer": 2, "explanation": "てんき viết là 天気 (thời tiết). 矢 là \"mũi tên\", 汽 là \"hơi nước\" (汽車), dễ nhầm vì giống hình." },
+      { "mondai": 2, "question_text": "あちらの　【そら】を　みてください。", "choices": ["犬", "花", "山", "空"], "correct_answer": 3, "explanation": "そら viết là 空 (bầu trời). 犬 いぬ: chó, 花 はな: hoa, 山 やま: núi." },
+      { "mondai": 2, "question_text": "さとうさんも　【たって】ください。", "choices": ["立って", "食って", "位って", "喰って"], "correct_answer": 0, "explanation": "たつ viết là 立つ (đứng) → 立って." },
+      { "mondai": 2, "question_text": "【がくせい】は　なんにん　いますか。", "choices": ["先生", "学生", "学主", "先主"], "correct_answer": 1, "explanation": "がくせい viết là 学生 (học sinh, sinh viên). 先生 đọc せんせい (giáo viên)." },
+      { "mondai": 2, "question_text": "かいだんを　【おりて】　ください。", "choices": ["上りて", "止りて", "不りて", "下りて"], "correct_answer": 3, "explanation": "おりる viết là 下りる (đi xuống). 上 là \"lên\", 止 là \"dừng\"." },
+      { "mondai": 3, "question_text": "えいがの　（　）を　2まい　かいました。", "choices": ["ケーキ", "チケット", "ギター", "タクシー"], "correct_answer": 1, "explanation": "Đếm bằng ～まい (vật mỏng) và đi với えいが → チケット (vé)." },
+      { "mondai": 3, "question_text": "びょういんは　うちから　（　）ですから、バスで　いきます。", "choices": ["ながい", "おおい", "おそい", "とおい"], "correct_answer": 3, "explanation": "Đi bằng xe buýt vì bệnh viện xa: とおい. ながい là dài (chiều dài, thời gian)." },
+      { "mondai": 3, "question_text": "きょうは　いもうとの　12（　）の　たんじょうびです。", "choices": ["ねん", "さい", "だい", "えん"], "correct_answer": 1, "explanation": "Tuổi đếm bằng ～さい: 12さいの たんじょうび (sinh nhật 12 tuổi)." },
+      { "mondai": 3, "question_text": "（　）を　わすれましたから、おかねを　もって　いません。", "choices": ["かぎ", "とけい", "さいふ", "かさ"], "correct_answer": 2, "explanation": "Quên ví (さいふ) nên không có tiền. かぎ: chìa khoá, とけい: đồng hồ, かさ: ô." },
+      { "mondai": 3, "question_text": "りょこうの　ときは　くろい　くつを（　）。", "choices": ["はきます", "つけます", "かけます", "かぶります"], "correct_answer": 0, "explanation": "Đi giày dùng はく. めがねをかける: đeo kính, ぼうしをかぶる: đội mũ." },
+      { "mondai": 3, "question_text": "きょうは　じゅぎょうの　あと、すぐ　いえに　（　）。", "choices": ["かえります", "すみます", "あるきます", "でかけます"], "correct_answer": 0, "explanation": "いえに かえります: về nhà. でかける là đi ra ngoài." },
+      { "mondai": 4, "question_text": "【けさ、はやしさんに　あいました。】（Câu có nghĩa gần nhất）", "choices": ["きのうの　あさ、はやしさんに　あいました。", "きょうの　ひる、はやしさんに　あいました。", "きょうの　あさ、はやしさんに　あいました。", "きのうの　ひる、はやしさんに　あいました。"], "correct_answer": 2, "explanation": "けさ (sáng nay) = きょうの あさ." },
+      { "mondai": 4, "question_text": "【この　かんじは　かんたんです。】（Câu có nghĩa gần nhất）", "choices": ["この　かんじは　やさしいです。", "この　かんじは　むずかしいです。", "この　かんじは　おもしろいです。", "この　かんじは　つまらないです。"], "correct_answer": 0, "explanation": "かんたん (đơn giản) = やさしい (dễ)." },
+      { "mondai": 4, "question_text": "【たなかさんは　リーさんに　さくぶんを　おしえました。】（Câu có nghĩa gần nhất）", "choices": ["リーさんは　たなかさんに　さくぶんを　わたしました。", "たなかさんは　リーさんに　さくぶんを　ならいました。", "たなかさんは　リーさんに　さくぶんを　わたしました。", "リーさんは　たなかさんに　さくぶんを　ならいました。"], "correct_answer": 3, "explanation": "Tanaka dạy Lee = Lee học từ Tanaka: A は B に おしえる ⇔ B は A に ならう." }
+    ],
+    "bunpou": [
+      { "mondai": 1, "question_text": "私は　一か月（　）2回、ギターを　習（なら）っています。", "choices": ["も", "が", "を", "に"], "correct_answer": 3, "explanation": "Khoảng thời gian + に + số lần: 一か月に 2回 (2 lần một tháng)." },
+      { "mondai": 1, "question_text": "日曜日に　買い物　（　）　さんぽを　します。", "choices": ["へ", "も", "や", "は"], "correct_answer": 2, "explanation": "N や N: liệt kê vài việc tiêu biểu (mua sắm, đi dạo...)." },
+      { "mondai": 1, "question_text": "私の　母は　銀行（ぎんこう）　（　）　はたらいて　います。", "choices": ["が", "で", "へ", "に"], "correct_answer": 1, "explanation": "Nơi diễn ra hành động (はたらく) dùng で: 銀行で はたらく." },
+      { "mondai": 1, "question_text": "私は　新しい　カメラ　（　）　ほしいです。", "choices": ["で", "か", "に", "が"], "correct_answer": 3, "explanation": "N が ほしい: muốn có N." },
+      { "mondai": 1, "question_text": "きのう　私は　デパートに　行きましたが、（　）　買いませんでした。", "choices": ["何を", "何も", "何か", "何に"], "correct_answer": 1, "explanation": "何も + phủ định: không ... gì cả." },
+      { "mondai": 1, "question_text": "A食堂（しょくどう）の　ラーメンは、大学の　食堂の　ラーメンより　（　）　おいしいです。", "choices": ["あまり", "すぐ", "ずっと", "いちばん"], "correct_answer": 2, "explanation": "So sánh với より, nhấn mạnh chênh lệch lớn: ずっと (hơn hẳn). あまり đi với phủ định, いちばん không đi với より." },
+      { "mondai": 1, "question_text": "（店で）\nA「この　ペンは　（　）　ですか。」\nB「100円です。」", "choices": ["いくら", "いくつ", "どれ", "どうして"], "correct_answer": 0, "explanation": "Trả lời bằng giá tiền (100円) → hỏi いくら (bao nhiêu tiền)." },
+      { "mondai": 1, "question_text": "きのうの　夜、（　）　前に　本を　読みました。", "choices": ["ねる", "ねて", "ねた", "ねて　いる"], "correct_answer": 0, "explanation": "Động từ thể từ điển + 前に: trước khi ... Dù cả câu ở quá khứ vẫn dùng ねる前に." },
+      { "mondai": 1, "question_text": "リー「林さん、にもつが　多いですね。少し（　）。」\n林「あ、すみません。おねがいします。」", "choices": ["持っていませんか", "持たないで　ください", "持ちましたね", "持ちましょうか"], "correct_answer": 3, "explanation": "Đề nghị làm giúp: V ましょうか (Để tôi xách giúp nhé?)." },
+      { "mondai": 2, "question_text": "私は　たんじょうびに　＿＿　★　＿＿　＿＿　使って　います。（Chọn từ ở vị trí ★）", "choices": ["くれた", "毎日", "カメラを", "そふが"], "correct_answer": 0, "explanation": "たんじょうびに そふが【くれた】カメラを 毎日 使って います: Tôi dùng hằng ngày chiếc máy ảnh ông tặng hôm sinh nhật." },
+      { "mondai": 2, "question_text": "こうえん　＿＿　＿＿　★　＿＿　たくさん　います。（Chọn từ ở vị trí ★）", "choices": ["鳥（とり）", "に", "は", "が"], "correct_answer": 0, "explanation": "こうえん に は【鳥】が たくさん います: Ở công viên có nhiều chim." },
+      { "mondai": 2, "question_text": "今年の　夏　＿＿　＿＿　★　＿＿　山に　行きます。（Chọn từ ở vị trí ★）", "choices": ["海", "では", "は", "なくて"], "correct_answer": 1, "explanation": "今年の夏 は 海【では】なくて 山に 行きます: Hè năm nay không đi biển mà đi núi. N1 ではなくて N2: không phải N1 mà là N2." },
+      { "mondai": 2, "question_text": "私は　毎朝　へやを　＿＿　＿＿　★　＿＿　出ます。（Chọn từ ở vị trí ★）", "choices": ["を", "から", "家", "そうじして"], "correct_answer": 2, "explanation": "へやを そうじして から【家】を 出ます: Dọn phòng xong rồi mới ra khỏi nhà. V てから: sau khi." },
+      { "mondai": 3, "question_text": "【ブラウンさんの　さくぶん】\n先週の　日曜日に　私は　はじめて　日本の　えいがかんで　えいがを　見ました。駅の　近く（　）新しい　えいがかんで　見ました。えいがかんは　広くて、とても　きれいでした。", "choices": ["も", "は", "の", "と"], "correct_answer": 2, "explanation": "Danh từ bổ nghĩa cho danh từ dùng の: 駅の近くの 新しい えいがかん (rạp phim mới ở gần ga)." },
+      { "mondai": 3, "question_text": "【ブラウンさんの　さくぶん】\n…えいがかんは　広くて、とても　きれいでした。また　（　）。", "choices": ["行ってください", "行きたいです", "来てください", "来たいです"], "correct_answer": 1, "explanation": "Người viết đang đọc bài ở lớp, không ở rạp phim, nên dùng 行く: また 行きたいです (tôi muốn đi nữa)." },
+      { "mondai": 3, "question_text": "【レーさんの　さくぶん】\n私は　先週の　土曜日に　うちで　ともだちと　りょうりを　しました。私たちは　二つの　りょうりを　作りました。はじめは、おにぎりを　作りました。（　）、やさいの　みそしるを　作りました。", "choices": ["いつも", "もう", "しかし", "それから"], "correct_answer": 3, "explanation": "Kể theo thứ tự: はじめは... それから... (đầu tiên... sau đó...)." },
+      { "mondai": 3, "question_text": "【レーさんの　さくぶん】\n…おにぎりは　少し　むずかしかったです。でも、みそしるは　（　）。ともだちと　作った　おにぎりと　みそしるは　おいしかったです。", "choices": ["かんたんでした", "かんたんだったからです", "かんたんではありませんでした", "かんたんではなかったからです"], "correct_answer": 0, "explanation": "でも nối hai ý ngược nhau: cơm nắm hơi khó, nhưng súp miso thì dễ → かんたんでした." }
+    ],
+    "dokkai": [
+      {
+        "mondai": 4,
+        "group_content": "（会社で）\nムムさんは　同（おな）じ　会社の　大友（おおとも）さんに　メールを　しました。\n\n大友さん\n\n机（つくえ）の　上の　おかしを　ありがとう。旅行（りょこう）は　どうでしたか。\n今、大友さんの　ところに　行きましたが、いませんでしたから、メールを　しました。\nおいしかったです。ごちそうさまでした。\n\nムム",
+        "questions": [
+          { "question_text": "この　メールで、ムムさんは　大友さんに　何が　言いたいですか。", "choices": ["おかしを　ありがとうございます。", "わたしも　旅行に　行きたいです。", "今、大友さんは　どこに　いますか。", "わたしも　おかしが　好きです。"], "correct_answer": 0, "explanation": "Thư mở đầu bằng おかしを ありがとう và kết bằng ごちそうさまでした: Mumu cảm ơn vì bánh kẹo." }
+        ]
+      },
+      {
+        "mondai": 4,
+        "group_content": "学生の　ころ、私は　いつも　友だちと　話しながら　電車で　学校に　行って　いました。今は　一人で　電車で　会社に　行きます。会社まで　1時間、本を　読みながら　行きます。今は　本が　私の　友だちです。",
+        "questions": [
+          { "question_text": "「私」は　今、電車の　中で　何を　しますか。", "choices": ["友だちと　話します。", "友だちと　本を　読みます。", "一人で　本を　読みます。", "会社の　人と　話します。"], "correct_answer": 2, "explanation": "今は 一人で 電車で 会社に 行きます… 本を 読みながら 行きます. Nói chuyện với bạn là chuyện hồi còn đi học." }
+        ]
+      },
+      {
+        "mondai": 5,
+        "group_content": "これは　ランさんが　書いた　さくぶんです。\n\n青木山（あおきやま）に　のぼりました\nラン\n\nきのう、はじめて　青木山に　のぼりました。山の　上の　さくらが　見たかったからです。\n山の　入り口から　山の　上まで　2時間　かかります。私は　15分ぐらい　のぼって、すぐに　つかれました。でも、山で　会った　人たちが　みんな、私に　元気な　声（こえ）で「こんにちは。」と　言いました。ちょっと　①うれしかったです。\n1時ごろ　山の　上に　着（つ）きました。さくらの　木は　ありましたが、花は　ありませんでした。近くに　いた　女の人に「さくらの　花は　まだですか。」と　聞きました。女の人は「山の　上は　寒（さむ）いですから、花は　まだですよ。来月の　はじめごろは　きれいですよ。」と　言いました。\nですから、②来月　また　行きたいです。",
+        "questions": [
+          { "question_text": "どうして　①うれしかったですか。", "choices": ["はじめて　青木山に　のぼったから", "山で　ぜんぜん　つかれなかったから", "山で　会った　人たちと　いっしょに　山に　のぼったから", "山で　会った　人たちが「私」に「こんにちは。」と　言ったから"], "correct_answer": 3, "explanation": "Ngay trước ①: 山で 会った 人たちが みんな、私に 元気な 声で「こんにちは。」と 言いました." },
+          { "question_text": "どうして　②来月　また　行きたいですか。", "choices": ["さくらの　花が　見たいから", "さくらではない　ほかの　花も　見たいから", "山で　会った　女の人に　また　会いたいから", "山で　もっと　たくさんの　人と　話したいから"], "correct_answer": 0, "explanation": "Ran leo núi để ngắm hoa anh đào nhưng hoa chưa nở; người phụ nữ nói đầu tháng sau hoa đẹp." }
+        ]
+      },
+      {
+        "mondai": 6,
+        "group_content": "なかい町（まち）の　今週の　安い　店\n12月13日（金）・14日（土）・15日（日）\n今週は、下の　四つの　店が　安いですよ！\n\n① 六八（ろくはち）くだもの　電話：722-7868\n・13日（金）　みかん　198円\n・14日（土）　バナナ　89円\n・15日（日）　いちご　300円\n\n② とりの　たかだ　電話：728-0193\n・13日（金）　とり肉　150円\n・14日（土）　たまご　99円\n・15日（日）　とり肉　150円\n\n③ すずきスーパー　電話：725-8531\n・13日（金）　ジュース　50円\n・14日（土）　とうふ　48円\n・15日（日）　チョコレート　88円\n\n④ スーパーやまだ　電話：721-9040\n・13日（金）　りんご　50円\n・14日（土）　ぎゅうにゅう　120円\n・15日（日）　アイスクリーム　80円",
+        "questions": [
+          { "question_text": "ダトさんは、たまごと　りんごを　安い　日に　買いたいです。いつ　どの　店へ　行きますか。", "choices": ["13日に④、14日に②", "13日に④、15日に①", "14日に②、15日に①", "14日に②、15日に④"], "correct_answer": 0, "explanation": "りんご rẻ ngày 13 ở ④ スーパーやまだ; たまご rẻ ngày 14 ở ② とりの たかだ." }
+        ]
+      }
+    ],
+    "choukai": [
+      {
+        "mondai": 1,
+        "group_content": "はじめに　しつもんを　聞いて　ください。それから　話を　聞いて、1から4の　中から、いちばん　いい　ものを　一つ　えらんで　ください。",
+        "group_audio": "n5-2017-07-nghe",
+        "questions": [
+          { "question_text": "もんだい1・1ばん", "audio": "n5-2017-07-m1-q1", "choices": ["ながくて、くだものの　えの　くつした", "ながくて、どうぶつの　えの　くつした", "みじかくて、くだものの　えの　くつした", "みじかくて、どうぶつの　えの　くつした"], "correct_answer": 1, "explanation": "Khách chọn tất dài (長いの) rồi chọn hình con vật (動物のをください).\n\nLời thoại:\n靴下の店で、女の人と店の人が話しています。女の人は、どの靴下を買いますか。\n女：子供の靴下、ありますか。\n店：はい。長いのですか、短いのですか。\n女：長いのです。\n店：はい。果物の絵と動物の絵があります。どちらがいいですか。\n女：そうですね。動物のをください。" },
+          { "question_text": "もんだい1・2ばん", "audio": "n5-2017-07-m1-q2", "choices": ["1かい", "2かい", "3かい", "4かい"], "correct_answer": 1, "explanation": "Uống sau bữa sáng và bữa tối, không uống buổi trưa → 2 lần. \"4日間\" là uống trong 4 ngày.\n\nLời thoại:\n病院で、医者と女の人が話しています。女の人は、一日に何回薬を飲みますか。\n医者：この薬は、朝と夜、ご飯を食べた後で飲んでください。\n女：昼ご飯の後は？\n医者：昼は飲まないでください。\n女：はい。\n医者：4日間飲んでくださいね。\n女：わかりました。" },
+          { "question_text": "もんだい1・3ばん", "audio": "n5-2017-07-m1-q3", "choices": ["うえの　くろくて　ちいさい　かばん", "したの　くろくて　おおきい　かばん", "うえの　くろくて　おおきい　かばん", "うえの　しろくて　おおきい　かばん"], "correct_answer": 2, "explanation": "その上の黒いカバン, và không phải cái nhỏ mà là 大きいの.\n\nLời thoại:\nデパートで、女の人と店の人が話しています。店の人は、どのカバンを取りますか。\n女：すみません。その上の黒いカバンを取ってください。\n店：どちらですか。この小さいのですか。\n女：いいえ、大きいのです。\n店：はい。" },
+          { "question_text": "もんだい1・4ばん", "audio": "n5-2017-07-m1-q4", "choices": ["じしょと　えんぴつと　けしゴム", "じしょと　えんぴつと　とけい", "えんぴつと　けしゴムと　ノート", "じしょと　ノートと　とけい"], "correct_answer": 0, "explanation": "Để lên bàn: từ điển, bút chì, tẩy. Đồng hồ và vở cất vào cặp.\n\nLời thoại:\n教室で、先生が話しています。学生は、机の上に何を置きますか。\n先生：今からテストをします。このテストでは、辞書を使う問題がありますから、机の上に辞書を出してください。鉛筆と消しゴムも出してください。時計はカバンの中に入れてください。\n学生：先生、ノートはどうしますか。\n先生：ノートもカバンの中に入れてください。" },
+          { "question_text": "もんだい1・5ばん", "audio": "n5-2017-07-m1-q5", "choices": ["テレビを　見ます", "にもつを　へやに　もって　いきます", "買い物を　します", "ばんごはんを　食べます"], "correct_answer": 3, "explanation": "Ăn tối ở nhà hàng tầng 1 trước (すぐに行ってください). Hành lý do người của khách sạn mang lên; xem ti vi, mua sắm là sau bữa tối.\n\nLời thoại:\nバスの中で、旅行会社の人が学生に話しています。学生は、はじめに何をしますか。\n旅行会社の人：みなさん、ホテルに着きました。今から一階のレストランで晩ごはんを食べます。晩ごはんは7時からです。今6時50分ですから、すぐに行ってください。みなさんの荷物は、ホテルの人が部屋に持って行きます。晩ごはんの後は、テレビを見たり、買い物をしたりしてください。" },
+          { "question_text": "もんだい1・6ばん", "audio": "n5-2017-07-m1-q6", "choices": ["おにぎり", "のみもの", "おかし", "のみものと　おかし"], "correct_answer": 2, "explanation": "Người nữ mang cơm nắm. Đồ uống nặng nên tới biển mới mua, vậy người nam chỉ mang bánh kẹo.\n\nLời thoại:\n男の人と女の人が話しています。男の人は、何を持って行きますか。\n男：来週の日曜日、海へ行きますね。何を持って行きましょうか。\n女：私はおにぎりを持って行きます。\n男：じゃあ、僕は…。\n女：飲み物とお菓子をお願いします。\n男：はい。飲み物とお菓子ですね。\n女：あ、飲み物は重いですね。海に着いてから買いましょう。\n男：そうですね。" },
+          { "question_text": "もんだい1・7ばん", "audio": "n5-2017-07-m1-q7", "choices": ["1ばん", "3ばん", "5ばん", "7ばん"], "correct_answer": 3, "explanation": "Tới ga Midori có xe số 3, 5, 7. Chủ nhật không có số 5, số 3 chỉ chạy sáng và chiều tối → số 7.\n\nLời thoại:\nバス停で、女の人とバス会社の人が話しています。女の人は、何番のバスに乗りますか。\n女：すみません、1番のバスは緑駅に行きますか。\n男：いいえ。緑駅に行くバスは、3番と5番と7番ですよ。\n女：そうですか。\n男：ああ、でも今日は日曜日ですから、5番のバスはありません。\n女：そうですか。\n男：それから、3番は朝と夕方のバスですから、今の時間は7番ですね。\n女：わかりました。ありがとうございます。" }
+        ]
+      },
+      {
+        "mondai": 2,
+        "group_content": "はじめに　しつもんを　聞いて　ください。それから　話を　聞いて、1から4の　中から、いちばん　いい　ものを　一つ　えらんで　ください。",
+        "group_audio": "n5-2017-07-nghe",
+        "questions": [
+          { "question_text": "もんだい2・1ばん", "audio": "n5-2017-07-m2-q1", "choices": ["1じかん", "2じかん", "3じかん", "4じかん"], "correct_answer": 3, "explanation": "Mọi ngày bạn nữ học 1 tiếng, nhưng mai có bài kiểm tra nên hôm nay học 4 tiếng. 3 tiếng là của bạn nam.\n\nLời thoại:\n大学で、男の学生と女の学生が話しています。女の学生は、今日何時間勉強しますか。\n女：山田さんは、いつも何時間ぐらい勉強しますか。\n男：毎日3時間ぐらいです。\n女：私は毎日1時間です。あ、でも、明日はテストがありますから、今日は4時間勉強します。\n男：そうですか。" },
+          { "question_text": "もんだい2・2ばん", "audio": "n5-2017-07-m2-q2", "choices": ["512-7734", "512-7743", "521-7734", "521-7743"], "correct_answer": 1, "explanation": "Không phải 7734 mà là 7743 (～じゃなくて～) → 512-7743.\n\nLời thoại:\n男の人と女の人が話しています。女の人の電話番号は、何番ですか。\n男：あのー、山田さんの電話番号は、512-7734ですね。\n女：いいえ、7734じゃなくて、7743です。\n男：えっ、ちょっと待ってください。メモします。\n女：512-7743です。\n男：はい、ありがとうございました。" },
+          { "question_text": "もんだい2・3ばん", "audio": "n5-2017-07-m2-q3", "choices": ["りょうしん", "おとうと", "あね", "あねと　おとうと"], "correct_answer": 2, "explanation": "今、姉と一緒に住んでいます: sống với chị gái. Em trai sống cùng bố mẹ ở xa.\n\nLời thoại:\n女の学生と男の学生が話しています。男の学生は、誰と住んでいますか。\n女：山田さんは、お父さんとお母さんと一緒に住んでいますか。\n男：いえ、両親は遠くに住んでいます。\n女：そうですか。\n男：今、姉と一緒に住んでいます。\n女：兄弟は一人ですか。\n男：あ、弟もいますよ。弟は両親と一緒です。" },
+          { "question_text": "もんだい2・4ばん", "audio": "n5-2017-07-m2-q4", "choices": ["しょくどう", "きょうしつ", "きっさてん", "パンや"], "correct_answer": 1, "explanation": "Thứ bảy nhà ăn và quán nước của trường nghỉ, nên mua bánh ở tiệm rồi ăn ở lớp học (教室で食べましょうか).\n\nLời thoại:\n学校で、男の学生と女の学生が話しています。二人は、どこで昼ごはんを食べますか。\n男：もう1時ですね。何か食べませんか。\n女：そうですね。でも、今日は土曜日だから、学校の食堂や喫茶店は休みですよ。\n男：じゃあ、パン屋でパンを買って、教室で食べましょうか。\n女：そうですね。" },
+          { "question_text": "もんだい2・5ばん", "audio": "n5-2017-07-m2-q5", "choices": ["くろい　えんぴつ", "あかい　えんぴつ", "くろい　ボールペン", "あかい　ボールペン"], "correct_answer": 2, "explanation": "Dùng bút bi chứ không dùng bút chì, viết màu đen chứ không viết màu đỏ.\n\nLời thoại:\n教室で、先生が学生に話しています。学生は、何で名前を書きますか。\n先生：はい、じゃあ、ちょっと聞いてください。えー、来月のバス旅行に行きたい人は、この紙にボールペンで名前を書いてください。鉛筆じゃなくて、ボールペンですよ。黒で書いてください。赤で書かないでくださいね。" },
+          { "question_text": "もんだい2・6ばん", "audio": "n5-2017-07-m2-q6", "choices": ["えきの　まえの　きっさてん", "えきの　なか", "サッカーじょう", "レストラン"], "correct_answer": 0, "explanation": "Ga đông người nên hẹn ở quán nước trước ga lúc 5 giờ. Nhà hàng là chỗ ăn tối sau khi xem bóng đá.\n\nLời thoại:\n女の学生と男の学生が話しています。二人は、明日どこで会いますか。\n「明日の夜、一緒にサッカーを見に行きませんか。」\n「いいですね。どこで会いましょうか。」\n「5時に駅で会いませんか。」\n「駅は人が多いですよ。」\n「そうですね。じゃあ、駅の前の喫茶店はどうですか。」\n「はい、そうしましょう。」\n「あ、サッカーを見てから、近くのレストランで晩ご飯を食べませんか。」\n「ええ。じゃあ、明日5時に会いましょう。」" }
+        ]
+      },
+      {
+        "mondai": 3,
+        "group_content": "しつもんを　聞いて　ください。その人は　何と　言いますか。1から3の　中から、いちばん　いい　ものを　一つ　えらんで　ください。（Ba phương án được đọc trong file nghe, không in trong đề.）",
+        "group_audio": "n5-2017-07-nghe",
+        "questions": [
+          { "question_text": "もんだい3・1ばん", "audio": "n5-2017-07-m3-q1", "choices": ["1", "2", "3"], "correct_answer": 0, "explanation": "Ăn xong thì nói ごちそうさまでした. いただきます nói trước khi ăn.\n\nLời thoại:\nご飯を食べました。何と言いますか。\n1　ごちそうさまでした。\n2　いただきます。\n3　どういたしまして。" },
+          { "question_text": "もんだい3・2ばん", "audio": "n5-2017-07-m3-q2", "choices": ["1", "2", "3"], "correct_answer": 2, "explanation": "Nhường ghế trên tàu: ここ、どうぞ (mời ngồi đây).\n\nLời thoại:\n電車の中です。女の人が来ました。何と言いますか。\n1　どうもありがとう。\n2　はじめまして。\n3　ここ、どうぞ。" },
+          { "question_text": "もんだい3・3ばん", "audio": "n5-2017-07-m3-q3", "choices": ["1", "2", "3"], "correct_answer": 1, "explanation": "Chào bạn khi ra về: じゃあ、また (hẹn gặp lại). いってきます nói khi ra khỏi nhà, ただいま nói khi về tới nhà.\n\nLời thoại:\n家へ帰ります。友達に何と言いますか。\n1　いってきます。\n2　じゃあ、また。\n3　ただいま。" },
+          { "question_text": "もんだい3・4ばん", "audio": "n5-2017-07-m3-q4", "choices": ["1", "2", "3"], "correct_answer": 2, "explanation": "Mua tem: 切手をください (cho tôi tem). Câu 1 là rủ mua, câu 2 là lời mời nhận.\n\nLời thoại:\n郵便局で切手を買います。何と言いますか。\n1　切手を買いませんか。\n2　切手をどうぞ。\n3　切手をください。" },
+          { "question_text": "もんだい3・5ばん", "audio": "n5-2017-07-m3-q5", "choices": ["1", "2", "3"], "correct_answer": 1, "explanation": "Bạn không có bút chì, mình cho mượn: 鉛筆、使いますか (cậu dùng bút chì không?). Câu 3 là mình hỏi mượn bạn.\n\nLời thoại:\n友達は鉛筆がありません。友達に何と言いますか。\n1　鉛筆、借りましょうか。\n2　鉛筆、使いますか。\n3　鉛筆、貸してください。" }
+        ]
+      },
+      {
+        "mondai": 4,
+        "group_content": "ぶんを　聞いて、1から3の　中から、いちばん　いい　ものを　一つ　えらんで　ください。（Câu hỏi và ba phương án được đọc trong file nghe, không in trong đề.）",
+        "group_audio": "n5-2017-07-nghe",
+        "questions": [
+          { "question_text": "もんだい4・1ばん", "audio": "n5-2017-07-m4-q1", "choices": ["1", "2", "3"], "correct_answer": 0, "explanation": "Hỏi ngày mấy (何日) → 3日です (mùng 3). 3週間 là 3 tuần, 3時 là 3 giờ.\n\nLời thoại:\n今日は何日ですか。\n1　3日です。\n2　3週間です。\n3　3時です。" },
+          { "question_text": "もんだい4・2ばん", "audio": "n5-2017-07-m4-q2", "choices": ["1", "2", "3"], "correct_answer": 0, "explanation": "Hỏi thư viện ở đâu (どこ) → あそこです (ở đằng kia).\n\nLời thoại:\nすみません、図書館はどこですか。\n1　あそこです。\n2　6時までです。\n3　本を借ります。" },
+          { "question_text": "もんだい4・3ばん", "audio": "n5-2017-07-m4-q3", "choices": ["1", "2", "3"], "correct_answer": 1, "explanation": "Hỏi mấy giờ (何時に) → 9時半です. Câu 1 trả lời phương tiện, câu 3 trả lời số người.\n\nLời thoại:\n明日、何時に学校に来ますか。\n1　バスで来ます。\n2　9時半です。\n3　6人です。" },
+          { "question_text": "もんだい4・4ばん", "audio": "n5-2017-07-m4-q4", "choices": ["1", "2", "3"], "correct_answer": 2, "explanation": "Được đề nghị xách đồ giúp (持ちましょうか) thì cảm ơn: ありがとうございます.\n\nLời thoại:\n田中さん、その荷物を持ちましょうか。\n1　どういたしまして。\n2　持ちませんでした。\n3　ありがとうございます。" },
+          { "question_text": "もんだい4・5ばん", "audio": "n5-2017-07-m4-q5", "choices": ["1", "2", "3"], "correct_answer": 2, "explanation": "Được rủ nghỉ một chút (休みませんか) → そうしましょう (làm vậy đi).\n\nLời thoại:\nちょっと休みませんか。\n1　日曜日です。\n2　お元気ですか。\n3　そうしましょう。" },
+          { "question_text": "もんだい4・6ばん", "audio": "n5-2017-07-m4-q6", "choices": ["1", "2", "3"], "correct_answer": 0, "explanation": "Hỏi sách về cái gì (何の本) → 料理の本です (sách nấu ăn). 私の本です trả lời cho câu hỏi 誰の本.\n\nLời thoại:\nそれは何の本ですか。\n1　料理の本です。\n2　私の本です。\n3　はい、そうです。" }
+        ]
+      }
+    ]
+  }
+}
