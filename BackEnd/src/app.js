@@ -30,6 +30,7 @@ import { errorHandler, notFoundHandler } from './middleware/error.middleware.js'
 import { productionResponseSanitizer, securityHeaders } from './middleware/security.middleware.js';
 import env from './config/env.js';
 import { UPLOADS_ROOT } from './shared/files/image-store.js';
+import { createMediaMirror } from './shared/files/media-mirror.js';
 import { LISTENING_AUDIO_PREFIX, LISTENING_AUDIO_ROOT } from './modules/listening/listening-content.js';
 
 const app = express();
@@ -52,6 +53,17 @@ app.use(timezoneMiddleware);
 app.use('/uploads', express.static(UPLOADS_ROOT));
 // Âm thanh いろどり của luyện nghe: hàng trăm MB, nằm ở data/audio và không vào git.
 app.use(LISTENING_AUDIO_PREFIX, express.static(LISTENING_AUDIO_ROOT));
+// Máy chủ không có ổ đĩa lâu dài: tệp không có tại chỗ thì lấy từ kho media.
+if (env.mediaRepo && env.mediaToken) {
+  const mirror = createMediaMirror({ repo: env.mediaRepo, token: env.mediaToken });
+  app.use('/uploads', mirror('uploads'));
+  app.use(LISTENING_AUDIO_PREFIX, mirror('audio'));
+  app.use('/download', mirror('download'));
+}
+if (env.webRoot) {
+  // Flutter không đổi tên main.dart.js theo nội dung, nên trình duyệt phải hỏi lại mỗi lần.
+  app.use(express.static(env.webRoot, { setHeaders: (res) => res.setHeader('Cache-Control', 'no-cache') }));
+}
 
 app.use('/api/users', UserRoutes);
 app.use('/api/vocabulary', VocabularyRoutes);

@@ -1,0 +1,32 @@
+# Triển khai miễn phí trên Render: Dashboard → New → Blueprint → chọn repo này.
+# Biến có `sync: false` được hỏi lúc tạo, không bao giờ ghi giá trị vào đây.
+services:
+  - type: web
+    name: mixi-app
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./deploy/render.Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/news?limit=1
+    envVars:
+      # Tên mixi-app đã có người dùng thì Render cấp tên khác: sửa cả ba địa chỉ rồi deploy lại.
+      - key: API_BASE_URL
+        value: https://mixi-app.onrender.com/api
+      - key: FRONTEND_URL
+        value: https://mixi-app.onrender.com
+      - key: CORS_ORIGINS
+        value: https://mixi-app.onrender.com
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DB_NAME
+        value: AppHocTiengNhat
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: HF_MEDIA_REPO
+        sync: false
+      - key: HF_TOKEN
+        sync: false

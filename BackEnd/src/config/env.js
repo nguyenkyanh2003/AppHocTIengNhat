@@ -48,6 +48,11 @@ const env = Object.freeze({
   emailPassword: process.env.EMAIL_PASSWORD,
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:8080',
   trustProxySetting: process.env.TRUST_PROXY,
+  // Kho dataset Hugging Face riêng tư chứa video, âm thanh; bỏ trống thì chỉ đọc từ ổ đĩa.
+  mediaRepo: process.env.HF_MEDIA_REPO,
+  mediaToken: process.env.HF_TOKEN,
+  // Thư mục bản web Flutter đã build, khi server phục vụ luôn cả web.
+  webRoot: process.env.WEB_ROOT,
   trustProxy: parseTrustProxy(process.env.TRUST_PROXY) ?? false,
   corsOrigins: (process.env.CORS_ORIGINS || process.env.FRONTEND_URL || 'http://localhost:8080,http://localhost:3000')
     .split(',')

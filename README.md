@@ -561,6 +561,32 @@ bộ nhớ, không giải nén ra ổ đĩa (lỗi Zip Slip của `unzipper` c�
 Excel; route nhập Excel chỉ admin gọi được. Khi `exceljs` ra bản vá chuỗi phụ thuộc thì nâng
 lên và chạy lại `npm test`.
 
+### Triển khai miễn phí (Render + Hugging Face)
+
+`render.yaml` dựng web và API trong một container trên Render Free; MongoDB vẫn ở Atlas. Render
+Free không có ổ đĩa lâu dài, nên video và âm thanh nằm ở một kho dataset Hugging Face **riêng tư**:
+server giữ token, xin link ký sẵn có hạn rồi chuyển hướng trình phát tới đó
+(`BackEnd/src/shared/files/media-mirror.js`).
+
+1. Đăng nhập Hugging Face trên máy (`hf auth login`), rồi đẩy media lên:
+
+   ```powershell
+   hf repos create mixi-media --type dataset --private
+   hf upload <tài khoản>/mixi-media BackEnd/uploads/lesson-videos uploads/lesson-videos --type dataset
+   hf upload <tài khoản>/mixi-media BackEnd/uploads/news uploads/news --type dataset
+   hf upload <tài khoản>/mixi-media BackEnd/uploads/DeThi uploads/DeThi --type dataset
+   hf upload <tài khoản>/mixi-media BackEnd/data/audio audio --type dataset
+   ```
+
+2. Atlas → Network Access: cho phép `0.0.0.0/0`, vì Render Free không có IP cố định riêng.
+3. Render → New → Blueprint → chọn repo. Điền `MONGODB_URI`, `HF_MEDIA_REPO`
+   (`<tài khoản>/mixi-media`) và `HF_TOKEN` (token **chỉ đọc**, giới hạn đúng kho đó).
+4. Build APK với `API_BASE_URL=https://<tên>.onrender.com/api`, đẩy lên kho ở `download/mixi.apk`;
+   link tải là `https://<tên>.onrender.com/download/mixi.apk`.
+
+Giới hạn của gói miễn phí: ngủ sau 15 phút không ai dùng và mất khoảng một phút để thức, chặn cổng
+SMTP nên "Quên mật khẩu" không gửi được thư, ảnh người dùng tải lên mất khi container khởi động lại.
+
 ### Gửi thư quên mật khẩu
 
 "Quên mật khẩu" gửi thư qua Gmail bằng **mật khẩu ứng dụng**, không phải mật khẩu đăng nhập

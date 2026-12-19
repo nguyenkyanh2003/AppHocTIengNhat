@@ -1,0 +1,16 @@
+# Chỉ áp cho render.Dockerfile. Render build từ bản clone sạch nên phần lớn chỉ cần khi build thử ở máy.
+*
+!FrontEnd
+!BackEnd
+**/.env
+**/.env.*
+**/node_modules
+**/build
+**/.dart_tool
+**/*.log
+BackEnd/uploads
+BackEnd/data/audio
+BackEnd/data/jlpt
+BackEnd/data/Video_baihoc
+BackEnd/backups
+BackEnd/tests
