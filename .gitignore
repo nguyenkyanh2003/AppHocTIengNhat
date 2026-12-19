@@ -17,6 +17,7 @@ npm-debug.log*
 **/.flutter-plugins
 **/.flutter-plugins-dependencies
 **/build/
+**/.kotlin/
 
 # Local IDE and OS state
 .vscode/
