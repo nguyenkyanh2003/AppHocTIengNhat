@@ -99,57 +99,56 @@ const grammars = [
       { sentence: '行きませんでした。', meaning: 'Tôi đã không đi.' }
     ]
   },
-  // N4 Grammar
   {
-    title: 'てform + ください',
+    title: '〜てください',
     structure: 'Động từ thể て + ください',
     meaning: 'Hãy... / Xin hãy...',
     usage: 'Yêu cầu ai đó làm gì một cách lịch sự',
-    level: 'N4',
+    level: 'N5',
     examples: [
       { sentence: '待ってください。', meaning: 'Xin hãy đợi.' },
       { sentence: '見てください。', meaning: 'Hãy nhìn đây.' }
     ]
   },
   {
-    title: 'てform + いる',
-    structure: 'Động từ thể て + いる',
+    title: '〜ています',
+    structure: 'Động từ thể て + います',
     meaning: 'Đang... / Trạng thái tiếp diễn',
     usage: 'Diễn tả hành động đang diễn ra hoặc trạng thái',
-    level: 'N4',
+    level: 'N5',
     examples: [
       { sentence: '本を読んでいます。', meaning: 'Tôi đang đọc sách.' },
       { sentence: '結婚しています。', meaning: 'Tôi đã kết hôn (trạng thái).' }
     ]
   },
   {
-    title: 'たい',
-    structure: 'Động từ (bỏ ます) + たい',
+    title: '〜たいです',
+    structure: 'Động từ (bỏ ます) + たいです',
     meaning: 'Muốn...',
     usage: 'Diễn tả mong muốn của người nói',
-    level: 'N4',
+    level: 'N5',
     examples: [
       { sentence: '日本に行きたいです。', meaning: 'Tôi muốn đi Nhật.' },
       { sentence: '寿司を食べたい。', meaning: 'Tôi muốn ăn sushi.' }
     ]
   },
   {
-    title: 'ないでください',
+    title: '〜ないでください',
     structure: 'Động từ thể ない + でください',
     meaning: 'Xin đừng...',
     usage: 'Yêu cầu ai đó không làm gì',
-    level: 'N4',
+    level: 'N5',
     examples: [
       { sentence: '触らないでください。', meaning: 'Xin đừng chạm vào.' },
       { sentence: '心配しないでください。', meaning: 'Xin đừng lo lắng.' }
     ]
   },
   {
-    title: 'ことができる',
-    structure: 'Động từ từ điển + ことができる',
+    title: '〜ことができます',
+    structure: 'Động từ thể từ điển + ことができます',
     meaning: 'Có thể...',
     usage: 'Diễn tả khả năng',
-    level: 'N4',
+    level: 'N5',
     examples: [
       { sentence: '日本語を話すことができます。', meaning: 'Tôi có thể nói tiếng Nhật.' },
       { sentence: '泳ぐことができません。', meaning: 'Tôi không biết bơi.' }
@@ -157,7 +156,7 @@ const grammars = [
   },
   // N3 Grammar
   {
-    title: 'ようにする',
+    title: '〜ようにする',
     structure: 'Động từ từ điển + ようにする',
     meaning: 'Cố gắng để...',
     usage: 'Diễn tả nỗ lực để đạt được điều gì',
@@ -168,7 +167,7 @@ const grammars = [
     ]
   },
   {
-    title: 'ようになる',
+    title: '〜ようになる',
     structure: 'Động từ từ điển + ようになる',
     meaning: 'Trở nên có thể...',
     usage: 'Diễn tả sự thay đổi khả năng',
@@ -179,7 +178,7 @@ const grammars = [
     ]
   },
   {
-    title: 'という',
+    title: '〜という',
     structure: 'A という B',
     meaning: 'B gọi là A / B tên là A',
     usage: 'Giới thiệu tên hoặc giải thích',

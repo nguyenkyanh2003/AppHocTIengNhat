@@ -5,7 +5,7 @@ import mongoose from 'mongoose';
 import Grammar from '../model/Grammar.js';
 import Lesson from '../model/Lesson.js';
 import { applyPlan, planUpserts, printPlan } from './content-upsert.js';
-import { LEVELS, grammarKey, planLessonGrammar } from './grammar-catalog.js';
+import { LEVELS, grammarKey, planGrammarRenames, planLessonGrammar } from './grammar-catalog.js';
 
 /**
  * Nạp kho ngữ pháp N5–N3 (`data/content/grammar-n5.json`, `grammar-n4.json`,
@@ -15,6 +15,9 @@ import { LEVELS, grammarKey, planLessonGrammar } from './grammar-catalog.js';
  *   node scripts/import-grammar-catalog.js                         # chỉ đọc: in kế hoạch
  *   node scripts/import-grammar-catalog.js --apply                 # ghi
  *   node scripts/import-grammar-catalog.js --apply --relink=N3     # xếp lại ngữ pháp của bài N3
+ *
+ * Mẫu còn mang tên cũ được đổi tên trước (`planGrammarRenames`), nếu không thì
+ * nạp kho sẽ tạo thêm bản thứ hai của cùng mẫu đó.
  *
  * Mẫu đã có (cùng cấp và tiêu đề) giữ nguyên; bài đã có ngữ pháp không bị gắn
  * lại, trừ bài thuộc cấp ghi trong `--relink` (vd bài N3 trước kia chỉ gắn được
@@ -45,14 +48,24 @@ const run = async () => {
   console.log(`✅ Đã kết nối ${mongoose.connection.name}`);
 
   try {
-    const plan = planUpserts({ rows, existing: await Grammar.find().lean(), keyOf: grammarKey });
+    const stored = await Grammar.find().lean();
+    const renames = planGrammarRenames(stored);
+    console.log(`\n✏️  Đổi tên ${renames.length} mẫu${apply ? '' : ' (chưa ghi)'}`);
+    for (const { id, from, to } of renames) {
+      console.log(`   • ${from} → ${grammarKey(to)}`);
+      if (apply) await Grammar.updateOne({ _id: id }, { $set: to }, { runValidators: true });
+    }
+    const renamed = new Map(renames.map(({ id, to }) => [String(id), to]));
+    const existing = stored.map((grammar) => ({ ...grammar, ...renamed.get(String(grammar._id)) }));
+
+    const plan = planUpserts({ rows, existing, keyOf: grammarKey });
     printPlan('Ngữ pháp', { ...plan, update: [] }, { dryRun: !apply });
     if (apply) await applyPlan({ model: Grammar, plan: { ...plan, update: [] }, overwrite: false });
 
     // Gắn vào bài học dựa trên kho sau khi nhập (chỉ đọc thì dùng kho giả định).
     const grammars = apply
       ? await Grammar.find().select('title level lesson_id').lean()
-      : [...(await Grammar.find().select('title level lesson_id').lean()), ...plan.create.map((row, i) => ({ ...row, _id: `new-${i}` }))];
+      : [...existing, ...plan.create.map((row, i) => ({ ...row, _id: `new-${i}` }))];
     const lessons = await Lesson.find().select('title level order grammars videos.kind videos.transcript.speaker_ja videos.transcript.text_ja dialogue.text_ja').lean();
     const links = planLessonGrammar({ lessons, grammars, relinkLevels });
     const byId = new Map(grammars.map((grammar) => [String(grammar._id), grammar.title]));

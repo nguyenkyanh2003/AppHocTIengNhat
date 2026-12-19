@@ -11,6 +11,35 @@
 export const LEVELS = ['N5', 'N4', 'N3', 'N2', 'N1'];
 export const grammarKey = (grammar) => `${grammar.level}:${grammar.title}`;
 
+/**
+ * Tám mẫu đầu tiên của kho được đặt tên trước khi có quy ước "〜mẫu ở thể lịch
+ * sự": tên lẫn chữ Latin ("てform + いる"), và năm mẫu xếp N4 dù giáo trình sơ
+ * cấp dạy ở nửa đầu (Minna no Nihongo bài 13–18, tức N5).
+ *
+ * Sửa trên chính bản ghi cũ chứ không tạo bản mới: bài học trỏ tới ngữ pháp
+ * bằng `_id`.
+ */
+const RENAMES = [
+  { from: 'N4:てform + ください', to: { title: '〜てください', level: 'N5' } },
+  { from: 'N4:てform + いる', to: { title: '〜ています', level: 'N5', structure: 'Động từ thể て + います' } },
+  { from: 'N4:たい', to: { title: '〜たいです', level: 'N5', structure: 'Động từ (bỏ ます) + たいです' } },
+  { from: 'N4:ないでください', to: { title: '〜ないでください', level: 'N5' } },
+  { from: 'N4:ことができる', to: { title: '〜ことができます', level: 'N5', structure: 'Động từ thể từ điển + ことができます' } },
+  { from: 'N3:ようにする', to: { title: '〜ようにする', level: 'N3' } },
+  { from: 'N3:ようになる', to: { title: '〜ようになる', level: 'N3' } },
+  { from: 'N3:という', to: { title: '〜という', level: 'N3' } },
+];
+
+/** Bản ghi còn mang tên cũ. Tên mới đã có bản ghi khác thì bỏ qua, không tạo hai mẫu trùng tên. */
+export const planGrammarRenames = (grammars) => {
+  const byKey = new Map(grammars.map((grammar) => [grammarKey(grammar), grammar]));
+  return RENAMES.filter(({ from, to }) => byKey.has(from) && !byKey.has(grammarKey(to))).map(({ from, to }) => ({
+    id: byKey.get(from)._id,
+    from,
+    to,
+  }));
+};
+
 /** Số mẫu tối đa gắn vào một bài — đủ để học, không thành danh sách dài. */
 export const MAX_GRAMMAR_PER_LESSON = 6;
 
@@ -19,14 +48,14 @@ const MARKERS = {
   'N5:を (wo)': 'を',
   'N5:ます / ません': 'ません(?!か|でした)',
   'N5:ました / ませんでした': 'ました|ませんでした',
-  'N4:てform + ください': '[てで]ください',
-  'N4:てform + いる': '[てで]います|[てで]いる',
-  'N4:ないでください': 'ないでください',
-  'N4:たい': 'たい(です|んです|と思)',
-  'N4:ことができる': 'ことができ',
-  'N3:ようにする': 'ようにし',
-  'N3:という': 'という',
-  'N3:ようになる': 'ようにな',
+  'N5:〜てください': '[てで]ください',
+  'N5:〜ています': '[てで]います|[てで]いる',
+  'N5:〜ないでください': 'ないでください',
+  'N5:〜たいです': 'たい(です|んです|と思)',
+  'N5:〜ことができます': 'ことができ',
+  'N3:〜ようにする': 'ようにし',
+  'N3:〜という': 'という',
+  'N3:〜ようになる': 'ようにな',
   // Dạng nói: chỉ nhận って đứng sau câu/danh từ — って của thể て (行って, 持って) không tính.
   'N3:〜って (trích dẫn, nêu chủ đề – văn nói)': 'んだって|のって|っていう|って(言|書|思)',
   'N3:〜ということだ / 〜ってこと (tóm lại, xác nhận)': 'ってこと|っていうこと|ということ',

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
-import { MAX_GRAMMAR_PER_LESSON, markerOf, planLessonGrammar } from '../scripts/grammar-catalog.js';
+import { MAX_GRAMMAR_PER_LESSON, markerOf, planGrammarRenames, planLessonGrammar } from '../scripts/grammar-catalog.js';
 
 const GRAMMAR_FILES = { 'grammar-n5.json': 'N5', 'grammar-n4.json': 'N4', 'grammar-n3.json': 'N3' };
 const readContent = (file) => JSON.parse(readFileSync(new URL(`../data/content/${file}`, import.meta.url), 'utf8'));
@@ -34,6 +34,36 @@ test('mỗi mẫu trong file dữ liệu đều có dấu hiệu nhận biết, 
   const rows = Object.keys(GRAMMAR_FILES).flatMap(readContent);
   const manual = rows.filter((row) => !markerOf(row)).map((row) => row.title);
   assert.deepEqual(manual, ['も', 'と (và / cùng với)', 'Tính từ đuôi な', 'Thể thường (普通形)']);
+});
+
+test('đổi tên tám mẫu cũ: tên mới bắt đầu bằng 〜, vẫn có dấu hiệu nhận biết', () => {
+  const old = [
+    grammar('a', 'N4', 'てform + いる'),
+    grammar('b', 'N4', 'ことができる'),
+    grammar('c', 'N3', 'ようにする'),
+    grammar('d', 'N5', '〜てから'),
+  ];
+  const plans = planGrammarRenames(old);
+
+  assert.deepEqual(plans.map(({ id, to }) => [id, to.level, to.title]), [
+    ['a', 'N5', '〜ています'],
+    ['b', 'N5', '〜ことができます'],
+    ['c', 'N3', '〜ようにする'],
+  ]);
+  for (const { to } of plans) assert.ok(markerOf(to), to.title);
+});
+
+test('chạy lại lần hai hoặc tên mới đã có bản ghi khác thì không đổi gì', () => {
+  assert.deepEqual(planGrammarRenames([grammar('a', 'N5', '〜ています')]), []);
+  assert.deepEqual(planGrammarRenames([grammar('a', 'N4', 'てform + いる'), grammar('b', 'N5', '〜ています')]), []);
+});
+
+test('không tên mẫu nào lẫn chữ "form"', () => {
+  const titles = Object.keys(GRAMMAR_FILES).flatMap(readContent).map((row) => row.title);
+  const seed = readFileSync(new URL('../scripts/seed-grammar.js', import.meta.url), 'utf8');
+  for (const [, title] of seed.matchAll(/^ {4}title: '(.+)',$/gm)) titles.push(title);
+  assert.ok(titles.length > 110, `chỉ đọc được ${titles.length} tên`);
+  assert.deepEqual(titles.filter((title) => /form/i.test(title)), []);
 });
 
 test('gắn mẫu có trong lời thoại, không khó hơn cấp bài; mẫu hiếm xếp trước', () => {

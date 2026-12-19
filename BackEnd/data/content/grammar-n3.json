@@ -1,6 +1,6 @@
 [
   {
-    "title": "ようにする",
+    "title": "〜ようにする",
     "structure": "V辞書形／Vない + ようにする",
     "meaning": "Cố gắng (tạo thói quen) để...",
     "usage": "Nỗ lực làm hoặc tránh một việc; ようにしています là thói quen đang giữ, ようにします là lời hứa sẽ cố gắng.",
@@ -13,7 +13,7 @@
     ]
   },
   {
-    "title": "ようになる",
+    "title": "〜ようになる",
     "structure": "V辞書形／V可能形 + ようになる",
     "meaning": "Trở nên (có thể)...; bắt đầu (có thói quen)...",
     "usage": "Diễn tả sự thay đổi dần về năng lực hoặc thói quen theo thời gian.",
@@ -26,7 +26,7 @@
     ]
   },
   {
-    "title": "という",
+    "title": "〜という",
     "structure": "N1 + という + N2",
     "meaning": "N2 có tên là N1; N2 gọi là N1",
     "usage": "Giới thiệu tên của người, nơi chốn, sự vật mà người nghe có thể chưa biết. Văn nói thường thành っていう.",
