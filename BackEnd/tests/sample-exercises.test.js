@@ -5,7 +5,7 @@ import mongoose from 'mongoose';
 
 import Exercise from '../model/Exercise.js';
 import { loadVideoKeyPhrases } from '../scripts/lesson-video-phrases.js';
-import { buildChoices, exercisesForLesson, SAMPLE_EXERCISES } from '../scripts/sample-exercises.js';
+import { buildChoices, exercisesForLesson, grammarExerciseForLesson, SAMPLE_EXERCISES } from '../scripts/sample-exercises.js';
 import { SITUATIONAL_LESSONS } from '../scripts/situational-lessons.js';
 
 /**
@@ -109,4 +109,65 @@ test('choices are deterministic and rotate the correct position', () => {
   assert.equal(buildChoices(pool, 2, pick).findIndex((a) => a.is_correct), 2);
   // Không đủ ba đáp án nhiễu khác chữ thì không dựng câu hỏi.
   assert.equal(buildChoices([{ meaning: 'a' }, { meaning: 'a' }, { meaning: 'b' }], 0, pick), null);
+});
+
+test('reading exercises are filed under Kanji so that filter is never empty', () => {
+  const types = new Map(SAMPLE_EXERCISES.map(({ exercise }) => [exercise.title.split(' — ')[0], exercise.type]));
+  assert.deepEqual(Object.fromEntries(types), {
+    'Nghĩa của từ': 'Từ vựng',
+    'Cách đọc': 'Kanji',
+    'Hội thoại': 'Tổng hợp',
+  });
+});
+
+const grammarOf = (title, meaning, index) => ({
+  title,
+  meaning,
+  structure: `cấu trúc ${index}`,
+  examples: [
+    { sentence: `例${index}。`, meaning: `Ví dụ ${index}.` },
+    { sentence: `文${index}。`, meaning: `Câu ${index}.` },
+  ],
+});
+const grammarLesson = { title: 'Tình huống: Đi tàu', level: 'N4' };
+const grammars = [
+  ['〜でしょう', 'Có lẽ, chắc là...'],
+  ['〜かもしれません', 'Có lẽ..., không chừng...'],
+  ['〜から (lý do)', 'Vì... nên...'],
+  ['〜とき', 'Khi...'],
+  ['Thể bị động (〜られる)', 'Bị..., được...'],
+].map(([title, meaning], index) => grammarOf(title, meaning, index));
+
+test('grammar exercises pass the model validation and have one correct answer out of four', () => {
+  const exercise = grammarExerciseForLesson(grammarLesson, grammars);
+  const error = new Exercise({ ...exercise, lesson_id: new mongoose.Types.ObjectId() }).validateSync();
+
+  assert.equal(error, undefined);
+  assert.equal(exercise.type, 'Ngữ pháp');
+  assert.equal(exercise.title, 'Ngữ pháp — Đi tàu');
+  assert.equal(exercise.level, 'N4');
+  for (const question of exercise.questions) {
+    assert.equal(new Set(question.answers.map((answer) => answer.content)).size, 4, question.content);
+    assert.equal(question.answers.filter((answer) => answer.is_correct).length, 1, question.content);
+  }
+});
+
+test('a pattern with a similar meaning is never offered as a wrong answer', () => {
+  const [maybe] = grammarExerciseForLesson(grammarLesson, grammars).questions;
+
+  assert.match(maybe.content, /〜でしょう/);
+  assert.equal(correct(maybe), 'Có lẽ, chắc là...');
+  assert.ok(!maybe.answers.some((answer) => answer.content === 'Có lẽ..., không chừng...'));
+});
+
+test('a pattern name does not give its own meaning away', () => {
+  const asked = grammarExerciseForLesson(grammarLesson, grammars).questions.map((question) => question.content);
+
+  assert.ok(asked.includes('Trong câu「例2。」, mẫu「〜から」diễn tả điều gì?'));
+  assert.ok(!asked.some((content) => content.includes('lý do') || content.includes('Thể bị động')));
+});
+
+test('a lesson with too few patterns gets no grammar exercise', () => {
+  assert.equal(grammarExerciseForLesson(grammarLesson, []), null);
+  assert.equal(grammarExerciseForLesson(grammarLesson, grammars.slice(0, 2)), null);
 });

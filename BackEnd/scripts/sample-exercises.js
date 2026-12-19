@@ -5,14 +5,17 @@ const CHOICES = 4;
 
 /**
  * Đáp án đúng cộng ba đáp án nhiễu khác chữ, đáp án đúng xoay vòng vị trí theo
- * câu để người học không đoán được bằng vị trí.
+ * câu để người học không đoán được bằng vị trí. `confusable` loại đáp án nhiễu
+ * tuy khác chữ nhưng cũng có thể coi là đúng.
  */
-export const buildChoices = (pool, index, pick) => {
+export const buildChoices = (pool, index, pick, confusable = () => false) => {
   const correct = pick(pool[index]);
   const distractors = [];
   for (let step = 1; step < pool.length && distractors.length < CHOICES - 1; step += 1) {
-    const candidate = pick(pool[(index + step) % pool.length]);
-    if (candidate !== correct && !distractors.includes(candidate)) distractors.push(candidate);
+    const other = pool[(index + step) % pool.length];
+    const candidate = pick(other);
+    if (candidate === correct || distractors.includes(candidate) || confusable(pool[index], other)) continue;
+    distractors.push(candidate);
   }
   if (distractors.length < CHOICES - 1) return null;
 
@@ -73,6 +76,72 @@ const dialogueQuestions = (turns) =>
     })
     .filter(Boolean);
 
+/** "〜から (lý do)" → "〜から": chú thích tiếng Việt trong tên mẫu nói luôn đáp án. */
+const patternName = (title) => title.replace(/\s*\([^()]*[A-Za-zÀ-ỹ][^()]*\)/g, '').trim();
+
+/** Tên mẫu còn chữ tiếng Việt ("Thể bị động") thì nghĩa đã nằm trong tên, hỏi cũng bằng thừa. */
+const namedInVietnamese = (name) => /[a-zà-ỹ]{2,}/i.test(name);
+
+/** Các vế nghĩa của một mẫu: "Có lẽ..., không chừng..." → ["có lẽ", "không chừng"]. */
+const meaningParts = (grammar) =>
+  grammar.meaning
+    .toLowerCase()
+    .split(/[,;/()]|\.{3}/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+/**
+ * Hai mẫu có vế nghĩa mở đầu giống nhau ("Có lẽ, chắc là..." và "Có lẽ...,
+ * không chừng...") thì nghĩa của mẫu này cũng đúng cho mẫu kia, không làm đáp
+ * án nhiễu cho nhau được.
+ */
+const similarMeaning = (a, b) =>
+  meaningParts(a).some((x) =>
+    meaningParts(b).some((y) => x === y || x.startsWith(`${y} `) || y.startsWith(`${x} `)),
+  );
+
+/** Nghĩa của mẫu, hỏi trong một câu cụ thể vì 〜から hay 〜そうです có nhiều nghĩa. */
+const patternQuestions = (grammars) =>
+  grammars
+    .map((grammar, index) => {
+      const name = patternName(grammar.title);
+      const example = grammar.examples?.[0];
+      if (!example || namedInVietnamese(name)) return null;
+      const answers = buildChoices(grammars, index, (g) => g.meaning, similarMeaning);
+      return (
+        answers && {
+          content: `Trong câu「${example.sentence}」, mẫu「${name}」diễn tả điều gì?`,
+          answers,
+          explanation: `${example.sentence} — ${example.meaning} Cấu trúc: ${grammar.structure}`,
+        }
+      );
+    })
+    .filter(Boolean);
+
+/** Chọn câu tiếng Nhật đúng nghĩa; lấy câu ví dụ khác với câu đã hiện ở trên. */
+const sentenceQuestions = (grammars) => {
+  const pool = grammars
+    .map((grammar) => ({ grammar, example: grammar.examples?.[1] ?? grammar.examples?.[0] }))
+    .filter(({ example }) => example);
+  return pool
+    .map(({ grammar, example }, index) => {
+      const answers = buildChoices(
+        pool,
+        index,
+        (item) => item.example.sentence,
+        (a, b) => a.example.meaning === b.example.meaning,
+      );
+      return (
+        answers && {
+          content: `Câu nào có nghĩa là “${example.meaning}”?`,
+          answers,
+          explanation: `${example.sentence} — mẫu ${grammar.title}: ${grammar.meaning}`,
+        }
+      );
+    })
+    .filter(Boolean);
+};
+
 const topicOf = (lesson) => lesson.title.replace(/^Tình huống:\s*/, '');
 
 /**
@@ -93,6 +162,7 @@ export const exercisesForLesson = (lesson, videoPhrases = []) => {
     },
     {
       title: `Cách đọc — ${topicOf(lesson)}`,
+      type: 'Kanji',
       description: `Chọn cách đọc đúng của các từ có chữ Hán trong bài "${topicOf(lesson)}".`,
       questions: readingQuestions(lesson.vocabularies),
     },
@@ -114,6 +184,27 @@ export const exercisesForLesson = (lesson, videoPhrases = []) => {
       pass_score: 60,
       is_active: true,
     }));
+};
+
+/**
+ * Bài tập ngữ pháp của một bài, dựng từ các mẫu gắn với bài đó. Mẫu gắn với
+ * bài chỉ có trong DB (`import-grammar-catalog.js` dò từ lời thoại video) nên
+ * không nằm trong [SAMPLE_EXERCISES]; runner đọc ra rồi truyền vào. `null` khi
+ * bài không đủ mẫu để dựng câu bốn đáp án.
+ */
+export const grammarExerciseForLesson = (lesson, grammars) => {
+  const questions = [...patternQuestions(grammars), ...sentenceQuestions(grammars)];
+  if (questions.length === 0) return null;
+  return {
+    title: `Ngữ pháp — ${topicOf(lesson)}`,
+    type: 'Ngữ pháp',
+    description: `Hiểu và nhận ra các mẫu ngữ pháp trong bài "${topicOf(lesson)}".`,
+    questions,
+    level: lesson.level,
+    time_limit: 0,
+    pass_score: 60,
+    is_active: true,
+  };
 };
 
 const VIDEO_PHRASES = loadVideoKeyPhrases();
