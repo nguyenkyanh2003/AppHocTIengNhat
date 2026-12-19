@@ -17,11 +17,15 @@ import 'package:apphoctiengnnhat/shared/widgets/cozy_controls.dart';
 Map<String, dynamic> _exercise(String title, String level, String type) =>
     {'_id': title, 'title': title, 'level': level, 'type': type, 'question_count': 5};
 
-/// Mỗi cấp N5, N4 có một bài từ vựng và một bài ngữ pháp.
+/// N5, N4 có một bài từ vựng và một bài ngữ pháp; riêng N5 có thêm bài Kanji.
 http.Client _client() => MockClient((request) async {
       final level = request.url.pathSegments.last;
       final rows = ['N5', 'N4'].contains(level)
-          ? [_exercise('Từ $level', level, 'Từ vựng'), _exercise('Mẫu câu $level', level, 'Ngữ pháp')]
+          ? [
+              _exercise('Từ $level', level, 'Từ vựng'),
+              _exercise('Mẫu câu $level', level, 'Ngữ pháp'),
+              if (level == 'N5') _exercise('Chữ $level', level, 'Kanji'),
+            ]
           : const <Object>[];
       return http.Response.bytes(utf8.encode(jsonEncode({'data': rows, 'total': rows.length})), 200,
           headers: const {'content-type': 'application/json; charset=utf-8'});
@@ -48,6 +52,12 @@ void main() {
       }
       expect(find.text('Từ N5'), findsOneWidget);
       expect(find.text('Mẫu câu N4'), findsOneWidget);
+
+      // Cấp và loại chưa có bài nào thì không có nút lọc dẫn tới màn trống.
+      final levelTabs = find.byType(CozySegmentTabs<String>);
+      expect(find.descendant(of: levelTabs, matching: find.text('N5')), findsOneWidget);
+      expect(find.descendant(of: levelTabs, matching: find.text('N1')), findsNothing);
+      expect(find.widgetWithText(ChoiceChip, 'Tổng hợp'), findsNothing);
 
       await tester.tap(find.descendant(of: find.byType(CozySegmentTabs<String>), matching: find.text('N4')));
       await tester.pumpAndSettle();

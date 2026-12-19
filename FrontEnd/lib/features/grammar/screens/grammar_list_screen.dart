@@ -15,8 +15,8 @@ import '../models/grammar.dart';
 import '../providers/grammar_provider.dart';
 import '../widgets/grammar_card.dart';
 
-/// Ngữ pháp của một cấp, theo thứ tự người học gặp mẫu trong giáo trình; có
-/// từ khoá thì tìm trên mọi cấp.
+/// Ngữ pháp theo thứ tự người học gặp mẫu trong giáo trình. Cấp độ và từ khoá
+/// lọc cùng lúc; tìm trong một cấp mà không có thì mời tìm ở mọi cấp.
 class GrammarListScreen extends StatefulWidget {
   const GrammarListScreen({super.key, this.level});
 
@@ -30,7 +30,9 @@ class _GrammarListScreenState extends State<GrammarListScreen> {
   static const _levels = ['N5', 'N4', 'N3', 'N2', 'N1'];
 
   String _search = '';
-  late String _level = widget.level ?? 'N5';
+
+  /// `null` là mọi cấp.
+  late String? _level = widget.level ?? 'N5';
 
   @override
   void initState() {
@@ -40,16 +42,23 @@ class _GrammarListScreenState extends State<GrammarListScreen> {
     });
   }
 
-  /// Có từ khoá thì tìm trên mọi cấp độ, không thì liệt kê cấp độ đang chọn.
   Future<void> _load() => context.read<GrammarProvider>().load(
-        level: _search.isEmpty ? _level : null,
+        level: _level,
         search: _search.isEmpty ? null : _search,
         sort: _search.isEmpty ? GrammarSort.course : GrammarSort.title,
       );
 
+  void _selectLevel(String? level) {
+    setState(() => _level = level);
+    _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<GrammarProvider>();
+    final level = _level;
+    // Cấp chưa có mẫu nào thì cũng không có gì để luyện điền.
+    final nothingToPractice = _search.isEmpty && (provider.listState.valueOrNull?.isEmpty ?? false);
     return AppScaffold(
       title: 'Ngữ pháp',
       body: ContentWidthLimit(
@@ -67,27 +76,26 @@ class _GrammarListScreenState extends State<GrammarListScreen> {
                     },
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  CozySegmentTabs<String>(
+                  CozySegmentTabs<String?>(
                     expand: true,
                     semanticLabel: 'Chọn trình độ',
-                    options: [for (final level in _levels) (level, level)],
-                    selected: _level,
-                    onChanged: (level) {
-                      setState(() => _level = level);
-                      _load();
-                    },
+                    options: [(null, 'Tất cả'), for (final level in _levels) (level, level)],
+                    selected: level,
+                    onChanged: _selectLevel,
                   ),
-                  const SizedBox(height: AppSpacing.sm),
-                  SizedBox(
-                    width: double.infinity,
-                    child: CozyOutlineButton(
-                      label: 'Luyện điền mẫu $_level',
-                      leadingIcon: CozyIcon.pencil,
-                      height: 44,
-                      fontSize: AppTypography.bodySmall,
-                      onPressed: () => context.push('/grammar/practice?level=$_level'),
+                  if (level != null && !nothingToPractice) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(
+                      width: double.infinity,
+                      child: CozyOutlineButton(
+                        label: 'Luyện điền mẫu $level',
+                        leadingIcon: CozyIcon.pencil,
+                        height: 44,
+                        fontSize: AppTypography.bodySmall,
+                        onPressed: () => context.push('/grammar/practice?level=$level'),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -96,7 +104,17 @@ class _GrammarListScreenState extends State<GrammarListScreen> {
                 state: provider.listState,
                 onRetry: _load,
                 isEmpty: (grammars) => grammars.isEmpty,
-                emptyTitle: 'Không tìm thấy ngữ pháp',
+                emptyTitle: switch (level) {
+                  null => 'Không tìm thấy ngữ pháp',
+                  _ when _search.isEmpty => 'Chưa có ngữ pháp $level',
+                  _ => 'Không có mẫu $level nào khớp "$_search"',
+                },
+                emptyAction: level == null
+                    ? null
+                    : TextButton(
+                        onPressed: () => _selectLevel(null),
+                        child: Text(_search.isEmpty ? 'Xem mọi cấp' : 'Tìm ở mọi cấp'),
+                      ),
                 builder: (context, grammars) => PagedListView<Grammar>(
                   items: grammars,
                   padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.xl),
@@ -105,10 +123,10 @@ class _GrammarListScreenState extends State<GrammarListScreen> {
                   loadMoreError: provider.loadMoreError,
                   onLoadMore: provider.loadMore,
                   // Đang xem một cấp thì nhãn cấp trên từng thẻ chỉ lặp lại hàng
-                  // chọn cấp; tìm trên mọi cấp thì nhãn mới có ích.
+                  // chọn cấp; xem mọi cấp thì nhãn mới có ích.
                   itemBuilder: (context, grammar) => GrammarCard(
                     grammar: grammar,
-                    showLevel: _search.isNotEmpty,
+                    showLevel: level == null,
                     onTap: () => context.push('/grammar/${grammar.id}'),
                   ),
                 ),

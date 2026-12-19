@@ -29,6 +29,9 @@ class _ExerciseListScreenState extends State<ExerciseListScreen> {
   String _level = _all;
   String _type = _all;
 
+  /// Bản tải gần nhất, để hàng lọc không biến mất trong lúc tải lại.
+  List<Exercise> _loaded = const [];
+
   @override
   void initState() {
     super.initState();
@@ -45,6 +48,7 @@ class _ExerciseListScreenState extends State<ExerciseListScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<ExerciseProvider>();
+    _loaded = provider.exercises.valueOrNull ?? _loaded;
     final filtered = _level != _all || _type != _all;
     return AppScaffold(
       title: widget.lessonTitle == null ? 'Bài tập' : 'Bài tập: ${widget.lessonTitle}',
@@ -60,6 +64,7 @@ class _ExerciseListScreenState extends State<ExerciseListScreen> {
         child: Column(
           children: [
             ExerciseFilters(
+              exercises: _loaded,
               selectedLevel: _level,
               selectedType: _type,
               selectLevel: (level) => setState(() => _level = level),
