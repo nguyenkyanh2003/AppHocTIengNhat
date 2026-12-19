@@ -109,17 +109,9 @@ class _ExamCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.xs,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      LevelBadge(exam.level, compact: true),
-                      Text(
-                        exam.title,
-                        style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w800, color: colors.textPrimary),
-                      ),
-                    ],
+                  Text(
+                    exam.title,
+                    style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w800, color: colors.textPrimary),
                   ),
                   if (description != null) ...[
                     const SizedBox(height: AppSpacing.xs),
@@ -131,7 +123,16 @@ class _ExamCard extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: AppSpacing.sm),
-                  Text('Thời gian: ${exam.timeLimit} phút · Số câu: ${exam.totalQuestions}', style: meta),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      LevelBadge(exam.level, compact: true),
+                      Text('Thời gian: ${exam.timeLimit} phút · Số câu: ${exam.totalQuestions}', style: meta),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
                   if (exam.scoreScale case final scale?)
                     Text(
                       scale.complete

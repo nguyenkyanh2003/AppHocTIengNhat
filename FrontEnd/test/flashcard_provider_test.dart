@@ -98,6 +98,15 @@ void main() {
     expect(provider.isSaving, isFalse);
   });
 
+  test('tạo bộ trả về bộ vừa tạo để màn mở thẳng nó', () async {
+    final created = await provider.createDeck(const FlashcardDeckDraft(title: 'Gia đình', category: 'vocabulary'));
+    expect(created.valueOrNull?.id, 'moi');
+
+    service.failure = ApiException('Máy chủ đang bận');
+    final failed = await provider.createDeck(const FlashcardDeckDraft(title: 'Gia đình', category: 'vocabulary'));
+    expect(failed.errorOrNull, 'Máy chủ đang bận');
+  });
+
   test('chi tiết còn sót của bộ mở trước coi như đang tải', () async {
     await provider.loadDetail('d1');
 

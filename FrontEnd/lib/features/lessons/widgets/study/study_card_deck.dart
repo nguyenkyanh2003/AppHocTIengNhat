@@ -81,6 +81,10 @@ class _StudyCardDeckState<T> extends State<StudyCardDeck<T>> {
       ));
   }
 
+  /// Thẻ cao 340; máy thấp (trình duyệt còn thanh địa chỉ) thì thấp lại để hàng
+  /// nút "Đã nhớ" dưới thẻ không bị cắt mất nửa.
+  static double _cardMinHeight(BuildContext context) => (MediaQuery.sizeOf(context).height * 0.46).clamp(240, 340);
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -120,7 +124,7 @@ class _StudyCardDeckState<T> extends State<StudyCardDeck<T>> {
             child: InkWell(
               onTap: () => setState(() => _flipped = !_flipped),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 340),
+                constraints: BoxConstraints(minHeight: _cardMinHeight(context)),
                 child: Stack(
                   children: [
                     Padding(

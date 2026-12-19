@@ -76,6 +76,7 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
           children: [
             const ReportFieldLabel('Loại báo cáo'),
             DropdownButtonFormField<String>(
+              style: Theme.of(context).textTheme.bodyLarge,
               value: _selectedType,
               isExpanded: true,
               items: [

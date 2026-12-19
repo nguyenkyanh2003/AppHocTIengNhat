@@ -53,7 +53,7 @@ class KanaChartProgress extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        Flexible(
+        Expanded(
           flex: 2,
           child: Material(
             color: colors.tint,
@@ -65,9 +65,13 @@ class KanaChartProgress extends StatelessWidget {
                 constraints: const BoxConstraints(minHeight: 44),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  child: Text(
-                    next == null ? 'Luyện lại từ đầu' : 'Luyện hàng ${next.labelOf(script)}',
-                    style: AppTypography.ui(size: 13, weight: FontWeight.w800, color: colors.textPrimary),
+                  child: Center(
+                    heightFactor: 1,
+                    child: Text(
+                      next == null ? 'Luyện lại từ đầu' : 'Luyện hàng ${next.labelOf(script)}',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.ui(size: 13, weight: FontWeight.w800, color: colors.textPrimary),
+                    ),
                   ),
                 ),
               ),

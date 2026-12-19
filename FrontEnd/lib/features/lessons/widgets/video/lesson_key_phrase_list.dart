@@ -33,6 +33,8 @@ class LessonKeyPhraseList extends StatelessWidget {
       itemBuilder: (context, index) {
         final phrase = phrases[index];
         final active = identical(phrase, playing);
+        final rows = transcriptLayerRows(phrase, layers);
+        final speakers = transcriptSpeakers(rows);
         return Material(
           color: active ? context.colors.primarySoft : context.colors.surface,
           shape: RoundedRectangleBorder(
@@ -57,7 +59,15 @@ class LessonKeyPhraseList extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (final row in transcriptLayerRows(phrase, layers))
+                        if (compactTranscript(context) && speakers.isNotEmpty)
+                          Text(
+                            speakers,
+                            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                  color: context.colors.textSecondary,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                          ),
+                        for (final row in rows)
                           TranscriptLayerRow(layer: row.layer, speaker: row.speaker, text: row.text),
                       ],
                     ),

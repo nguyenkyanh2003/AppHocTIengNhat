@@ -7,11 +7,10 @@ import 'study_dialogue_step.dart';
 import 'study_intro_step.dart';
 import 'study_kanji_step.dart';
 import 'study_quiz_step.dart';
-import 'study_video_step.dart';
 import 'study_vocabulary_step.dart';
 
-/// Nội dung của bước hiện tại trong phiên học (trừ bước hoàn thành, do màn
-/// học dựng vì cần XP và điều hướng).
+/// Nội dung của bước hiện tại trong phiên học, trừ bước video và bước hoàn
+/// thành (do màn học dựng: một bên tự cuộn, một bên cần XP và điều hướng).
 class StudyStepView extends StatelessWidget {
   const StudyStepView({super.key, required this.session});
 
@@ -24,7 +23,6 @@ class StudyStepView extends StatelessWidget {
 
     return switch (step.kind) {
       StudyStepKind.intro => StudyIntroStep(detail: detail),
-      StudyStepKind.video => StudyVideoStep(video: detail.lesson.videos[step.videoIndex!]),
       StudyStepKind.dialogue => StudyDialogueStep(dialogue: detail.lesson.dialogue),
       StudyStepKind.vocabulary => StudyVocabularyStep(
           words: detail.words,
@@ -52,7 +50,8 @@ class StudyStepView extends StatelessWidget {
           answerOf: session.answerOf,
           onAnswer: session.answer,
         ),
-      StudyStepKind.finish => const SizedBox.shrink(),
+      // Video tự cuộn và tự canh lề nên màn học dựng `StudyVideoStep` trực tiếp.
+      StudyStepKind.video || StudyStepKind.finish => const SizedBox.shrink(),
     };
   }
 }

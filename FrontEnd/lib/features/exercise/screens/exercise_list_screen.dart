@@ -25,7 +25,7 @@ class ExerciseListScreen extends StatefulWidget {
 class _ExerciseListScreenState extends State<ExerciseListScreen> {
   static const _all = 'Tất cả';
 
-  /// Lọc ngay trên danh sách đã tải; chọn cấp độ thì bỏ lọc loại và ngược lại.
+  /// Lọc ngay trên danh sách đã tải; cấp độ và loại bài lọc cùng lúc.
   String _level = _all;
   String _type = _all;
 
@@ -62,14 +62,8 @@ class _ExerciseListScreenState extends State<ExerciseListScreen> {
             ExerciseFilters(
               selectedLevel: _level,
               selectedType: _type,
-              selectLevel: (level) => setState(() {
-                _level = level;
-                _type = _all;
-              }),
-              selectType: (type) => setState(() {
-                _type = type;
-                _level = _all;
-              }),
+              selectLevel: (level) => setState(() => _level = level),
+              selectType: (type) => setState(() => _type = type),
             ),
             Expanded(
               child: AsyncView<List<Exercise>>(
@@ -78,6 +72,12 @@ class _ExerciseListScreenState extends State<ExerciseListScreen> {
                 isEmpty: (exercises) => exercises.isEmpty,
                 emptyTitle: filtered ? 'Không tìm thấy bài tập phù hợp' : 'Chưa có bài tập nào',
                 emptyIcon: Icons.quiz_outlined,
+                emptyAction: filtered
+                    ? TextButton(
+                        onPressed: () => setState(() => _level = _type = _all),
+                        child: const Text('Bỏ lọc, xem mọi bài tập'),
+                      )
+                    : null,
                 builder: (context, exercises) => RefreshIndicator(
                   onRefresh: _load,
                   child: ListView.builder(

@@ -87,11 +87,12 @@ class ListeningSessionProvider extends ChangeNotifier {
     _notify();
   }
 
-  void next() => _goTo(_index + 1);
+  void next() => goTo(_index + 1);
 
-  void previous() => _goTo(_index - 1);
+  void previous() => goTo(_index - 1);
 
-  void _goTo(int index) {
+  /// Mở thẳng một câu; ngoài khoảng thì bỏ qua.
+  void goTo(int index) {
     if (index < 0 || index >= total) return;
     _index = index;
     _notify();

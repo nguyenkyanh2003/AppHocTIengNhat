@@ -5,6 +5,8 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:apphoctiengnnhat/features/jlpt/widgets/jlpt_choices.dart';
+import 'package:apphoctiengnnhat/shared/widgets/cozy_controls.dart';
+import 'package:apphoctiengnnhat/shared/widgets/cozy_marks.dart';
 import 'package:apphoctiengnnhat/shared/widgets/cozy_quiz.dart';
 
 /// `Semantics(excludeSemantics: true)` bỏ cả nút bấm bên trong (`InkWell`,
@@ -43,6 +45,26 @@ void main() {
   });
 
   Widget host(Widget child) => MaterialApp(home: Scaffold(body: child));
+
+  testWidgets('nút và đề mục là mục riêng, không gộp vào chữ đứng cạnh trong cùng thẻ', (tester) async {
+    final handle = tester.ensureSemantics();
+    var pressed = 0;
+    await tester.pumpWidget(host(ListView(children: [
+      Column(children: [
+        const SectionLabel('Bộ thẻ của tôi'),
+        const Text('Gia đình'),
+        CozyPrimaryButton(label: 'Bắt đầu học', onPressed: () => pressed++),
+      ]),
+    ])));
+
+    final button = tester.getSemantics(find.bySemanticsLabel('Bắt đầu học'));
+    expect(button.label, 'Bắt đầu học');
+    expect(button, containsSemantics(isButton: true, hasTapAction: true));
+    button.owner!.performAction(button.id, SemanticsAction.tap);
+    expect(pressed, 1);
+    expect(tester.getSemantics(find.bySemanticsLabel('Bộ thẻ của tôi')).label, 'Bộ thẻ của tôi');
+    handle.dispose();
+  });
 
   testWidgets('đáp án thi JLPT chạm đúp bằng trình đọc màn hình là chọn', (tester) async {
     final handle = tester.ensureSemantics();

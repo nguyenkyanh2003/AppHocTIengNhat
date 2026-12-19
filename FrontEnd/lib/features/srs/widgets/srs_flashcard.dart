@@ -142,7 +142,8 @@ class _CardMeta extends StatelessWidget {
         children: [
           Expanded(child: Text(type, style: style)),
           const SizedBox(width: AppSpacing.sm),
-          Flexible(
+          Expanded(
+            flex: 2,
             child: Text(
               last ? 'Hộp cuối · $days ngày' : 'Hộp $box → ${box + 1} · $days ngày',
               textAlign: TextAlign.end,

@@ -64,6 +64,7 @@ class _AdminLessonFieldState extends State<AdminLessonField> {
         DropdownMenuItem(value: id, child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis));
 
     return DropdownButtonFormField<String?>(
+      style: Theme.of(context).textTheme.bodyLarge,
       value: current,
       isExpanded: true,
       decoration: InputDecoration(

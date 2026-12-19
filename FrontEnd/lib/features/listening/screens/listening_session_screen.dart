@@ -68,6 +68,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen> {
                     index: session.index,
                     total: session.total,
                     onClose: _leave,
+                    onJump: session.goTo,
                     closeTooltip: 'Rời bài nghe',
                     status: 'Đã trả lời ${session.answers.length} / ${session.total}',
                     answered: session.answered,

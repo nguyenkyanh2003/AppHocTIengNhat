@@ -44,6 +44,7 @@ class AboutScreen extends StatelessWidget {
               CozyPanel(
                 padding: EdgeInsets.zero,
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (final (index, credit) in contentCredits.indexed) ...[
                       if (index > 0) Divider(height: 1, color: colors.border),

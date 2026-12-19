@@ -49,7 +49,7 @@ class KanjiListCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (kanji.hanviet != null) HanVietTag(kanji.hanviet!, size: 14, underline: 2),
+                  if (kanji.hanviet != null) HanVietTag(kanji.hanviet!, size: 14, underline: 2, flush: true),
                   const SizedBox(height: 4),
                   if (kanji.displayMeaning != null)
                     Text(
@@ -59,48 +59,20 @@ class KanjiListCard extends StatelessWidget {
                       style: AppTypography.ui(size: AppTypography.bodySmall, color: context.colors.textSecondary),
                     ),
                   const SizedBox(height: 8),
-                  Row(
+                  // Mỗi nhãn rộng theo chữ của nó, hết chỗ thì xuống dòng: chia đôi
+                  // hàng sẽ cắt âm dài ("ガ…") trong khi nửa bên kia còn trống.
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
                     children: [
                       if (kanji.onyomi.isNotEmpty)
-                        Expanded(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: context.colors.tint,
-                              borderRadius: AppRadius.smAll,
-                            ),
-                            child: Text(
-                              'Âm On: ${kanji.onyomi.join(", ")}',
-                              style: AppTypography.ui(size: AppTypography.caption, color: context.colors.primaryStrong),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ),
-                      if (kanji.onyomi.isNotEmpty && kanji.kunyomi.isNotEmpty) const SizedBox(width: 8),
+                        _ReadingTag('Âm On: ${kanji.onyomi.join(', ')}',
+                            color: context.colors.primaryStrong, background: context.colors.tint),
                       if (kanji.kunyomi.isNotEmpty)
-                        Expanded(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: context.colors.surfaceVariant,
-                              borderRadius: AppRadius.smAll,
-                              border: Border.all(color: context.colors.border),
-                            ),
-                            child: Text(
-                              'Âm Kun: ${kanji.kunyomi.join(", ")}',
-                              style: AppTypography.ui(size: AppTypography.caption, color: context.colors.textPrimary),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ),
+                        _ReadingTag('Âm Kun: ${kanji.kunyomi.join(', ')}',
+                            color: context.colors.textPrimary,
+                            background: context.colors.surfaceVariant,
+                            border: context.colors.border),
                     ],
                   ),
                 ],
@@ -113,4 +85,29 @@ class KanjiListCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ReadingTag extends StatelessWidget {
+  const _ReadingTag(this.text, {required this.color, required this.background, this.border});
+
+  final String text;
+  final Color color;
+  final Color background;
+  final Color? border;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: AppRadius.smAll,
+          border: border == null ? null : Border.all(color: border!),
+        ),
+        child: Text(
+          text,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: AppTypography.ui(size: AppTypography.caption, color: color),
+        ),
+      );
 }

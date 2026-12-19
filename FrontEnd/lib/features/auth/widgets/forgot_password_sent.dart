@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
@@ -42,7 +43,7 @@ class ForgotPasswordSentView extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: AppSpacing.xxl),
-        CozyPrimaryButton(label: 'Quay lại đăng nhập', onPressed: () => Navigator.pop(context)),
+        CozyPrimaryButton(label: 'Quay lại đăng nhập', onPressed: () => context.canPop() ? context.pop() : context.go('/login')),
         const SizedBox(height: AppSpacing.sm),
         TextButton(onPressed: onResend, child: const Text('Không nhận được email? Gửi lại')),
       ],

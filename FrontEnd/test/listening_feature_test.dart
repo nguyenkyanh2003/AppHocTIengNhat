@@ -363,6 +363,27 @@ void main() {
       provider.dispose();
     });
 
+    test('nhảy thẳng tới một câu bất kỳ rồi quay lại, câu đã trả lời vẫn còn', () async {
+      final server = _Server();
+      final provider = ListeningSessionProvider(newAttempt: () => 'att');
+
+      await http.runWithClient(() async {
+        await provider.start(_track);
+        provider.begin();
+        provider.pick(1);
+        provider.goTo(3);
+        expect(provider.index, 3);
+        provider.pick(0);
+        provider.goTo(0);
+        expect(provider.index, 0);
+        expect(provider.answered, [true, false, false, true]);
+
+        provider.goTo(9);
+        expect(provider.index, 0, reason: 'không có câu 10 thì đứng yên');
+      }, () => server.client);
+      provider.dispose();
+    });
+
     test('danh sách giữ theo quyển; tải lại không xoá danh sách đang hiện', () async {
       final server = _Server();
       final provider = ListeningProvider();

@@ -31,19 +31,22 @@ class SrsUndoButton extends StatelessWidget {
             child: Text('Bấm nhầm?',
                 style: AppTypography.ui(size: 13, weight: FontWeight.w700, color: colors.textSecondary)),
           ),
-          Flexible(
+          Expanded(
             flex: 3,
-            child: Tooltip(
-              message: 'Ctrl + Z',
-              child: TextButton.icon(
-                onPressed: onUndo,
-                style: TextButton.styleFrom(
-                  foregroundColor: colors.primary,
-                  minimumSize: const Size(0, 40),
-                  textStyle: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w800),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Tooltip(
+                message: 'Ctrl + Z',
+                child: TextButton.icon(
+                  onPressed: onUndo,
+                  style: TextButton.styleFrom(
+                    foregroundColor: colors.primary,
+                    minimumSize: const Size(0, 40),
+                    textStyle: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w800),
+                  ),
+                  icon: LineIcon(CozyIcon.undo, size: 18, color: colors.primary),
+                  label: Text('Hoàn tác "${remembered ? 'Nhớ' : 'Chưa nhớ'}"', textAlign: TextAlign.end),
                 ),
-                icon: LineIcon(CozyIcon.undo, size: 18, color: colors.primary),
-                label: Text('Hoàn tác "${remembered ? 'Nhớ' : 'Chưa nhớ'}"', textAlign: TextAlign.end),
               ),
             ),
           ),

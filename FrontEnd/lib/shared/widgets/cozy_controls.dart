@@ -35,6 +35,7 @@ class CozyIconButton extends StatelessWidget {
   Widget build(BuildContext context) => Tooltip(
         message: tooltip,
         child: Semantics(
+          container: true,
           button: true,
           label: tooltip,
           child: InkWell(
@@ -155,6 +156,7 @@ class CozyPrimaryButton extends StatelessWidget {
     final enabled = onPressed != null && !busy;
     final foreground = colors.onAction;
     return Semantics(
+      container: true,
       button: true,
       enabled: enabled,
       child: Material(
@@ -227,6 +229,7 @@ class CozyOutlineButton extends StatelessWidget {
     final colors = context.colors;
     final color = foreground ?? colors.textPrimary;
     return Semantics(
+      container: true,
       button: true,
       enabled: onPressed != null,
       child: Material(
@@ -282,6 +285,7 @@ class CozyTextLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Semantics(
+      container: true,
       button: true,
       child: InkWell(
         onTap: onPressed,
@@ -392,6 +396,7 @@ class _SegmentTab extends StatelessWidget {
       ),
     );
     return Semantics(
+      container: true,
       selected: selected,
       button: true,
       child: Material(
@@ -443,6 +448,7 @@ class CozySquareButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Semantics(
+        container: true,
         button: true,
         enabled: enabled,
         label: tooltip,

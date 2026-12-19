@@ -5,6 +5,7 @@ import '../../../app/localization/app_localizations.dart';
 import '../models/credential_format.dart';
 import '../models/password_policy.dart';
 import '../providers/auth_provider.dart';
+import '../../../shared/widgets/app_messenger.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../../app/theme/app_tokens.dart';
@@ -80,7 +81,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
+    appMessengerOf(context).showSnackBar(
       const SnackBar(
         content: Text('Đổi mật khẩu thành công! Vui lòng đăng nhập lại.'),
         backgroundColor: AppColors.successStrong,

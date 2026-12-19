@@ -8,8 +8,8 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../../shared/widgets/cozy_controls.dart';
-import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/paged_list_view.dart';
+import '../../../shared/widgets/search_field.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../lessons/models/lesson_level.dart';
 import '../models/news.dart';
@@ -25,7 +25,7 @@ class NewsListScreen extends StatefulWidget {
 }
 
 class _NewsListScreenState extends State<NewsListScreen> {
-  final _searchController = TextEditingController();
+  String _search = '';
   String? _selectedLevel;
 
   /// Cấp trong hồ sơ khi danh sách đang hiện cấp khác vì cấp đó chưa có bài.
@@ -53,16 +53,8 @@ class _NewsListScreenState extends State<NewsListScreen> {
     });
   }
 
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _load() {
-    final search = _searchController.text.trim();
-    return context.read<NewsProvider>().load(level: _selectedLevel, search: search.isEmpty ? null : search);
-  }
+  Future<void> _load() =>
+      context.read<NewsProvider>().load(level: _selectedLevel, search: _search.isEmpty ? null : _search);
 
   void _selectLevel(String? level) {
     setState(() {
@@ -91,30 +83,12 @@ class _NewsListScreenState extends State<NewsListScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.sm),
-              child: TextField(
-                controller: _searchController,
-                onChanged: (_) {
-                  setState(() {});
+              child: SearchField(
+                hint: 'Tìm kiếm tin tức...',
+                onSearch: (keyword) {
+                  _search = keyword;
                   _load();
                 },
-                decoration: InputDecoration(
-                  hintText: 'Tìm kiếm tin tức...',
-                  prefixIcon: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: LineIcon(CozyIcon.search, size: 20),
-                  ),
-                  suffixIcon: _searchController.text.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: 'Xoá tìm kiếm',
-                          icon: const LineIcon(CozyIcon.close, size: 18),
-                          onPressed: () {
-                            _searchController.clear();
-                            setState(() {});
-                            _load();
-                          },
-                        ),
-                ),
               ),
             ),
             Padding(

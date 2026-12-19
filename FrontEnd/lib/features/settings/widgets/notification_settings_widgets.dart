@@ -31,15 +31,14 @@ class NotificationStatusCard extends StatelessWidget {
                   enabled ? 'Thông báo đang bật' : 'Thông báo đang tắt',
                   style: AppTypography.heroDisplay(size: AppTypography.subtitle, color: colors.textPrimary),
                 ),
-                // Giữ chỗ cố định để thẻ không nhảy khi dòng "đang lưu" hiện rồi tắt.
-                SizedBox(
-                  height: AppSpacing.lg + 2,
-                  child: saving
-                      ? Text(
-                          'Đang lưu…',
-                          style: AppTypography.ui(size: AppTypography.caption, color: colors.textSecondary),
-                        )
-                      : null,
+                // Luôn có dòng phụ: thẻ không nhảy khi "đang lưu" hiện rồi tắt.
+                Text(
+                  saving
+                      ? 'Đang lưu…'
+                      : enabled
+                          ? 'Bạn chọn âm thanh và rung ở dưới'
+                          : 'Thông báo vẫn nằm trong màn Thông báo',
+                  style: AppTypography.ui(size: AppTypography.caption, color: colors.textSecondary),
                 ),
               ],
             ),

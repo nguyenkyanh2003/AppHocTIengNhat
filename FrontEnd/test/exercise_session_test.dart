@@ -134,16 +134,16 @@ void main() {
       expect(find.byIcon(Icons.timer_outlined), findsOneWidget, reason: 'Thi thì có đồng hồ');
 
       expect(find.text('Câu 1 / 2'), findsOneWidget);
-      expect(find.text('Đã trả lời 0'), findsOneWidget);
+      expect(find.text('Đã trả lời 0 / 2'), findsOneWidget);
 
       await tester.tap(find.text('Đáp án A'));
       await tester.pump();
-      expect(find.text('Đã trả lời 1'), findsOneWidget);
+      expect(find.text('Đã trả lời 1 / 2'), findsOneWidget);
 
       // Thi chưa chấm gì: đổi phương án tuỳ ý, không lộ đúng sai.
       await tester.tap(find.text('Đáp án B'));
       await tester.pump();
-      expect(find.text('Đã trả lời 1'), findsOneWidget);
+      expect(find.text('Đã trả lời 1 / 2'), findsOneWidget);
       expect(find.textContaining('Chưa đúng'), findsNothing);
 
       await tester.tap(find.text('Câu tiếp'));
@@ -182,6 +182,25 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Đúng rồi'), findsOneWidget);
       expect(find.text('Đúng 1 / 2'), findsOneWidget);
+    }, _client);
+  });
+
+  testWidgets('chạm ô câu ở đầu màn thì nhảy thẳng tới câu đó', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await http.runWithClient(() async {
+      await _start(tester);
+
+      await tester.tap(find.bySemanticsLabel('Mở câu 2, chưa trả lời'));
+      await tester.pumpAndSettle();
+      expect(find.text('Câu hỏi số 2'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Mở câu 1, chưa trả lời'));
+      await tester.pumpAndSettle();
+      expect(find.text('Câu hỏi số 1'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
     }, _client);
   });
 

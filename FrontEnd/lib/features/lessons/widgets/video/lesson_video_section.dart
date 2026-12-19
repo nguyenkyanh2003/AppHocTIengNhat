@@ -19,9 +19,34 @@ import 'video_study_panel.dart';
 /// và trên web trang cuộn mượt vì chưa có thẻ `<video>` nào phải dời theo
 /// từng khung hình cuộn.
 class LessonVideoSection extends StatefulWidget {
-  const LessonVideoSection({super.key, required this.videos});
+  const LessonVideoSection({super.key, required this.videos, this.pinned = false, this.hint});
 
   final List<LessonVideo> videos;
+
+  /// Lấp đầy khung cao xác định: video đứng yên ở trên, chỉ phần lời thoại bên
+  /// dưới cuộn. Dùng ở phiên học trên điện thoại — trang cuộn cả khối thì kéo
+  /// xuống đọc lời thoại là video trôi mất.
+  final bool pinned;
+
+  /// Câu hướng dẫn đứng trên lời thoại khi [pinned].
+  final String? hint;
+
+  /// Thanh điều khiển dưới video và khoảng cách quanh nó.
+  static const double _controlsHeight = 64;
+
+  /// Lời thoại thấp hơn mức này thì không đọc được, thà để trang cuộn.
+  static const double _minPanelHeight = 170;
+
+  /// Video hẹp hơn mức này thì không còn nhìn ra cảnh.
+  static const double _minPinnedVideoWidth = 240;
+
+  /// Bề rộng video để cả video lẫn lời thoại cùng vừa khung [constraints];
+  /// `null` khi khung quá thấp (điện thoại xoay ngang) nên không ghim được.
+  static double? pinnedVideoWidth(BoxConstraints constraints) {
+    final room = (constraints.maxHeight - _controlsHeight - _minPanelHeight) * 16 / 9;
+    final width = room < constraints.maxWidth ? room : constraints.maxWidth;
+    return width < _minPinnedVideoWidth ? null : width;
+  }
 
   /// Dưới bề rộng này thì xếp dọc: hai cột sẽ làm khung video quá nhỏ.
   static const double twoColumnMinWidth = 840;
@@ -189,19 +214,15 @@ class _LessonVideoSectionState extends State<LessonVideoSection> {
     final controller = _controller;
     final textTheme = Theme.of(context).textTheme;
 
-    final player = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (controller == null)
-          LessonVideoPoster(
+    final screen = controller == null
+        ? LessonVideoPoster(
             duration: _video.duration,
             onPlay: () {
               _stopPhrase();
               _open(_index);
             },
           )
-        else
-          LessonVideoPlayer(
+        : LessonVideoPlayer(
             controller: controller,
             isReady: _ready,
             errorMessage: _error,
@@ -224,25 +245,64 @@ class _LessonVideoSectionState extends State<LessonVideoSection> {
                     replay: () => _seekLine(0),
                     next: () => _seekLine(1),
                   ),
-          ),
+          );
+    final source = _video.source == null
+        ? null
+        : Text('Nguồn: ${_video.source!}', style: textTheme.labelSmall);
+
+    VideoStudyPanel panelOf({bool compact = false, Widget? intro}) => VideoStudyPanel(
+          key: ValueKey(_video.url),
+          video: _video,
+          activeLine: _activeLine,
+          playingPhrase: _playingPhrase,
+          layers: _layers,
+          onSeek: _seekTo,
+          onPlayPhrase: _playPhrase,
+          compact: compact,
+          intro: intro,
+        );
+
+    if (widget.pinned) {
+      return LayoutBuilder(
+        builder: (context, constraints) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: SizedBox(
+                width: LessonVideoSection.pinnedVideoWidth(constraints) ?? constraints.maxWidth,
+                child: screen,
+              ),
+            ),
+            Expanded(
+              child: panelOf(
+                compact: true,
+                intro: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppGap.sm,
+                    if (_video.description != null) ...[_VideoGoal(text: _video.description!), AppGap.sm],
+                    if (widget.hint case final hint?)
+                      Text(hint, style: textTheme.bodySmall?.copyWith(color: context.colors.textSecondary)),
+                    if (source != null) ...[AppGap.xs, source],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final player = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        screen,
         AppGap.sm,
         Text(_video.title, style: textTheme.titleMedium),
-        if (_video.source != null) ...[
-          AppGap.xs,
-          Text('Nguồn: ${_video.source!}', style: textTheme.labelSmall),
-        ],
+        if (source != null) ...[AppGap.xs, source],
       ],
     );
-
-    final panel = VideoStudyPanel(
-      key: ValueKey(_video.url),
-      video: _video,
-      activeLine: _activeLine,
-      playingPhrase: _playingPhrase,
-      layers: _layers,
-      onSeek: _seekTo,
-      onPlayPhrase: _playPhrase,
-    );
+    final panel = panelOf();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

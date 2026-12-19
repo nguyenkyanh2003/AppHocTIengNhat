@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../models/vocabulary.dart';
-import '../../../../shared/widgets/cozy_controls.dart';
 import '../../../../shared/widgets/cozy_marks.dart';
 import 'detail_section.dart';
 
@@ -64,13 +63,12 @@ class VocabularyMemoryProgress extends StatelessWidget {
             AppGap.xs,
             ..._nextReview(context, progress.nextReview),
             if (onResetSchedule != null)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: resetting ? null : onResetSchedule,
-                  icon: const Icon(Icons.restart_alt),
-                  label: const Text('Đặt lại lịch ôn'),
-                ),
+              TextButton.icon(
+                onPressed: resetting ? null : onResetSchedule,
+                // Không lề trái: nút thẳng hàng với các dòng chữ phía trên.
+                style: TextButton.styleFrom(padding: const EdgeInsets.only(right: AppSpacing.md)),
+                icon: const Icon(Icons.restart_alt),
+                label: const Text('Đặt lại lịch ôn'),
               ),
           ],
         ],
@@ -90,7 +88,10 @@ class VocabularyMemoryProgress extends StatelessWidget {
     return [
       Text(sameDay ? 'Đến hạn ôn hôm nay' : 'Quá hạn ôn từ ${two(local.day)}/${two(local.month)}',
           style: style?.copyWith(fontWeight: FontWeight.w700, color: context.colors.textPrimary)),
-      CozyTextLink(label: 'Ôn ngay', onPressed: () => context.push('/srs')),
+      Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xs),
+        child: FilledButton.tonal(onPressed: () => context.push('/srs'), child: const Text('Ôn ngay')),
+      ),
     ];
   }
 

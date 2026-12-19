@@ -43,17 +43,9 @@ class ExerciseListCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.xs,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      LevelBadge(exercise.level, compact: true),
-                      Text(
-                        exercise.title,
-                        style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w800, color: colors.textPrimary),
-                      ),
-                    ],
+                  Text(
+                    exercise.title,
+                    style: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w800, color: colors.textPrimary),
                   ),
                   if (description != null && description.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.xs),
@@ -65,9 +57,20 @@ class ExerciseListCard extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    meta,
-                    style: AppTypography.ui(size: AppTypography.caption, weight: FontWeight.w700, color: colors.textSecondary),
+                  // Nhãn cấp đứng cùng dòng số câu: đặt trước tên thì tên dài rớt
+                  // xuống dòng dưới và nhãn đứng trơ một mình.
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      LevelBadge(exercise.level, compact: true),
+                      Text(
+                        meta,
+                        style: AppTypography.ui(
+                            size: AppTypography.caption, weight: FontWeight.w700, color: colors.textSecondary),
+                      ),
+                    ],
                   ),
                 ],
               ),

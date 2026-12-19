@@ -155,6 +155,7 @@ class _GoalFormDialogState extends State<GoalFormDialog> {
                   Text('Loại: ${_type.label}', style: Theme.of(context).textTheme.titleSmall)
                 else
                   DropdownButtonFormField<GoalType>(
+                    style: Theme.of(context).textTheme.bodyLarge,
                     value: _type,
                     decoration: const InputDecoration(labelText: 'Loại cột mốc'),
                     items: [

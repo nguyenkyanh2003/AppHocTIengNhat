@@ -6,6 +6,7 @@ import '../../../shared/widgets/adaptive_table.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/search_field.dart';
 import '../models/admin_user.dart';
 import '../providers/admin_users_provider.dart';
 import '../services/admin_service.dart';
@@ -64,7 +65,7 @@ class _UsersView extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xs),
-              child: AdminSearchField(hint: 'Tìm theo tên, tên đăng nhập hoặc email…', onSearch: provider.searchUsers),
+              child: SearchField(hint: 'Tìm theo tên, tên đăng nhập hoặc email…', onSearch: provider.searchUsers),
             ),
             AdminFilterChips<AdminUserFilter>(
               options: [for (final filter in AdminUserFilter.values) (filter, filter.label)],

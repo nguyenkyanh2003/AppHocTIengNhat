@@ -73,7 +73,7 @@ class VocabularySetWordTile extends StatelessWidget {
                     Text(reading, style: AppTypography.japaneseReading(color: colors.textSecondary)),
                   if (hanviet != null && hanviet.isNotEmpty) ...[
                     AppGap.xs,
-                    HanVietTag(hanviet, size: 12, underline: 2),
+                    HanVietTag(hanviet, size: 12, underline: 2, flush: true),
                   ],
                   AppGap.sm,
                   Text(

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../shared/widgets/cozy_marks.dart';
 import '../../models/lesson_video.dart';
 import 'lesson_key_phrase_list.dart';
 import 'lesson_transcript_view.dart';
@@ -24,6 +25,8 @@ class VideoStudyPanel extends StatelessWidget {
     required this.layers,
     required this.onSeek,
     required this.onPlayPhrase,
+    this.compact = false,
+    this.intro,
   });
 
   final LessonVideo video;
@@ -37,6 +40,13 @@ class VideoStudyPanel extends StatelessWidget {
   final ValueNotifier<Set<TranscriptLayer>> layers;
   final ValueChanged<Duration> onSeek;
   final ValueChanged<TranscriptLine> onPlayPhrase;
+
+  /// Khung thấp, nằm dưới video được ghim: ba nút lớp chữ thu vào một nút ở
+  /// cuối hàng tab để lời thoại còn chỗ.
+  final bool compact;
+
+  /// Phần mở đầu đứng trên câu thoại đầu tiên (chỉ dùng khi [compact]).
+  final Widget? intro;
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +62,7 @@ class VideoStudyPanel extends StatelessWidget {
               activeIndex: active,
               layers: layers,
               showLayerToggles: false,
+              header: intro,
               onSeek: onSeek,
             ),
           ),
@@ -79,17 +90,27 @@ class VideoStudyPanel extends StatelessWidget {
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (video.transcript.isNotEmpty) ...[
+        if (video.transcript.isNotEmpty && !compact) ...[
           TranscriptLayerToggles(layers: layers),
           AppGap.md,
         ],
+        if (compact && sections.length == 1)
+          Row(children: [
+            Expanded(child: SectionLabel(sections.single.label)),
+            if (video.transcript.isNotEmpty) TranscriptLayerMenu(layers: layers),
+          ]),
         if (sections.length > 1) ...[
-          TabBar(
-            isScrollable: false,
-            labelPadding: EdgeInsets.zero,
-            tabs: [for (final section in sections) Tab(text: section.label)],
-          ),
-          AppGap.sm,
+          Row(children: [
+            Expanded(
+              child: TabBar(
+                isScrollable: false,
+                labelPadding: EdgeInsets.zero,
+                tabs: [for (final section in sections) Tab(text: section.label)],
+              ),
+            ),
+            if (compact && video.transcript.isNotEmpty) TranscriptLayerMenu(layers: layers),
+          ]),
+          if (!compact) AppGap.sm,
           Expanded(child: TabBarView(children: [for (final section in sections) section.child])),
         ] else
           Expanded(child: sections.single.child),

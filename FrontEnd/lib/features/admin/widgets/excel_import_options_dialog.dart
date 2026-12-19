@@ -69,6 +69,7 @@ class _ExcelImportOptionsDialogState extends State<ExcelImportOptionsDialog> {
               const Text('Chưa có bài học nào để gán. Hãy tạo bài học trước.')
             else
               DropdownButtonFormField<String>(
+                style: Theme.of(context).textTheme.bodyLarge,
                 value: _lessonId,
                 isExpanded: true,
                 decoration: const InputDecoration(

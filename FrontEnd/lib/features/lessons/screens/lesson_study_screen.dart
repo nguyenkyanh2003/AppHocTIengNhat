@@ -13,6 +13,7 @@ import '../../streaks/providers/streak_provider.dart';
 import '../models/lesson.dart';
 import '../models/lesson_emblem.dart';
 import '../models/lesson_study_step.dart';
+import '../models/lesson_video.dart';
 import '../providers/lesson_progress_provider.dart';
 import '../providers/lesson_provider.dart';
 import '../providers/lesson_study_session.dart';
@@ -21,6 +22,7 @@ import '../widgets/study/study_finish_step.dart';
 import '../widgets/study/study_progress_header.dart';
 import '../widgets/study/study_recap_card.dart';
 import '../widgets/study/study_step_view.dart';
+import '../widgets/study/study_video_step.dart';
 
 /// Phiên học một bài, chế độ tập trung: mỗi bước một việc, một nút đi tiếp.
 ///
@@ -155,14 +157,15 @@ class _StudyBodyState extends State<_StudyBody> {
     if (message != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  /// Chỉ bước video **có nội dung học kèm** (lời thoại, bảng từ) mới cần khung
-  /// rộng để khung học nằm cạnh video. Video không có gì kèm đứng một mình
-  /// trong khung đọc như các bước khác, để dòng hướng dẫn thẳng hàng với video.
-  double _contentWidth(LessonStudySession session) {
+  static LessonVideo? _videoOf(LessonStudySession session) {
     final step = session.step;
-    final video = step.kind == StudyStepKind.video ? session.detail.lesson.videos[step.videoIndex!] : null;
-    return video != null && video.hasStudyContent ? AppContentWidth.detail : AppContentWidth.reading;
+    return step.kind == StudyStepKind.video ? session.detail.lesson.videos[step.videoIndex!] : null;
   }
+
+  double _contentWidth(LessonStudySession session) => switch (_videoOf(session)) {
+        final video? => studyVideoWidth(video),
+        null => AppContentWidth.reading,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -187,14 +190,17 @@ class _StudyBodyState extends State<_StudyBody> {
                 fit: StackFit.expand,
                 children: [...previous, if (current != null) current],
               ),
-              child: SingleChildScrollView(
-                key: ValueKey(session.index),
-                primary: false,
-                child: ContentPane(
-                  maxWidth: _contentWidth(session),
-                  child: session.isFinished ? _finish(session) : StudyStepView(session: session),
-                ),
-              ),
+              // Bước video tự cuộn: video ghim ở trên, lời thoại cuộn bên dưới.
+              child: switch (_videoOf(session)) {
+                final video? => StudyVideoStep(key: ValueKey(session.index), video: video),
+                null => SingleChildScrollView(
+                    key: ValueKey(session.index),
+                    primary: false,
+                    child: ContentPane(
+                      child: session.isFinished ? _finish(session) : StudyStepView(session: session),
+                    ),
+                  ),
+              },
             ),
           ),
           if (!session.isFinished)

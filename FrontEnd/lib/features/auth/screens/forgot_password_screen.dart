@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../models/email_format.dart';
 import '../providers/auth_provider.dart';
@@ -47,13 +48,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     );
   }
 
+  /// Mở thẳng bằng địa chỉ (tải lại trang trên web) thì không có màn nào để
+  /// quay lại; pop màn duy nhất sẽ để lại trang trắng.
+  void _backToLogin() => context.canPop() ? context.pop() : context.go('/login');
+
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
       title: 'Quên mật khẩu',
       leading: IconButton(
         icon: const Icon(Icons.arrow_back),
-        onPressed: () => Navigator.pop(context),
+        onPressed: _backToLogin,
       ),
       body: SafeArea(
         child: Center(
@@ -115,7 +120,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             children: [
               const Text('Nhớ mật khẩu?'),
               TextButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: _backToLogin,
                 child: const Text('Đăng nhập'),
               ),
             ],

@@ -90,6 +90,7 @@ class SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+        container: true,
         header: true,
         // Trình đọc màn hình đọc chữ gốc; chữ hoa chỉ là cách trình bày.
         label: text,
@@ -109,18 +110,21 @@ class SectionLabel extends StatelessWidget {
 /// Âm Hán Việt viết hoa, gạch chân cát ấm — lợi thế riêng của người Việt nên
 /// luôn được làm nổi, không nhét vào dòng chú thích mờ.
 class HanVietTag extends StatelessWidget {
-  const HanVietTag(this.text, {super.key, this.size = 13, this.underline = 3});
+  const HanVietTag(this.text, {super.key, this.size = 13, this.underline = 3, this.flush = false});
 
   final String text;
   final double size;
   final double underline;
+
+  /// Chữ sát mép trái, thẳng hàng với các dòng dưới nó trong thẻ canh trái.
+  final bool flush;
 
   @override
   Widget build(BuildContext context) => Semantics(
         label: 'Âm Hán Việt: $text',
         child: ExcludeSemantics(
           child: Container(
-            padding: EdgeInsets.fromLTRB(size * 0.75, 2, size * 0.75, 4),
+            padding: EdgeInsets.fromLTRB(flush ? 0 : size * 0.75, 2, size * 0.75, 4),
             decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: context.colors.sand, width: underline)),
             ),
@@ -433,6 +437,7 @@ class SpeakButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Semantics(
+        container: true,
         button: true,
         label: tooltip,
         child: Material(

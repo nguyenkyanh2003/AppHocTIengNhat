@@ -32,9 +32,14 @@ class LessonTranscriptView extends StatefulWidget {
     this.autoScroll = true,
     this.layers,
     this.showLayerToggles = true,
+    this.header,
   });
 
   final List<TranscriptLine> lines;
+
+  /// Phần đứng trên câu đầu tiên và cuộn đi cùng danh sách (mục tiêu của cảnh
+  /// khi video được ghim, chỗ trên màn hình dành hết cho lời thoại).
+  final Widget? header;
 
   /// Các lớp chữ đang bật. Truyền từ ngoài vào khi nơi khác (phụ đề toàn màn
   /// hình) cũng cần theo cùng lựa chọn; bỏ trống thì widget tự giữ.
@@ -134,21 +139,27 @@ class _LessonTranscriptViewState extends State<LessonTranscriptView> {
       );
     }
 
+    final header = widget.header;
+    final leading = header == null ? 0 : 1;
     final list = ListView.separated(
       controller: widget.scrollable ? _scroll : null,
       // Trong trang đang cuộn dọc thì danh sách không được cuộn riêng: nó phải
       // dàn hết chiều cao và nhường việc cuộn cho trang.
       shrinkWrap: !widget.scrollable,
       physics: widget.scrollable ? null : const NeverScrollableScrollPhysics(),
-      itemCount: widget.lines.length,
+      itemCount: widget.lines.length + leading,
       separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
-      itemBuilder: (context, index) => _TranscriptRow(
-        key: _keys.putIfAbsent(index, GlobalKey.new),
-        line: widget.lines[index],
-        layers: layers,
-        isActive: index == widget.activeIndex,
-        onTap: () => widget.onSeek(widget.lines[index].start),
-      ),
+      itemBuilder: (context, position) {
+        if (position < leading) return header;
+        final index = position - leading;
+        return _TranscriptRow(
+          key: _keys.putIfAbsent(index, GlobalKey.new),
+          line: widget.lines[index],
+          layers: layers,
+          isActive: index == widget.activeIndex,
+          onTap: () => widget.onSeek(widget.lines[index].start),
+        );
+      },
     );
 
     return Column(
@@ -171,17 +182,6 @@ class TranscriptLayerToggles extends StatelessWidget {
 
   final ValueNotifier<Set<TranscriptLayer>> layers;
 
-  void _toggle(TranscriptLayer layer) {
-    final next = {...layers.value};
-    // Luôn giữ ít nhất một lớp: tắt hết thì bảng trống và không hiểu vì sao.
-    if (next.contains(layer) && next.length > 1) {
-      next.remove(layer);
-    } else {
-      next.add(layer);
-    }
-    layers.value = next;
-  }
-
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<Set<TranscriptLayer>>(
@@ -194,12 +194,49 @@ class TranscriptLayerToggles extends StatelessWidget {
             FilterChip(
               label: Text(layer.label),
               selected: selected.contains(layer),
-              onSelected: (_) => _toggle(layer),
+              onSelected: (_) => layers.value = toggledLayers(layers.value, layer),
             ),
         ],
       ),
     );
   }
+}
+
+/// Nút gọn mở ba lớp chữ trong một bảng chọn, dùng khi video được ghim và ba
+/// nút [TranscriptLayerToggles] chiếm mất chỗ của lời thoại.
+class TranscriptLayerMenu extends StatelessWidget {
+  const TranscriptLayerMenu({super.key, required this.layers});
+
+  final ValueNotifier<Set<TranscriptLayer>> layers;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<Set<TranscriptLayer>>(
+        valueListenable: layers,
+        builder: (context, selected, _) => MenuAnchor(
+          menuChildren: [
+            for (final layer in TranscriptLayer.values)
+              CheckboxMenuButton(
+                value: selected.contains(layer),
+                // Bật tắt liền mấy lớp mà không phải mở lại bảng chọn.
+                closeOnActivate: false,
+                onChanged: (_) => layers.value = toggledLayers(layers.value, layer),
+                child: Text(layer.label),
+              ),
+          ],
+          builder: (context, menu, _) => IconButton(
+            tooltip: 'Chọn lớp chữ hiển thị',
+            onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+            icon: const Icon(Icons.translate_rounded),
+          ),
+        ),
+      );
+}
+
+/// Bật hoặc tắt [layer]. Luôn giữ ít nhất một lớp: tắt hết thì bảng trống và
+/// không hiểu vì sao.
+Set<TranscriptLayer> toggledLayers(Set<TranscriptLayer> current, TranscriptLayer layer) {
+  if (!current.contains(layer)) return {...current, layer};
+  return current.length > 1 ? ({...current}..remove(layer)) : current;
 }
 
 /// Các lớp chữ của một câu theo đúng thứ tự hiển thị, mỗi lớp kèm tên người
@@ -217,7 +254,17 @@ List<({TranscriptLayer layer, String? speaker, String text})> transcriptLayerRow
         (layer: TranscriptLayer.vietnamese, speaker: line.speakerVi, text: line.textVi),
     ];
 
-/// Một lớp chữ: tên người nói ở cột trái, câu ở bên phải.
+/// Trên điện thoại cột mốc giờ và cột tên chiếm hơn nửa bề ngang, câu tiếng
+/// Nhật bị bẻ ba, bốn dòng. Dưới bề rộng này thì tên người nói lên dòng riêng
+/// và câu dùng hết bề ngang.
+bool compactTranscript(BuildContext context) => MediaQuery.sizeOf(context).width < 600;
+
+/// Tên người nói của các lớp đang bật, mỗi tên một lần: "オウ · Ou".
+String transcriptSpeakers(List<({TranscriptLayer layer, String? speaker, String text})> rows) =>
+    {for (final row in rows) if (row.speaker case final name? when name.isNotEmpty) name}.join(' · ');
+
+/// Một lớp chữ: tên người nói ở cột trái, câu ở bên phải. [speaker] là `null`
+/// khi tên đã đứng ở dòng trên (xem [compactTranscript]).
 class TranscriptLayerRow extends StatelessWidget {
   const TranscriptLayerRow({super.key, required this.layer, required this.speaker, required this.text});
 
@@ -239,7 +286,7 @@ class TranscriptLayerRow extends StatelessWidget {
     };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs / 2),
-      child: Row(
+      child: compactTranscript(context) ? Text(text, style: style) : Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
@@ -329,6 +376,18 @@ class _TranscriptRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final rows = transcriptLayerRows(line, layers);
+    final compact = compactTranscript(context);
+    final speakers = transcriptSpeakers(rows);
+    final time = Text(
+      line.label,
+      style: textTheme.labelMedium?.copyWith(
+        color: isActive ? context.colors.primary : context.colors.textSecondary,
+      ),
+    );
+    final texts = [
+      for (final row in rows) TranscriptLayerRow(layer: row.layer, speaker: row.speaker, text: row.text),
+    ];
 
     return Material(
       color: isActive ? context.colors.primarySoft : Colors.transparent,
@@ -338,30 +397,34 @@ class _TranscriptRow extends StatelessWidget {
         borderRadius: AppRadius.mdAll,
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: 48,
-                child: Text(
-                  line.label,
-                  style: textTheme.labelMedium?.copyWith(
-                    color: isActive ? context.colors.primary : context.colors.textDisabled,
-                  ),
-                ),
-              ),
-              AppGap.sm,
-              Expanded(
-                child: Column(
+          child: compact
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Wrap(spacing: AppSpacing.sm, children: [
+                      time,
+                      if (speakers.isNotEmpty)
+                        Text(
+                          speakers,
+                          style: textTheme.labelMedium?.copyWith(
+                            color: context.colors.textSecondary,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                    ]),
+                    ...texts,
+                  ],
+                )
+              : Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (final row in transcriptLayerRows(line, layers))
-                      TranscriptLayerRow(layer: row.layer, speaker: row.speaker, text: row.text),
+                    SizedBox(width: 48, child: time),
+                    AppGap.sm,
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: texts),
+                    ),
                   ],
                 ),
-              ),
-            ],
-          ),
         ),
       ),
     );

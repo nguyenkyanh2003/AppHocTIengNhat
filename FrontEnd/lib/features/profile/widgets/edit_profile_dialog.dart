@@ -80,6 +80,7 @@ void showEditProfileDialog(BuildContext context, User user) {
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
+                style: Theme.of(context).textTheme.bodyLarge,
                 value: selectedGender,
                 hint: const Text('Chưa chọn'),
                 decoration: const InputDecoration(
@@ -99,6 +100,7 @@ void showEditProfileDialog(BuildContext context, User user) {
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
+                style: Theme.of(context).textTheme.bodyLarge,
                 value: selectedLevel,
                 decoration: const InputDecoration(
                   labelText: 'Trình độ',

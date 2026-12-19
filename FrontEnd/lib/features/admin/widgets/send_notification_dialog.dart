@@ -101,6 +101,7 @@ class _SendNotificationDialogState extends State<SendNotificationDialog> {
           validator: _required('Vui lòng nhập nội dung.'),
         ),
         DropdownButtonFormField<NotificationType>(
+          style: Theme.of(context).textTheme.bodyLarge,
           value: _type,
           decoration: const InputDecoration(labelText: 'Loại'),
           items: [

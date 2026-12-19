@@ -148,7 +148,7 @@ class _FeatureTile extends StatelessWidget {
         _ => 'Mở',
       },
       trailing: entry.trailing?.call(context),
-      onTap: () => context.push(entry.path),
+      onTap: () => context.push(next == null ? entry.path : '${entry.path}?level=${next.level}'),
     );
   }
 

@@ -19,6 +19,7 @@ class ExerciseProgressBar extends StatelessWidget {
     required this.userAnswers,
     required this.currentIndex,
     required this.onClose,
+    required this.onJump,
     this.correct,
     this.verdicts,
   });
@@ -30,6 +31,9 @@ class ExerciseProgressBar extends StatelessWidget {
   final int currentIndex;
 
   final VoidCallback onClose;
+
+  /// Chạm ô của một câu để mở thẳng câu đó.
+  final ValueChanged<int> onJump;
 
   /// Số câu đúng đã chấm ở chế độ Luyện; `null` ở chế độ Thi (chưa chấm gì).
   final int? correct;
@@ -47,8 +51,9 @@ class ExerciseProgressBar extends StatelessWidget {
       index: currentIndex,
       total: questions.length,
       onClose: onClose,
+      onJump: onJump,
       closeTooltip: 'Rời bài tập',
-      status: practice ? 'Đúng $correct / ${userAnswers.length}' : 'Đã trả lời ${userAnswers.length}',
+      status: practice ? 'Đúng $correct / ${userAnswers.length}' : 'Đã trả lời ${userAnswers.length} / ${questions.length}',
       verdicts: verdicts,
       answered: [for (final question in questions) userAnswers.containsKey(question.id)],
     );

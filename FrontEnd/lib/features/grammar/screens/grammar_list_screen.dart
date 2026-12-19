@@ -10,6 +10,7 @@ import '../../../shared/widgets/content_pane.dart';
 import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/paged_list_view.dart';
+import '../../../shared/widgets/search_field.dart';
 import '../models/grammar.dart';
 import '../providers/grammar_provider.dart';
 import '../widgets/grammar_card.dart';
@@ -28,7 +29,7 @@ class GrammarListScreen extends StatefulWidget {
 class _GrammarListScreenState extends State<GrammarListScreen> {
   static const _levels = ['N5', 'N4', 'N3', 'N2', 'N1'];
 
-  final _searchController = TextEditingController();
+  String _search = '';
   late String _level = widget.level ?? 'N5';
 
   @override
@@ -39,21 +40,12 @@ class _GrammarListScreenState extends State<GrammarListScreen> {
     });
   }
 
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
   /// Có từ khoá thì tìm trên mọi cấp độ, không thì liệt kê cấp độ đang chọn.
-  Future<void> _load() {
-    final search = _searchController.text.trim();
-    return context.read<GrammarProvider>().load(
-          level: search.isEmpty ? _level : null,
-          search: search.isEmpty ? null : search,
-          sort: search.isEmpty ? GrammarSort.course : GrammarSort.title,
-        );
-  }
+  Future<void> _load() => context.read<GrammarProvider>().load(
+        level: _search.isEmpty ? _level : null,
+        search: _search.isEmpty ? null : _search,
+        sort: _search.isEmpty ? GrammarSort.course : GrammarSort.title,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -67,28 +59,10 @@ class _GrammarListScreenState extends State<GrammarListScreen> {
               padding: AppSpacing.page,
               child: Column(
                 children: [
-                  TextField(
-                    controller: _searchController,
-                    decoration: InputDecoration(
-                      hintText: 'Tìm kiếm ngữ pháp...',
-                      prefixIcon: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        child: LineIcon(CozyIcon.search, size: 20),
-                      ),
-                      suffixIcon: _searchController.text.isEmpty
-                          ? null
-                          : IconButton(
-                              tooltip: 'Xoá tìm kiếm',
-                              icon: const LineIcon(CozyIcon.close, size: 18),
-                              onPressed: () {
-                                _searchController.clear();
-                                setState(() {});
-                                _load();
-                              },
-                            ),
-                    ),
-                    onChanged: (_) {
-                      setState(() {});
+                  SearchField(
+                    hint: 'Tìm kiếm ngữ pháp...',
+                    onSearch: (keyword) {
+                      _search = keyword;
                       _load();
                     },
                   ),
@@ -134,7 +108,7 @@ class _GrammarListScreenState extends State<GrammarListScreen> {
                   // chọn cấp; tìm trên mọi cấp thì nhãn mới có ích.
                   itemBuilder: (context, grammar) => GrammarCard(
                     grammar: grammar,
-                    showLevel: _searchController.text.trim().isNotEmpty,
+                    showLevel: _search.isNotEmpty,
                     onTap: () => context.push('/grammar/${grammar.id}'),
                   ),
                 ),

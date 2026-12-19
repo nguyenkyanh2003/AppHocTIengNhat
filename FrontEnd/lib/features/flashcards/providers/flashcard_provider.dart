@@ -36,7 +36,8 @@ class FlashcardProvider extends ChangeNotifier {
 
   Future<void> loadDetail(String id) => _detail.load(id, () => _service.detail(id));
 
-  Future<String?> createDeck(FlashcardDeckDraft draft) => _write(() => _service.createDeck(draft));
+  /// Trả cả bộ vừa tạo để màn mở thẳng bộ đó cho người học thêm thẻ.
+  Future<ViewState<FlashcardDeck>> createDeck(FlashcardDeckDraft draft) => _save(() => _service.createDeck(draft));
 
   Future<String?> updateDeck(String id, {required String title, required String description}) =>
       _write(() => _service.updateDeck(id, title: title, description: description));
@@ -71,8 +72,10 @@ class FlashcardProvider extends ChangeNotifier {
     _detail.clear();
   }
 
-  Future<String?> _write(Future<FlashcardDeck> Function() action) async {
-    if (_saving) return 'Thao tác trước vẫn đang được lưu.';
+  Future<String?> _write(Future<FlashcardDeck> Function() action) async => (await _save(action)).errorOrNull;
+
+  Future<ViewState<FlashcardDeck>> _save(Future<FlashcardDeck> Function() action) async {
+    if (_saving) return const ViewState.failure('Thao tác trước vẫn đang được lưu.');
     _saving = true;
     _notify();
 
@@ -81,7 +84,7 @@ class FlashcardProvider extends ChangeNotifier {
     if (result case ViewData(:final value)) _detail.replace(value);
     _notify();
     if (result.hasData) _reloadOpenList();
-    return result.errorOrNull;
+    return result;
   }
 
   void _reloadOpenList() {

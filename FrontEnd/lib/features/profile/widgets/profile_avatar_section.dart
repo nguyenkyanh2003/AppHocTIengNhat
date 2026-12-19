@@ -49,7 +49,7 @@ class ProfileAvatarSection extends StatelessWidget {
                   child: hasImage
                       ? null
                       : Text(
-                          user.username.isEmpty ? '?' : user.username.substring(0, 1).toUpperCase(),
+                          _initial(user),
                           style: AppTypography.heroDisplay(size: AppTypography.display, color: colors.primaryStrong),
                         ),
                 ),
@@ -100,4 +100,11 @@ class ProfileAvatarSection extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Chữ cái đầu của tên, cùng cách lấy với bảng xếp hạng và trang quản trị.
+String _initial(User user) {
+  final name = user.fullName?.trim() ?? '';
+  final source = name.isEmpty ? user.username : name;
+  return source.isEmpty ? '?' : source.characters.first.toUpperCase();
 }

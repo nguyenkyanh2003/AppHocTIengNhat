@@ -160,6 +160,7 @@ class _StreakSettingsSheetState extends State<StreakSettingsSheet> {
           if (enabled) ...[
             AppGap.sm,
             DropdownButtonFormField<String>(
+              style: Theme.of(context).textTheme.bodyLarge,
               value: time,
               decoration: InputDecoration(
                 labelText: 'Giờ nhắc (giờ Việt Nam)',

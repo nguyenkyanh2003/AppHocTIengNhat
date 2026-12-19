@@ -207,8 +207,13 @@ class VocabularyProvider extends ChangeNotifier {
 
   Future<void> filterByLevel(String? level) async {
     _selectedLevel = level;
-    await loadVocabularies(refresh: true);
+    await reload();
   }
+
+  /// Tải lại danh sách **đang xem**. Đổi cấp độ hay kéo làm mới không được bỏ
+  /// từ khoá: nó vẫn nằm trong ô tìm, danh sách mà khác đi là sai.
+  Future<void> reload() =>
+      _searchQuery.trim().isEmpty ? loadVocabularies(refresh: true) : searchVocabularies(_searchQuery);
 
   Future<void> filterByStudyStatus(String? status) async {
     _studyStatus = status;

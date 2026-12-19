@@ -12,6 +12,7 @@ import '../widgets/lesson_level_bar.dart';
 import '../widgets/lesson_situation_bar.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/paged_list_view.dart';
+import '../../../shared/widgets/search_field.dart';
 import '../models/lesson.dart';
 
 /// Danh sách bài học, lọc theo trình độ JLPT rồi theo chủ đề.
@@ -23,13 +24,10 @@ class LessonListScreen extends StatefulWidget {
 }
 
 class _LessonListScreenState extends State<LessonListScreen> {
-  final TextEditingController _searchController = TextEditingController();
-
   @override
   void initState() {
     super.initState();
     final lessons = context.read<LessonProvider>();
-    _searchController.text = lessons.searchQuery ?? '';
 
     // Nạp dữ liệu sẽ notifyListeners, nên phải đợi frame đầu dựng xong.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -39,12 +37,6 @@ class _LessonListScreenState extends State<LessonListScreen> {
         defaultLevel: defaultLessonLevel(user?.currentLevel),
       );
     });
-  }
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
   }
 
   @override
@@ -82,31 +74,14 @@ class _LessonListScreenState extends State<LessonListScreen> {
     );
   }
 
-  Widget _buildSearchField(LessonProvider provider) {
-    return Padding(
-      padding: AppSpacing.page,
-      child: TextField(
-        controller: _searchController,
-        textInputAction: TextInputAction.search,
-        decoration: InputDecoration(
-          hintText: 'Tìm kiếm bài học...',
-          prefixIcon: const Icon(Icons.search),
-          suffixIcon: _searchController.text.isEmpty
-              ? null
-              : IconButton(
-                  icon: const Icon(Icons.clear),
-                  onPressed: () {
-                    _searchController.clear();
-                    setState(() {});
-                    provider.searchLessons('');
-                  },
-                ),
+  Widget _buildSearchField(LessonProvider provider) => Padding(
+        padding: AppSpacing.page,
+        child: SearchField(
+          hint: 'Tìm kiếm bài học...',
+          initial: provider.searchQuery ?? '',
+          onSearch: provider.searchLessons,
         ),
-        onChanged: (_) => setState(() {}),
-        onSubmitted: provider.searchLessons,
-      ),
-    );
-  }
+      );
 
   Widget _buildList(LessonProvider provider) {
     return AsyncView<List<Lesson>>(

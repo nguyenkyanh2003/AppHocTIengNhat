@@ -57,6 +57,8 @@ class LessonGrammarList extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return Column(
+      // Thẻ nào cũng rộng hết khung; không thì thẻ ít chữ co lại, so le nhau.
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final grammar in grammars)
           Padding(

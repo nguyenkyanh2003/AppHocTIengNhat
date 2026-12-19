@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_theme.dart';
@@ -54,73 +52,6 @@ class AdminFilterChips<T> extends StatelessWidget {
       labelStyle: color == null
           ? null
           : TextStyle(color: context.colors.readable(color), fontWeight: FontWeight.bold),
-    );
-  }
-}
-
-/// Ô tìm phía server: gửi từ khoá khi ngừng gõ một nhịp, hoặc ngay khi bấm Enter.
-///
-/// Đổi [key] để xoá trắng ô khi phạm vi tìm đổi (sang loại nội dung khác).
-class AdminSearchField extends StatefulWidget {
-  const AdminSearchField({super.key, required this.hint, required this.onSearch});
-
-  final String hint;
-
-  /// Chuỗi rỗng là bỏ tìm.
-  final ValueChanged<String> onSearch;
-
-  /// Đủ dài để gõ tiếng Nhật qua bộ gõ không bắn một request mỗi phím.
-  static const debounce = Duration(milliseconds: 400);
-
-  @override
-  State<AdminSearchField> createState() => _AdminSearchFieldState();
-}
-
-class _AdminSearchFieldState extends State<AdminSearchField> {
-  final _controller = TextEditingController();
-  Timer? _timer;
-  String _sent = '';
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _send() {
-    _timer?.cancel();
-    final keyword = _controller.text.trim();
-    if (keyword == _sent) return;
-    _sent = keyword;
-    widget.onSearch(keyword);
-  }
-
-  void _onChanged(String _) {
-    setState(() {});
-    _timer?.cancel();
-    _timer = Timer(AdminSearchField.debounce, _send);
-  }
-
-  void _clear() {
-    setState(_controller.clear);
-    _send();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      controller: _controller,
-      textInputAction: TextInputAction.search,
-      onChanged: _onChanged,
-      onSubmitted: (_) => _send(),
-      decoration: InputDecoration(
-        hintText: widget.hint,
-        prefixIcon: const Icon(Icons.search),
-        suffixIcon: _controller.text.isEmpty
-            ? null
-            : IconButton(tooltip: 'Xoá tìm kiếm', icon: const Icon(Icons.clear), onPressed: _clear),
-      ),
     );
   }
 }

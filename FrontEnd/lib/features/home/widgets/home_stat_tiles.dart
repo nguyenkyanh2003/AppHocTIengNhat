@@ -130,7 +130,7 @@ class _PathTile extends StatelessWidget {
           : total <= 24
               ? SegmentBar(total: total, done: done, current: current, height: 8)
               : SoftProgressBar(value: done / total, fill: AppColors.progress),
-      onTap: () => context.push('/roadmap'),
+      onTap: () => context.push(path == null ? '/roadmap' : '/roadmap?level=${path.level}'),
     );
   }
 }

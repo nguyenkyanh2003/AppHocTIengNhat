@@ -10,6 +10,7 @@ import './app_providers.dart';
 import './localization/app_localizations.dart';
 import '../shared/widgets/up_navigation.dart';
 import './router/app_router.dart';
+import './router/open_popups.dart';
 import './router/parent_route.dart';
 import './shell/app_navigation.dart';
 import './theme/app_scroll_behavior.dart';
@@ -45,17 +46,29 @@ class _AppView extends StatefulWidget {
   State<_AppView> createState() => _AppViewState();
 }
 
-class _AppViewState extends State<_AppView> {
+class _AppViewState extends State<_AppView> with WidgetsBindingObserver {
   late final GoRouter _router;
+  final _popups = OpenPopups();
 
   @override
   void initState() {
     super.initState();
-    _router = AppRouter.create(context.read<AuthProvider>());
+    _router = AppRouter.create(context.read<AuthProvider>(), popups: _popups);
+    // Đăng ký trước `Router` (được dựng ở `build`) nên được báo trước nó.
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// Trình duyệt đổi địa chỉ (Back, Forward, gõ URL): dọn hộp thoại của trang
+  /// cũ, rồi để `GoRouter` xử lý địa chỉ mới như thường.
+  @override
+  Future<bool> didPushRouteInformation(RouteInformation routeInformation) async {
+    _popups.closeAll();
+    return false;
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _router.dispose();
     super.dispose();
   }

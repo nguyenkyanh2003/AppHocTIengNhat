@@ -13,6 +13,7 @@ class AdminLevelField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DropdownButtonFormField<String>(
+      style: Theme.of(context).textTheme.bodyLarge,
       value: value,
       isExpanded: true,
       decoration: InputDecoration(labelText: label),

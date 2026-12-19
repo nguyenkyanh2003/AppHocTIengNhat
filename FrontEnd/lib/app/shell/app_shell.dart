@@ -54,6 +54,11 @@ class AppShell extends StatelessWidget {
     final location = GoRouterState.of(context).uri.path;
     final index = AppNavigation.indexOfLocation(destinations, location);
 
+    // Trang có trình báo tin riêng: thông báo nổi nằm trong trang nên nút "+"
+    // của trang tự nhích lên. Dùng chung trình của cả app thì thông báo vẽ ở
+    // khung ngoài và che mất nút đó bốn giây sau mỗi lần lưu.
+    final page = ScaffoldMessenger(child: child);
+
     final width = MediaQuery.sizeOf(context).width;
     if (width < AppBreakpoints.rail) {
       // NavigationBar giới hạn chữ ở 1,3 lần nhưng không tự tăng chiều cao.
@@ -62,7 +67,7 @@ class AppShell extends StatelessWidget {
       final scale = (caption / AppTypography.caption).clamp(1.0, 1.3);
       final twoLines = width / destinations.length < 64 * scale;
       return Scaffold(
-        body: child,
+        body: page,
         // Viền trên 1px tách thanh dưới khỏi nội dung, thay cho bóng đổ.
         bottomNavigationBar: DecoratedBox(
           decoration: BoxDecoration(
@@ -115,7 +120,7 @@ class AppShell extends StatelessWidget {
           // Mỗi trang trong `Navigator` có một lớp chặn giấu khỏi trình đọc màn
           // hình mọi thứ vẽ **trước** nó trong cùng khối ngữ nghĩa — ở đây là cả
           // rail. Tách trang thành khối riêng để lớp chặn chỉ có tác dụng bên trong.
-          Expanded(child: Semantics(container: true, explicitChildNodes: true, child: child)),
+          Expanded(child: Semantics(container: true, explicitChildNodes: true, child: page)),
         ],
       ),
     );
@@ -304,7 +309,9 @@ class _NavIcon extends StatelessWidget {
     final due = _dueCount(context);
     if (due == 0) return icon;
     return Badge(
-      label: Text(due > 99 ? '99+' : '$due'),
+      // Không cho xuống dòng: bề rộng huy hiệu làm tròn hụt một chút là "38"
+      // gãy thành "3" và "8" nằm khuất bên dưới.
+      label: Text(due > 99 ? '99+' : '$due', softWrap: false, maxLines: 1),
       backgroundColor: context.colors.clay,
       textColor: AppColors.ink,
       textStyle: AppTypography.ui(size: 11, weight: FontWeight.w800),

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:apphoctiengnnhat/app/theme/app_theme.dart';
+import 'package:apphoctiengnnhat/core/network/api_client.dart';
 import 'package:apphoctiengnnhat/features/auth/providers/auth_provider.dart';
 import 'package:apphoctiengnnhat/features/home/models/next_lesson.dart';
 import 'package:apphoctiengnnhat/features/lessons/models/course_path.dart';
@@ -26,10 +27,12 @@ Lesson _lesson(String id, int order, String title) => Lesson.fromJson({
 /// Trả lộ trình dựng sẵn; ghi lại trình độ đã được hỏi.
 class _FakeCoursePathService extends CoursePathService {
   final levels = <String>[];
+  bool offline = false;
 
   @override
   Future<CoursePath> load({required String level}) async {
     levels.add(level);
+    if (offline) throw NetworkException('mất mạng');
     return buildCoursePath(
       level: level,
       lessons: [
@@ -47,22 +50,24 @@ class _FakeCoursePathService extends CoursePathService {
   }
 }
 
-Future<_FakeCoursePathService> _pump(WidgetTester tester, Size size) async {
+Future<_FakeCoursePathService> _pump(WidgetTester tester, Size size, {String location = '/roadmap'}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
   final service = _FakeCoursePathService();
-  final router = GoRouter(initialLocation: '/roadmap', routes: [
-    GoRoute(path: '/roadmap', builder: (context, state) => const CoursePathScreen()),
+  final router = GoRouter(initialLocation: location, routes: [
+    GoRoute(
+        path: '/roadmap',
+        builder: (context, state) => CoursePathScreen(initialLevel: state.uri.queryParameters['level'])),
     GoRoute(
         path: '/lessons',
         builder: (context, state) => const Scaffold(body: Text('Danh sách bài học'))),
     GoRoute(path: '/kana', builder: (context, state) => const Scaffold(body: Text('Màn bảng chữ cái'))),
     GoRoute(
         path: '/lessons/:id',
-        builder: (context, state) =>
-            Scaffold(body: Text('Bài ${state.pathParameters['id']}'))),
+        builder: (context, state) => Scaffold(
+            appBar: AppBar(leading: const BackButton()), body: Text('Bài ${state.pathParameters['id']}'))),
   ]);
   addTearDown(router.dispose);
 
@@ -109,6 +114,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Bài b'), findsOneWidget);
+  });
+
+  testWidgets('lối vào chỉ định cấp nào thì mở đúng cấp đó', (tester) async {
+    final service = await _pump(tester, const Size(500, 1000), location: '/roadmap?level=N4');
+
+    expect(service.levels, ['N4'], reason: 'thẻ "Lộ trình N4" không được mở ra N5');
+    expect(find.text('Còn 2 bài và 1 chặng ôn\nlà xong N4'), findsOneWidget);
+  });
+
+  testWidgets('học một bài rồi quay về thì tải lại; mất mạng lúc đó vẫn giữ lộ trình đang xem', (tester) async {
+    final service = await _pump(tester, const Size(500, 1000));
+
+    await tester.tap(find.text('Hỏi đường'));
+    await tester.pumpAndSettle();
+    service.offline = true;
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    expect(service.levels, ['N5', 'N5']);
+    expect(find.text('Còn 2 bài và 1 chặng ôn\nlà xong N5'), findsOneWidget);
   });
 
   testWidgets('đổi trình độ thì tải lại lộ trình của cấp đó', (tester) async {

@@ -9,7 +9,7 @@ import 'package:apphoctiengnnhat/features/admin/models/admin_content_type.dart';
 import 'package:apphoctiengnnhat/features/admin/providers/admin_content_provider.dart';
 import 'package:apphoctiengnnhat/features/admin/services/admin_service.dart';
 import 'package:apphoctiengnnhat/features/admin/widgets/admin_content_editor.dart';
-import 'package:apphoctiengnnhat/features/admin/widgets/admin_filters.dart';
+import 'package:apphoctiengnnhat/shared/widgets/search_field.dart';
 import 'package:apphoctiengnnhat/features/admin/screens/admin_content_management_screen.dart';
 import 'package:apphoctiengnnhat/features/lessons/models/lesson.dart';
 
@@ -234,7 +234,7 @@ void main() {
     // Gõ liền tay chỉ gửi một lần, sau khi ngừng gõ.
     await tester.enterText(find.byType(TextField), 'm');
     await tester.enterText(find.byType(TextField), 'mèo');
-    await tester.pump(AdminSearchField.debounce);
+    await tester.pump(SearchField.debounce);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilterChip, 'N4'));
     await tester.pumpAndSettle();

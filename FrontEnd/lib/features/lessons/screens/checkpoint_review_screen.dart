@@ -56,10 +56,13 @@ class _ReviewView extends StatelessWidget {
 
   final String label;
 
+  /// Mở thẳng bằng địa chỉ (tải lại trang trên web) thì không có gì để pop.
+  void _leave(BuildContext context) => context.canPop() ? context.pop() : context.go('/roadmap');
+
   @override
   Widget build(BuildContext context) {
     final review = context.watch<CheckpointReviewProvider>();
-    final answering = review.quiz.hasData && !review.isFinished;
+    final answering = review.questions.isNotEmpty && !review.isFinished;
     final total = review.questions.length;
     final answered = [for (var q = 0; q < total; q++) review.answerOf(q)].whereType<int>().length;
 
@@ -72,9 +75,9 @@ class _ReviewView extends StatelessWidget {
               title: label.isEmpty ? 'Chặng ôn' : 'Ôn lại $label',
               leading: CozyIcon.close,
               leadingTooltip: 'Rời chặng ôn',
-              onLeading: () => context.pop(),
+              onLeading: () => _leave(context),
             ),
-            if (answering && total > 0)
+            if (answering)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, AppSpacing.sm, 20, AppSpacing.xs),
                 child: SegmentBar(
@@ -108,7 +111,7 @@ class _ReviewView extends StatelessWidget {
               onAddToReview: review.addMissedToReview,
               onRetrySave: review.saveProgress,
               onAgain: review.restart,
-              onDone: () => context.pop(),
+              onDone: () => _leave(context),
             )
           else
             StudyQuizStep(questions: questions, answerOf: review.answerOf, onAnswer: review.answer),

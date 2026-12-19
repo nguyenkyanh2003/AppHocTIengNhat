@@ -6,6 +6,7 @@ import '../../../shared/widgets/adaptive_table.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/search_field.dart';
 import '../models/admin_exercise.dart';
 import '../providers/admin_exercises_provider.dart';
 import '../services/admin_service.dart';
@@ -52,7 +53,7 @@ class _ExercisesView extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xs),
-              child: AdminSearchField(hint: 'Tìm theo tên bài tập…', onSearch: provider.searchExercises),
+              child: SearchField(hint: 'Tìm theo tên bài tập…', onSearch: provider.searchExercises),
             ),
             AdminLevelFilter(selected: provider.level, onSelected: provider.selectLevel),
             AdminFilterChips<AdminExerciseFilter>(

@@ -8,6 +8,7 @@ import 'content_pane.dart';
 import 'cozy_controls.dart';
 import 'cozy_marks.dart';
 import 'line_icon.dart';
+import 'reveal_on_appear.dart';
 
 /// Bộ khung chung của mọi phiên luyện chọn đáp án (bài tập, bảng chữ, Cầu Hán
 /// Việt, điền ngữ pháp, chặng ôn) theo bản thiết kế Japanese Cozy: đầu phiên
@@ -51,6 +52,7 @@ class QuizHeader extends StatelessWidget {
     this.verdicts,
     this.answered,
     this.pill,
+    this.onJump,
   });
 
   final String title;
@@ -72,6 +74,10 @@ class QuizHeader extends StatelessWidget {
 
   /// Viên nhãn bên phải tên phiên ("Luyện", "Thi", "N5").
   final String? pill;
+
+  /// Chạm một ô thì mở thẳng câu đó (tính từ 0). `null` ở phiên sinh câu nối
+  /// tiếp nhau, không quay lại được.
+  final ValueChanged<int>? onJump;
 
   /// Quá chừng này câu thì ô nhỏ quá, vẽ thanh chạy thay cho hàng ô.
   static const int maxDots = 20;
@@ -130,9 +136,10 @@ class QuizHeader extends StatelessWidget {
                           style: AppTypography.ui(size: 13, weight: FontWeight.w700, color: colors.textSecondary)),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                // Ô chạm được tự có lề trên dưới để đủ chỗ cho ngón tay.
+                if (total > maxDots || onJump == null) const SizedBox(height: AppSpacing.sm),
                 if (total <= maxDots)
-                  _Dots(total: total, index: index, verdicts: verdicts, answered: answered)
+                  _Dots(total: total, index: index, verdicts: verdicts, answered: answered, onJump: onJump)
                 else
                   SoftProgressBar(value: total == 0 ? 0 : done / total, fill: AppColors.progress, height: 6),
               ],
@@ -145,50 +152,92 @@ class QuizHeader extends StatelessWidget {
 }
 
 class _Dots extends StatelessWidget {
-  const _Dots({required this.total, required this.index, required this.verdicts, required this.answered});
+  const _Dots({
+    required this.total,
+    required this.index,
+    required this.verdicts,
+    required this.answered,
+    required this.onJump,
+  });
 
   final int total;
   final int index;
   final List<bool?>? verdicts;
   final List<bool>? answered;
+  final ValueChanged<int>? onJump;
+
+  /// Khoảng trống trên và dưới ô khi chạm được: ô vẽ cao 22, vùng chạm cao 44.
+  static const double _tapPadding = 11;
+
+  bool _filled(int i) => verdicts?.elementAtOrNull(i) != null || (answered?.elementAtOrNull(i) ?? false);
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    return ExcludeSemantics(
-      child: Row(
-        children: [
-          for (var i = 0; i < total; i++) ...[
-            if (i > 0) const SizedBox(width: 4),
-            Expanded(
-              child: () {
-                final verdict = verdicts?.elementAtOrNull(i);
-                final filled = verdict != null || (answered?.elementAtOrNull(i) ?? false);
-                return AnimatedContainer(
-                  duration: AppDurations.fast,
-                  height: 22,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: filled ? colors.surface : Colors.transparent,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: i == index ? colors.textPrimary : colors.border, width: 1.5),
-                  ),
-                  child: switch (verdict) {
-                    null when filled => Container(
-                        width: 6,
-                        height: 6,
-                        decoration: const BoxDecoration(color: AppColors.progress, shape: BoxShape.circle),
-                      ),
-                    null => null,
-                    final ok => LineIcon(ok ? CozyIcon.check : CozyIcon.close,
-                        size: 12, strokeWidth: 3, color: colors.readable(ok ? colors.ok : colors.bad)),
-                  },
-                );
-              }(),
-            ),
+    final jump = onJump;
+    if (jump == null) {
+      return ExcludeSemantics(
+        child: Row(
+          children: [
+            for (var i = 0; i < total; i++) ...[
+              if (i > 0) const SizedBox(width: 4),
+              Expanded(child: _cell(context, i)),
+            ],
           ],
-        ],
+        ),
+      );
+    }
+    // Khe giữa các ô thuộc về vùng chạm của ô: nhiều câu thì ô hẹp, chừa khe
+    // chết sẽ làm ngón tay bấm trượt.
+    return Row(
+      children: [
+        for (var i = 0; i < total; i++)
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: i == index,
+              label: 'Mở câu ${i + 1}, ${switch (verdicts?.elementAtOrNull(i)) {
+                true => 'đúng',
+                false => 'chưa đúng',
+                null => _filled(i) ? 'đã trả lời' : 'chưa trả lời',
+              }}',
+              excludeSemantics: true,
+              onTap: () => jump(i),
+              child: InkWell(
+                onTap: () => jump(i),
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2, vertical: _tapPadding),
+                  child: _cell(context, i),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _cell(BuildContext context, int i) {
+    final colors = context.colors;
+    final filled = _filled(i);
+    return AnimatedContainer(
+      duration: AppDurations.fast,
+      height: 22,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: filled ? colors.surface : Colors.transparent,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: i == index ? colors.textPrimary : colors.border, width: 1.5),
       ),
+      child: switch (verdicts?.elementAtOrNull(i)) {
+        null when filled => Container(
+            width: 6,
+            height: 6,
+            decoration: const BoxDecoration(color: AppColors.progress, shape: BoxShape.circle),
+          ),
+        null => null,
+        final ok => LineIcon(ok ? CozyIcon.check : CozyIcon.close,
+            size: 12, strokeWidth: 3, color: colors.readable(ok ? colors.ok : colors.bad)),
+      },
     );
   }
 }
@@ -474,40 +523,42 @@ class QuizFeedback extends StatelessWidget {
 
     return Semantics(
       liveRegion: true,
-      child: CozyPanel(
-        radius: 20,
-        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: tone, width: 2.5)),
-                  child: warning && !correct
-                      ? Text('!', style: AppTypography.ui(size: 16, weight: FontWeight.w900, color: tone))
-                      : LineIcon(correct ? CozyIcon.check : CozyIcon.close, size: 14, strokeWidth: 3, color: tone),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(title,
-                      style:
-                          AppTypography.ui(size: 17, weight: FontWeight.w800, color: colors.textPrimary, height: 1.35)),
-                ),
+      child: RevealOnAppear(
+        child: CozyPanel(
+          radius: 20,
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: tone, width: 2.5)),
+                    child: warning && !correct
+                        ? Text('!', style: AppTypography.ui(size: 16, weight: FontWeight.w900, color: tone))
+                        : LineIcon(correct ? CozyIcon.check : CozyIcon.close, size: 14, strokeWidth: 3, color: tone),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(title,
+                        style: AppTypography.ui(
+                            size: 17, weight: FontWeight.w800, color: colors.textPrimary, height: 1.35)),
+                  ),
+                ],
+              ),
+              if (detail != null) ...[
+                const SizedBox(height: 10),
+                Text(detail!, style: AppTypography.ui(size: 15, color: colors.textPrimary, height: 1.53)),
               ],
-            ),
-            if (detail != null) ...[
-              const SizedBox(height: 10),
-              Text(detail!, style: AppTypography.ui(size: 15, color: colors.textPrimary, height: 1.53)),
+              if (child != null) ...[
+                const SizedBox(height: 12),
+                child!,
+              ],
             ],
-            if (child != null) ...[
-              const SizedBox(height: 12),
-              child!,
-            ],
-          ],
+          ),
         ),
       ),
     );

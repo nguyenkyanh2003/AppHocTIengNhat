@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../core/state/view_state.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/content_pane.dart';
@@ -46,7 +48,7 @@ class _CreateFlashcardDeckScreenState extends State<CreateFlashcardDeckScreen> {
   Future<void> _createDeck() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final error = await context.read<FlashcardProvider>().createDeck(FlashcardDeckDraft(
+    final result = await context.read<FlashcardProvider>().createDeck(FlashcardDeckDraft(
           title: _titleController.text.trim(),
           description: _descriptionController.text.trim(),
           isPublic: _isPublic,
@@ -55,13 +57,14 @@ class _CreateFlashcardDeckScreenState extends State<CreateFlashcardDeckScreen> {
         ));
     if (!mounted) return;
 
+    // Bộ mới còn trống: mở thẳng nó để thêm thẻ, khỏi phải tìm lại trong danh sách.
+    if (result case ViewData(:final value)) {
+      context.pushReplacement('/flashcards/${value.id}');
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(error ?? 'Tạo bộ thẻ thành công!'),
-        backgroundColor: error == null ? AppColors.successStrong : AppColors.errorStrong,
-      ),
+      SnackBar(content: Text(result.errorOrNull!), backgroundColor: AppColors.errorStrong),
     );
-    if (error == null) Navigator.pop(context);
   }
 
   @override
@@ -98,6 +101,7 @@ class _CreateFlashcardDeckScreenState extends State<CreateFlashcardDeckScreen> {
               ),
               gap,
               DropdownButtonFormField<String>(
+                style: Theme.of(context).textTheme.bodyLarge,
                 value: _selectedCategory,
                 isExpanded: true,
                 decoration: flashcardInputDecoration(label: 'Danh mục', icon: Icons.category),
@@ -112,6 +116,7 @@ class _CreateFlashcardDeckScreenState extends State<CreateFlashcardDeckScreen> {
               ),
               gap,
               DropdownButtonFormField<String>(
+                style: Theme.of(context).textTheme.bodyLarge,
                 value: _selectedLevel,
                 isExpanded: true,
                 decoration: flashcardInputDecoration(label: 'Trình độ (tuỳ chọn)', icon: Icons.bar_chart),
@@ -137,7 +142,7 @@ class _CreateFlashcardDeckScreenState extends State<CreateFlashcardDeckScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
-              const FlashcardInfoNote('Sau khi tạo bộ thẻ, bạn có thể thêm các thẻ flashcard vào bộ.'),
+              const FlashcardInfoNote('Tạo xong, bộ thẻ mở ra ngay để bạn thêm thẻ.'),
               const SizedBox(height: AppSpacing.xl),
               FlashcardSubmitButton(
                 label: 'Tạo bộ thẻ',

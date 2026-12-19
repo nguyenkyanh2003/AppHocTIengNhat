@@ -84,6 +84,7 @@ import '../../features/vocabulary/screens/vocabulary_main_screen.dart';
 import '../../features/vocabulary/screens/vocabulary_set_screen.dart';
 import '../shell/app_shell.dart';
 import '../shell/hub_screen.dart';
+import 'open_popups.dart';
 import 'router_status_screens.dart';
 
 /// Cấu hình điều hướng của ứng dụng.
@@ -293,13 +294,14 @@ abstract final class AppRouter {
     return from;
   }
 
-  static GoRouter create(AuthProvider auth) {
+  static GoRouter create(AuthProvider auth, {OpenPopups? popups}) {
     // Trang con mở bằng `push` (để nút Back của Android quay về được) vẫn hiện
     // đúng địa chỉ trên thanh URL của web. Mọi route đều mở thẳng được bằng URL
     // (xem [contract]), nên địa chỉ đó tải lại hay gửi cho người khác đều dùng được.
     GoRouter.optionURLReflectsImperativeAPIs = true;
     return GoRouter(
       initialLocation: '/home',
+      observers: [if (popups != null) popups.observer()],
       // Router tồn tại ổn định và chỉ **tính lại redirect** khi trạng thái
       // đăng nhập đổi. Nó không bị dựng lại, nên cây điều hướng và vị trí cuộn
       // của từng nhánh vẫn còn nguyên sau khi đăng nhập hay đổi quyền.
@@ -446,6 +448,7 @@ abstract final class AppRouter {
 
         // --- Mọi trang còn lại nằm trong shell điều hướng ---
         ShellRoute(
+          observers: [if (popups != null) popups.observer()],
           // Nhắc học và báo thông báo mới chỉ chạy trong vùng đã đăng nhập,
           // cùng vòng đời với shell. Khách học thử chỉ thấy trang, không thấy menu.
           builder: (context, state, child) => auth.isAuthenticated
@@ -485,7 +488,8 @@ abstract final class AppRouter {
             // Học tập
             GoRoute(
               path: '/roadmap',
-              builder: (context, state) => const CoursePathScreen(),
+              builder: (context, state) =>
+                  CoursePathScreen(initialLevel: state.uri.queryParameters['level']),
             ),
             GoRoute(
               path: '/lessons',

@@ -26,16 +26,19 @@ class CoursePathProvider extends ChangeNotifier {
   /// Trình độ đang xem; `null` khi chưa mở màn lần nào.
   String? get level => _level;
 
-  /// Mở màn. Lần đầu trong phiên dùng [defaultLevel] (trình độ của người học);
-  /// lần sau giữ trình độ họ đã chọn, chỉ tải lại khi lần trước lỗi.
+  /// Mở màn. [level] là trình độ mà lối vào chỉ định (thẻ "Lộ trình N4" ở
+  /// Trang chủ phải mở đúng N4). Không chỉ định thì lần đầu trong phiên dùng
+  /// [defaultLevel], lần sau giữ trình độ người học đã chọn.
+  ///
+  /// Lần nào cũng tải lại (lộ trình cũ vẫn hiện trong lúc chờ): học xong một
+  /// bài rồi mở lại mà bài đó chưa được đánh dấu thì trông như chưa lưu.
   /// [userKey] chọn tiến độ chặng ôn của tài khoản nào trên máy này.
-  Future<void> open({required String defaultLevel, String userKey = 'guest'}) {
+  Future<void> open({required String defaultLevel, String? level, String userKey = 'guest'}) {
     _userKey = userKey;
-    if (!_opened) {
-      _opened = true;
-      return setLevel(defaultLevel);
-    }
-    return _path is ViewFailure ? reload() : Future.value();
+    final target = level ?? (_opened ? _level : null) ?? defaultLevel;
+    _opened = true;
+    _level = target;
+    return reload();
   }
 
   Future<void> setLevel(String level) {
@@ -61,6 +64,8 @@ class CoursePathProvider extends ChangeNotifier {
     });
     // Người học đã đổi trình độ trong lúc chờ: bỏ kết quả cũ.
     if (generation != _generation) return;
+    // Tải lại hỏng (mất mạng) mà đúng lộ trình này đang hiện: giữ nguyên để xem tiếp.
+    if (!result.hasData && _path.valueOrNull?.level == level) return;
     _path = result;
     _notify();
   }

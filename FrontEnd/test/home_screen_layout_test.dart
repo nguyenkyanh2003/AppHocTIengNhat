@@ -282,6 +282,14 @@ void main() {
     }, _backend);
   });
 
+  test('tên gọi trên màn hẹp: hai chữ cuối, bỏ danh xưng viết thường', () {
+    expect(shortName('Nguyễn Kỳ Anh'), 'Kỳ Anh');
+    expect(shortName('Học viên Demo'), 'Demo');
+    expect(shortName('Kỳ Anh'), 'Kỳ Anh');
+    expect(shortName('nguyễn kỳ anh'), 'kỳ anh');
+    expect(shortName('demo_hocvien'), 'demo_hocvien');
+  });
+
   testWidgets('ô lộ trình mở màn lộ trình', (tester) async {
     await http.runWithClient(() async {
       final error = await _pumpWithData(tester, const Size(390, 1600), AppTheme.lightTheme);

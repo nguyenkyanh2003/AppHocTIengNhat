@@ -7,6 +7,7 @@ import '../../../shared/widgets/adaptive_table.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/search_field.dart';
 import '../providers/admin_content_provider.dart';
 import '../services/admin_service.dart';
 import '../widgets/admin_content_actions.dart';
@@ -68,7 +69,7 @@ class _ContentView extends StatelessWidget {
             AdminContentTypeSelector(selected: type, onSelect: provider.selectType),
             Padding(
               padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xs),
-              child: AdminSearchField(key: ValueKey(type), hint: 'Tìm $name…', onSearch: provider.searchContent),
+              child: SearchField(key: ValueKey(type), hint: 'Tìm $name…', onSearch: provider.searchContent),
             ),
             AdminLevelFilter(selected: provider.level, onSelected: provider.selectLevel),
             if (provider.isBusy || provider.isRefreshing) const LinearProgressIndicator(minHeight: 2),

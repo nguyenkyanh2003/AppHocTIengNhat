@@ -25,6 +25,7 @@ class _FakeVocabularyService extends VocabularyService {
 
   Object? error;
   String? lastStudyStatus;
+  final List<(String, String?)> searches = [];
   final List<String> markedLearned = [];
   final List<String> unmarked = [];
 
@@ -54,6 +55,7 @@ class _FakeVocabularyService extends VocabularyService {
     String? level,
   }) async {
     if (error != null) throw error!;
+    searches.add((keyword, level));
     return searchResult;
   }
 
@@ -233,6 +235,18 @@ void main() {
 
     expect(provider.vocabularies, hasLength(1));
     expect(provider.searchQuery, isEmpty);
+  });
+
+  test('đang tìm mà đổi cấp độ hay kéo làm mới thì vẫn giữ từ khoá', () async {
+    final service = _FakeVocabularyService(searchResult: [_word('1')]);
+    final provider = VocabularyProvider(service: service);
+
+    await provider.searchVocabularies('学');
+    await provider.filterByLevel('N4');
+    await provider.reload();
+
+    expect(service.searches, [('学', null), ('学', 'N4'), ('学', 'N4')]);
+    expect(provider.searchQuery, '学');
   });
 
   test('lọc theo trạng thái học được truyền xuống service', () async {

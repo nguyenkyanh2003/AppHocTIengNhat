@@ -9,6 +9,7 @@ import '../../../shared/widgets/content_pane.dart';
 import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/paged_list_view.dart';
+import '../../../shared/widgets/search_field.dart';
 import '../models/kanji.dart';
 import '../models/kanji_radical.dart';
 import '../providers/kanji_provider.dart';
@@ -28,20 +29,12 @@ class KanjiListScreen extends StatefulWidget {
 class _KanjiListScreenState extends State<KanjiListScreen> {
   static const _levels = ['N5', 'N4', 'N3', 'N2', 'N1'];
 
-  final _searchController = TextEditingController();
-
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.read<KanjiProvider>().loadKanjis();
     });
-  }
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
   }
 
   @override
@@ -118,37 +111,8 @@ class _KanjiListScreenState extends State<KanjiListScreen> {
     );
   }
 
-  /// Tìm khi bấm Enter (không tìm theo từng phím gõ); xoá ô là về danh sách.
-  Widget _searchBar(KanjiProvider provider) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 0),
-      child: TextField(
-        controller: _searchController,
-        textInputAction: TextInputAction.search,
-        decoration: InputDecoration(
-          hintText: 'Tìm kiếm Kanji...',
-          prefixIcon: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: LineIcon(CozyIcon.search, size: 22, color: context.colors.textSecondary),
-          ),
-          suffixIcon: _searchController.text.isEmpty
-              ? null
-              : IconButton(
-                  tooltip: 'Xoá từ khoá',
-                  icon: const LineIcon(CozyIcon.close, size: 20),
-                  onPressed: () {
-                    _searchController.clear();
-                    setState(() {});
-                    provider.search('');
-                  },
-                ),
-        ),
-        onChanged: (value) {
-          setState(() {});
-          if (value.isEmpty && provider.searchQuery.isNotEmpty) provider.search('');
-        },
-        onSubmitted: provider.search,
-      ),
-    );
-  }
+  Widget _searchBar(KanjiProvider provider) => Padding(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 0),
+        child: SearchField(hint: 'Tìm kiếm Kanji...', initial: provider.searchQuery, onSearch: provider.search),
+      );
 }

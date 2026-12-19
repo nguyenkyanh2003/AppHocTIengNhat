@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
+import 'package:apphoctiengnnhat/app/theme/app_theme.dart';
 import 'package:apphoctiengnnhat/app/theme/app_tokens.dart';
 import 'package:apphoctiengnnhat/features/lessons/models/lesson.dart';
 import 'package:apphoctiengnnhat/features/lessons/models/lesson_video.dart';
+import 'package:apphoctiengnnhat/features/lessons/widgets/study/study_video_step.dart';
 import 'package:apphoctiengnnhat/features/lessons/widgets/video/lesson_transcript_view.dart';
 import 'package:apphoctiengnnhat/features/lessons/widgets/video/lesson_video_player.dart';
 import 'package:apphoctiengnnhat/features/lessons/widgets/video/lesson_video_section.dart';
@@ -338,6 +340,29 @@ void main() {
       addTearDown(tester.view.reset);
       await pumpSection(tester, video);
     }
+
+    testWidgets('phiên học trên điện thoại: cuộn lời thoại thì video vẫn đứng yên ở trên', (tester) async {
+      tester.view.physicalSize = const Size(390, 520);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final video = LessonVideo(title: 'Chào hỏi', url: '/a.mp4', transcript: [
+        for (var i = 0; i < 20; i++) _line(i * 5, i * 5 + 4, '文$i。', 'Câu $i'),
+      ]);
+      await tester.pumpWidget(MaterialApp(theme: AppTheme.lightTheme, home: Scaffold(body: StudyVideoStep(video: video))));
+      await tester.pumpAndSettle();
+
+      final before = tester.getTopLeft(find.byType(LessonVideoPoster));
+      expect(find.text('Câu 19').hitTestable(), findsNothing);
+      // Danh sách dựng dần nên lần kéo đầu dừng ở chiều dài ước lượng.
+      for (var i = 0; i < 2; i++) {
+        await tester.dragFrom(const Offset(195, 490), const Offset(0, -3000));
+        await tester.pumpAndSettle();
+      }
+
+      expect(find.text('Câu 19').hitTestable(), findsOneWidget);
+      expect(tester.getTopLeft(find.byType(LessonVideoPoster)), before);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('khung học có đủ Kịch bản / Mẫu câu / Từ vựng và mục tiêu của cảnh', (tester) async {
       await pumpWide(tester, studyVideo);

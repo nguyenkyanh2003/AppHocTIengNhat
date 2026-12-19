@@ -147,6 +147,7 @@ class _AchievementFormDialogState extends State<_AchievementFormDialog> {
 
   Widget _options(String label, String value, Map<String, String> options, ValueChanged<String> onChanged) =>
       DropdownButtonFormField<String>(
+        style: Theme.of(context).textTheme.bodyLarge,
         value: value,
         isExpanded: true,
         decoration: InputDecoration(labelText: label),

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../app/state/provider_reset_service.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/app_dialog.dart';
+import '../../../shared/widgets/app_messenger.dart';
 import '../providers/auth_provider.dart';
 import 'password_form_field.dart';
 
@@ -14,7 +15,7 @@ import 'password_form_field.dart';
 /// những gì sẽ mất và bắt nhập lại mật khẩu (server kiểm lại). Bấm ra ngoài
 /// không đóng hộp thoại, để không mất mật khẩu đang gõ; Esc vẫn đóng.
 Future<void> showDeleteAccountDialog(BuildContext context) async {
-  final messenger = ScaffoldMessenger.of(context);
+  final messenger = appMessengerOf(context);
   final deleted = await showAppDialog<bool>(
     context: context,
     dismissOnBarrierTap: false,

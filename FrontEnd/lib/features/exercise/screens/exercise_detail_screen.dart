@@ -194,7 +194,9 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                 verdicts: _practice
                     ? [for (final q in exercise.questions) provider.checkOf(q.id).valueOrNull?.isCorrect]
                     : null,
-                onClose: _leave),
+                onClose: _leave,
+                // Nhảy thẳng, không lướt qua từng trang ở giữa.
+                onJump: _pageController.jumpToPage),
             Expanded(
               child: PageView.builder(
                 controller: _pageController,

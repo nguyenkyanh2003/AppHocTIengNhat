@@ -178,6 +178,7 @@ class _AdminExerciseFormState extends State<AdminExerciseForm> {
           children: [
             Expanded(
               child: DropdownButtonFormField<String>(
+                style: Theme.of(context).textTheme.bodyLarge,
                 value: _draft.type,
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Loại'),

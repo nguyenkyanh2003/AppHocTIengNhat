@@ -8,8 +8,10 @@ import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../../shared/widgets/cozy_controls.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../home/providers/home_provider.dart';
 import '../models/course_checkpoint.dart';
 import '../models/course_path.dart';
+import '../models/lesson.dart';
 import '../models/lesson_level.dart';
 import '../providers/course_path_provider.dart';
 import '../widgets/course_path_view.dart';
@@ -23,7 +25,10 @@ import '../widgets/course_level_tabs.dart';
 /// bài theo chủ đề — nó phân trang, lọc, tìm kiếm, nên không bao giờ là con
 /// đường. Hai màn hai việc.
 class CoursePathScreen extends StatefulWidget {
-  const CoursePathScreen({super.key});
+  const CoursePathScreen({super.key, this.initialLevel});
+
+  /// Trình độ mà lối vào chỉ định (`/roadmap?level=N4`).
+  final String? initialLevel;
 
   @override
   State<CoursePathScreen> createState() => _CoursePathScreenState();
@@ -38,10 +43,20 @@ class _CoursePathScreenState extends State<CoursePathScreen> {
       if (!mounted) return;
       final user = context.read<AuthProvider>().user;
       context.read<CoursePathProvider>().open(
-            defaultLevel: defaultLessonLevel(user?.currentLevel),
+            level: normalizeJlptLevel(widget.initialLevel),
+            // Cùng trình độ với thẻ lộ trình ở Trang chủ (bài vừa học gần nhất).
+            defaultLevel: context.read<HomeProvider?>()?.nextLesson.valueOrNull?.level ??
+                defaultLessonLevel(user?.currentLevel),
             userKey: user?.id ?? 'guest',
           );
     });
+  }
+
+  /// Mở một bài; học xong quay về thì tải lại để bài vừa học đổi trạng thái.
+  Future<void> _openLesson(BuildContext context, Lesson lesson) async {
+    final provider = context.read<CoursePathProvider>();
+    await context.push('/lessons/${lesson.id}');
+    await provider.reload();
   }
 
   /// Mở chặng ôn; quay về thì tải lại để mốc vừa qua đổi màu.
@@ -94,7 +109,7 @@ class _CoursePathScreenState extends State<CoursePathScreen> {
                       padding: const EdgeInsets.fromLTRB(20, 18, 20, AppSpacing.xxl),
                       child: CoursePathView(
                         path: path,
-                        onOpen: (lesson) => context.push('/lessons/${lesson.id}'),
+                        onOpen: (lesson) => _openLesson(context, lesson),
                         onBrowseAll: () => context.push('/lessons'),
                         onOpenKana: () => context.push('/kana'),
                         onOpenCheckpoint: (checkpoint) => _openCheckpoint(context, checkpoint),

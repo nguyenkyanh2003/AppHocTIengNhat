@@ -42,9 +42,7 @@ class HomeHeader extends StatelessWidget {
       final scaledBody = MediaQuery.textScalerOf(context).scale(AppTypography.body);
       final compact = constraints.maxWidth < 540 * scaledBody / AppTypography.body;
       final kicker = [homeKicker(now), if (level != null) compact ? level! : 'Trình độ $level'].join(' · ');
-      final parts = who.split(RegExp(r'\s+'));
-      final shortName = parts.length > 2 ? parts.sublist(parts.length - 2).join(' ') : who;
-      final greeting = compact ? 'Chào $shortName!' : 'Chào $who!';
+      final greeting = compact ? 'Chào ${shortName(who)}!' : 'Chào $who!';
       final date = Text(kicker, style: AppTypography.ui(
         size: 13, weight: FontWeight.w600, color: colors.textSecondary,
       ));
@@ -92,6 +90,17 @@ class HomeHeader extends StatelessWidget {
       ]);
     });
   }
+}
+
+/// Tên gọi trên màn hẹp: hai chữ cuối của họ tên ("Nguyễn Kỳ Anh" → "Kỳ Anh").
+/// Chữ áp chót viết thường là danh xưng chứ không phải tên đệm ("Học viên
+/// Demo" → "Demo", không phải "viên Demo").
+String shortName(String fullName) {
+  final parts = fullName.trim().split(RegExp(r'\s+'));
+  if (parts.length <= 2) return fullName.trim();
+  final middle = parts[parts.length - 2];
+  final isTitle = middle == middle.toLowerCase() && middle != middle.toUpperCase();
+  return isTitle && parts.last != parts.last.toLowerCase() ? parts.last : '$middle ${parts.last}';
 }
 
 class _StreakChip extends StatelessWidget {

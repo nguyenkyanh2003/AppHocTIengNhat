@@ -60,7 +60,7 @@ class _VocabularyMainScreenState extends State<VocabularyMainScreen> with Single
   /// Làm mới đúng tab đang mở, không nạp lại cả hai.
   Future<void> _refreshCurrentTab() => _tabController.index == _setsTab
       ? context.read<VocabularySetProvider>().loadSets()
-      : context.read<VocabularyProvider>().loadVocabularies(refresh: true);
+      : context.read<VocabularyProvider>().reload();
 
   void _openDetail(Vocabulary vocabulary) {
     context.push('/vocabulary/${vocabulary.id}');
@@ -137,7 +137,6 @@ class _VocabularyListTab extends StatelessWidget {
                 selectedLevel: provider.selectedLevel,
                 onSearch: provider.searchVocabularies,
                 onLevelChanged: provider.filterByLevel,
-                onClear: provider.resetFilter,
               ),
             ),
             if (items.isNotEmpty)
@@ -171,7 +170,7 @@ class _VocabularyListTab extends StatelessWidget {
                 hasNextPage: provider.hasNextPage,
                 isLoadingMore: provider.isLoadingMore,
                 loadMoreError: provider.loadMoreError,
-                onRefresh: () => provider.loadVocabularies(refresh: true),
+                onRefresh: provider.reload,
                 onLoadMore: provider.loadMore,
                 onOpen: onOpen,
                 onAddToFlashcard: onAddToFlashcard,
