@@ -7,6 +7,7 @@ import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/line_icon.dart';
+import '../models/credential_format.dart';
 import '../models/email_format.dart';
 import '../models/password_policy.dart';
 import 'auth_header.dart';
@@ -98,12 +99,9 @@ class RegisterAccountStep extends StatelessWidget {
                   controller: username,
                   style: authFieldText(context),
                   textInputAction: TextInputAction.next,
-                  decoration: authFieldDecoration(context, label: 'Tên người dùng'),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) return 'Vui lòng nhập tên người dùng';
-                    if (value.length < 3) return 'Tên người dùng phải có ít nhất 3 ký tự';
-                    return null;
-                  },
+                  decoration: authFieldDecoration(context,
+                      label: 'Tên đăng nhập', helper: 'Chữ không dấu, số, dấu chấm, gạch dưới'),
+                  validator: CredentialFormat.validateNewUsername,
                 ),
                 gap,
                 TextFormField(
@@ -136,7 +134,7 @@ class RegisterAccountStep extends StatelessWidget {
                     if (value.length < PasswordPolicy.minLength) {
                       return l10n.passwordMinLength(PasswordPolicy.minLength);
                     }
-                    return null;
+                    return CredentialFormat.newPasswordAccent(value);
                   },
                 ),
                 gap,

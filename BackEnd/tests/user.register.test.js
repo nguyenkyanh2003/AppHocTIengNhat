@@ -6,7 +6,9 @@ import request from 'supertest';
 
 import { errorHandler } from '../src/middleware/error.middleware.js';
 import { createUserRoutes } from '../src/modules/users/user.routes.js';
-import { PASSWORD_MIN_LENGTH, registerBody } from '../src/modules/users/user.schema.js';
+import {
+  PASSWORD_MIN_LENGTH, changePasswordBody, loginBody, registerBody, resetPasswordBody,
+} from '../src/modules/users/user.schema.js';
 
 const VALID = { username: 'an', hoTen: 'Nguyễn An', email: 'an@example.com', password: '12345678' };
 
@@ -62,4 +64,37 @@ test('đăng ký: cắt khoảng trắng, email về chữ thường, mật kh�
   assert.deepEqual(parsed, {
     username: 'an', hoTen: 'Nguyễn An', email: 'an@example.com', password: ' pass word ', trinhDo: 'N4',
   });
+});
+
+test('đăng ký: tên đăng nhập chỉ nhận chữ không dấu, số, dấu chấm và gạch dưới', async () => {
+  for (const username of ['an', 'An.Nguyen_98', 'demo_hocvien']) {
+    assert.equal(registerBody.safeParse({ ...VALID, username }).success, true, username);
+  }
+  for (const username of ['kỳanh', 'đạt', 'ky anh', 'ky-anh', 'さくら', 'ky\u0301']) {
+    const response = await request(buildApp()).post('/api/users/register').send({ ...VALID, username });
+    assert.equal(response.status, 400, username);
+    assert.deepEqual(response.body.details, [{
+      path: 'username', message: 'Tên đăng nhập chỉ dùng chữ không dấu, số, dấu chấm và gạch dưới.',
+    }]);
+  }
+  // Để trống chỉ báo một lỗi, không kèm câu về ký tự.
+  assert.equal(registerBody.safeParse({ ...VALID, username: ' ' }).error.issues.length, 1);
+});
+
+test('mật khẩu mới có dấu bị chặn ở cả đăng ký, đặt lại và đổi mật khẩu', () => {
+  for (const password of ['mậtkhẩu1', 'đdddddddd', 'matkhau\u0301']) {
+    for (const result of [
+      registerBody.safeParse({ ...VALID, password }),
+      resetPasswordBody.safeParse({ token: 't', newPassword: password }),
+      changePasswordBody.safeParse({ newPassword: password }),
+    ]) {
+      assert.deepEqual(result.error?.issues.map((issue) => issue.message), ['Mật khẩu đang có dấu, hãy tắt bộ gõ tiếng Việt.']);
+    }
+  }
+  assert.equal(registerBody.safeParse({ ...VALID, password: 'M@t-kh4u ~!#$%^' }).success, true);
+});
+
+test('đăng nhập và mật khẩu hiện tại không kiểm dấu: tài khoản cũ lỡ có dấu vẫn vào được', () => {
+  assert.equal(loginBody.safeParse({ username: 'kỳanh', password: 'mậtkhẩu' }).success, true);
+  assert.equal(changePasswordBody.safeParse({ oldPassword: 'mậtkhẩu', newPassword: 'matkhaumoi' }).success, true);
 });

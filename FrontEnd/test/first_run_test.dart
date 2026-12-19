@@ -62,7 +62,7 @@ Widget _app(Widget screen) => MultiProvider(
     );
 
 Future<void> _fill(WidgetTester tester) async {
-  await tester.enterText(find.widgetWithText(TextFormField, 'Tên người dùng'), 'hocvien');
+  await tester.enterText(find.widgetWithText(TextFormField, 'Tên đăng nhập'), 'hocvien');
   await tester.enterText(find.widgetWithText(TextFormField, 'Họ và Tên'), 'Nguyễn A');
   await tester.enterText(find.widgetWithText(TextFormField, 'Email'), 'a@example.com');
   await tester.enterText(find.widgetWithText(TextFormField, 'Mật khẩu'), 'matkhau123');

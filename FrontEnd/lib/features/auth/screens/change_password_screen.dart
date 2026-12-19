@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../app/localization/app_localizations.dart';
+import '../models/credential_format.dart';
 import '../models/password_policy.dart';
 import '../providers/auth_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
@@ -145,7 +146,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                           if (value == _oldPasswordController.text) {
                             return 'Mật khẩu mới phải khác mật khẩu hiện tại';
                           }
-                          return null;
+                          return CredentialFormat.newPasswordAccent(value);
                         },
                       ),
                       const SizedBox(height: 20),

@@ -9,9 +9,19 @@ import { jlptLevel, objectId, optionalQuery } from '../../shared/http/schemas.js
  */
 export const PASSWORD_MIN_LENGTH = 8;
 
+/**
+ * Chữ Latinh có dấu (gồm đ, ơ, ư) và dấu rời. Ô mật khẩu che nội dung nên bộ gõ
+ * tiếng Việt bật sẵn đổi `as` thành `á` mà người gõ không thấy, rồi không đăng
+ * nhập lại được ở máy khác. Chỉ chặn mật khẩu **mới**; đăng nhập không kiểm, vì
+ * tài khoản cũ lỡ có dấu vẫn phải vào được. Flutter giữ cùng quy tắc trong
+ * `CredentialFormat`.
+ */
+const ACCENTED = /[\u00C0-\u024F\u0300-\u036F\u1E00-\u1EFF]/;
+
 const newPassword = z
   .string()
-  .min(PASSWORD_MIN_LENGTH, `Mật khẩu phải có ít nhất ${PASSWORD_MIN_LENGTH} ký tự.`);
+  .min(PASSWORD_MIN_LENGTH, `Mật khẩu phải có ít nhất ${PASSWORD_MIN_LENGTH} ký tự.`)
+  .refine((value) => !ACCENTED.test(value), 'Mật khẩu đang có dấu, hãy tắt bộ gõ tiếng Việt.');
 
 const required = (message) => z.string().trim().min(1, message);
 
@@ -47,7 +57,8 @@ export const forgotPasswordBody = z.object({
  * Email về chữ thường như model lưu, để kiểm tra trùng không lọt chữ hoa.
  */
 export const registerBody = z.object({
-  username: required('Vui lòng nhập tên đăng nhập.'),
+  username: required('Vui lòng nhập tên đăng nhập.')
+    .regex(/^[A-Za-z0-9._]*$/, 'Tên đăng nhập chỉ dùng chữ không dấu, số, dấu chấm và gạch dưới.'),
   hoTen: required('Vui lòng nhập họ tên.'),
   email: z.string().trim().toLowerCase().pipe(z.email('Email không hợp lệ.')),
   password: newPassword,

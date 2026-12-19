@@ -134,7 +134,7 @@ void main() {
 
   testWidgets('đăng ký bị server từ chối thì báo lỗi và ở lại form, không báo thành công', (tester) async {
     Future<void> fillAndSubmit() async {
-      await tester.enterText(_field('Tên người dùng'), 'nguoi_moi');
+      await tester.enterText(_field('Tên đăng nhập'), 'nguoi_moi');
       await tester.enterText(_field('Họ và Tên'), 'Người Mới');
       await tester.enterText(_field('Email'), 'moi@example.com');
       await tester.enterText(_field('Mật khẩu'), 'mat-khau-dai');

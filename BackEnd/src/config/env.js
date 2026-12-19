@@ -12,7 +12,7 @@ dotenv.config({ path: envFile });
  * vì thế giới hạn đăng nhập theo IP) lấy địa chỉ nào.
  *
  * - Bỏ trống: server nhận kết nối thẳng, `req.ip` là địa chỉ kết nối.
- * - Một số `n`: tin `n` proxy đứng trước server (Nginx, Render, Railway… thường là 1).
+ * - Một số `n`: tin `n` proxy đứng trước server (một Nginx là 1, Render là 3).
  *   Không đặt thì sau proxy mọi người dùng chung IP của proxy và chung một hạn mức.
  * - Danh sách IP/CIDR hoặc `loopback`, `linklocal`, `uniquelocal`: tin đúng các proxy đó.
  *

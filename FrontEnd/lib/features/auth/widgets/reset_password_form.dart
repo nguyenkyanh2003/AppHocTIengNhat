@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/localization/app_localizations.dart';
 import '../../../app/theme/app_tokens.dart';
+import '../models/credential_format.dart';
 import '../models/password_policy.dart';
 
 /// Form nhập mật khẩu mới của luồng khôi phục mật khẩu.
@@ -81,7 +82,7 @@ class _ResetPasswordFormState extends State<ResetPasswordForm> {
                 return AppLocalizations.of(context)
                     .passwordMinLength(PasswordPolicy.minLength);
               }
-              return null;
+              return CredentialFormat.newPasswordAccent(value);
             },
           ),
           const SizedBox(height: AppSpacing.lg),
