@@ -62,6 +62,9 @@ class Question {
   /// Chỉ có khi xem lại sau khi nộp.
   final String? explanation;
 
+  /// Phương án đúng; `null` ở đề làm bài, nơi server chưa gửi cờ đúng/sai.
+  Answer? get correctAnswer => answers.where((answer) => answer.isCorrect).firstOrNull;
+
   factory Question.fromJson(JsonObject json) => Question(
         id: json['_id'] as String? ?? '',
         content: json['content'] as String? ?? '',

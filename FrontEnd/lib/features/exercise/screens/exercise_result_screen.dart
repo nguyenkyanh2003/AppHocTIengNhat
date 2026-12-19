@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
+import '../../../core/state/view_state.dart';
+import '../../../shared/widgets/add_to_review.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../../../shared/models/xp_reward.dart';
@@ -45,7 +47,12 @@ class _ExerciseResultScreenState extends State<ExerciseResultScreen> {
     final provider = context.watch<ExerciseProvider>();
     final state = provider.resultOf(widget.resultId);
     if (state.valueOrNull case final result?) {
-      return _ResultView(result: result, reward: provider.rewardOf(widget.resultId));
+      return _ResultView(
+        result: result,
+        reward: provider.rewardOf(widget.resultId),
+        reviewAdd: provider.reviewAddOf(widget.resultId),
+        onAddToReview: () => provider.addMissedToReview(widget.resultId),
+      );
     }
     return AppScaffold(
       title: 'Kết quả',
@@ -57,16 +64,19 @@ class _ExerciseResultScreenState extends State<ExerciseResultScreen> {
 }
 
 class _ResultView extends StatelessWidget {
-  const _ResultView({required this.result, this.reward});
+  const _ResultView({required this.result, this.reward, required this.reviewAdd, required this.onAddToReview});
 
   final ExerciseResult result;
 
   /// XP lượt vừa nộp; `null` khi mở lại kết quả cũ.
   final XpReward? reward;
+  final ViewState<int> reviewAdd;
+  final VoidCallback onAddToReview;
 
   @override
   Widget build(BuildContext context) {
     final exercise = result.exercise;
+    final missed = result.totalQuestions - result.correctAnswers;
     return Scaffold(
       backgroundColor: context.colors.background,
       body: ContentWidthLimit(
@@ -98,8 +108,17 @@ class _ResultView extends StatelessWidget {
                           AppGap.lg,
                           XpRewardNote(reward: reward, subject: 'bài này'),
                         ],
-                        // Bài tập đã bị xoá thì không còn đề để xem lại.
+                        // Bài tập đã bị xoá thì không còn đề để xem lại hay để ôn.
                         if (exercise != null) ...[
+                          if (missed > 0) ...[
+                            AppGap.lg,
+                            AddToReview(
+                              label: 'Đưa $missed câu sai vào lịch ôn',
+                              noun: 'câu',
+                              state: reviewAdd,
+                              onAdd: onAddToReview,
+                            ),
+                          ],
                           const SizedBox(height: AppSpacing.xl),
                           ExerciseAnswerReview(exercise: exercise, result: result),
                         ],

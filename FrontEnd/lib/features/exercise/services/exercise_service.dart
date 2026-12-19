@@ -63,4 +63,11 @@ class ExerciseService {
   /// Một kết quả kèm đề đầy đủ (đáp án đúng, lời giải) để xem lại.
   Future<ExerciseResult> result(String id) async =>
       objectOf(await _client.get('/exercise/result/$id'), ExerciseResult.fromJson);
+
+  /// Đưa các câu chưa đúng của một kết quả vào lịch ôn; trả số thẻ **mới** thêm.
+  /// Câu đã có thẻ thì giữ nguyên lịch, nên gửi lại không hại gì.
+  Future<int> addMissedToReview(String resultId) async => objectOf(
+        await _client.post('/exercise/result/$resultId/review', const {}),
+        (json) => (json['added'] as num?)?.toInt() ?? 0,
+      );
 }

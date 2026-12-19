@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../../features/auth/providers/auth_provider.dart';
 import '../../features/srs/providers/srs_provider.dart';
+import '../../shared/widgets/brand_mark.dart';
+import '../../shared/widgets/cozy_controls.dart';
 import '../../shared/widgets/line_icon.dart';
 import '../theme/app_tokens.dart';
 import '../theme/app_typography.dart';
@@ -103,10 +105,17 @@ class AppShell extends StatelessWidget {
               selectedIndex: index,
               extended: extended,
               onSelect: (i) => _onSelect(context, destinations[i]),
+              // Đang ở trang tìm kiếm rồi thì không chồng thêm một trang nữa.
+              onSearch: () {
+                if (location != '/search') context.push('/search');
+              },
             ),
           ),
           const VerticalDivider(width: 1),
-          Expanded(child: child),
+          // Mỗi trang trong `Navigator` có một lớp chặn giấu khỏi trình đọc màn
+          // hình mọi thứ vẽ **trước** nó trong cùng khối ngữ nghĩa — ở đây là cả
+          // rail. Tách trang thành khối riêng để lớp chặn chỉ có tác dụng bên trong.
+          Expanded(child: Semantics(container: true, explicitChildNodes: true, child: child)),
         ],
       ),
     );
@@ -125,15 +134,22 @@ class _AdaptiveRail extends StatelessWidget {
     required this.selectedIndex,
     required this.extended,
     required this.onSelect,
+    required this.onSearch,
   });
 
   final List<AppDestination> destinations;
   final int selectedIndex;
   final bool extended;
   final ValueChanged<int> onSelect;
+  final VoidCallback onSearch;
 
   @override
   Widget build(BuildContext context) {
+    final theme = NavigationRailTheme.of(context);
+    // Rail mở rộng có chỗ cho chữ cỡ đọc; cỡ nhãn nhỏ chỉ hợp với rail thu gọn,
+    // nơi nhãn nằm dưới biểu tượng.
+    TextStyle? label(TextStyle? style) => extended ? style?.copyWith(fontSize: AppTypography.body) : style;
+
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         child: ConstrainedBox(
@@ -146,6 +162,9 @@ class _AdaptiveRail extends StatelessWidget {
               // nào, để rail không tô sáng nhầm mục.
               selectedIndex: selectedIndex < 0 ? null : selectedIndex,
               onDestinationSelected: onSelect,
+              leading: _RailHeader(extended: extended, onSearch: onSearch),
+              selectedLabelTextStyle: label(theme.selectedLabelTextStyle),
+              unselectedLabelTextStyle: label(theme.unselectedLabelTextStyle),
               labelType: extended
                   ? NavigationRailLabelType.none
                   : NavigationRailLabelType.all,
@@ -157,6 +176,100 @@ class _AdaptiveRail extends StatelessWidget {
                     label: Text(d.label),
                   ),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Đầu rail: biểu tượng, tên app và lối tìm kiếm — có ở mọi trang, thay vì phải
+/// vào Học tập rồi cuộn tới ô Tìm kiếm.
+class _RailHeader extends StatelessWidget {
+  const _RailHeader({required this.extended, required this.onSearch});
+
+  final bool extended;
+  final VoidCallback onSearch;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    if (!extended) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const BrandMark(size: 40),
+          const SizedBox(height: AppSpacing.sm),
+          CozyIconButton(
+            icon: CozyIcon.search,
+            tooltip: 'Tìm kiếm',
+            onPressed: onSearch,
+            color: colors.textSecondary,
+          ),
+        ],
+      );
+    }
+    return SizedBox(
+      width: AppBreakpoints.railExtendedWidth,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const BrandLockup(markSize: 40, tagline: false),
+            const SizedBox(height: AppSpacing.lg),
+            _SearchField(onTap: onSearch),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Trông như ô nhập nhưng là một nút: gõ và xem kết quả ở trang Tìm kiếm.
+class _SearchField extends StatelessWidget {
+  const _SearchField({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Semantics(
+      button: true,
+      label: 'Tìm kiếm',
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Material(
+        color: colors.background,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: colors.border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Row(
+                children: [
+                  LineIcon(CozyIcon.search, size: 18, color: colors.textSecondary),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      'Tìm từ, kanji, ngữ pháp',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.ui(
+                          size: AppTypography.bodySmall, weight: FontWeight.w600, color: colors.textSecondary),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

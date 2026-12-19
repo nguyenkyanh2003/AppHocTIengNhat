@@ -43,7 +43,7 @@ final List<FAQItem> helpFaqItems = [
     question: 'Ôn từ vựng và Kanji thế nào cho nhớ lâu?',
     answer:
         'Vào tab Ôn tập > Ôn tập hôm nay. Từ và chữ bạn đã học sẽ quay lại đúng lúc sắp quên: nhớ thì thẻ lên hộp và lâu hơn mới gặp lại, '
-        'quên thì thẻ về hộp đầu để ôn sớm. Muốn ôn riêng một nhóm từ thì tạo bộ thẻ ở Ôn tập > Bộ thẻ; ghi chú riêng thì dùng Sổ tay.',
+        'quên thì thẻ về hộp đầu để ôn sớm. Câu làm sai ở Bài tập cũng ôn được: bấm "Đưa câu sai vào lịch ôn" ở trang kết quả. Muốn ôn riêng một nhóm từ thì tạo bộ thẻ ở Ôn tập > Bộ thẻ; ghi chú riêng thì dùng Sổ tay.',
   ),
   FAQItem(
     question: 'Học được khi mất mạng không?',

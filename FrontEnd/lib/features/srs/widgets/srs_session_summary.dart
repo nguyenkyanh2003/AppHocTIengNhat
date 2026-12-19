@@ -57,8 +57,8 @@ class SrsSessionSummary extends StatelessWidget {
           const DoneHeadline(title: 'Không có thẻ nào đến hạn'),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Đánh dấu "Đã học" ở một từ vựng, hoặc "Thêm vào ôn tập" ở một chữ Kanji, '
-            'để đưa nó vào lịch ôn.',
+            'Đánh dấu "Đã học" ở một từ vựng, "Thêm vào ôn tập" ở một chữ Kanji, '
+            'hoặc đưa câu sai vào lịch ôn sau khi làm bài tập.',
             style: body,
             textAlign: TextAlign.center,
           ),

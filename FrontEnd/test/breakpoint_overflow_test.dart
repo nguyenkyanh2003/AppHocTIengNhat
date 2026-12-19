@@ -11,6 +11,7 @@ import 'package:apphoctiengnnhat/app/shell/hub_screen.dart';
 import 'package:apphoctiengnnhat/app/theme/app_theme.dart';
 import 'package:apphoctiengnnhat/app/theme/app_tokens.dart';
 import 'package:apphoctiengnnhat/features/auth/providers/auth_provider.dart';
+import 'package:apphoctiengnnhat/shared/widgets/brand_mark.dart';
 
 /// Các bề rộng nghiệm thu, kèm **hai bên mỗi breakpoint**.
 ///
@@ -42,6 +43,7 @@ Widget _app({required String location, required Widget page}) {
         builder: (context, state, child) => AppShell(child: child),
         routes: [
           GoRoute(path: '/home', builder: (context, state) => page),
+          GoRoute(path: '/search', builder: (context, state) => const Text('trang tìm kiếm')),
           GoRoute(
             path: '/study',
             builder: (context, state) =>
@@ -214,6 +216,52 @@ void main() {
         tester.widget<NavigationRail>(find.byType(NavigationRail)).extended,
         isTrue,
       );
+    });
+
+    testWidgets('rail có tên app và lối tìm kiếm ở mọi trang; rail thu gọn chỉ còn biểu tượng', (tester) async {
+      addTearDown(tester.view.reset);
+
+      for (final (width, name) in [(AppBreakpoints.railExtended, findsOneWidget), (768.0, findsNothing)]) {
+        // Khoá theo bề rộng để mỗi lượt là một app mới, bắt đầu lại từ /home.
+        await _pumpAt(
+          tester,
+          width,
+          KeyedSubtree(key: ValueKey(width), child: _app(location: '/home', page: const SizedBox())),
+        );
+        expect(find.text('Mixi'), name, reason: 'bề rộng $width');
+        expect(find.byType(BrandMark), findsOneWidget);
+
+        final search = width >= AppBreakpoints.railExtended
+            ? find.text('Tìm từ, kanji, ngữ pháp')
+            : find.byTooltip('Tìm kiếm');
+        await tester.tap(search);
+        await tester.pumpAndSettle();
+        expect(find.text('trang tìm kiếm'), findsOneWidget);
+
+        // Đang ở trang tìm kiếm thì bấm nữa không chồng thêm trang.
+        await tester.tap(search);
+        await tester.pumpAndSettle();
+        GoRouter.of(tester.element(find.text('trang tìm kiếm'))).pop();
+        await tester.pumpAndSettle();
+        expect(find.text('trang tìm kiếm'), findsNothing);
+      }
+    });
+
+    testWidgets('trình đọc màn hình thấy rail và ô tìm kiếm, không chỉ nội dung trang', (tester) async {
+      addTearDown(tester.view.reset);
+      final semantics = tester.ensureSemantics();
+
+      for (final width in [AppBreakpoints.railExtended, 768.0]) {
+        await _pumpAt(
+          tester,
+          width,
+          KeyedSubtree(key: ValueKey(width), child: _app(location: '/home', page: const Text('nội dung trang'))),
+        );
+        for (final label in ['Học tập', 'Tìm kiếm', 'nội dung trang']) {
+          expect(find.semantics.byLabel(RegExp(label)), findsOne, reason: '"$label" ở bề rộng $width');
+        }
+      }
+      semantics.dispose();
     });
 
     testWidgets('không phải admin thì rail không có mục Quản trị', (

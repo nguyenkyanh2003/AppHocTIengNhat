@@ -15,6 +15,7 @@ import '../services/kana_progress_service.dart';
 import '../widgets/kana_detail_sheet.dart';
 import '../widgets/kana_chart_progress.dart';
 import '../widgets/kana_grid.dart';
+import '../widgets/kana_guest_invite.dart';
 import '../widgets/kana_script_toggle.dart';
 
 /// Bảng chữ cái: cửa vào cho người chưa biết chữ nào. Hiragana và katakana,
@@ -30,7 +31,7 @@ class KanaChartScreen extends StatelessWidget {
 
   /// Tiến độ lưu trên máy theo từng tài khoản (xem [KanaProgressService]).
   static String userKeyOf(BuildContext context) =>
-      Provider.of<AuthProvider?>(context, listen: false)?.user?.id ?? 'guest';
+      Provider.of<AuthProvider?>(context, listen: false)?.user?.id ?? KanaProgressService.guestKey;
 
   @override
   Widget build(BuildContext context) {
@@ -58,17 +59,24 @@ class _ChartView extends StatelessWidget {
     await chart.refresh();
   }
 
+  /// Khách học thử về màn đăng nhập. Nút quay lại mặc định đưa về trang cha là
+  /// Học tập, nơi khách không vào được.
+  static void _backToLogin(BuildContext context) => context.canPop() ? context.pop() : context.go('/login');
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final chart = context.watch<KanaChartProvider>();
+    final guest = KanaGuestInvite.isGuest(context);
 
     return Scaffold(
       backgroundColor: colors.background,
       body: SafeArea(
         child: Column(
           children: [
-            const ContentWidthLimit(child: CozyTopBar(title: 'Bảng chữ cái')),
+            ContentWidthLimit(
+              child: CozyTopBar(title: 'Bảng chữ cái', onLeading: guest ? () => _backToLogin(context) : null),
+            ),
             Expanded(
               child: AsyncView<KanaProgress>(
                 state: chart.progress,
@@ -87,6 +95,8 @@ class _ChartView extends StatelessWidget {
                             script: chart.script,
                             onPractice: (row) => _practice(context, row),
                           ),
+                          // Chưa luyện câu nào thì chưa mời: người học thử cần thấy bảng chữ trước.
+                          if (progress.streaks.isNotEmpty) const KanaGuestInvite(),
                           const SizedBox(height: 10),
                           Text(
                             'Chạm một chữ để nghe, tập viết hoặc luyện cả hàng. Đọc đúng '

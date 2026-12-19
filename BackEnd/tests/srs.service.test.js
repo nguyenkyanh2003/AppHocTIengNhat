@@ -249,7 +249,7 @@ test('forty due cards come out as two batches of twenty without skipping any', a
   assert.deepEqual(await service.dueCount({ userId: USER, itemType: TYPE }), {
     item_type: TYPE,
     total: 40,
-    by_type: { Vocabulary: 40, Kanji: 0 },
+    by_type: { Vocabulary: 40, Kanji: 0, ExerciseQuestion: 0 },
   });
 });
 
@@ -329,12 +329,12 @@ test('số thẻ đến hạn không lọc cộng mọi loại và chia theo t�
   assert.deepEqual(await service.dueCount({ userId: USER }), {
     item_type: null,
     total: 3,
-    by_type: { Vocabulary: 2, Kanji: 1 },
+    by_type: { Vocabulary: 2, Kanji: 1, ExerciseQuestion: 0 },
   });
   assert.deepEqual(await service.dueCount({ userId: USER, itemType: 'Kanji' }), {
     item_type: 'Kanji',
     total: 1,
-    by_type: { Vocabulary: 2, Kanji: 1 },
+    by_type: { Vocabulary: 2, Kanji: 1, ExerciseQuestion: 0 },
   });
 });
 

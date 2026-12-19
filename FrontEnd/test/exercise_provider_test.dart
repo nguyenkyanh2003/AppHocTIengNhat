@@ -55,6 +55,9 @@ class _FakeService extends ExerciseService {
 
   @override
   Future<ExerciseResult> result(String id) => _answer('result $id', _result(id));
+
+  @override
+  Future<int> addMissedToReview(String resultId) => _answer('review $resultId', 2);
 }
 
 void main() {
@@ -157,5 +160,23 @@ void main() {
 
     expect(provider.exercises, isA<ViewIdle<List<Exercise>>>());
     expect(provider.detailOf('e1').isLoading, isTrue);
+  });
+
+  test('đưa câu sai vào lịch ôn: nhớ theo từng kết quả, lỗi thì bấm lại được, đăng xuất thì quên', () async {
+    final service = _FakeService()..failure = NetworkException('Mất mạng');
+    final provider = ExerciseProvider(service: service);
+    addTearDown(provider.dispose);
+
+    await provider.addMissedToReview('r1');
+    expect(provider.reviewAddOf('r1').errorOrNull, isNotNull);
+
+    service.failure = null;
+    await Future.wait([provider.addMissedToReview('r1'), provider.addMissedToReview('r1')]);
+    expect(provider.reviewAddOf('r1').valueOrNull, 2);
+    expect(provider.reviewAddOf('r2'), isA<ViewIdle<int>>());
+    expect(service.calls, ['review r1', 'review r1'], reason: 'bấm đúp chỉ gửi một lần');
+
+    provider.clear();
+    expect(provider.reviewAddOf('r1'), isA<ViewIdle<int>>());
   });
 }

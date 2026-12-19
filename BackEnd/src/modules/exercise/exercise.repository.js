@@ -31,6 +31,15 @@ export const createExerciseRepository = ({ Exercise: exerciseModel = Exercise, E
     return resultModel.countDocuments({ user_id: userId });
   },
 
+  /** Đủ để biết câu nào của một kết quả chưa đúng: mã các câu trong đề và bài làm. */
+  findReviewSource({ id, userId }) {
+    return resultModel
+      .findOne({ _id: id, user_id: userId })
+      .select('exercise_id user_answers')
+      .populate('exercise_id', 'is_active questions._id')
+      .lean();
+  },
+
   /** Kết quả của chính người dùng, kèm đề đầy đủ (đáp án, lời giải) để xem lại. */
   findResult({ id, userId }) {
     return resultModel

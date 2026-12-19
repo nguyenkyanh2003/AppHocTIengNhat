@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../core/state/view_state.dart';
-import '../../../shared/widgets/cozy_controls.dart';
+import '../../../shared/widgets/add_to_review.dart';
 import '../../../shared/widgets/cozy_done.dart';
 import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/line_icon.dart';
@@ -66,7 +66,12 @@ class HanvietQuizSummary extends StatelessWidget {
           for (final question in missed) _MissedRow(question: question),
           if (reviewable > 0 && onAddToReview != null) ...[
             const SizedBox(height: AppSpacing.xs),
-            _AddToReview(count: reviewable, state: reviewAdd, onAdd: onAddToReview!),
+            AddToReview(
+              label: reviewable == 1 ? 'Ôn lại từ này trong lịch ôn' : 'Ôn lại $reviewable từ này trong lịch ôn',
+              noun: 'từ',
+              state: reviewAdd,
+              onAdd: onAddToReview!,
+            ),
           ],
         ],
         const SizedBox(height: AppSpacing.xl),
@@ -117,52 +122,6 @@ class _MissedRow extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Đưa các từ sai vào lịch ôn — đã thêm thì nói rõ khi nào gặp lại.
-class _AddToReview extends StatelessWidget {
-  const _AddToReview({required this.count, required this.state, required this.onAdd});
-
-  final int count;
-  final ViewState<int> state;
-  final VoidCallback onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    if (state.valueOrNull case final added?) {
-      return Semantics(
-        liveRegion: true,
-        child: Row(
-          children: [
-            LineIcon(CozyIcon.check, size: 20, strokeWidth: 2.6, color: colors.readable(colors.ok)),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text('Đã thêm $added từ vào lịch ôn. Gặp lại từ ngày mai.',
-                  style: AppTypography.ui(size: 14, weight: FontWeight.w700, color: colors.textPrimary, height: 1.4)),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        CozyOutlineButton(
-          label: count == 1 ? 'Ôn lại từ này trong lịch ôn' : 'Ôn lại $count từ này trong lịch ôn',
-          leadingIcon: CozyIcon.plus,
-          height: 48,
-          onPressed: state.isLoading ? null : onAdd,
-        ),
-        if (state.errorOrNull case final error?) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Text(error, style: AppTypography.ui(size: 13, color: colors.readable(colors.error), height: 1.4)),
-        ],
-      ],
     );
   }
 }

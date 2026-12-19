@@ -113,3 +113,15 @@ test('lịch sử là trang kết quả của chính mình; xem lại một kế
 test('lọc theo loại bài tập đã bị gỡ (không màn hình nào gọi)', async () => {
   assert.equal((await request(buildApp()).get('/api/exercise/type/multiple_choice')).status, 404);
 });
+
+test('đưa câu sai của một kết quả vào lịch ôn: 200 bọc trong `data`, gọi với đúng người làm bài', async () => {
+  const { calls, fake } = recording({ addMissedToReview: { added: 2, total: 3 } });
+  const app = buildApp({ service: fake });
+
+  const response = await request(app).post(`/api/exercise/result/${ID}/review`);
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.body, { data: { added: 2, total: 3 } });
+  assert.equal((await request(app).post('/api/exercise/result/abc/review')).status, 400);
+  assert.deepEqual(calls, [['addMissedToReview', { userId: 'user-1', id: ID }]]);
+});

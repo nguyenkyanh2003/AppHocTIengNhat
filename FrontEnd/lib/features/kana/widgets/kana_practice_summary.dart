@@ -7,6 +7,7 @@ import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/yuzu_mascot.dart';
 import '../models/kana_quiz.dart';
+import 'kana_guest_invite.dart';
 
 /// Cuối lượt luyện mặt chữ — cùng khoảnh khắc "xong rồi" với các phiên học
 /// khác: Yuzu giữa vầng cát (thuộc cả hàng thì đóng dấu chữ đầu hàng), số câu
@@ -84,6 +85,7 @@ class KanaPracticeSummary extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           Text(saveError!, style: AppTypography.ui(size: 13, color: colors.readable(colors.error), height: 1.4)),
         ],
+        const KanaGuestInvite(),
         const SizedBox(height: AppSpacing.xl),
         DoneActions(
           primary: rowDone ? 'Luyện hàng tiếp theo' : 'Luyện lại hàng này',

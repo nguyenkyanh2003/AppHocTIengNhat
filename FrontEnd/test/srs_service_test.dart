@@ -59,6 +59,29 @@ void main() {
     expect(kanji.progress.itemType, SrsProgress.itemTypeKanji);
   });
 
+  test('a missed exercise question parses its answers, level and the exercise it came from', () {
+    final card = SrsCard.fromJson({
+      ...progressJson,
+      'item_id': 'q1',
+      'item_type': 'ExerciseQuestion',
+      'item': {
+        '_id': 'q1',
+        'content': '「水」 đọc là gì?',
+        'level': 'N5',
+        'exercise_title': 'Bài tập 1',
+        'answers': [
+          {'_id': 'a1', 'content': 'みず', 'is_correct': true},
+          {'_id': 'a2', 'content': 'ひ', 'is_correct': false},
+        ],
+      },
+    });
+
+    final item = card.item! as SrsQuestionItem;
+    expect(item.question.correctAnswer?.content, 'みず');
+    expect((item.level, item.exerciseTitle), ('N5', 'Bài tập 1'));
+    expect(card.itemType, SrsProgress.itemTypeExerciseQuestion);
+  });
+
   test('kanji detail parses the review progress of the current user', () {
     expect(Kanji.fromJson({'_id': 'k1', 'character': '学', 'srs_progress': kanjiProgressJson}).srsProgress?.box, 2);
     expect(Kanji.fromJson({'_id': 'k1', 'character': '学', 'srs_progress': null}).srsProgress, isNull);

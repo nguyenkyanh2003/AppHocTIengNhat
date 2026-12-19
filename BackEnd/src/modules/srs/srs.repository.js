@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 
+import Exercise from '../../../model/Exercise.js';
 import Kanji from '../../../model/Kanji.js';
 import SRSProgress from '../../../model/SRSProgress.js';
 import Vocabulary from '../../../model/Vocabulary.js';
@@ -15,10 +16,38 @@ import Vocabulary from '../../../model/Vocabulary.js';
  * bằng `_id`, nên không đường nào chạm được thẻ của người khác.
  */
 
-/** Nội dung mặt thẻ theo từng loại — đủ để vẽ, không kéo cả document. */
-const CARD_FIELDS = Object.freeze({
-  Vocabulary: 'word hiragana meaning hanviet level examples audio_url image_url usage_context',
-  Kanji: 'character hanviet onyomi kunyomi meaning level examples',
+const byId = (idFilter) => ({ _id: idFilter });
+
+/**
+ * Nội dung mặt thẻ theo từng loại: tìm bằng gì, lấy trường nào — đủ để vẽ, không
+ * kéo cả document — và document đọc được đổi ra nội dung thẻ thế nào.
+ *
+ * Câu hỏi bài tập nằm **trong** document bài tập, nên `_id` của nó được tìm ở
+ * `questions._id` và mỗi bài trả ra đúng những câu được hỏi tới. Bài đang ẩn thì
+ * người học không được thấy câu của nó nữa: thẻ ra dạng mất nội dung.
+ */
+const CARD_CONTENT = Object.freeze({
+  Vocabulary: {
+    filter: byId,
+    fields: 'word hiragana meaning hanviet level examples audio_url image_url usage_context',
+    toItems: (docs) => docs,
+  },
+  Kanji: {
+    filter: byId,
+    fields: 'character hanviet onyomi kunyomi meaning level examples',
+    toItems: (docs) => docs,
+  },
+  ExerciseQuestion: {
+    filter: (idFilter) => ({ 'questions._id': idFilter, is_active: true }),
+    fields: 'title level questions',
+    toItems: (exercises, ids) => {
+      const wanted = new Set(ids.map(String));
+      return exercises.flatMap(({ title, level, questions = [] }) =>
+        questions
+          .filter((question) => wanted.has(String(question._id)))
+          .map((question) => ({ ...question, level, exercise_title: title })));
+    },
+  },
 });
 
 /** Bộ lọc theo loại thẻ; không truyền loại nghĩa là mọi loại. */
@@ -35,7 +64,7 @@ const toObjectId = (value) =>
 
 export const createSrsRepository = ({
   SRSProgress: model = SRSProgress,
-  contentModels = { Vocabulary, Kanji },
+  contentModels = { Vocabulary, Kanji, ExerciseQuestion: Exercise },
 } = {}) => {
   const contentModel = (itemType) => {
     const content = contentModels[itemType];
@@ -82,6 +111,24 @@ export const createSrsRepository = ({
         if (!isDuplicateKey(error)) throw error;
         return { progress: await findProgress({ userId, itemId, itemType }), created: false };
       }
+    },
+
+    /**
+     * Như [ensureProgress] cho nhiều nội dung cùng loại, trong một lệnh. Thẻ đã có
+     * giữ nguyên lịch (`$setOnInsert`). Trả số thẻ **mới** tạo.
+     */
+    async ensureManyProgress({ userId, itemIds, itemType, initial }) {
+      const result = await model.bulkWrite(
+        itemIds.map((itemId) => ({
+          updateOne: {
+            filter: { user: userId, item_id: itemId, item_type: itemType },
+            update: { $setOnInsert: initial },
+            upsert: true,
+          },
+        })),
+        { ordered: false },
+      );
+      return result.upsertedCount ?? 0;
     },
 
     /**
@@ -202,11 +249,12 @@ export const createSrsRepository = ({
     /** Nội dung của nhiều thẻ trong **một** truy vấn, không `findById` trong vòng lặp. */
     async findContentByIds({ itemType, ids }) {
       if (ids.length === 0) return [];
-      return contentModel(itemType).find({ _id: { $in: ids } }).select(CARD_FIELDS[itemType]).lean();
+      const { filter, fields, toItems } = CARD_CONTENT[itemType];
+      return toItems(await contentModel(itemType).find(filter({ $in: ids })).select(fields).lean(), ids);
     },
 
     async contentExists({ itemType, itemId, session }) {
-      return Boolean(await contentModel(itemType).exists({ _id: itemId }).session(session));
+      return Boolean(await contentModel(itemType).exists(CARD_CONTENT[itemType].filter(itemId)).session(session));
     },
   };
 };

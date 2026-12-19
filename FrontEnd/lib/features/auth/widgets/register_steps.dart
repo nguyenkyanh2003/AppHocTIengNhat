@@ -85,7 +85,7 @@ class RegisterAccountStep extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const AuthHeader(
-            title: 'Làm thẻ học mới',
+            title: 'Tạo tài khoản',
             subtitle: 'Vài câu thôi, rồi bắt đầu học được ngay.',
           ),
           const SizedBox(height: 24),

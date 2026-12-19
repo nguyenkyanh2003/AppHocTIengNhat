@@ -27,6 +27,8 @@ Widget _loginApp() {
     routes: [
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(path: '/home', builder: (context, state) => const SizedBox()),
+      GoRoute(path: '/register', builder: (context, state) => const Text('màn đăng ký')),
+      GoRoute(path: '/kana', builder: (context, state) => const Text('bảng chữ cái')),
     ],
   );
 
@@ -70,6 +72,29 @@ void main() {
     expect(find.byType(Checkbox), findsNothing);
     expect(find.text('Ghi nhớ đăng nhập'), findsNothing);
     expect(find.text('Quên mật khẩu?'), findsOneWidget);
+  });
+
+  testWidgets('người mới biết đây là app gì, và có hai lối đi: tạo tài khoản hoặc học thử', (tester) async {
+    await tester.pumpWidget(_loginApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mixi'), findsOneWidget);
+    expect(find.text('Ứng dụng hỗ trợ học tiếng Nhật'), findsOneWidget);
+
+    for (final (label, target) in [
+      ('Tạo tài khoản miễn phí', 'màn đăng ký'),
+      ('Học thử bảng chữ cái, chưa cần tài khoản', 'bảng chữ cái'),
+    ]) {
+      await tester.ensureVisible(find.text(label));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(find.text(target), findsOneWidget);
+      // Mở chồng lên màn đăng nhập: nút quay lại đưa về đúng chỗ cũ.
+      tester.state<NavigatorState>(find.byType(Navigator).last).pop();
+      await tester.pumpAndSettle();
+      expect(find.text('Vào học'), findsOneWidget);
+    }
   });
 
   testWidgets('chưa bấm đăng nhập thì không có khối lỗi chiếm chỗ',

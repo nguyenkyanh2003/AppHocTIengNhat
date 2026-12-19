@@ -117,6 +117,13 @@ abstract final class AppRouter {
     '/about',
   };
 
+  /// Phần học thử không cần tài khoản: bảng chữ cái, luyện mặt chữ và tập viết.
+  ///
+  /// Chọn phần này vì nó không gọi API (nét chữ nằm trong app, tiến độ lưu trên
+  /// máy) và là chặng đầu tiên của người mới. Khác [openPaths] ở chỗ khách mở
+  /// ra thì không có menu chính: mọi lối trong menu đều cần tài khoản.
+  static bool isGuestPath(String path) => path == '/kana' || path.startsWith('/kana/');
+
   /// Đường dẫn của mọi route có thể mở trực tiếp bằng URL.
   ///
   /// Dùng cho contract test. Route có tham số ghi ở dạng khuôn (`/kanji/:id`).
@@ -223,7 +230,8 @@ abstract final class AppRouter {
   /// 1. **Chờ khôi phục phiên xong** trước mọi quyết định khác. Thiếu bước này
   ///    thì lần tải đầu luôn thấy `isAuthenticated == false` và đá người dùng
   ///    đã đăng nhập về `/login`.
-  /// 2. Chưa đăng nhập → về `/login`, **mang theo đích ban đầu** trong `from`.
+  /// 2. Chưa đăng nhập → về `/login`, **mang theo đích ban đầu** trong `from`,
+  ///    trừ phần học thử ([isGuestPath]).
   /// 3. Đã đăng nhập mà vào trang công khai → về `/home`, trừ
   ///    `/reset-password` (người đang đăng nhập vẫn có quyền đặt lại mật khẩu
   ///    bằng link trong email).
@@ -260,7 +268,7 @@ abstract final class AppRouter {
     final isPublic = publicPaths.contains(path);
 
     if (!isAuthenticated) {
-      if (isPublic) return null;
+      if (isPublic || isGuestPath(path)) return null;
       return Uri(
         path: '/login',
         queryParameters: {'from': location},
@@ -439,13 +447,15 @@ abstract final class AppRouter {
         // --- Mọi trang còn lại nằm trong shell điều hướng ---
         ShellRoute(
           // Nhắc học và báo thông báo mới chỉ chạy trong vùng đã đăng nhập,
-          // cùng vòng đời với shell.
-          builder: (context, state, child) => StreakReminderHost(
-            child: NotificationAlertHost(
-              onOpenNotifications: () => context.push('/notifications'),
-              child: AppShell(child: child),
-            ),
-          ),
+          // cùng vòng đời với shell. Khách học thử chỉ thấy trang, không thấy menu.
+          builder: (context, state, child) => auth.isAuthenticated
+              ? StreakReminderHost(
+                  child: NotificationAlertHost(
+                    onOpenNotifications: () => context.push('/notifications'),
+                    child: AppShell(child: child),
+                  ),
+                )
+              : child,
           routes: [
             GoRoute(
               path: '/home',

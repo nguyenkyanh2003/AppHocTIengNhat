@@ -9,7 +9,8 @@ import * as schema from './srs.schema.js';
 
 /**
  * Sáu route SRS (spec SRS §3.3). Định danh trong path là ID nội dung
- * (`Vocabulary._id` hoặc `Kanji._id`), không phải `SRSProgress._id`.
+ * (`Vocabulary._id`, `Kanji._id` hay `Exercise.questions._id`), không phải
+ * `SRSProgress._id`.
  *
  * Bốn route admin và `/my-cards` của module cũ đã bị bỏ: chưa có consumer và
  * ngoài phạm vi demo. Mở lại cần nghiệp vụ và test quyền riêng.

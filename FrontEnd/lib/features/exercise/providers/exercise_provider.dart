@@ -19,6 +19,7 @@ class ExerciseProvider extends ChangeNotifier {
   late final _history = PagedList<ExerciseResult>(onChanged: _notify);
   ({String resultId, XpReward reward})? _lastReward;
   final Map<String, ViewState<AnswerCheck>> _checks = {};
+  final Map<String, ViewState<int>> _reviewAdds = {};
   bool _submitting = false;
   bool _disposed = false;
 
@@ -45,6 +46,9 @@ class ExerciseProvider extends ChangeNotifier {
   /// XP lượt vừa nộp nhận được, cho màn kết quả mở ngay sau đó. Server chỉ trả
   /// XP trong phản hồi nộp bài, nên mở lại một kết quả cũ thì không có.
   XpReward? rewardOf(String resultId) => _lastReward?.resultId == resultId ? _lastReward?.reward : null;
+
+  /// Đã đưa câu sai của kết quả này vào lịch ôn chưa; giá trị là số thẻ mới thêm.
+  ViewState<int> reviewAddOf(String resultId) => _reviewAdds[resultId] ?? const ViewState.idle();
 
   /// Bài tập của một bài học, hoặc mọi bài tập khi không có [lessonId].
   Future<void> loadExercises({String? lessonId}) async {
@@ -108,6 +112,19 @@ class ExerciseProvider extends ChangeNotifier {
     _notify();
   }
 
+  /// Đưa các câu chưa đúng của một kết quả vào lịch ôn. Lỗi thì bấm lại được.
+  Future<void> addMissedToReview(String resultId) async {
+    if (reviewAddOf(resultId) case ViewLoading() || ViewData()) return;
+    _reviewAdds[resultId] = const ViewState.loading();
+    _notify();
+
+    final result = await ViewState.guard(() => _service.addMissedToReview(resultId));
+    // Đăng xuất trong lúc chờ đã xoá bảng này.
+    if (!_reviewAdds.containsKey(resultId)) return;
+    _reviewAdds[resultId] = result;
+    _notify();
+  }
+
   /// Bắt đầu lượt mới: quên các câu đã chấm của lượt trước.
   void resetChecks() {
     _checks.clear();
@@ -120,6 +137,7 @@ class ExerciseProvider extends ChangeNotifier {
     _exercises = const ViewState.idle();
     _lastReward = null;
     _checks.clear();
+    _reviewAdds.clear();
     _detail.clear();
     _result.clear();
     _history.clear();

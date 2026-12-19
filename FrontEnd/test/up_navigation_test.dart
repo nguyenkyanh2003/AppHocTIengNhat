@@ -127,5 +127,32 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('ở /review'), findsOneWidget);
     });
+
+    testWidgets('từ trang chi tiết trong shell bấm sang tab khác thì không treo', (tester) async {
+      Widget page(String path) => AppScaffold(title: 'Trang $path', body: Text('ở $path'));
+      final router = GoRouter(
+        initialLocation: '/lessons/1',
+        routes: [
+          ShellRoute(
+            builder: (context, state, child) => Scaffold(body: child),
+            routes: [
+              GoRoute(path: '/home', builder: (_, __) => page('/home')),
+              GoRoute(
+                path: '/lessons',
+                builder: (_, __) => page('/lessons'),
+                routes: [GoRoute(path: ':id', builder: (_, __) => page('/lessons/:id'))],
+              ),
+            ],
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(_app(router));
+      await tester.pumpAndSettle();
+
+      router.go('/home');
+      await tester.pumpAndSettle();
+      expect(find.text('ở /home'), findsOneWidget);
+    });
   });
 }

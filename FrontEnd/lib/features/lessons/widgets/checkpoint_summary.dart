@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../core/state/view_state.dart';
+import '../../../shared/widgets/add_to_review.dart';
 import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/cozy_done.dart';
 import '../../../shared/widgets/cozy_marks.dart';
@@ -98,7 +99,12 @@ class CheckpointSummary extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          _AddToReview(count: missed.length, state: reviewAdd, onAdd: onAddToReview),
+          AddToReview(
+            label: 'Thêm ${missed.length} từ vào lịch ôn',
+            noun: 'từ',
+            state: reviewAdd,
+            onAdd: onAddToReview,
+          ),
         ],
         const SizedBox(height: AppSpacing.xl),
         DoneActions(
@@ -108,50 +114,6 @@ class CheckpointSummary extends StatelessWidget {
           secondary: passed ? 'Ôn lượt nữa' : 'Về lộ trình',
           onSecondary: passed ? onAgain : onDone,
         ),
-      ],
-    );
-  }
-}
-
-class _AddToReview extends StatelessWidget {
-  const _AddToReview({required this.count, required this.state, required this.onAdd});
-
-  final int count;
-  final ViewState<int> state;
-  final VoidCallback onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    if (state.valueOrNull case final added?) {
-      return Semantics(
-        liveRegion: true,
-        child: Row(
-          children: [
-            LineIcon(CozyIcon.check, size: 20, strokeWidth: 2.6, color: colors.readable(colors.ok)),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text('Đã thêm $added từ vào lịch ôn, gặp lại sau 24 giờ.',
-                  style: AppTypography.ui(
-                      size: AppTypography.bodySmall, weight: FontWeight.w700, color: colors.textPrimary)),
-            ),
-          ],
-        ),
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        CozyOutlineButton(
-          label: state.isLoading ? 'Đang thêm…' : 'Thêm $count từ vào lịch ôn',
-          leadingIcon: CozyIcon.plus,
-          height: 48,
-          onPressed: state.isLoading ? null : onAdd,
-        ),
-        if (state.errorOrNull case final error?) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Text(error, style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.readable(colors.error))),
-        ],
       ],
     );
   }

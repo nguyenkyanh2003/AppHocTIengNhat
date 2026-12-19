@@ -167,6 +167,14 @@ void main() {
         reason: 'Mục không có nhóm rơi vào một lưới không tiêu đề ở đầu trang');
   });
 
+  testWidgets('Gói dịch vụ tạm ẩn: không hub nào dẫn tới trang có giá tiền', (tester) async {
+    final context = await _navContext(tester);
+
+    for (final destination in AppNavigation.destinations(context)) {
+      expect(destination.entries.map((e) => e.path), isNot(contains('/payment')), reason: destination.label);
+    }
+  });
+
   testWidgets('không hub nào có hai nhãn mà nhãn này là phần đầu của nhãn kia',
       (tester) async {
     final context = await _navContext(tester);

@@ -46,4 +46,8 @@ export const createExerciseController = ({ service, submission }) => ({
   async result(req, res) {
     return ok(res, await service.result({ userId: req.user._id, id: req.valid.params.resultId }));
   },
+
+  async addMissedToReview(req, res) {
+    return ok(res, await service.addMissedToReview({ userId: req.user._id, id: req.valid.params.resultId }));
+  },
 });

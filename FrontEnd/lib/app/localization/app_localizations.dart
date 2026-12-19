@@ -15,7 +15,7 @@ class AppLocalizations {
   static final Map<String, Map<String, String>> _localizedValues = {
     'vi': {
       // Chung
-      'app_name': 'Học Tiếng Nhật',
+      'app_name': 'Mixi',
       'cancel': 'Huỷ',
       'ok': 'OK',
       'save': 'Lưu',
@@ -245,7 +245,7 @@ class AppLocalizations {
     },
     'en': {
       // Common
-      'app_name': 'Japanese Learning',
+      'app_name': 'Mixi',
       'cancel': 'Cancel',
       'ok': 'OK',
       'save': 'Save',
@@ -475,7 +475,7 @@ class AppLocalizations {
     },
     'ja': {
       // Common
-      'app_name': '日本語学習',
+      'app_name': 'Mixi',
       'cancel': 'キャンセル',
       'ok': 'OK',
       'save': '保存',

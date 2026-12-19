@@ -39,6 +39,12 @@ export const createExerciseRoutes = ({
   );
   router.get('/history', authenticate, validate({ query: schema.historyQuery }), asyncHandler(controller.history));
   router.get('/result/:resultId', authenticate, validate({ params: schema.resultParams }), asyncHandler(controller.result));
+  router.post(
+    '/result/:resultId/review',
+    authenticate,
+    validate({ params: schema.resultParams }),
+    asyncHandler(controller.addMissedToReview),
+  );
   router.get('/admin/all', authorizeAdmin, validate({ query: schema.adminQuery }), asyncHandler(manage.list));
   router.get('/admin/:id', authorizeAdmin, byId, asyncHandler(manage.detail));
   router.post('/admin', authorizeAdmin, validate({ body: schema.createBody }), asyncHandler(manage.create));

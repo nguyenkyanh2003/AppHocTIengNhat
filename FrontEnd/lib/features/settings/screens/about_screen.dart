@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/app_brand.dart';
 import '../../../app/app_version.dart';
 import '../../../app/theme/app_tokens.dart';
-import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/brand_mark.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/cozy_marks.dart';
 import '../models/app_credits.dart';
-
-const _appName = 'App Học Tiếng Nhật';
 
 /// Về ứng dụng: phiên bản lấy từ bản build, nguồn nội dung theo yêu cầu giấy
 /// phép, giấy phép của các thư viện mã nguồn mở.
@@ -30,8 +29,8 @@ class AboutScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(_appName, style: AppTypography.heroDisplay(size: AppTypography.headline, color: colors.textPrimary)),
-              const SizedBox(height: AppSpacing.xs),
+              const BrandLockup(markSize: 56),
+              const SizedBox(height: AppSpacing.md),
               Text('Phiên bản $appVersionLabel', style: text.bodySmall?.copyWith(color: colors.textSecondary)),
               const SizedBox(height: AppSpacing.md),
               Text(
@@ -58,7 +57,7 @@ class AboutScreen extends StatelessWidget {
                 label: 'Giấy phép mã nguồn mở',
                 onPressed: () => showLicensePage(
                   context: context,
-                  applicationName: _appName,
+                  applicationName: appName,
                   applicationVersion: appVersionLabel,
                 ),
               ),

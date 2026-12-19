@@ -253,6 +253,16 @@ void main() {
       );
     });
 
+    test('khách học thử mở được bảng chữ cái và hai phiên của nó, không gì khác', () {
+      for (final path in ['/kana', '/kana/practice?script=katakana&row=0', '/kana/%E3%81%82/write']) {
+        expect(redirect(location: path, isAuthenticated: false), isNull, reason: path);
+        expect(redirect(location: path), isNull, reason: 'đã đăng nhập vẫn mở được $path');
+      }
+      for (final path in ['/kanji', '/kanabc', '/study', '/home', '/vocabulary']) {
+        expect(redirect(location: path, isAuthenticated: false), startsWith('/login?from='), reason: path);
+      }
+    });
+
     test('splash không đưa ra ngoài app hay quay lại chính nó', () {
       for (final from in ['//evil.example.com', 'https://evil.example.com', '/splash?from=%2Fhome']) {
         expect(redirect(location: '/splash', from: from), '/home', reason: from);

@@ -21,6 +21,9 @@ class UpNavigation extends InheritedWidget {
   static String? parentOfCurrent(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<UpNavigation>();
     if (scope == null || GoRouter.maybeOf(context) == null) return null;
+    // Bấm tab khác từ trang chi tiết: trang đang rời đi còn được dựng lại một nhịp,
+    // lúc router đã bỏ nó khỏi sổ. `GoRouterState.of` khi đó lặp vô hạn, treo cả app.
+    if (!(ModalRoute.of(context)?.isActive ?? true)) return null;
     final String location;
     try {
       location = GoRouterState.of(context).uri.path;

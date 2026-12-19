@@ -92,12 +92,12 @@ test('GET /due từ chối loại thẻ ngoài phạm vi, tham số lạ và gi�
 });
 
 test('GET /due/count và /stats bọc kết quả trong data, không lọc thì tính mọi loại', async () => {
-  const dueCount = recorder({ item_type: null, total: 4, by_type: { Vocabulary: 3, Kanji: 1 } });
+  const dueCount = recorder({ item_type: null, total: 4, by_type: { Vocabulary: 3, Kanji: 1, ExerciseQuestion: 0 } });
   const stats = recorder({ item_type: null, total_cards: 4, due_count: 1, by_box: { 1: 4 } });
   const app = buildApp({ dueCount, stats });
 
   assert.deepEqual((await request(app).get('/api/srs/due/count')).body, {
-    data: { item_type: null, total: 4, by_type: { Vocabulary: 3, Kanji: 1 } },
+    data: { item_type: null, total: 4, by_type: { Vocabulary: 3, Kanji: 1, ExerciseQuestion: 0 } },
   });
   const statsResponse = await request(app).get('/api/srs/stats?item_type=Kanji');
   assert.equal(statsResponse.status, 200);

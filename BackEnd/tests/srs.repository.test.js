@@ -3,6 +3,8 @@ import test from 'node:test';
 
 import mongoose from 'mongoose';
 
+import SRSProgress from '../model/SRSProgress.js';
+import { ITEM_TYPES } from '../src/modules/srs/srs-scheduling.js';
 import { createSrsRepository } from '../src/modules/srs/srs.repository.js';
 
 const USER_ID = '64b7f0c2a1b2c3d4e5f60700';
@@ -240,4 +242,70 @@ test('card count of one type belongs to the current user', async () => {
 
   assert.equal(await repositoryWith(model).countCards({ userId: 'u1', itemType: 'Kanji' }), 3);
   assert.deepEqual(model.calls[0], ['countDocuments', { user: 'u1', item_type: 'Kanji' }]);
+});
+
+test('exercise question cards read their faces from the exercise that holds them, keeping the asked questions only', async () => {
+  const exercises = fakeModel({
+    result: [{
+      _id: 'e1',
+      title: 'Nghĩa từ bài 2',
+      level: 'N5',
+      questions: [
+        { _id: 'q1', content: 'câu 1', answers: [{ content: 'a', is_correct: true }], explanation: 'vì thế' },
+        { _id: 'q2', content: 'câu 2', answers: [] },
+      ],
+    }],
+  });
+  const repository = createSrsRepository({
+    SRSProgress: fakeModel(),
+    contentModels: { Vocabulary: fakeModel(), Kanji: fakeModel(), ExerciseQuestion: exercises },
+  });
+
+  const items = await repository.findContentByIds({ itemType: 'ExerciseQuestion', ids: ['q1'] });
+
+  assert.deepEqual(items, [{
+    _id: 'q1',
+    content: 'câu 1',
+    answers: [{ content: 'a', is_correct: true }],
+    explanation: 'vì thế',
+    level: 'N5',
+    exercise_title: 'Nghĩa từ bài 2',
+  }]);
+  // Bài đang ẩn thì câu của nó không còn cho người học thấy.
+  assert.deepEqual(exercises.calls, [
+    ['find', { 'questions._id': { $in: ['q1'] }, is_active: true }],
+    ['select', 'title level questions'],
+  ]);
+
+  const session = { id: 's' };
+  assert.equal(await repository.contentExists({ itemType: 'ExerciseQuestion', itemId: 'q1', session }), true);
+  assert.deepEqual(exercises.calls.slice(2), [
+    ['exists', { 'questions._id': 'q1', is_active: true }],
+    ['session', session],
+  ]);
+});
+
+test('adding many cards upserts each one and never touches a card that already exists', async () => {
+  const writes = [];
+  const model = { bulkWrite: async (operations, options) => (writes.push([operations, options]), { upsertedCount: 1 }) };
+  const initial = { box: 1, streak: 0, next_review: new Date('2026-12-20T05:00:00.000Z') };
+
+  const added = await repositoryWith(model).ensureManyProgress({
+    userId: 'u1', itemIds: ['q1', 'q2'], itemType: 'ExerciseQuestion', initial,
+  });
+
+  assert.equal(added, 1);
+  const [operations, options] = writes[0];
+  assert.deepEqual(options, { ordered: false });
+  assert.deepEqual(operations.map((operation) => operation.updateOne), ['q1', 'q2'].map((id) => ({
+    filter: { user: 'u1', item_id: id, item_type: 'ExerciseQuestion' },
+    update: { $setOnInsert: initial },
+    upsert: true,
+  })));
+});
+
+test('every schedulable item type is accepted by the model and has card content', () => {
+  const allowed = SRSProgress.schema.path('item_type').enumValues;
+
+  assert.deepEqual([...ITEM_TYPES].sort(), [...allowed].sort());
 });

@@ -13,7 +13,7 @@ class PolicySection {
 /// Mỗi câu ở đây phải đúng với code đang chạy: đổi cách lưu dữ liệu thì sửa câu
 /// tương ứng và đổi [updated].
 abstract final class PrivacyPolicy {
-  static const updated = '11/12/2026';
+  static const updated = '19/12/2026';
 
   static const intro = 'Trang này nói rõ ứng dụng lưu những gì về bạn, lưu ở đâu, giữ bao lâu và cách bạn '
       'tự xoá. Ứng dụng là sản phẩm của một đồ án tốt nghiệp, không chạy quảng cáo và không bán dữ liệu.';
@@ -41,6 +41,8 @@ abstract final class PrivacyPolicy {
           'các dữ liệu này.',
       'Tiến độ bảng chữ cái, mẹo nhớ kanji và các chặng ôn của lộ trình chỉ lưu trên máy, riêng theo từng '
           'tài khoản, và bị xoá khỏi máy khi bạn xoá tài khoản trên máy đó.',
+      'Học thử bảng chữ cái khi chưa đăng nhập thì tiến độ cũng chỉ nằm trên máy, và được chuyển vào tài khoản '
+          'đăng nhập đầu tiên trên máy đó sau khi học thử.',
     ]),
     PolicySection('Ai thấy dữ liệu của bạn', [
       'Ứng dụng không bán dữ liệu, không chạy quảng cáo và không dùng công cụ phân tích hay theo dõi nào.',

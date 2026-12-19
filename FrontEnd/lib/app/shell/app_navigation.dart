@@ -232,7 +232,7 @@ abstract final class AppNavigation {
           AppNavEntry(
             path: '/srs',
             label: 'Ôn tập hôm nay',
-            subtitle: 'Từ vựng và Kanji đến hạn ôn theo lịch',
+            subtitle: 'Từ vựng, Kanji và câu sai đến hạn ôn',
             icon: Icons.event_repeat_outlined,
             color: AppColors.primary,
             trailing: SrsDueBadge.builder,
@@ -290,7 +290,11 @@ abstract final class AppNavigation {
         // từng đứng ngay cạnh "Thông báo" — hai nhãn lệch nhau một chữ ở cùng
         // một cấp là cách chắc chắn nhất để người học bấm sai. Vẫn giữ ở đây để
         // thanh điều hướng tô sáng đúng mục Tài khoản khi đang mở hai màn đó.
-        relatedPaths: const ['/change-password', '/notification-settings'],
+        //
+        // `/payment` (Gói dịch vụ) tạm ẩn: app phải miễn phí theo giấy phép nội
+        // dung (README) và chưa nối cổng thanh toán. Route giữ nguyên cho yêu cầu
+        // đã gửi và trang quản trị giao dịch; mở lại thì thêm một `AppNavEntry`.
+        relatedPaths: const ['/change-password', '/notification-settings', '/payment'],
         entries: const [
           AppNavEntry(
             path: '/profile',
@@ -318,20 +322,12 @@ abstract final class AppNavigation {
           ),
           // Nhóm đầu là lưới hai cột: bốn ô thì không ô nào đứng lẻ một hàng.
           AppNavEntry(
-            path: '/payment',
-            label: 'Gói dịch vụ',
-            subtitle: 'Miễn phí, hoặc ủng hộ dự án',
-            icon: Icons.volunteer_activism_outlined,
-            color: AppColors.secondary,
-            group: 'Tài khoản',
-          ),
-          AppNavEntry(
             path: '/offline-mode',
             label: 'Ngoại tuyến',
             subtitle: 'Dữ liệu đã tải sẵn',
             icon: Icons.cloud_off_outlined,
             color: AppColors.neutral,
-            group: 'Dữ liệu học',
+            group: 'Tài khoản',
           ),
           AppNavEntry(
             path: '/export',
@@ -339,7 +335,7 @@ abstract final class AppNavigation {
             subtitle: 'Tải bản sao dữ liệu học',
             icon: Icons.download_outlined,
             color: AppColors.accent,
-            group: 'Dữ liệu học',
+            group: 'Dữ liệu và hỗ trợ',
           ),
           AppNavEntry(
             path: '/report',
@@ -347,7 +343,7 @@ abstract final class AppNavigation {
             subtitle: 'Gửi lỗi nội dung hoặc ý tưởng',
             icon: Icons.flag_outlined,
             color: AppColors.error,
-            group: 'Hỗ trợ',
+            group: 'Dữ liệu và hỗ trợ',
           ),
           AppNavEntry(
             path: '/help',
@@ -355,7 +351,7 @@ abstract final class AppNavigation {
             subtitle: 'Câu hỏi thường gặp',
             icon: Icons.help_outline,
             color: AppColors.neutral,
-            group: 'Hỗ trợ',
+            group: 'Dữ liệu và hỗ trợ',
           ),
         ],
       ),

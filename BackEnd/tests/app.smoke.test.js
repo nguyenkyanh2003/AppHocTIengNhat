@@ -9,7 +9,7 @@ test('root API metadata remains available', async () => {
 
   assert.equal(response.status, 200);
   assert.equal(response.body.version, '1.0.0');
-  assert.equal(response.body.message, 'API App Học Tiếng Nhật');
+  assert.equal(response.body.message, 'API Mixi · Ứng dụng hỗ trợ học tiếng Nhật');
 });
 
 test('unknown API path keeps the existing 404 contract', async () => {

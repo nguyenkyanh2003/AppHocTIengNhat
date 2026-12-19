@@ -9,7 +9,8 @@ const SRSProgressSchema = new mongoose.Schema({
     },
 
     item_id: { type: mongoose.Schema.Types.ObjectId, required: true },
-    item_type: { type: String, enum: ['Vocabulary', 'Kanji'], required: true },
+    // `ExerciseQuestion`: `item_id` là `_id` của một câu trong `Exercise.questions`.
+    item_type: { type: String, enum: ['Vocabulary', 'Kanji', 'ExerciseQuestion'], required: true },
 
     box: { type: Number, default: 1, min: 1, max: 5 },
     next_review: { type: Date, required: true, index: true },

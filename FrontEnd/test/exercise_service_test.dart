@@ -106,6 +106,20 @@ void main() {
     expect(check.explanation, isNull, reason: 'lời giải rỗng thì không hiện khung trống');
   });
 
+  test('đưa câu sai của một kết quả vào lịch ôn: trả số thẻ mới thêm', () async {
+    late http.Request sent;
+    final added = await http.runWithClient(
+      () => ExerciseService().addMissedToReview('r1'),
+      () => MockClient((request) async {
+        sent = request;
+        return _json({'data': {'added': 2, 'total': 3}});
+      }),
+    );
+
+    expect((sent.method, sent.url.path), ('POST', '/api/exercise/result/r1/review'));
+    expect(added, 2);
+  });
+
   test('lịch sử là trang kết quả; xem lại một kết quả có đề kèm đáp án và lời giải', () async {
     final service = ExerciseService();
     final (page, result) = await http.runWithClient(

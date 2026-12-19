@@ -16,6 +16,7 @@ import 'package:apphoctiengnnhat/app/theme/app_theme.dart';
 import 'package:apphoctiengnnhat/features/auth/screens/login_screen.dart';
 import 'package:apphoctiengnnhat/features/auth/screens/register_screen.dart';
 import 'package:apphoctiengnnhat/shared/widgets/count_up_text.dart';
+import 'package:apphoctiengnnhat/shared/widgets/brand_mark.dart';
 import 'package:apphoctiengnnhat/shared/widgets/yuzu_mascot.dart';
 
 /// Ghi lại thân request đăng ký để xem trình độ có được gửi lên không.
@@ -92,7 +93,8 @@ void main() {
     await tester.pumpWidget(_app(const LoginScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.byType(YuzuMascot), findsOneWidget);
+    expect(find.byType(BrandLockup), findsOneWidget);
+    expect(find.bySemanticsLabel('Mèo Yuzu ló đầu chào bạn'), findsOneWidget);
     expect(find.textContaining('Chào buổi'), findsOneWidget);
   });
 

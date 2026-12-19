@@ -58,6 +58,16 @@ const build = (results) => {
   return { ...fake, service: createExerciseService({ repository: fake.repository }) };
 };
 
+/** Câu q1 đúng, q2 sai, q3 bỏ trống (không có trong bài nộp). */
+const REVIEW_SOURCE = () => ({
+  _id: 'r1',
+  exercise_id: { _id: 'e1', is_active: true, questions: [{ _id: 'q1' }, { _id: 'q2' }, { _id: 'q3' }] },
+  user_answers: [
+    { question_id: 'q1', answer_id: 'a1', is_correct: true },
+    { question_id: 'q2', answer_id: 'b2', is_correct: false },
+  ],
+});
+
 const isNotFound = (error) => error instanceof ApiError && error.status === 404;
 
 test('danh sách theo cấp độ hay bài học chỉ đếm câu hỏi, không lộ đáp án và lời giải', async () => {
@@ -157,4 +167,40 @@ test('bài tập đã bị xoá thì kết quả cũ vẫn xem được, chỉ t
 
   assert.equal(result.exercise_id, null);
   assert.equal(result.exercise, null);
+});
+
+test('đưa câu chưa đúng vào lịch ôn: cả câu sai lẫn câu bỏ trống, thẻ hộp 1 gặp lại sau 24 giờ', async () => {
+  const now = new Date('2026-12-19T05:00:00.000Z');
+  const { calls, repository } = fakeRepository({ findReviewSource: REVIEW_SOURCE() });
+  const srsCalls = [];
+  const srs = { ensureManyProgress: async (args) => (srsCalls.push(args), 1) };
+  const service = createExerciseService({ repository, srs, clock: () => now });
+
+  const added = await service.addMissedToReview({ userId: 'u1', id: 'r1' });
+
+  // Một trong hai câu đã có thẻ từ trước: giữ nguyên lịch của nó, chỉ đếm thẻ mới.
+  assert.deepEqual(added, { added: 1, total: 2 });
+  assert.deepEqual(calls, [['findReviewSource', { id: 'r1', userId: 'u1' }]]);
+  assert.deepEqual(srsCalls, [{
+    userId: 'u1',
+    itemIds: ['q2', 'q3'],
+    itemType: 'ExerciseQuestion',
+    initial: { box: 1, streak: 0, next_review: new Date('2026-12-20T05:00:00.000Z') },
+  }]);
+});
+
+test('đưa câu sai vào lịch ôn: đúng hết thì không ghi gì; kết quả của người khác hay bài đã gỡ là 404', async () => {
+  const srs = { ensureManyProgress: async () => assert.fail('không có câu nào để ghi') };
+  const withSource = (source) =>
+    createExerciseService({ repository: fakeRepository({ findReviewSource: source }).repository, srs });
+  const perfect = REVIEW_SOURCE();
+  perfect.exercise_id.questions = [{ _id: 'q1' }];
+
+  assert.deepEqual(await withSource(perfect).addMissedToReview({ userId: 'u1', id: 'r1' }), { added: 0, total: 0 });
+
+  const hidden = REVIEW_SOURCE();
+  hidden.exercise_id.is_active = false;
+  for (const source of [null, { ...REVIEW_SOURCE(), exercise_id: null }, hidden]) {
+    await assert.rejects(withSource(source).addMissedToReview({ userId: 'u1', id: 'r1' }), isNotFound);
+  }
 });

@@ -1,3 +1,4 @@
+import '../../exercise/models/exercise.dart';
 import '../../kanji/models/kanji.dart';
 import '../../vocabulary/models/vocabulary.dart';
 import 'srs_progress.dart';
@@ -7,10 +8,15 @@ import 'srs_progress.dart';
 sealed class SrsItem {
   const SrsItem();
 
-  factory SrsItem.fromJson(String itemType, Map<String, dynamic> json) =>
-      itemType == SrsProgress.itemTypeKanji
-          ? SrsKanjiItem(Kanji.fromJson(json))
-          : SrsVocabularyItem(Vocabulary.fromJson(json));
+  factory SrsItem.fromJson(String itemType, Map<String, dynamic> json) => switch (itemType) {
+        SrsProgress.itemTypeKanji => SrsKanjiItem(Kanji.fromJson(json)),
+        SrsProgress.itemTypeExerciseQuestion => SrsQuestionItem(
+            Question.fromJson(json),
+            level: json['level'] as String?,
+            exerciseTitle: json['exercise_title'] as String? ?? '',
+          ),
+        _ => SrsVocabularyItem(Vocabulary.fromJson(json)),
+      };
 
   String? get level;
 }
@@ -31,6 +37,17 @@ final class SrsKanjiItem extends SrsItem {
 
   @override
   String? get level => kanji.level;
+}
+
+/// Một câu đã làm sai ở Bài tập, kèm tên bài tập nó thuộc về.
+final class SrsQuestionItem extends SrsItem {
+  const SrsQuestionItem(this.question, {this.level, this.exerciseTitle = ''});
+
+  final Question question;
+  final String exerciseTitle;
+
+  @override
+  final String? level;
 }
 
 /// Một thẻ đến hạn: tiến độ kèm nội dung để vẽ hai mặt.

@@ -1,8 +1,8 @@
 <div align="center">
 
-# AppHocTiengNhat
+# Mixi
 
-**Ứng dụng học tiếng Nhật theo tình huống — học bài, luyện từ, ôn thẻ và theo dõi tiến độ trong một vòng lặp khép kín.**
+**Ứng dụng hỗ trợ học tiếng Nhật theo tình huống — học bài, luyện từ, ôn thẻ và theo dõi tiến độ trong một vòng lặp khép kín.**
 
 [![CI](https://github.com/nguyenkyanh2003/AppHocTIengNhat/actions/workflows/ci.yml/badge.svg)](https://github.com/nguyenkyanh2003/AppHocTIengNhat/actions/workflows/ci.yml)
 ![Flutter](https://img.shields.io/badge/Flutter-3.29-02569B?logo=flutter&logoColor=white)
@@ -18,7 +18,7 @@
 
 Người học tiếng Nhật thường không thiếu tài liệu, mà thiếu một hệ thống: học xong không biết
 khi nào nên ôn lại, ôn lại thì không biết ôn gì, và không thấy mình tiến bộ ở đâu.
-AppHocTiengNhat dựng lại chặng đường đó thành một vòng lặp — **học bài theo tình huống → làm
+Mixi dựng lại chặng đường đó thành một vòng lặp — **học bài theo tình huống → làm
 bài tập → ôn thẻ đến hạn → nhìn thấy tiến độ và chuỗi ngày học** — thay vì làm thêm một kho
 nội dung để tra cứu.
 
@@ -42,7 +42,10 @@ MongoDB.
   khác; nghe lại, nghe chậm từng đoạn; nộp bài để xem lời thoại có furigana và nhận XP.
 - **Luyện đề JLPT** — làm đề theo cấu trúc đề thật, tính điểm theo từng phần và lưu kết quả.
 - **Flashcard và ôn tập ngắt quãng** — bộ thẻ tự tạo hoặc sinh từ bài học, lịch ôn theo thuật
-  toán ngắt quãng để thẻ khó quay lại sớm hơn thẻ đã nhớ.
+  toán ngắt quãng để thẻ khó quay lại sớm hơn thẻ đã nhớ. Câu làm sai ở bài tập cũng đưa được vào
+  lịch ôn từ trang kết quả.
+- **Học thử không cần tài khoản** — bảng chữ cái, luyện mặt chữ và tập viết mở được ngay từ màn
+  đăng nhập; tiến độ học thử được chuyển vào tài khoản sau khi đăng nhập.
 - **Chuỗi ngày học, huy hiệu, bảng xếp hạng** — mọi hoạt động học đều đi qua một cổng ghi duy
   nhất, nên streak và điểm kinh nghiệm luôn khớp với việc đã làm.
 - **Tiến độ và thống kê** — biểu đồ theo ngày, theo kỹ năng và theo cấp độ, kèm mục tiêu cá nhân.
@@ -76,7 +79,7 @@ MongoDB.
                   └──────────────────────────┘
 ```
 
-Backend chia bốn tầng, gồm 24 module domain và 148 route công khai. Mỗi endpoint khai báo
+Backend chia bốn tầng, gồm 24 module domain và 149 route công khai. Mỗi endpoint khai báo
 schema zod và controller chỉ đọc dữ liệu đã validate; lỗi nghiệp vụ ném `ApiError` và được gom
 về một middleware duy nhất. Response theo một contract thống nhất: một tài nguyên trả
 `{ data }`, danh sách trả `{ data, total }`, có phân trang trả
@@ -454,7 +457,7 @@ cd FrontEnd; flutter test
 ```
 
 Test backend dùng repository và service giả truyền qua tham số, nên không test nào đụng
-MongoDB hay gọi API bên ngoài. Bộ test bao gồm smoke test Express, contract 148 route khoá
+MongoDB hay gọi API bên ngoài. Bộ test bao gồm smoke test Express, contract 149 route khoá
 bằng sha256, contract model, chấm điểm JLPT và bài tập, lịch ôn SRS, luật streak và import
 từ vựng.
 

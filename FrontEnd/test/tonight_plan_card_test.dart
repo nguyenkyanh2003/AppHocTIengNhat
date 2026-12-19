@@ -10,12 +10,14 @@ import 'package:apphoctiengnnhat/features/kana/models/kana.dart';
 import 'package:apphoctiengnnhat/features/kana/models/kana_progress.dart';
 import 'package:apphoctiengnnhat/features/kana/services/kana_progress_service.dart';
 import 'package:apphoctiengnnhat/features/lessons/models/lesson.dart';
+import 'package:apphoctiengnnhat/features/lessons/models/lesson_study_step.dart';
 
-Lesson _lesson() => Lesson.fromJson({
+Lesson _lesson({int words = 0}) => Lesson.fromJson({
       '_id': 'l1',
       'title': 'Chào hỏi',
       'level': 'N5',
       'order': 1,
+      'vocabularies': [for (var i = 0; i < words; i++) 'v$i'],
       'createdAt': '2026-09-01T00:00:00Z',
       'updatedAt': '2026-09-01T00:00:00Z',
     });
@@ -55,7 +57,13 @@ void main() {
     closed = 0;
   });
 
-  Future<void> pumpCard(WidgetTester tester, TonightMode mode, {KanaProgress? kana}) async {
+  Future<void> pumpCard(
+    WidgetTester tester,
+    TonightMode mode, {
+    KanaProgress? kana,
+    int dueCount = 0,
+    Lesson? lesson,
+  }) async {
     Widget page(String location) => Text('màn $location');
     final router = GoRouter(
       initialLocation: '/home',
@@ -67,8 +75,8 @@ void main() {
               child: TonightPlanCard(
                 mode: mode,
                 period: 'Tối nay',
-                dueCount: 0,
-                lesson: _lesson(),
+                dueCount: dueCount,
+                lesson: lesson ?? _lesson(),
                 kana: kana,
                 onKanaClosed: () => closed++,
               ),
@@ -123,6 +131,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(opened, ['/lessons/l1']);
     });
+  });
+
+  testWidgets('số phút của bài là ước lượng của chính bài đó, như ở Lộ trình', (tester) async {
+    final short = _lesson(words: 4);
+    final long = _lesson(words: 40);
+    expect(estimateLessonMinutes(short), isNot(estimateLessonMinutes(long)));
+
+    for (final lesson in [short, long]) {
+      final minutes = estimateLessonMinutes(lesson);
+      await pumpCard(tester, TonightMode.plan, dueCount: 30, lesson: lesson);
+
+      expect(find.textContaining('từ vựng · ~$minutes phút'), findsOneWidget);
+      expect(find.text('~${10 + minutes} phút'), findsOneWidget, reason: 'tổng = 30 thẻ ôn (10 phút) + bài');
+    }
   });
 
   testWidgets('xong việc hôm nay: không hẹn ngày ôn khi Trang chủ không có lịch ôn', (tester) async {

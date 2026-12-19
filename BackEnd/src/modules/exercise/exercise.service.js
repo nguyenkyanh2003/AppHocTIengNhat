@@ -1,6 +1,11 @@
 import { ApiError } from '../../shared/http/api-error.js';
 import { toSkip } from '../../shared/http/pagination.js';
+import { initialProgress } from '../srs/srs-scheduling.js';
+import { srsRepository } from '../srs/srs.repository.js';
 import { exerciseRepository } from './exercise.repository.js';
+
+/** Loại thẻ ôn của một câu hỏi bài tập (`ITEM_TYPES` trong `srs-scheduling.js`). */
+const REVIEW_ITEM_TYPE = 'ExerciseQuestion';
 
 /**
  * Danh sách chỉ đếm câu hỏi: mảng `questions` chứa `answers[].is_correct` và
@@ -33,7 +38,11 @@ const toResultDto = (doc) => ({
   createdAt: doc.createdAt ?? doc.completed_at,
 });
 
-export const createExerciseService = ({ repository = exerciseRepository } = {}) => ({
+export const createExerciseService = ({
+  repository = exerciseRepository,
+  srs = srsRepository,
+  clock = () => new Date(),
+} = {}) => ({
   async listByLevel(level) {
     return (await repository.findActive({ level })).map(toListItem);
   },
@@ -80,6 +89,32 @@ export const createExerciseService = ({ repository = exerciseRepository } = {}) 
       repository.countHistory(userId),
     ]);
     return { items: items.map(toResultDto), total, page, limit };
+  },
+
+  /**
+   * Đưa các câu **chưa đúng** của một kết quả vào lịch ôn, gồm cả câu bỏ trống —
+   * đúng những câu mà màn kết quả đánh dấu sai. Câu đã có thẻ giữ nguyên lịch, nên
+   * bấm lại hay làm lại bài không đẩy hạn ôn ra sau.
+   */
+  async addMissedToReview({ userId, id }) {
+    const result = await repository.findReviewSource({ id, userId });
+    if (!result) throw ApiError.notFound('Không tìm thấy kết quả.');
+    const exercise = result.exercise_id;
+    if (!exercise?.is_active) throw ApiError.notFound('Bài tập này không còn nên không đưa vào lịch ôn được.');
+
+    const correct = new Set(
+      (result.user_answers ?? []).filter((answer) => answer.is_correct).map((answer) => String(answer.question_id)),
+    );
+    const missed = (exercise.questions ?? []).map((question) => question._id).filter((qid) => !correct.has(String(qid)));
+    if (missed.length === 0) return { added: 0, total: 0 };
+
+    const added = await srs.ensureManyProgress({
+      userId,
+      itemIds: missed,
+      itemType: REVIEW_ITEM_TYPE,
+      initial: initialProgress(clock()),
+    });
+    return { added, total: missed.length };
   },
 
   /** Đã nộp nên đề kèm đáp án đúng và lời giải để xem lại. */

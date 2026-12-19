@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/app_brand.dart';
 import '../../../app/app_version.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
@@ -118,7 +119,7 @@ class HelpScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     Text(
-                      'App Học Tiếng Nhật',
+                      appName,
                       style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w700, color: colors.textSecondary),
                     ),
                     const SizedBox(height: AppSpacing.xs),

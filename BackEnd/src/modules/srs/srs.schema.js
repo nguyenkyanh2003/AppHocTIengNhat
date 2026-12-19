@@ -6,7 +6,7 @@ import { objectId } from '../../shared/http/schemas.js';
 /**
  * Schema của sáu route SRS (spec SRS §3.3–3.4, §6; spec Kanji SRS §2).
  *
- * `item_type` nhận đúng `Vocabulary` hoặc `Kanji`; `Grammar` hay sai chữ hoa
+ * `item_type` nhận đúng các loại trong `ITEM_TYPES`; `Grammar` hay sai chữ hoa
  * đều bị từ chối. Đọc danh sách (đến hạn, đếm, thống kê) bỏ trống loại là mọi
  * loại; thao tác trên một thẻ bỏ trống vẫn là `Vocabulary` để client cũ chạy
  * tiếp. Mọi object đều `strict`: tham số lạ là 400, không bị lờ đi.

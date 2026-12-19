@@ -45,6 +45,26 @@ SrsCard _kanjiCard(String id) => SrsCard.fromJson({
       },
     });
 
+SrsCard _questionCard(String id) => SrsCard.fromJson({
+      '_id': 'p-$id',
+      'item_id': id,
+      'item_type': 'ExerciseQuestion',
+      'box': 1,
+      'streak': 0,
+      'next_review': _due.toIso8601String(),
+      'item': {
+        '_id': id,
+        'content': '「駅」 nghĩa là gì?',
+        'level': 'N5',
+        'exercise_title': 'Từ vựng bài 3',
+        'explanation': '駅（えき）là nhà ga.',
+        'answers': [
+          {'_id': 'a1', 'content': 'Trường học', 'is_correct': false},
+          {'_id': 'a2', 'content': 'Nhà ga', 'is_correct': true},
+        ],
+      },
+    });
+
 class _FakeSrsService extends SrsService {
   _FakeSrsService(this._batches);
 
@@ -173,6 +193,52 @@ void main() {
     expect(find.text('HỌC'), findsOneWidget);
     expect(find.text('Học, học tập'), findsOneWidget);
     expect(find.text('学生（がくせい）'), findsOneWidget);
+  });
+
+  testWidgets('thẻ câu sai: mặt trước có đề và phương án nhưng không lộ đáp án, mặt sau có đáp án và lời giải',
+      (tester) async {
+    final service = await _pump(tester, const Size(360, 740), [
+      [_questionCard('q1')],
+    ]);
+
+    expect(find.text('「駅」 nghĩa là gì?'), findsOneWidget);
+    expect(find.text('Trường học'), findsOneWidget);
+    expect(find.text('Nhà ga'), findsOneWidget);
+    expect(find.text('Từ vựng bài 3'), findsOneWidget);
+    expect(find.text('駅（えき）là nhà ga.'), findsNothing);
+    expect(find.text('Đáp án đúng'), findsNothing);
+
+    await tester.tap(find.text('Lật thẻ'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Trường học'), findsNothing);
+    expect(find.text('Đáp án đúng'), findsOneWidget);
+    expect(find.text('Nhà ga'), findsOneWidget);
+    expect(find.text('駅（えき）là nhà ga.'), findsOneWidget);
+
+    await tester.tap(find.text('Nhớ'));
+    await tester.pumpAndSettle();
+    expect(service.answers, [true]);
+  });
+
+  testWidgets('bộ lọc Câu sai chỉ lấy thẻ câu hỏi; không tràn ở 320 khi chữ gấp đôi', (tester) async {
+    final service = await _pump(
+      tester,
+      const Size(320, 740),
+      [
+        [_card('v1', '名前')],
+        [_questionCard('q1')],
+      ],
+      textScaler: const TextScaler.linear(2),
+    );
+
+    await tester.ensureVisible(find.text('Câu sai'));
+    await tester.tap(find.text('Câu sai'));
+    await tester.pumpAndSettle();
+
+    expect(service.dueTypes, [null, 'ExerciseQuestion']);
+    expect(find.text('「駅」 nghĩa là gì?'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the type filter restarts the session with only kanji cards', (tester) async {

@@ -32,6 +32,13 @@ class KanaProgress {
         if (correct) character: (streaks[character] ?? 0) + 1,
       });
 
+  /// Gộp hai bản tiến độ của cùng một người: mỗi chữ lấy lần đếm cao hơn.
+  KanaProgress mergedWith(KanaProgress other) => KanaProgress({
+        ...streaks,
+        for (final MapEntry(:key, :value) in other.streaks.entries)
+          if (value > (streaks[key] ?? 0)) key: value,
+      });
+
   /// Đã thuộc ít nhất một chữ, hiragana hay katakana.
   bool get hasStarted => streaks.keys.any(isLearned);
 

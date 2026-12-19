@@ -44,25 +44,33 @@ class LoginButton extends StatelessWidget {
   }
 }
 
-/// Lối sang màn đăng ký, ở chân màn: "Lần đầu ghé quán?" — làm thẻ học mới.
-class LoginRegisterButton extends StatelessWidget {
-  const LoginRegisterButton({super.key});
+/// Hai lối cho người mới ở chân màn: tạo tài khoản, và học thử bảng chữ cái
+/// không cần tài khoản.
+class LoginNewcomerActions extends StatelessWidget {
+  const LoginNewcomerActions({super.key});
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Lần đầu ghé quán?',
+            textAlign: TextAlign.center,
             style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary)),
-        TextButton(
+        const SizedBox(height: AppSpacing.sm),
+        CozyOutlineButton(
+          label: 'Tạo tài khoản miễn phí',
+          foreground: colors.primary,
+          height: 54,
           onPressed: () => context.push('/register'),
-          style: TextButton.styleFrom(
-            minimumSize: const Size(44, 44),
-            foregroundColor: colors.primary,
-            textStyle: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w800),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Center(
+          child: CozyTextLink(
+            label: 'Học thử bảng chữ cái, chưa cần tài khoản',
+            onPressed: () => context.push('/kana'),
           ),
-          child: const Text('Làm thẻ học mới'),
         ),
       ],
     );

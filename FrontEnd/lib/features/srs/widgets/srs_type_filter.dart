@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../shared/widgets/cozy_controls.dart';
 import '../models/srs_progress.dart';
 
-/// Chọn loại thẻ cần ôn: tất cả, chỉ từ vựng, hoặc chỉ Kanji. `null` là tất cả.
+/// Chọn loại thẻ cần ôn: tất cả, chỉ từ vựng, chỉ Kanji, hoặc chỉ câu sai. `null` là tất cả.
 class SrsTypeFilter extends StatelessWidget {
   const SrsTypeFilter({super.key, required this.selected, required this.onChanged, this.enabled = true});
 
@@ -15,6 +15,7 @@ class SrsTypeFilter extends StatelessWidget {
     (null, 'Tất cả'),
     (SrsProgress.itemTypeVocabulary, 'Từ vựng'),
     (SrsProgress.itemTypeKanji, 'Kanji'),
+    (SrsProgress.itemTypeExerciseQuestion, 'Câu sai'),
   ];
 
   @override

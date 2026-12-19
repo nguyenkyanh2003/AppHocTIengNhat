@@ -9,6 +9,7 @@
 // `test/privacy_policy_test.dart` báo đỏ nếu tệp HTML lệch với nội dung trong app.
 import 'dart:io';
 
+import 'package:apphoctiengnnhat/app/app_brand.dart';
 import 'package:apphoctiengnnhat/features/settings/models/privacy_policy.dart';
 
 String _escape(String text) =>
@@ -21,7 +22,7 @@ String renderPrivacyPolicyHtml() {
     ..writeln('<head>')
     ..writeln('  <meta charset="UTF-8">')
     ..writeln('  <meta name="viewport" content="width=device-width, initial-scale=1">')
-    ..writeln('  <title>Chính sách riêng tư · Học Tiếng Nhật</title>')
+    ..writeln('  <title>Chính sách riêng tư · $appName</title>')
     ..writeln('  <style>')
     ..writeln('    :root { color-scheme: light dark; }')
     ..writeln('    body { margin: 0; background: #F3EBDD; color: #2F302B; '

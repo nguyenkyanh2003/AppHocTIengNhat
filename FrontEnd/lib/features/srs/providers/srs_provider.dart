@@ -10,7 +10,7 @@ import '../models/srs_progress.dart';
 import '../models/srs_tally.dart';
 import '../services/srs_service.dart';
 
-/// Phiên ôn tập SRS: hàng thẻ đến hạn (từ vựng và Kanji, hoặc một loại theo
+/// Phiên ôn tập SRS: hàng thẻ đến hạn (mọi loại trộn chung, hoặc một loại theo
 /// bộ lọc), lật thẻ, tự đánh giá, bỏ qua, đặt lại, xoá — và badge số thẻ đến hạn.
 ///
 /// Hàng thẻ lấy theo **đợt**: làm hết đợt cục bộ rồi xin đợt kế tiếp kèm danh
@@ -94,7 +94,7 @@ class SrsProvider extends ChangeNotifier {
     return due == null ? known : math.max(known, math.min(due, sessionLimit));
   }
 
-  /// Loại thẻ của phiên ([SrsProgress.itemTypeVocabulary] / [SrsProgress.itemTypeKanji]);
+  /// Loại thẻ của phiên (một trong các `SrsProgress.itemType…`);
   /// `null` là mọi loại.
   String? get typeFilter => _typeFilter;
 

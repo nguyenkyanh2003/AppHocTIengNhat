@@ -154,6 +154,12 @@ void main() {
       expect(find.byType(XpRewardNote), findsNothing);
     });
 
+    testWidgets('làm đúng hết thì không có nút đưa câu sai vào lịch ôn', (tester) async {
+      await pumpResult(tester);
+
+      expect(find.textContaining('lịch ôn'), findsNothing);
+    });
+
     test('XP chỉ gắn với đúng kết quả vừa nộp và mất khi đăng xuất', () async {
       final provider = ExerciseProvider(service: _ExerciseService(const {'awarded': 10, 'remaining': 0}));
       await provider.submit('e1', answers: const {'q1': 'a1'}, timeSpent: 42, attemptId: 'a-1');

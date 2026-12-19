@@ -1,11 +1,11 @@
 {
-    "name": "Học Tiếng Nhật",
-    "short_name": "Học Tiếng Nhật",
+    "name": "Mixi · Ứng dụng hỗ trợ học tiếng Nhật",
+    "short_name": "Mixi",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#F3EBDD",
     "theme_color": "#56705A",
-    "description": "Ứng dụng học tiếng Nhật: bài học, từ vựng, kanji, ngữ pháp, luyện đề JLPT và ôn tập bằng flashcard.",
+    "description": "Mixi · Ứng dụng hỗ trợ học tiếng Nhật: bài học, từ vựng, kanji, ngữ pháp, luyện đề JLPT và ôn tập bằng flashcard.",
     "lang": "vi",
     "prefer_related_applications": false,
     "icons": [

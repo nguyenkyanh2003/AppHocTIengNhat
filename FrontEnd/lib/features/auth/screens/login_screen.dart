@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../../../app/state/provider_reset_service.dart';
 import '../../../app/theme/app_tokens.dart';
+import '../../../shared/widgets/brand_mark.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../../app/theme/app_typography.dart';
 import '../widgets/auth_header.dart';
@@ -89,13 +90,15 @@ class _LoginScreenState extends State<LoginScreen> {
         child: SingleChildScrollView(
           child: ContentPane(
             maxWidth: AppContentWidth.form,
-            padding: const EdgeInsets.fromLTRB(24, 40, 24, 28),
+            padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
             child: AutofillGroup(
               child: Form(
                 key: _formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const BrandLockup(),
+                    const SizedBox(height: 28),
                     AuthHeader(
                       title: AuthHeader.greeting(),
                       subtitle: 'Pha một tách trà, mình học mười phút thôi.',
@@ -122,7 +125,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 32),
-                    const LoginRegisterButton(),
+                    const LoginNewcomerActions(),
                   ],
                 ),
               ),

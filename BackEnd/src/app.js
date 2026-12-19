@@ -80,7 +80,7 @@ app.use('/api/listening', ListeningRoutes);
 
 app.get('/', (req, res) => {
   res.json({
-    message: 'API App Học Tiếng Nhật',
+    message: 'API Mixi · Ứng dụng hỗ trợ học tiếng Nhật',
     version: '1.0.0',
     endpoints: [
       '/api/users',

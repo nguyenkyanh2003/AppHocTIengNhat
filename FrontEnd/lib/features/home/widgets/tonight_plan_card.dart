@@ -11,6 +11,7 @@ import '../../kana/models/kana.dart';
 import '../../kana/models/kana_progress.dart';
 import '../../lessons/models/lesson.dart';
 import '../../lessons/models/lesson_emblem.dart';
+import '../../lessons/models/lesson_study_step.dart';
 
 /// Ba tình huống của Trang chủ.
 enum TonightMode {
@@ -82,7 +83,9 @@ class _Plan extends StatelessWidget {
     final colors = context.colors;
     final hasDue = dueCount > 0;
     final reviewMinutes = (dueCount / 3).ceil().clamp(1, 30);
-    final minutes = (hasDue ? reviewMinutes : 0) + (lesson == null ? 0 : 10);
+    // Cùng ước lượng với Lộ trình, để một bài không có hai con số khác nhau.
+    final lessonMinutes = lesson == null ? 0 : estimateLessonMinutes(lesson!);
+    final minutes = (hasDue ? reviewMinutes : 0) + lessonMinutes;
     final title = switch ((hasDue, lesson)) {
       (true, null) => '$period: ôn $dueCount thẻ',
       (true, _) => '$period: ôn trước, học sau',
@@ -113,7 +116,7 @@ class _Plan extends StatelessWidget {
             number: 1,
             filled: true,
             title: 'Ôn $dueCount thẻ đến hạn',
-            subtitle: 'Từ vựng và Kanji · ~$reviewMinutes phút',
+            subtitle: 'Từ, Kanji và câu sai · ~$reviewMinutes phút',
             art: const _CardStack(),
           ),
         if (hasDue && lesson != null)
@@ -132,7 +135,7 @@ class _Plan extends StatelessWidget {
             subtitle: [
               if (lesson!.vocabularies.isNotEmpty) '${lesson!.vocabularies.length} từ vựng',
               if (lesson!.hasDialogue) 'Hội thoại',
-              '~10 phút',
+              '~$lessonMinutes phút',
             ].join(' · '),
             art: _EmblemTile(char: lessonEmblem(lesson!)),
           ),

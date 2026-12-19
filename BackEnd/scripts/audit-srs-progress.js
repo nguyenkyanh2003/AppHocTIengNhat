@@ -4,7 +4,7 @@ import mongoose from 'mongoose';
 dotenv.config();
 
 const COLLECTION = 'srsprogresses';
-const ITEM_TYPES = ['Vocabulary', 'Kanji'];
+const ITEM_TYPES = ['Vocabulary', 'Kanji', 'ExerciseQuestion'];
 
 const main = async () => {
   const uri = process.env.MONGODB_URI;

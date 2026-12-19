@@ -330,6 +330,25 @@ async function learningLoop({ a }, { lesson, word, kanji }) {
   check('nhật ký: không bài nào cho quá 10 XP', paid.size > 0 && [...paid.values()].every((xp) => xp <= 10), JSON.stringify([...paid.values()]));
   await expect('lịch sử bài tập', a.api.get('/exercise/history?page=1&limit=10'), { shape: 'paged' });
   await expect('xem lại kết quả', a.api.get(`/exercise/result/${result?._id}`));
+  const missed = (result?.total_questions ?? 0) - (result?.correct_answers ?? 0);
+  const toReview = () => a.api.post(`/exercise/result/${result?._id}/review`);
+  const added = await expect('đưa câu sai vào lịch ôn', toReview());
+  check('mỗi câu sai thành một thẻ', added?.added === missed && added?.total === missed, JSON.stringify(added));
+  const again = await expect('bấm lại: không thêm thẻ nào', toReview());
+  check('bấm lại không tạo thẻ trùng', again?.added === 0 && again?.total === missed, JSON.stringify(again));
+  if (missed > 0) {
+    const wrong = exercise.questions.find((question) =>
+      !result.answers.some((answer) => answer.question_id === question._id && answer.is_correct));
+    const due = await makeDue(a.id, wrong._id, 'ExerciseQuestion');
+    const cards = await expect('thẻ câu sai đến hạn', a.api.get('/srs/due?item_type=ExerciseQuestion'), { shape: 'batch' });
+    check('thẻ câu sai kèm đề và đáp án đúng',
+      cards?.[0]?.item?.content === wrong.content && cards[0].item.answers.some((answer) => answer.is_correct),
+      JSON.stringify(cards?.[0])?.slice(0, 160));
+    const graded = await expect('ôn đúng một câu sai', a.api.post('/srs/review', {
+      item_id: wrong._id, item_type: 'ExerciseQuestion', is_correct: true, expected_next_review: due,
+    }));
+    check('câu sai ôn đúng: lên hộp 2', graded?.box === 2, JSON.stringify(graded)?.slice(0, 120));
+  }
 
   section('Vòng lặp học: JLPT');
   const exams = await expect('đề JLPT', a.api.get('/jlpt?page=1&limit=5'), { shape: 'paged' });

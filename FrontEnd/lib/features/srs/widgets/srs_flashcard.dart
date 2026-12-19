@@ -5,13 +5,15 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/cozy_marks.dart';
+import '../../exercise/widgets/question_card_faces.dart';
 import '../../kanji/widgets/kanji_card_faces.dart';
 import '../../vocabulary/models/vocabulary.dart';
 import '../models/srs_card.dart';
 import '../models/srs_progress.dart';
 
 /// Hai mặt của một thẻ ôn. Thẻ từ vựng: mặt trước chỉ có từ, mặt sau có cách
-/// đọc, nghĩa, Hán-Việt và một câu ví dụ. Thẻ Kanji: xem [KanjiCardFront].
+/// đọc, nghĩa, Hán-Việt và một câu ví dụ. Thẻ Kanji: xem [KanjiCardFront];
+/// thẻ câu sai: xem [QuestionCardFront].
 ///
 /// Người học tự nhớ đáp án **trước** khi lật — lật là một thao tác riêng, nên
 /// thẻ không bao giờ mở sẵn mặt sau.
@@ -98,11 +100,14 @@ class SrsFlashcard extends StatelessWidget {
   Widget _front(SrsItem item) => switch (item) {
         SrsVocabularyItem(:final vocabulary) => _VocabularyFront(item: vocabulary),
         SrsKanjiItem(:final kanji) => KanjiCardFront(kanji: kanji),
+        SrsQuestionItem(:final question, :final exerciseTitle) =>
+          QuestionCardFront(question: question, exerciseTitle: exerciseTitle),
       };
 
   Widget _back(SrsItem item) => switch (item) {
         SrsVocabularyItem(:final vocabulary) => _VocabularyBack(item: vocabulary),
         SrsKanjiItem(:final kanji) => KanjiCardBack(kanji: kanji),
+        SrsQuestionItem(:final question) => QuestionCardBack(question: question),
       };
 }
 
@@ -122,6 +127,11 @@ class _CardMeta extends StatelessWidget {
     final box = card.progress.box.clamp(1, SrsProgress.maxBox);
     final last = box >= SrsProgress.maxBox;
     final days = card.progress.daysIfRemembered;
+    final type = switch (card.item) {
+      SrsKanjiItem() => 'Chữ Hán',
+      SrsQuestionItem() => 'Câu sai',
+      SrsVocabularyItem() || null => 'Từ vựng',
+    };
     return Semantics(
       label: last
           ? 'Thẻ ở hộp cuối, nhớ thì gặp lại sau $days ngày'
@@ -130,7 +140,7 @@ class _CardMeta extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: Text(card.item is SrsKanjiItem ? 'Chữ Hán' : 'Từ vựng', style: style)),
+          Expanded(child: Text(type, style: style)),
           const SizedBox(width: AppSpacing.sm),
           Flexible(
             child: Text(

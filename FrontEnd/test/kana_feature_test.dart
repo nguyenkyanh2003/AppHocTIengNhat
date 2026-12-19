@@ -7,11 +7,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:apphoctiengnnhat/app/localization/app_localizations.dart';
 import 'package:apphoctiengnnhat/app/theme/app_theme.dart';
 import 'package:apphoctiengnnhat/core/state/view_state.dart';
+import 'package:apphoctiengnnhat/features/auth/providers/auth_provider.dart';
 import 'package:apphoctiengnnhat/features/kana/models/kana.dart';
 import 'package:apphoctiengnnhat/features/kana/models/kana_progress.dart';
 import 'package:apphoctiengnnhat/features/kana/providers/kana_chart_provider.dart';
@@ -40,6 +42,11 @@ class _MemoryService extends KanaProgressService {
   }
 }
 
+class _SignedIn extends AuthProvider {
+  @override
+  bool get isAuthenticated => true;
+}
+
 KanaProgress _learned(String characters) {
   var progress = const KanaProgress();
   for (final character in characters.split('')) {
@@ -64,12 +71,63 @@ Widget _app(Widget home) => MaterialApp.router(
           path: '/kana/practice',
           builder: (context, state) => Text('luyện ${state.uri.queryParameters}'),
         ),
+        GoRoute(path: '/register', builder: (context, state) => const Text('màn đăng ký')),
         GoRoute(path: '/kana/:char/write', builder: (context, state) => Text('viết ${state.pathParameters['char']}')),
       ]),
     );
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  group('học thử chưa đăng nhập', () {
+    test('tài khoản đăng nhập đầu tiên nhận phần học thử; chữ đã thuộc sẵn không bị hạ', () async {
+      final service = KanaProgressService();
+      await service.save('u1', _learned('い').record('あ', correct: true));
+      await service.save(KanaProgressService.guestKey, _learned('あ').record('い', correct: true));
+
+      final mine = await service.load('u1');
+      expect((mine.isLearned('あ'), mine.isLearned('い')), (true, true));
+
+      // Đọc lại từ máy: đã lưu vào tài khoản, và phần học thử không còn để cộng cho người khác.
+      expect((await service.load('u1')).isLearned('あ'), isTrue);
+      expect((await service.load(KanaProgressService.guestKey)).streaks, isEmpty);
+      expect((await service.load('u2')).streaks, isEmpty);
+    });
+
+    Future<void> pumpChart(WidgetTester tester, AuthProvider auth, {bool practised = true}) async {
+      tester.view.physicalSize = const Size(400, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(ChangeNotifierProvider.value(
+        value: auth,
+        child: _app(KanaChartScreen(service: _MemoryService({if (practised) 'guest': _learned('あ')}))),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('khách vừa mở bảng thì chưa bị mời: bảng chữ đứng trước', (tester) async {
+      await pumpChart(tester, AuthProvider(), practised: false);
+
+      expect(find.text('Bạn đang học thử'), findsNothing);
+      expect(find.text('0/46 đã thuộc'), findsOneWidget);
+    });
+
+    testWidgets('khách đã luyện thì thấy lời mời tạo tài khoản, bấm là tới màn đăng ký', (tester) async {
+      await pumpChart(tester, AuthProvider());
+
+      expect(find.text('Bạn đang học thử'), findsOneWidget);
+      await tester.tap(find.text('Tạo tài khoản miễn phí'));
+      await tester.pumpAndSettle();
+      expect(find.text('màn đăng ký'), findsOneWidget);
+    });
+
+    testWidgets('đã đăng nhập thì không có lời mời', (tester) async {
+      await pumpChart(tester, _SignedIn());
+
+      expect(find.text('Bạn đang học thử'), findsNothing);
+      expect(find.text('1/46 đã thuộc'), findsOneWidget);
+    });
+  });
 
   group('kho tiến độ trên máy', () {
     test('mỗi tài khoản một bản, đọc lại đúng thứ đã lưu', () async {

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../features/auth/providers/auth_provider.dart';
 import '../features/notifications/widgets/achievement_toast_host.dart';
+import './app_brand.dart';
 import './app_providers.dart';
 import './localization/app_localizations.dart';
 import '../shared/widgets/up_navigation.dart';
@@ -71,7 +72,7 @@ class _AppViewState extends State<_AppView> {
     final themeMode = context.select<ThemeProvider, ThemeMode>((theme) => theme.mode);
 
     return MaterialApp.router(
-      title: 'App Học Tiếng Nhật',
+      title: appName,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: themeMode,
