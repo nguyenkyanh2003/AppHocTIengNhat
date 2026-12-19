@@ -18,8 +18,10 @@ services:
         value: https://mixi-app.onrender.com
       - key: CORS_ORIGINS
         value: https://mixi-app.onrender.com
+      # Hai proxy đứng trước: Cloudflare rồi tới bộ định tuyến của Render. Để 1 thì mọi người
+      # dùng chung IP của Cloudflare và chung một hạn mức đăng nhập.
       - key: TRUST_PROXY
-        value: "1"
+        value: "2"
       - key: DB_NAME
         value: AppHocTiengNhat
       - key: JWT_SECRET
