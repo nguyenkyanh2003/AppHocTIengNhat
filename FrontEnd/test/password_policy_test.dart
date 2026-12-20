@@ -69,7 +69,7 @@ void main() {
 
   testWidgets('đăng ký: báo trước yêu cầu 8 ký tự và chặn mật khẩu 7 ký tự', (tester) async {
     await _pump(tester, '/register', const RegisterScreen());
-    expect(find.text('Tối thiểu 8 ký tự'), findsOneWidget);
+    expect(find.text('Tối thiểu 8 ký tự, không dấu'), findsOneWidget);
 
     await tester.enterText(_field('Mật khẩu'), '1234567');
     await tester.enterText(_field('Xác nhận mật khẩu'), '1234567');
@@ -149,14 +149,20 @@ void main() {
     await http.runWithClient(() async {
       await _pump(tester, '/register', const RegisterScreen());
       await fillAndSubmit();
-    }, () => MockClient((request) async => http.Response(
-          jsonEncode({'message': 'Tên đăng nhập đã tồn tại'}),
-          409,
-          headers: {'content-type': 'application/json; charset=utf-8'},
-        )));
+    }, () => MockClient((request) async {
+      // Còn trống lúc hỏi ở bước 1, nhưng có người đăng ký trước ở bước 2.
+      final checking = request.url.path.endsWith('/register/check');
+      return http.Response(
+        jsonEncode(checking
+            ? {'data': {'username_taken': false, 'email_taken': false}}
+            : {'message': 'Tên đăng nhập đã tồn tại'}),
+        checking ? 200 : 409,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      );
+    }));
 
-    expect(find.textContaining('Đăng ký thất bại'), findsOneWidget);
-    expect(find.text('Đăng ký thành công!'), findsNothing);
+    expect(find.textContaining('Tên đăng nhập đã tồn tại'), findsOneWidget);
+    expect(find.textContaining('Tạo tài khoản xong rồi'), findsNothing);
     expect(find.byType(RegisterScreen), findsOneWidget, reason: 'không được chuyển sang trang đăng nhập');
   });
 

@@ -103,6 +103,16 @@ test('đăng ký: tên đăng nhập hay email đã dùng là 409', async () => 
   await assert.rejects(build({ usernameTaken: false, emailTaken: true }).service.register(input), rejectsWith(409));
 });
 
+test('kiểm tra trước khi đăng ký: nói riêng tên nào trùng, không tạo tài khoản', async () => {
+  const { calls, service } = build({ usernameTaken: true, emailTaken: false });
+
+  assert.deepEqual(await service.checkRegistration({ username: 'an', email: 'an@example.com' }), {
+    username_taken: true,
+    email_taken: false,
+  });
+  assert.deepEqual(calls, [['usernameTaken', 'an'], ['emailTaken', { email: 'an@example.com' }]]);
+});
+
 test('hồ sơ: tự xem hoặc quản trị viên xem; người khác 403; không có 404', async () => {
   const { service } = build({ findPublicById: USER });
 

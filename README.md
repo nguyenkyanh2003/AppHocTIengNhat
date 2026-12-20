@@ -79,7 +79,7 @@ MongoDB.
                   └──────────────────────────┘
 ```
 
-Backend chia bốn tầng, gồm 24 module domain và 149 route công khai. Mỗi endpoint khai báo
+Backend chia bốn tầng, gồm 24 module domain và 150 route công khai. Mỗi endpoint khai báo
 schema zod và controller chỉ đọc dữ liệu đã validate; lỗi nghiệp vụ ném `ApiError` và được gom
 về một middleware duy nhất. Response theo một contract thống nhất: một tài nguyên trả
 `{ data }`, danh sách trả `{ data, total }`, có phân trang trả
@@ -457,7 +457,7 @@ cd FrontEnd; flutter test
 ```
 
 Test backend dùng repository và service giả truyền qua tham số, nên không test nào đụng
-MongoDB hay gọi API bên ngoài. Bộ test bao gồm smoke test Express, contract 149 route khoá
+MongoDB hay gọi API bên ngoài. Bộ test bao gồm smoke test Express, contract 150 route khoá
 bằng sha256, contract model, chấm điểm JLPT và bài tập, lịch ôn SRS, luật streak và import
 từ vựng.
 

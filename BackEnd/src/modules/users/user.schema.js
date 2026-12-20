@@ -65,6 +65,9 @@ export const registerBody = z.object({
   trinhDo: jlptLevel.optional(),
 });
 
+/** Hỏi trước tên đăng nhập và email còn trống không; cùng luật với [registerBody]. */
+export const registrationCheckBody = registerBody.pick({ username: true, email: true });
+
 /** Refresh token là chuỗi ngẫu nhiên base64url; mảng hay object toán tử bị chặn ở đây. */
 const refreshToken = z.string().min(1, 'Thiếu refresh token.').max(200);
 

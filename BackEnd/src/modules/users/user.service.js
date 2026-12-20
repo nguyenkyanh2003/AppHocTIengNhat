@@ -83,6 +83,19 @@ export const createUserService = ({
   };
 
   return {
+    /**
+     * Tên đăng nhập và email đã có người dùng hay chưa, hỏi trước khi sang bước
+     * chọn trình độ. Không thay cho kiểm tra trong [register]: giữa hai lần gọi
+     * vẫn có thể có người đăng ký trước.
+     */
+    async checkRegistration({ username, email }) {
+      const [usernameTaken, emailTaken] = await Promise.all([
+        repository.usernameTaken(username),
+        repository.emailTaken({ email }),
+      ]);
+      return { username_taken: usernameTaken, email_taken: emailTaken };
+    },
+
     async register({ username, hoTen, email, password, trinhDo = 'N5' }) {
       if (await repository.usernameTaken(username)) {
         throw ApiError.conflict('Tên đăng nhập đã tồn tại.', { code: 'DUPLICATE_USERNAME' });

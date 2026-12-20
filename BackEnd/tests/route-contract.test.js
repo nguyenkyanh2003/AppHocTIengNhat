@@ -31,7 +31,7 @@ const routeMounts = new Map([
 ]);
 
 const routePattern = /router\.(get|post|put|patch|delete)\(\s*["']([^"']+)/g;
-const expectedCount = 149;
+const expectedCount = 150;
 // Update this digest only after intentionally reviewing a public route change.
 // 2026-09-14: +1 route `GET /api/lesson/situations` (danh sách tình huống có bài học).
 // 2026-09-20: -4 route ở đợt cutover đường ghi hoạt động (spec streak §3.1, §3.6).
@@ -106,7 +106,9 @@ const expectedCount = 149;
 //   không màn hình nào gọi, và nó bỏ qua luật không xoá từ còn người đang ôn.
 // 2026-12-19: +1 route `POST /api/exercise/result/:resultId/review` — đưa các câu chưa đúng của một
 //   kết quả vào lịch ôn (thẻ `ExerciseQuestion`). Câu đã có thẻ giữ nguyên lịch.
-const expectedSignatureHash = 'e878623ab3cc9effae4c0c6acd35b1012a86a932793b71a0b2174fb3b62c8142';
+// 2026-12-20: +1 route `POST /api/users/register/check` — tên đăng nhập và email còn trống không, để
+//   form đăng ký báo trùng ngay ở ô vừa nhập thay vì sau bước chọn trình độ. Không ghi gì.
+const expectedSignatureHash = '55fd6c00f6bd1cca66469be858ba605dac781db832f797a863789de476e446e5';
 
 const collectSignatures = async () => {
   const signatures = [];

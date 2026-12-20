@@ -8,9 +8,9 @@ import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/line_icon.dart';
 import '../models/credential_format.dart';
-import '../models/email_format.dart';
 import '../models/password_policy.dart';
 import 'auth_header.dart';
+import 'form_error_box.dart';
 import 'level_choice_field.dart';
 import 'password_form_field.dart';
 
@@ -63,6 +63,10 @@ class RegisterAccountStep extends StatelessWidget {
     required this.email,
     required this.password,
     required this.confirmPassword,
+    required this.validateUsername,
+    required this.validateEmail,
+    required this.error,
+    required this.busy,
     required this.onNext,
     required this.onLogin,
   });
@@ -73,6 +77,12 @@ class RegisterAccountStep extends StatelessWidget {
   final TextEditingController email;
   final TextEditingController password;
   final TextEditingController confirmPassword;
+  final FormFieldValidator<String> validateUsername;
+  final FormFieldValidator<String> validateEmail;
+
+  /// Lỗi không thuộc về ô nào, đặt ngay trên nút "Tiếp tục".
+  final String? error;
+  final bool busy;
   final VoidCallback onNext;
   final VoidCallback onLogin;
 
@@ -82,6 +92,8 @@ class RegisterAccountStep extends StatelessWidget {
     const gap = SizedBox(height: AppSpacing.lg);
     return Form(
       key: formKey,
+      // Rời ô nào thì ô đó báo lỗi luôn, không đợi tới lúc bấm "Tiếp tục".
+      autovalidateMode: AutovalidateMode.onUnfocus,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -101,7 +113,7 @@ class RegisterAccountStep extends StatelessWidget {
                   textInputAction: TextInputAction.next,
                   decoration: authFieldDecoration(context,
                       label: 'Tên đăng nhập', helper: 'Chữ không dấu, số, dấu chấm, gạch dưới'),
-                  validator: CredentialFormat.validateNewUsername,
+                  validator: validateUsername,
                 ),
                 gap,
                 TextFormField(
@@ -109,7 +121,7 @@ class RegisterAccountStep extends StatelessWidget {
                   style: authFieldText(context),
                   textInputAction: TextInputAction.next,
                   decoration: authFieldDecoration(context, label: 'Họ và Tên'),
-                  validator: (value) => value == null || value.isEmpty ? 'Vui lòng nhập họ và tên' : null,
+                  validator: (value) => value == null || value.trim().isEmpty ? 'Vui lòng nhập họ và tên' : null,
                   textCapitalization: TextCapitalization.words,
                 ),
                 gap,
@@ -119,16 +131,17 @@ class RegisterAccountStep extends StatelessWidget {
                   textInputAction: TextInputAction.next,
                   style: authFieldText(context),
                   decoration: authFieldDecoration(context, label: 'Email'),
-                  validator: EmailFormat.validate,
+                  validator: validateEmail,
                 ),
                 gap,
                 PasswordFormField(
                   controller: password,
                   labelText: 'Mật khẩu',
-                  helperText: l10n.passwordMinHint(PasswordPolicy.minLength),
                   prefixIcon: Icons.lock_outline,
                   decorate: (context, toggle) => authFieldDecoration(context,
-                      label: 'Mật khẩu', helper: l10n.passwordMinHint(PasswordPolicy.minLength), suffix: toggle),
+                      label: 'Mật khẩu',
+                      helper: '${l10n.passwordMinHint(PasswordPolicy.minLength)}, không dấu',
+                      suffix: toggle),
                   validator: (value) {
                     if (value == null || value.isEmpty) return 'Vui lòng nhập mật khẩu';
                     if (value.length < PasswordPolicy.minLength) {
@@ -151,7 +164,12 @@ class RegisterAccountStep extends StatelessWidget {
                   },
                 ),
                 const SizedBox(height: AppSpacing.xl),
-                CozyPrimaryButton(label: 'Tiếp tục', trailingIcon: CozyIcon.arrowRight, onPressed: onNext),
+                if (error case final error?) ...[
+                  FormErrorBox(message: error),
+                  const SizedBox(height: AppSpacing.lg),
+                ],
+                CozyPrimaryButton(
+                    label: 'Tiếp tục', trailingIcon: CozyIcon.arrowRight, busy: busy, onPressed: onNext),
               ],
             ),
           ),

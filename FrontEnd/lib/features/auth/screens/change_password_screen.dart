@@ -8,9 +8,11 @@ import '../providers/auth_provider.dart';
 import '../../../shared/widgets/app_messenger.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/content_pane.dart';
+import '../../../shared/widgets/form_validation.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../widgets/password_form_field.dart';
 import '../widgets/change_password_parts.dart';
+import '../widgets/form_error_box.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
   const ChangePasswordScreen({Key? key}) : super(key: key);
@@ -59,7 +61,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   /// hình phía sau sẽ lần lượt báo lỗi. Provider dọn phiên, màn hình đưa người
   /// dùng về đăng nhập và xoá lịch sử điều hướng.
   Future<void> _changePassword() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!validateForm(_formKey)) return;
 
     setState(() {
       _isLoading = true;

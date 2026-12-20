@@ -265,6 +265,20 @@ test('đăng ký 201 bọc người dùng trong `data`', async () => {
   assert.deepEqual(calls, [['register', body]]);
 });
 
+test('kiểm tra trước khi đăng ký: cùng luật tên và email với đăng ký, email về chữ thường', async () => {
+  const { calls, service } = recording({ checkRegistration: { username_taken: false, email_taken: true } });
+  const app = buildApp({}, { userService: service });
+
+  const response = await request(app).post('/api/users/register/check').send({ username: ' an ', email: 'An@Example.com' });
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.body.data, { username_taken: false, email_taken: true });
+
+  for (const body of [{ username: 'kỳanh', email: 'an@example.com' }, { username: { $ne: null }, email: 'an@example.com' }]) {
+    assert.equal((await request(app).post('/api/users/register/check').send(body)).status, 400);
+  }
+  assert.deepEqual(calls, [['checkRegistration', { username: 'an', email: 'an@example.com' }]]);
+});
+
 test('hồ sơ: xem, sửa, đổi ảnh đều theo id trong path và người đang đăng nhập', async () => {
   const { calls, service } = recording({ profile: PROFILE, updateProfile: PROFILE, setAvatar: PROFILE });
   const image = Buffer.from([0xff, 0xd8, 0xff]);

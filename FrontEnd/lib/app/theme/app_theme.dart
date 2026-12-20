@@ -281,6 +281,12 @@ class AppTheme {
         labelStyle: AppTypography.ui(size: AppTypography.bodySmall, color: textSecondary),
         floatingLabelStyle: AppTypography.ui(size: AppTypography.body, color: colors.primary),
         hintStyle: AppTypography.ui(size: AppTypography.bodySmall, color: textSecondary),
+        // Mặc định của Material là 12px, một dòng: lỗi nhập sai quá nhỏ để thấy,
+        // và câu dài bị cắt đúng phần chỉ cách sửa.
+        errorStyle: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w700, color: colors.error),
+        errorMaxLines: 3,
+        helperStyle: AppTypography.ui(size: AppTypography.bodySmall, color: textSecondary),
+        helperMaxLines: 3,
         prefixIconColor: textSecondary,
         suffixIconColor: textSecondary,
       ),
@@ -385,7 +391,7 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: snackBarBackground,
-        contentTextStyle: AppTypography.ui(size: AppTypography.bodySmall, color: Colors.white),
+        contentTextStyle: AppTypography.ui(size: AppTypography.body, weight: FontWeight.w600, color: Colors.white),
         // Nền snackbar tối ở cả hai chế độ, nên nút hành động dùng sage sáng cho
         // cả hai; mặc định `inversePrimary` của chế độ tối chìm vào nền.
         actionTextColor: AppColors.darkPrimary,

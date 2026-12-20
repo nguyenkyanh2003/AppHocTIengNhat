@@ -15,6 +15,7 @@ import './router/parent_route.dart';
 import './shell/app_navigation.dart';
 import './theme/app_scroll_behavior.dart';
 import './theme/app_theme.dart';
+import './theme/snack_bar_sizing.dart';
 import './theme/theme_provider.dart';
 
 class MyApp extends StatelessWidget {
@@ -103,11 +104,13 @@ class _AppViewState extends State<_AppView> with WidgetsBindingObserver {
       supportedLocales: const [Locale('vi', 'VN')],
       routerConfig: _router,
       // Báo huy hiệu vừa nhận ở mọi màn, kể cả màn học toàn màn hình.
-      builder: (context, child) => UpNavigation(
-        parentOf: _parentOf,
-        child: AchievementToastHost(
-          onOpenAchievements: () => _router.push('/achievements'),
-          child: child ?? const SizedBox.shrink(),
+      builder: (context, child) => SnackBarSizing(
+        child: UpNavigation(
+          parentOf: _parentOf,
+          child: AchievementToastHost(
+            onOpenAchievements: () => _router.push('/achievements'),
+            child: child ?? const SizedBox.shrink(),
+          ),
         ),
       ),
     );

@@ -6,8 +6,8 @@ import '../../../app/state/provider_reset_service.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/brand_mark.dart';
 import '../../../shared/widgets/content_pane.dart';
-import '../../../app/theme/app_typography.dart';
 import '../widgets/auth_header.dart';
+import '../widgets/form_error_box.dart';
 import '../widgets/login_form_fields.dart';
 import '../widgets/login_actions.dart';
 
@@ -109,7 +109,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          if (_error case final error? when error.isNotEmpty) _ErrorBanner(error),
+                          if (_error case final error? when error.isNotEmpty) ...[
+                            FormErrorBox(message: error),
+                            const SizedBox(height: AppSpacing.lg),
+                          ],
                           LoginFormFields(
                             usernameController: _usernameController,
                             passwordController: _passwordController,
@@ -138,39 +141,4 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _togglePassword() =>
       setState(() => _obscurePassword = !_obscurePassword);
-}
-
-/// Lỗi đăng nhập ngay trong thẻ: nền đỏ nhạt, chữ mực chính để đọc được —
-/// không phải một mảng đỏ rỗng, và không kèm SnackBar báo trùng.
-class _ErrorBanner extends StatelessWidget {
-  const _ErrorBanner(this.message);
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: colors.error.withValues(alpha: 0.10),
-        borderRadius: AppRadius.mdAll,
-        border: Border.all(color: colors.error.withValues(alpha: 0.6)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.error_outline, color: colors.readable(colors.error), size: 20),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              message,
-              style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w600, color: colors.textPrimary),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

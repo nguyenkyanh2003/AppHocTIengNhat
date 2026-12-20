@@ -24,6 +24,10 @@ class _Backend {
   final registrations = <Map<String, dynamic>>[];
 
   http.Client get client => MockClient((request) async {
+        if (request.url.path.endsWith('/register/check')) {
+          return http.Response(jsonEncode({'data': {'username_taken': false, 'email_taken': false}}), 200,
+              headers: const {'content-type': 'application/json; charset=utf-8'});
+        }
         if (request.method == 'POST' && request.url.path.endsWith('/register')) {
           registrations
               .add(jsonDecode(request.body) as Map<String, dynamic>);
@@ -136,15 +140,17 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(_app(const RegisterScreen()));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Tiếp tục'));
-    await tester.tap(find.text('Tiếp tục'));
-    await tester.pumpAndSettle();
-    expect(find.text('1/2'), findsOneWidget, reason: 'thẻ học chưa hợp lệ thì chưa sang bước trình độ');
+    await http.runWithClient(() async {
+      await tester.pumpWidget(_app(const RegisterScreen()));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Tiếp tục'));
+      await tester.tap(find.text('Tiếp tục'));
+      await tester.pumpAndSettle();
+      expect(find.text('1/2'), findsOneWidget, reason: 'thẻ học chưa hợp lệ thì chưa sang bước trình độ');
 
-    await _fill(tester);
-    await _next(tester);
+      await _fill(tester);
+      await _next(tester);
+    }, () => _Backend().client);
     expect(find.textContaining('Bạn đang ở đâu'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Về bước trước'));
@@ -160,10 +166,12 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-    await tester.pumpWidget(_app(const RegisterScreen()));
-    await tester.pumpAndSettle();
-    await _fill(tester);
-    await _next(tester);
+    await http.runWithClient(() async {
+      await tester.pumpWidget(_app(const RegisterScreen()));
+      await tester.pumpAndSettle();
+      await _fill(tester);
+      await _next(tester);
+    }, () => _Backend().client);
 
     expect(find.text('2/2'), findsOneWidget);
     expect(tester.takeException(), isNull);

@@ -4,6 +4,7 @@ import '../../../app/localization/app_localizations.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../models/credential_format.dart';
 import '../models/password_policy.dart';
+import 'form_error_box.dart';
 
 /// Form nhập mật khẩu mới của luồng khôi phục mật khẩu.
 ///
@@ -52,7 +53,7 @@ class _ResetPasswordFormState extends State<ResetPasswordForm> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (widget.errorMessage != null) ...[
-            _ErrorBanner(message: widget.errorMessage!),
+            FormErrorBox(message: widget.errorMessage!),
             const SizedBox(height: AppSpacing.lg),
           ],
           TextFormField(
@@ -119,35 +120,6 @@ class _ResetPasswordFormState extends State<ResetPasswordForm> {
                   )
                 : const Text('Đặt lại mật khẩu'),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ErrorBanner extends StatelessWidget {
-  const _ErrorBanner({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.error;
-
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: AppRadius.mdAll,
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.error_outline, color: context.colors.readable(color)),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-              child: Text(message,
-                  style: TextStyle(color: context.colors.readable(color)))),
         ],
       ),
     );

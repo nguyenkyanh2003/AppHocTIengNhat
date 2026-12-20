@@ -4,6 +4,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/state/view_state.dart';
 import '../../../shared/models/user.dart';
 import '../models/profile_changes.dart';
+import '../models/registration_check.dart';
 import '../services/auth_service.dart';
 
 /// Phiên đăng nhập và người dùng hiện tại.
@@ -71,6 +72,10 @@ class AuthProvider extends ChangeNotifier {
             password: password,
             level: level,
           ));
+
+  /// Tên đăng nhập và email còn trống không, để form báo trùng ngay ở ô vừa nhập.
+  Future<ViewState<RegistrationCheck>> checkRegistration(String username, String email) =>
+      ViewState.guard(() => _authService.checkRegistration(username: username, email: email));
 
   Future<void> logout() async {
     await _authService.logout();

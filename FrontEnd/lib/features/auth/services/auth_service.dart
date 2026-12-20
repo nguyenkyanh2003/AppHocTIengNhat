@@ -6,6 +6,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/api_envelope.dart';
 import '../../../shared/models/user.dart';
 import '../models/profile_changes.dart';
+import '../models/registration_check.dart';
 
 class AuthService {
   /// Nhận client qua constructor để test truyền transport giả.
@@ -44,6 +45,12 @@ class AuthService {
     });
     return objectOf(response, User.fromJson);
   }
+
+  /// Hỏi trước khi đăng ký; không tạo gì ở server.
+  Future<RegistrationCheck> checkRegistration({required String username, required String email}) async => objectOf(
+        await _client.post('/users/register/check', {'username': username, 'email': email}),
+        RegistrationCheck.fromJson,
+      );
 
   Future<User> getCurrentUser(String userId) async =>
       objectOf(await _client.get('/users/profile/$userId'), User.fromJson);

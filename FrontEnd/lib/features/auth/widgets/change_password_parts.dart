@@ -42,37 +42,6 @@ class ChangePasswordHeader extends StatelessWidget {
   }
 }
 
-/// Hộp báo lỗi đặt ngay trong biểu mẫu.
-class FormErrorBox extends StatelessWidget {
-  const FormErrorBox({super.key, required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.error.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.error_outline, color: context.colors.error),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              message,
-              style: TextStyle(color: context.colors.error),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Danh sách yêu cầu mật khẩu, đánh dấu từng điều đã đạt.
 class PasswordRequirements extends StatelessWidget {
   const PasswordRequirements({super.key, required this.rules});

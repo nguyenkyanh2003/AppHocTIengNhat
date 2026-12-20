@@ -60,6 +60,14 @@ export const createUserRoutes = ({
   router.post("/refresh-token", validate({ body: schema.refreshBody }), asyncHandler(auth.refresh));
   router.post("/logout", validate({ body: schema.logoutBody }), asyncHandler(auth.logout));
   router.post("/register", validate({ body: schema.registerBody }), asyncHandler(users.register));
+  // Có giới hạn để không dò hàng loạt email, nhưng rộng: cả lớp đăng ký qua một
+  // wifi dùng chung IP, mỗi người có thể thử vài tên.
+  router.post(
+    "/register/check",
+    authRateLimiter('register-check', { max: 200 }),
+    validate({ body: schema.registrationCheckBody }),
+    asyncHandler(users.checkRegistration),
+  );
   router.post(
     "/forgot-password",
     authRateLimiter('forgot-password'),

@@ -33,7 +33,7 @@ void main() {
 
     test('chặn lỗi gõ rõ ràng', () {
       for (final email in ['lan', 'lan@', 'lan@gmail', '@gmail.com', 'lan @gmail.com', 'lan@@gmail.com']) {
-        expect(EmailFormat.validate(email), 'Email không hợp lệ', reason: email);
+        expect(EmailFormat.validate(email), startsWith('Email không hợp lệ'), reason: email);
       }
     });
 
@@ -57,7 +57,7 @@ void main() {
     await tester.tap(find.text('Gửi email'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Email không hợp lệ'), findsNothing);
+    expect(find.textContaining('Email không hợp lệ'), findsNothing);
     expect(service.requested, ['an+jp@hust.education']);
   });
 }

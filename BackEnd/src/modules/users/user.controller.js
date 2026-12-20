@@ -10,6 +10,10 @@ export const createUserController = (service) => ({
     return created(res, await service.register(req.valid.body), { message: 'Đăng ký thành công' });
   },
 
+  async checkRegistration(req, res) {
+    return ok(res, await service.checkRegistration(req.valid.body));
+  },
+
   async profile(req, res) {
     return ok(res, await service.profile({ actor: req.user, userId: req.valid.params.id }));
   },

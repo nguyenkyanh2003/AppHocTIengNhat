@@ -5,6 +5,7 @@ import '../models/email_format.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_header.dart';
 import '../widgets/forgot_password_sent.dart';
+import '../widgets/form_error_box.dart';
 import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/content_pane.dart';
@@ -23,6 +24,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   bool _isLoading = false;
   bool _emailSent = false;
 
+  /// Lỗi của lần gửi gần nhất, hiện ngay trên ô email.
+  String? _error;
+
   @override
   void dispose() {
     _emailController.dispose();
@@ -32,20 +36,19 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Future<void> _handleResetPassword() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
     final error = await context.read<AuthProvider>().forgotPassword(_emailController.text.trim());
     if (!mounted) return;
 
     setState(() {
       _isLoading = false;
+      // Gửi xong thì cả khối đổi sang [ForgotPasswordSentView], không cần báo thêm.
       _emailSent = error == null;
+      _error = error;
     });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(error ?? 'Email đặt lại mật khẩu đã được gửi!'),
-        backgroundColor: error == null ? AppColors.successStrong : AppColors.errorStrong,
-      ),
-    );
   }
 
   /// Mở thẳng bằng địa chỉ (tải lại trang trên web) thì không có màn nào để
@@ -96,6 +99,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (_error case final error?) ...[
+                  FormErrorBox(message: error),
+                  const SizedBox(height: AppSpacing.lg),
+                ],
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
