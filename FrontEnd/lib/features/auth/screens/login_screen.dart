@@ -8,6 +8,7 @@ import '../../../shared/widgets/brand_mark.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../widgets/auth_header.dart';
 import '../widgets/form_error_box.dart';
+import '../widgets/google_sign_in_section.dart';
 import '../widgets/login_form_fields.dart';
 import '../widgets/login_actions.dart';
 
@@ -124,6 +125,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           const LoginForgotPasswordLink(),
                           const SizedBox(height: 8),
                           LoginButton(handleLogin: _handleLogin),
+                          const GoogleSignInSection(dividerLabel: 'hoặc'),
                         ],
                       ),
                     ),

@@ -77,6 +77,9 @@
       #boot .spinner { animation-duration: 3s; }
     }
 
+    /* Khung nút Google không có chế độ tối: khác chế độ với trang thì trình duyệt tô nền trắng quanh nút. */
+    [id^="sign_in_button_"] { color-scheme: light; }
+
     flutter-view:not(:empty) ~ #boot { display: none; }
   </style>
 </head>

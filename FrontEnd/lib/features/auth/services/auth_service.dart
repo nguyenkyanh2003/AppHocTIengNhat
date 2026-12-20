@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_envelope.dart';
 import '../../../shared/models/user.dart';
+import '../models/google_sign_in_reply.dart';
 import '../models/profile_changes.dart';
 import '../models/registration_check.dart';
 
@@ -27,6 +28,25 @@ class AuthService {
     );
     await _client.setSession(session.token, session.refreshToken);
     return session.user;
+  }
+
+  /// Đăng nhập bằng ID token của Google. Server thiếu gì thì trả lời đúng thứ đó, gọi
+  /// lại kèm [level] (người mới) hoặc [password] (nối tài khoản cũ trùng email).
+  Future<GoogleSignInReply> loginWithGoogle(String idToken, {String? level, String? password}) async {
+    final (:reply, :token, :refreshToken) = objectOf(
+      await _client.post('/users/google', {
+        'idToken': idToken,
+        if (level != null) 'trinhDo': level,
+        if (password != null) 'password': password,
+      }),
+      (json) => (
+        reply: GoogleSignInReply.fromJson(json),
+        token: json['token'] as String?,
+        refreshToken: json['refreshToken'] as String?,
+      ),
+    );
+    if (token != null) await _client.setSession(token, refreshToken);
+    return reply;
   }
 
   Future<User> register({
@@ -80,9 +100,13 @@ class AuthService {
   Future<void> changePassword(String userId, String oldPassword, String newPassword) =>
       _client.put('/users/change-password/$userId', {'oldPassword': oldPassword, 'newPassword': newPassword});
 
-  /// Xoá vĩnh viễn tài khoản đang đăng nhập cùng mọi dữ liệu học; server kiểm
-  /// lại [password]. Phiên ở server bị xoá theo, nên xong việc không gọi logout.
-  Future<void> deleteAccount(String password) => _client.delete('/users/me', {'password': password});
+  /// Xoá vĩnh viễn tài khoản đang đăng nhập cùng mọi dữ liệu học; server kiểm lại
+  /// [password], hoặc [googleToken] khi tài khoản không có mật khẩu. Phiên ở server
+  /// bị xoá theo, nên xong việc không gọi logout.
+  Future<void> deleteAccount({String? password, String? googleToken}) => _client.delete('/users/me', {
+        if (password != null) 'password': password,
+        if (googleToken != null) 'idToken': googleToken,
+      });
 
   Future<void> forgotPassword(String email) => _client.post('/users/forgot-password', {'email': email});
 

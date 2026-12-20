@@ -440,6 +440,7 @@ Nguồn đầy đủ: `BackEnd/.env.example`.
 | --- | --- |
 | App | `DB_NAME` · `NODE_ENV` · `CORS_ORIGINS` · `TRUST_PROXY` (số reverse proxy đứng trước server, bỏ trống khi chạy thẳng) |
 | Email khôi phục mật khẩu | `EMAIL_USER` · `EMAIL_PASSWORD` (Gmail app password) |
+| Đăng nhập Google | `GOOGLE_CLIENT_ID` — bỏ trống thì tắt, xem [Đăng nhập bằng Google](#đăng-nhập-bằng-google) |
 | Frontend | `FRONTEND_URL` — gốc của link trong email đặt lại mật khẩu |
 
 Link khôi phục mật khẩu được dựng thành `<FRONTEND_URL>/#/reset-password?token=...`. Dấu `#`
@@ -458,7 +459,7 @@ cd FrontEnd; flutter test
 ```
 
 Test backend dùng repository và service giả truyền qua tham số, nên không test nào đụng
-MongoDB hay gọi API bên ngoài. Bộ test bao gồm smoke test Express, contract 152 route khoá
+MongoDB hay gọi API bên ngoài. Bộ test bao gồm smoke test Express, contract 153 route khoá
 bằng sha256, contract model, chấm điểm JLPT và bài tập, lịch ôn SRS, luật streak và import
 từ vựng.
 
@@ -587,6 +588,25 @@ server giữ token, xin link ký sẵn có hạn rồi chuyển hướng trình 
 
 Giới hạn của gói miễn phí: ngủ sau 15 phút không ai dùng và mất khoảng một phút để thức, chặn cổng
 SMTP nên "Quên mật khẩu" không gửi được thư, ảnh người dùng tải lên mất khi container khởi động lại.
+
+### Đăng nhập bằng Google
+
+Server và app dùng chung một OAuth client ID loại **Web**. Đó là mã công khai, không cần client
+secret. Thiếu mã thì app ẩn nút Google, mọi thứ khác chạy như thường.
+
+1. [Google Cloud Console](https://console.cloud.google.com/) → tạo project → Google Auth Platform:
+   Audience là **External**, rồi **Publish app** (để ở Testing thì chỉ email trong danh sách thử vào được).
+   Chỉ dùng quyền mặc định (họ tên, email) nên Google không cần duyệt ứng dụng.
+2. Clients → Create client → **Web application**. Authorized JavaScript origins: địa chỉ bản web, thêm
+   `http://localhost` và `http://localhost:<cổng>` để thử trên máy.
+3. Clients → Create client → **Android**: package `com.apphoctiengnhat.app` và SHA-1 của khoá ký APK
+   (`apksigner verify --print-certs app-release.apk`). Không dùng mã của client này ở đâu cả; thiếu nó thì
+   bản Android chọn tài khoản xong không vào được. Đổi khoá ký thì thêm SHA-1 mới.
+4. Ghi client ID **Web** vào `GOOGLE_CLIENT_ID` của server, và build app kèm
+   `--dart-define=GOOGLE_CLIENT_ID=<mã>`. Trên Render, `render.yaml` giữ giá trị này cho cả hai.
+
+Email Google trùng tài khoản cũ thì app hỏi mật khẩu cũ một lần rồi mới nối, vì đăng ký không xác minh
+email. Google chặn đăng nhập trong trình duyệt nhúng của Zalo, Messenger: app nhắc mở bằng Chrome hoặc Safari.
 
 ### Gửi thư quên mật khẩu
 

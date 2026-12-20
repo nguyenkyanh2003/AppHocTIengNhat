@@ -5,14 +5,12 @@ import 'package:provider/provider.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/content_pane.dart';
-import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/form_validation.dart';
-import '../../../shared/widgets/line_icon.dart';
 import '../../lessons/models/lesson_level.dart';
 import '../models/credential_format.dart';
 import '../models/email_format.dart';
 import '../providers/auth_provider.dart';
-import '../widgets/form_error_box.dart';
+import '../widgets/register_level_footer.dart';
 import '../widgets/register_steps.dart';
 
 /// Đăng ký tài khoản, hai bước: thẻ học (tên, email, mật khẩu) rồi trình độ.
@@ -188,31 +186,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
             ),
             if (_step == 1)
-              SafeArea(
-                top: false,
-                child: ContentPane(
-                  maxWidth: AppContentWidth.form,
-                  padding: const EdgeInsets.fromLTRB(24, AppSpacing.sm, 24, AppSpacing.lg),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (_error case final error?) FormErrorBox(message: error),
-                      const RegisterPrivacyNote(),
-                      const SizedBox(height: AppSpacing.xs),
-                      SizedBox(
-                        width: double.infinity,
-                        child: CozyPrimaryButton(
-                          label: 'Bắt đầu từ $_level',
-                          height: 56,
-                          trailingIcon: CozyIcon.arrowRight,
-                          busy: _busy,
-                          onPressed: _handleRegister,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              RegisterLevelFooter(level: _level, error: _error, busy: _busy, onPressed: _handleRegister),
           ]),
         ),
       ),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../app/localization/app_localizations.dart';
 import '../../../app/theme/app_tokens.dart';
@@ -11,6 +10,7 @@ import '../models/credential_format.dart';
 import '../models/password_policy.dart';
 import 'auth_header.dart';
 import 'form_error_box.dart';
+import 'google_sign_in_section.dart';
 import 'level_choice_field.dart';
 import 'password_form_field.dart';
 
@@ -107,6 +107,7 @@ class RegisterAccountStep extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const GoogleSignInSection(dividerLabel: 'hoặc điền thông tin', dividerBelow: true),
                 TextFormField(
                   controller: username,
                   style: authFieldText(context),
@@ -215,32 +216,6 @@ class RegisterLevelStep extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         LevelChoiceField(value: level, onChanged: onChanged),
-      ],
-    );
-  }
-}
-
-/// Câu đồng ý ngay trên nút tạo tài khoản, dẫn tới chính sách riêng tư (trang
-/// mở được khi chưa đăng nhập).
-class RegisterPrivacyNote extends StatelessWidget {
-  const RegisterPrivacyNote({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.textSecondary);
-    return Wrap(
-      alignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Text('Tạo tài khoản là bạn đồng ý với', style: style),
-        TextButton(
-          onPressed: () => context.push('/privacy'),
-          style: TextButton.styleFrom(
-            minimumSize: const Size(48, 48),
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-          ),
-          child: const Text('Chính sách riêng tư'),
-        ),
       ],
     );
   }

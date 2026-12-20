@@ -3,9 +3,11 @@ import 'package:flutter/foundation.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/state/view_state.dart';
 import '../../../shared/models/user.dart';
+import '../models/google_sign_in_reply.dart';
 import '../models/profile_changes.dart';
 import '../models/registration_check.dart';
 import '../services/auth_service.dart';
+import '../services/google_account_picker.dart';
 
 /// Phiên đăng nhập và người dùng hiện tại.
 ///
@@ -13,14 +15,16 @@ import '../services/auth_service.dart';
 /// đọc) để màn hiện tại chỗ.
 class AuthProvider extends ChangeNotifier {
   /// Nhận service và client qua constructor để test truyền bản giả.
-  AuthProvider({AuthService? authService, ApiClient? apiClient})
+  AuthProvider({AuthService? authService, ApiClient? apiClient, GoogleAccountPicker? googlePicker})
       : _authService = authService ?? AuthService(),
-        _apiClient = apiClient ?? ApiClient() {
+        _apiClient = apiClient ?? ApiClient(),
+        _google = googlePicker ?? GoogleAccountPicker() {
     _apiClient.onSessionExpired = _handleSessionExpired;
   }
 
   final AuthService _authService;
   final ApiClient _apiClient;
+  final GoogleAccountPicker _google;
 
   User? _user;
   bool _busy = false;
@@ -62,6 +66,37 @@ class AuthProvider extends ChangeNotifier {
         // /users/login đã trả đủ hồ sơ và vai trò hiện tại.
         await _setUser(await _authService.login(username, password));
       });
+
+  /// Bản build này có đăng nhập Google hay không; không thì mọi nút Google đều ẩn.
+  bool get googleEnabled => _google.isConfigured;
+
+  /// Web: nút do Google vẽ, kết quả tới qua [googleTokens] thay vì [pickGoogleAccount].
+  bool get googleUsesOwnButton => _google.usesGoogleButton;
+
+  Stream<String> get googleTokens => _google.idTokens;
+
+  Future<String?> prepareGoogle() async => (await ViewState.guard(_google.prepare)).errorOrNull;
+
+  /// Mở bảng chọn tài khoản. Dữ liệu `null` là người dùng đóng bảng, không phải lỗi.
+  Future<ViewState<String?>> pickGoogleAccount() => ViewState.guard(_google.pick);
+
+  /// Tài khoản Google của người mới, chờ chọn trình độ ở màn kế tiếp. Chỉ nằm trong
+  /// bộ nhớ: ID token sống một giờ và không được ghi xuống máy.
+  ({String idToken, String email})? get pendingGoogleSignup => _pendingGoogleSignup;
+  ({String idToken, String email})? _pendingGoogleSignup;
+
+  /// Gửi ID token lên server. Kết quả khác [GoogleSignedIn] là còn cần hỏi thêm, rồi
+  /// gọi lại với [level] hoặc [password].
+  Future<ViewState<GoogleSignInReply>> signInWithGoogle(String idToken, {String? level, String? password}) async {
+    GoogleSignInReply? reply;
+    final error = await _run(() async {
+      final answer = reply = await _authService.loginWithGoogle(idToken, level: level, password: password);
+      _pendingGoogleSignup =
+          answer is GoogleSignupRequired ? (idToken: idToken, email: answer.email) : null;
+      if (answer is GoogleSignedIn) await _setUser(answer.user);
+    });
+    return error == null ? ViewState.data(reply!) : ViewState.failure(error);
+  }
 
   Future<String?> register(String username, String fullName, String email, String password, {String? level}) =>
       _run(() => _authService.register(
@@ -108,9 +143,10 @@ class AuthProvider extends ChangeNotifier {
   /// Xoá vĩnh viễn tài khoản đang đăng nhập. Xong thì phiên trên máy cũng hết:
   /// màn gọi dọn dữ liệu provider và đưa người dùng về đăng nhập. Dọn dữ liệu
   /// riêng trên máy hỏng không biến việc xoá đã xong ở server thành "thất bại".
-  Future<String?> deleteAccount(String password) => _run(() async {
+  /// Xác nhận bằng [password], hoặc [googleToken] với tài khoản không có mật khẩu.
+  Future<String?> deleteAccount({String? password, String? googleToken}) => _run(() async {
         final userId = _requireUser().id;
-        await _authService.deleteAccount(password);
+        await _authService.deleteAccount(password: password, googleToken: googleToken);
         await ViewState.guard(() => _authService.forgetDeviceData(userId));
         await _clearLocalSession();
       });

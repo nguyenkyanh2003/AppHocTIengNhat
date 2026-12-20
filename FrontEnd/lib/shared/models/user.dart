@@ -16,6 +16,9 @@ class User {
   final DateTime createdAt;
   final DateTime? lastLogin;
 
+  /// `false` với tài khoản tạo bằng Google và chưa đặt mật khẩu.
+  final bool hasPassword;
+
   User({
     required this.id,
     required this.username,
@@ -31,6 +34,7 @@ class User {
     this.status,
     required this.createdAt,
     this.lastLogin,
+    this.hasPassword = true,
   });
 
   // Helper function to parse datetime strings from backend (format: "2025-11-25 21:48:28")
@@ -75,6 +79,8 @@ class User {
           DateTime.now(),
       lastLogin: _parseDateTime(json['LanDangNhapCuoi']) ??
           _parseDateTime(json['lastLogin']),
+      // Bản lưu trên máy từ trước khi có trường này là tài khoản có mật khẩu.
+      hasPassword: json['password_set'] != false,
     );
   }
 
@@ -105,6 +111,7 @@ class User {
       'TrangThai': status,
       'createdAt': createdAt.toIso8601String(),
       'lastLogin': lastLogin?.toIso8601String(),
+      'password_set': hasPassword,
     };
   }
 
@@ -123,6 +130,7 @@ class User {
     String? status,
     DateTime? createdAt,
     DateTime? lastLogin,
+    bool? hasPassword,
   }) {
     return User(
       id: id ?? this.id,
@@ -139,6 +147,7 @@ class User {
       status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
       lastLogin: lastLogin ?? this.lastLogin,
+      hasPassword: hasPassword ?? this.hasPassword,
     );
   }
 }

@@ -33,8 +33,8 @@ class _FakeAuthService extends AuthService {
   Object? deleteAccountError;
 
   @override
-  Future<void> deleteAccount(String password) async {
-    deleteAccountCalls.add(password);
+  Future<void> deleteAccount({String? password, String? googleToken}) async {
+    deleteAccountCalls.add(password ?? 'google:$googleToken');
     if (deleteAccountError != null) throw deleteAccountError!;
   }
 
@@ -162,7 +162,7 @@ void main() {
       final service = _FakeAuthService();
       final provider = await _signedInProvider(service);
 
-      final error = await provider.deleteAccount('mat-khau');
+      final error = await provider.deleteAccount(password: 'mat-khau');
 
       expect(error, isNull);
       expect(service.deleteAccountCalls, ['mat-khau']);
@@ -176,7 +176,7 @@ void main() {
       final service = _FakeAuthService()..deleteAccountError = UnauthorizedException('Mật khẩu không đúng.');
       final provider = await _signedInProvider(service);
 
-      final error = await provider.deleteAccount('doan-bua');
+      final error = await provider.deleteAccount(password: 'doan-bua');
 
       expect(error, 'Mật khẩu không đúng.');
       expect(provider.user, isNotNull);

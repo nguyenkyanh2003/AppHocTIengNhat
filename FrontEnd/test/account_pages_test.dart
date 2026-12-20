@@ -18,7 +18,7 @@ import 'package:apphoctiengnnhat/core/network/api_client.dart';
 import 'package:apphoctiengnnhat/core/utils/vnd.dart';
 import 'package:apphoctiengnnhat/features/auth/providers/auth_provider.dart';
 import 'package:apphoctiengnnhat/features/auth/services/auth_service.dart';
-import 'package:apphoctiengnnhat/features/auth/widgets/register_steps.dart';
+import 'package:apphoctiengnnhat/features/auth/widgets/register_level_footer.dart';
 import 'package:apphoctiengnnhat/features/billing/models/payment_plan.dart';
 import 'package:apphoctiengnnhat/features/billing/screens/payment_screen.dart';
 import 'package:apphoctiengnnhat/features/settings/models/privacy_policy.dart';
@@ -46,9 +46,9 @@ class _FakeAuth extends AuthService {
   Future<User?> getUserFromLocal() async => null;
 
   @override
-  Future<void> deleteAccount(String password) async {
+  Future<void> deleteAccount({String? password, String? googleToken}) async {
     if (password != 'dung-mat-khau') throw ApiException('Mật khẩu không đúng.', statusCode: 403);
-    deleted.add(password);
+    deleted.add(password!);
   }
 
   @override

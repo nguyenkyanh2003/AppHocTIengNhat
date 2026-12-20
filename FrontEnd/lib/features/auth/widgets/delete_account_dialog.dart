@@ -7,12 +7,14 @@ import '../../../app/theme/app_tokens.dart';
 import '../../../shared/widgets/app_dialog.dart';
 import '../../../shared/widgets/app_messenger.dart';
 import '../providers/auth_provider.dart';
+import 'google_sign_in_button.dart';
 import 'password_form_field.dart';
 
 /// Hỏi lại rồi xoá vĩnh viễn tài khoản đang đăng nhập.
 ///
 /// Xoá kéo theo mọi dữ liệu học và không lấy lại được, nên hộp thoại nói rõ
-/// những gì sẽ mất và bắt nhập lại mật khẩu (server kiểm lại). Bấm ra ngoài
+/// những gì sẽ mất và bắt nhập lại mật khẩu, hoặc chọn lại tài khoản Google nếu tài
+/// khoản không có mật khẩu (server kiểm lại). Bấm ra ngoài
 /// không đóng hộp thoại, để không mất mật khẩu đang gõ; Esc vẫn đóng.
 Future<void> showDeleteAccountDialog(BuildContext context) async {
   final messenger = appMessengerOf(context);
@@ -28,7 +30,7 @@ Future<void> showDeleteAccountDialog(BuildContext context) async {
   messenger.showSnackBar(const SnackBar(content: Text('Đã xoá tài khoản và toàn bộ dữ liệu học.')));
 }
 
-/// Hộp thoại nhập lại mật khẩu; trả `true` khi tài khoản đã bị xoá.
+/// Hộp thoại xác nhận; trả `true` khi tài khoản đã bị xoá.
 class DeleteAccountDialog extends StatefulWidget {
   const DeleteAccountDialog({super.key});
 
@@ -39,6 +41,10 @@ class DeleteAccountDialog extends StatefulWidget {
 class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
   final _formKey = GlobalKey<FormState>();
   final _password = TextEditingController();
+  late final bool _hasPassword = context.read<AuthProvider>().user?.hasPassword ?? true;
+
+  /// Google vừa xác nhận chủ tài khoản; chỉ dùng khi tài khoản không có mật khẩu.
+  String? _googleToken;
   bool _deleting = false;
   String? _error;
 
@@ -54,7 +60,10 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
       _deleting = true;
       _error = null;
     });
-    final error = await context.read<AuthProvider>().deleteAccount(_password.text);
+    final auth = context.read<AuthProvider>();
+    final error = await (_hasPassword
+        ? auth.deleteAccount(password: _password.text)
+        : auth.deleteAccount(googleToken: _googleToken));
     if (!mounted) return;
     if (error == null) {
       Navigator.pop(context, true);
@@ -63,6 +72,8 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
     setState(() {
       _deleting = false;
       _error = error;
+      // Chọn nhầm tài khoản Google thì phải chọn lại.
+      _googleToken = null;
     });
   }
 
@@ -84,12 +95,29 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
                 'Không khôi phục được.',
               ),
               const SizedBox(height: AppSpacing.lg),
-              PasswordFormField(
-                controller: _password,
-                labelText: 'Nhập lại mật khẩu',
-                prefixIcon: Icons.lock_outline,
-                validator: (value) => (value ?? '').isEmpty ? 'Vui lòng nhập mật khẩu.' : null,
-              ),
+              if (_hasPassword)
+                PasswordFormField(
+                  controller: _password,
+                  labelText: 'Nhập lại mật khẩu',
+                  prefixIcon: Icons.lock_outline,
+                  validator: (value) => (value ?? '').isEmpty ? 'Vui lòng nhập mật khẩu.' : null,
+                )
+              else if (_googleToken != null)
+                const Text('Đã xác nhận với Google. Bấm "Xoá vĩnh viễn" để xoá tài khoản.')
+              else ...[
+                const Text('Để xác nhận, chọn lại tài khoản Google bạn dùng để đăng nhập.'),
+                const SizedBox(height: AppSpacing.md),
+                // Hộp thoại đo bề rộng nội dung trước khi dựng; nút của Google thì không đo trước được.
+                SizedBox(
+                  width: double.maxFinite,
+                  child: GoogleSignInButton(
+                    onToken: (token) => setState(() {
+                      _googleToken = token;
+                      _error = null;
+                    }),
+                  ),
+                ),
+              ],
               if (_error case final error?)
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.sm),
@@ -108,7 +136,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
           child: const Text('Huỷ'),
         ),
         FilledButton(
-          onPressed: _deleting ? null : _delete,
+          onPressed: _deleting || (!_hasPassword && _googleToken == null) ? null : _delete,
           style: FilledButton.styleFrom(backgroundColor: AppColors.errorStrong, foregroundColor: Colors.white),
           child: Text(_deleting ? 'Đang xoá…' : 'Xoá vĩnh viễn'),
         ),

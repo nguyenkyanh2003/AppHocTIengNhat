@@ -26,6 +26,7 @@ void main() {
         '/splash',
         '/login',
         '/register',
+        '/register/google',
         '/forgot-password',
         '/reset-password',
         '/forbidden',

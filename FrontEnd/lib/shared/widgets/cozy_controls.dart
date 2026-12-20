@@ -212,6 +212,7 @@ class CozyOutlineButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.leadingIcon,
+    this.leading,
     this.height = 52,
     this.fontSize = 15,
     this.foreground,
@@ -220,6 +221,9 @@ class CozyOutlineButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final LineIconData? leadingIcon;
+
+  /// Hình có màu riêng (logo), thay cho [leadingIcon] vẽ theo màu chữ.
+  final Widget? leading;
   final double height;
   final double fontSize;
   final Color? foreground;
@@ -249,7 +253,10 @@ class CozyOutlineButton extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (leadingIcon != null) ...[
+                  if (leading case final leading?) ...[
+                    leading,
+                    const SizedBox(width: AppSpacing.sm),
+                  ] else if (leadingIcon != null) ...[
                     LineIcon(leadingIcon!, size: 18, color: color),
                     const SizedBox(width: AppSpacing.sm),
                   ],

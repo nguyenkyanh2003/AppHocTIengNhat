@@ -5,9 +5,11 @@ WORKDIR /src
 COPY FrontEnd/pubspec.yaml FrontEnd/pubspec.lock ./
 RUN flutter pub get
 COPY FrontEnd/ ./
-# Chỉ nhận địa chỉ API. Đừng khai thêm ARG cho secret: giá trị ARG nằm lại trong lịch sử ảnh.
+# Chỉ nhận giá trị công khai. Đừng khai thêm ARG cho secret: giá trị ARG nằm lại trong lịch sử ảnh.
 ARG API_BASE_URL
-RUN test -n "$API_BASE_URL" && flutter build web --release --dart-define=API_BASE_URL="$API_BASE_URL"
+# OAuth client ID của Google; bỏ trống thì bản web không có nút đăng nhập Google.
+ARG GOOGLE_CLIENT_ID
+RUN test -n "$API_BASE_URL" && flutter build web --release --dart-define=API_BASE_URL="$API_BASE_URL" --dart-define=GOOGLE_CLIENT_ID="$GOOGLE_CLIENT_ID"
 
 FROM node:22-alpine
 ENV NODE_ENV=production WEB_ROOT=/app/web

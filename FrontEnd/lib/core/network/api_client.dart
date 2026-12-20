@@ -27,6 +27,7 @@ class ApiClient {
   /// hỏng): không bao giờ kích hoạt làm mới phiên.
   static const _authEndpoints = {
     '/users/login',
+    '/users/google',
     '/users/refresh-token',
     '/users/logout'
   };

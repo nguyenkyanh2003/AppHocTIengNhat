@@ -17,7 +17,7 @@ String? parentRouteOf(
   required Set<String> routes,
   required List<AppDestination> destinations,
 }) {
-  if (const {'/register', '/forgot-password', '/reset-password'}.contains(location)) return '/login';
+  if (const {'/register', '/register/google', '/forgot-password', '/reset-password'}.contains(location)) return '/login';
   if (const {'/login', '/splash', '/forbidden'}.contains(location)) return null;
   if (destinations.any((destination) => destination.path == location)) return null;
 

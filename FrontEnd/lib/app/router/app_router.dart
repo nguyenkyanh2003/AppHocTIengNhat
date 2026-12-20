@@ -14,6 +14,7 @@ import '../../features/admin/screens/admin_user_management_screen.dart';
 import '../../features/auth/providers/auth_provider.dart';
 import '../../features/auth/screens/change_password_screen.dart';
 import '../../features/auth/screens/forgot_password_screen.dart';
+import '../../features/auth/screens/google_signup_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
 import '../../features/auth/screens/reset_password_screen.dart';
@@ -107,6 +108,7 @@ abstract final class AppRouter {
   static const publicPaths = {
     '/login',
     '/register',
+    '/register/google',
     '/forgot-password',
     '/reset-password',
   };
@@ -133,6 +135,7 @@ abstract final class AppRouter {
     '/splash',
     '/login',
     '/register',
+    '/register/google',
     '/forgot-password',
     '/reset-password',
     '/forbidden',
@@ -333,6 +336,11 @@ abstract final class AppRouter {
         GoRoute(
           path: '/register',
           builder: (context, state) => const RegisterScreen(),
+        ),
+        GoRoute(
+          path: '/register/google',
+          redirect: (context, state) => auth.pendingGoogleSignup == null ? '/login' : null,
+          builder: (context, state) => const GoogleSignupScreen(),
         ),
         GoRoute(
           path: '/forgot-password',

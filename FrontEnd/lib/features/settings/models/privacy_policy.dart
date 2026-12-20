@@ -13,7 +13,7 @@ class PolicySection {
 /// Mỗi câu ở đây phải đúng với code đang chạy: đổi cách lưu dữ liệu thì sửa câu
 /// tương ứng và đổi [updated].
 abstract final class PrivacyPolicy {
-  static const updated = '19/12/2026';
+  static const updated = '20/12/2026';
 
   static const intro = 'Trang này nói rõ ứng dụng lưu những gì về bạn, lưu ở đâu, giữ bao lâu và cách bạn '
       'tự xoá. Ứng dụng là sản phẩm của một đồ án tốt nghiệp, không chạy quảng cáo và không bán dữ liệu.';
@@ -22,6 +22,9 @@ abstract final class PrivacyPolicy {
     PolicySection('Thông tin bạn cung cấp', [
       'Khi đăng ký: tên đăng nhập, họ tên, email, trình độ và mật khẩu. Mật khẩu chỉ được lưu ở dạng băm '
           '(bcrypt) nên không ai đọc lại được, kể cả quản trị viên.',
+      'Nếu bạn vào bằng Google: ứng dụng nhận từ Google họ tên, email và mã định danh tài khoản Google của bạn '
+          'để tạo hoặc tìm đúng tài khoản, và không cần mật khẩu. Ứng dụng không nhận mật khẩu Google, danh bạ, '
+          'thư hay tệp nào.',
       'Nếu bạn tự điền trong Hồ sơ: số điện thoại, địa chỉ, giới tính, ngày sinh và ảnh đại diện.',
       'Nội dung bạn tự viết: sổ tay, bộ thẻ ghi nhớ, cột mốc học tập, báo lỗi và góp ý, yêu cầu đăng ký gói.',
     ]),
@@ -51,6 +54,8 @@ abstract final class PrivacyPolicy {
       'Quản trị viên thấy hồ sơ, điểm kinh nghiệm và chuỗi ngày của bạn, cùng các báo lỗi và yêu cầu đăng ký '
           'gói bạn gửi, để vận hành ứng dụng và trả lời bạn.',
       'Thư đặt lại mật khẩu được gửi qua Gmail, nên Google xử lý địa chỉ email của bạn khi gửi thư đó.',
+      'Khi bạn bấm đăng nhập bằng Google, Google biết bạn đang vào ứng dụng này. Bản web tải nút đăng nhập từ '
+          'máy chủ của Google (accounts.google.com) mỗi lần mở trang, nên Google thấy địa chỉ IP của bạn lúc tải.',
       'Phông chữ được đóng gói sẵn trong ứng dụng. Bản web tải bộ vẽ đồ hoạ từ máy chủ của Google '
           '(gstatic.com), và chỉ khi gặp ký tự mà phông có sẵn không có mới tải thêm phông dự phòng từ đó, '
           'nên Google thấy địa chỉ IP của bạn lúc tải.',

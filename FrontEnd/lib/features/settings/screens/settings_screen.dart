@@ -57,11 +57,13 @@ class SettingsScreen extends StatelessWidget {
               SettingsUserInfoTile(user: user),
               // Đổi mật khẩu là một cài đặt tài khoản, nên nó ở đây chứ không
               // phải một ô ngang hàng với "Hồ sơ" trên trang hub Tài khoản.
-              SettingsMenuTile(
-                icon: Icons.lock_outline,
-                title: 'Đổi mật khẩu',
-                onTap: () => context.push('/change-password'),
-              ),
+              // Tài khoản tạo bằng Google không có mật khẩu để đổi.
+              if (user?.hasPassword ?? true)
+                SettingsMenuTile(
+                  icon: Icons.lock_outline,
+                  title: 'Đổi mật khẩu',
+                  onTap: () => context.push('/change-password'),
+                ),
               // Server không cho tài khoản quản trị tự xoá, nên không hiện nút
               // chắc chắn sẽ bị từ chối.
               if (!auth.isAdmin)
