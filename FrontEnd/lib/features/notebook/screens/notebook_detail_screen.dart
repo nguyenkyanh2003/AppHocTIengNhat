@@ -26,15 +26,20 @@ class _NotebookDetailScreenState extends State<NotebookDetailScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _load();
-    });
+    _loadAfterFrame();
   }
 
   @override
   void didUpdateWidget(NotebookDetailScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.noteId != widget.noteId) _load();
+    if (oldWidget.noteId != widget.noteId) _loadAfterFrame();
+  }
+
+  /// Sau khung hình: đang dựng cây thì provider chưa được phép báo thay đổi.
+  void _loadAfterFrame() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _load();
+    });
   }
 
   Future<void> _load() => context.read<NotebookProvider>().loadDetail(widget.noteId);

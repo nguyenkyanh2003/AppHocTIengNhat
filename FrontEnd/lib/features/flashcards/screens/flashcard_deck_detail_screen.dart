@@ -31,9 +31,7 @@ class _FlashcardDeckDetailScreenState extends State<FlashcardDeckDetailScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _load();
-    });
+    _loadAfterFrame();
   }
 
   /// Quay lại từ trang khác (một bộ con, form thêm thẻ): lấy lại số thẻ và danh
@@ -53,7 +51,14 @@ class _FlashcardDeckDetailScreenState extends State<FlashcardDeckDetailScreen> {
   @override
   void didUpdateWidget(FlashcardDeckDetailScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.deckId != widget.deckId) _load();
+    if (oldWidget.deckId != widget.deckId) _loadAfterFrame();
+  }
+
+  /// Sau khung hình: đang dựng cây thì provider chưa được phép báo thay đổi.
+  void _loadAfterFrame() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _load();
+    });
   }
 
   Future<void> _load() => context.read<FlashcardProvider>().loadDetail(widget.deckId);

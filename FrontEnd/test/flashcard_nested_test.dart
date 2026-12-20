@@ -155,6 +155,17 @@ void main() {
     }, () => server.client);
   });
 
+  testWidgets('mở thẳng bộ con rồi bấm đường dẫn: bộ lớn tải và hiện ra', (tester) async {
+    await http.runWithClient(() async {
+      await _pump(tester, location: '/flashcards/nghe');
+      await tester.tap(find.text('Bài 28'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Học cả bộ'), findsOneWidget);
+    }, () => _Server().client);
+  });
+
   testWidgets('tạo bộ con lấy sẵn danh mục, cấp độ của bộ lớn và gửi kèm bộ cha', (tester) async {
     final server = _Server();
     Map<String, dynamic>? created;
