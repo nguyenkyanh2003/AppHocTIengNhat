@@ -8,9 +8,10 @@ import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/pronounce.dart';
 import '../models/kanji.dart';
 import '../models/kanji_strokes.dart';
+import 'add_kanji_to_deck.dart';
 import 'kanji_stroke_canvas.dart';
 
-/// Thanh trên của trang chi tiết: "Kanji · N5" và nút nghe cách đọc.
+/// Thanh trên của trang chi tiết: "Kanji · N5", nút nghe cách đọc và nút thêm vào bộ thẻ.
 class KanjiDetailHeader extends StatelessWidget {
   const KanjiDetailHeader({super.key, required this.kanji});
 
@@ -30,6 +31,11 @@ class KanjiDetailHeader extends StatelessWidget {
             // Bỏ dấu tách okurigana của cách đọc Kun: た.べる → たべる.
             text: (reading ?? kanji.character).replaceAll(RegExp(r'[.\-()（）]'), ''),
           ),
+        ),
+        CozyIconButton(
+          icon: CozyIcon.cards,
+          tooltip: 'Thêm vào bộ thẻ của tôi',
+          onPressed: () => showAddKanjiToDeck(context, kanji),
         ),
       ],
     );

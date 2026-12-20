@@ -1,20 +1,24 @@
-import 'package:flutter/material.dart';
+import 'dart:math' as math;
 
-import '../../../shared/widgets/cozy_marks.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/async_view.dart';
+import '../../../shared/widgets/cozy_marks.dart';
 import '../models/flashcard_deck.dart';
 import '../models/flashcard_deck_outline.dart';
 import '../providers/flashcard_provider.dart';
 
-/// Bảng dưới để thêm một từ vựng vào bộ thẻ có sẵn hoặc một bộ mới.
+/// Bảng dưới để thêm một từ vựng hoặc một chữ Kanji vào bộ thẻ có sẵn hoặc một bộ mới.
 class AddToFlashcardDialog extends StatefulWidget {
-  const AddToFlashcardDialog({super.key, required this.card});
+  const AddToFlashcardDialog({super.key, required this.card, this.category = 'vocabulary'});
 
   final FlashcardCardDraft card;
+
+  /// Loại của bộ mới nếu người học tạo bộ ngay ở đây: `vocabulary` hoặc `kanji`.
+  final String category;
 
   /// Trả `true` khi đã thêm.
   static Future<bool?> show(
@@ -23,12 +27,14 @@ class AddToFlashcardDialog extends StatefulWidget {
     required String back,
     String? frontSubtext,
     String? backSubtext,
+    String category = 'vocabulary',
   }) {
     return showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => AddToFlashcardDialog(
+        category: category,
         card: FlashcardCardDraft(
             front: front,
             back: back,
@@ -75,7 +81,7 @@ class _AddToFlashcardDialogState extends State<AddToFlashcardDialog> {
       return;
     }
     await _finish(
-      context.read<FlashcardProvider>().addCardToNewDeck(title, widget.card),
+      context.read<FlashcardProvider>().addCardToNewDeck(title, widget.card, category: widget.category),
       'Đã tạo bộ "$title" và thêm thẻ!',
     );
   }
@@ -96,14 +102,24 @@ class _AddToFlashcardDialogState extends State<AddToFlashcardDialog> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<FlashcardProvider>();
+    final media = MediaQuery.of(context);
+    // Bàn phím mở ra khi gõ tên bộ mới: đẩy bảng lên trên nó, không thì nút "Tạo
+    // và thêm thẻ" bị che.
+    final keyboard = media.viewInsets.bottom;
+    return Padding(
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: _sheet(context, provider, maxHeight: math.min(media.size.height * 0.7, media.size.height * 0.94 - keyboard)),
+    );
+  }
+
+  Widget _sheet(BuildContext context, FlashcardProvider provider, {required double maxHeight}) {
     return Container(
       decoration: BoxDecoration(
         color: context.colors.surface,
         borderRadius:
             const BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
-      constraints:
-          BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.7),
+      constraints: BoxConstraints(maxHeight: maxHeight),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -135,7 +151,9 @@ class _AddToFlashcardDialogState extends State<AddToFlashcardDialog> {
                 ? const Center(child: CircularProgressIndicator())
                 : _creatingNew
                     ? _NewDeckForm(
-                        controller: _newDeckTitle, onSubmit: _addToNewDeck)
+                        controller: _newDeckTitle,
+                        hint: widget.category == 'kanji' ? 'Ví dụ: Kanji bài 28' : 'Ví dụ: Từ vựng N5 yêu thích',
+                        onSubmit: _addToNewDeck)
                     : AsyncView<List<FlashcardDeck>>(
                         state: provider.outline,
                         onRetry: provider.loadOutline,
@@ -172,7 +190,7 @@ class _AddToFlashcardDialogState extends State<AddToFlashcardDialog> {
                           setState(() => _creatingNew = !_creatingNew),
                       icon: Icon(_creatingNew ? Icons.list : Icons.add),
                       label:
-                          Text(_creatingNew ? 'Chọn bộ có sẵn' : 'Tạo bộ mới'),
+                          Text(_creatingNew ? 'Bộ có sẵn' : 'Tạo bộ mới'),
                     ),
                   ),
                 ],
@@ -275,14 +293,15 @@ class _DeckPicker extends StatelessWidget {
 }
 
 class _NewDeckForm extends StatelessWidget {
-  const _NewDeckForm({required this.controller, required this.onSubmit});
+  const _NewDeckForm({required this.controller, required this.hint, required this.onSubmit});
 
   final TextEditingController controller;
+  final String hint;
   final VoidCallback onSubmit;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return SingleChildScrollView(
       padding: AppSpacing.page,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -292,10 +311,10 @@ class _NewDeckForm extends StatelessWidget {
           const SizedBox(height: AppSpacing.lg),
           TextField(
             controller: controller,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'Tên bộ flashcard *',
-              hintText: 'Ví dụ: Từ vựng N5 yêu thích',
-              prefixIcon: Icon(Icons.title),
+              hintText: hint,
+              prefixIcon: const Icon(Icons.title),
             ),
             autofocus: true,
             onSubmitted: (_) => onSubmit(),

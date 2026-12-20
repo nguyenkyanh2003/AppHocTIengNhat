@@ -91,9 +91,10 @@ class FlashcardProvider extends ChangeNotifier {
 
   Future<String?> deleteCard(String deckId, String cardId) => _write(() => _service.deleteCard(deckId, cardId));
 
-  /// Lối tắt của hộp "Thêm vào bộ thẻ": tạo bộ từ vựng mới rồi thêm thẻ vào đó.
-  Future<String?> addCardToNewDeck(String title, FlashcardCardDraft card) => _write(() async {
-        final deck = await _service.createDeck(FlashcardDeckDraft(title: title, category: 'vocabulary'));
+  /// Lối tắt của hộp "Thêm vào bộ thẻ": tạo bộ mới thuộc loại [category] rồi thêm thẻ vào đó.
+  Future<String?> addCardToNewDeck(String title, FlashcardCardDraft card, {String category = 'vocabulary'}) =>
+      _write(() async {
+        final deck = await _service.createDeck(FlashcardDeckDraft(title: title, category: category));
         return _service.addCard(deck.id, card);
       });
 

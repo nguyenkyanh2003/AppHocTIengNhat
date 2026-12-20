@@ -3,8 +3,11 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../models/kanji.dart';
+import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/level_badge.dart';
+import '../../../shared/widgets/line_icon.dart';
+import 'add_kanji_to_deck.dart';
 
 /// Một chữ Kanji trong danh sách.
 class KanjiListCard extends StatelessWidget {
@@ -78,8 +81,21 @@ class KanjiListCard extends StatelessWidget {
                 ],
               ),
             ),
-            // Level badge
-            if (kanji.level != null) LevelBadge(kanji.level!),
+            const SizedBox(width: AppSpacing.xs),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (kanji.level != null) LevelBadge(kanji.level!),
+                CozyIconButton(
+                  icon: CozyIcon.cards,
+                  tooltip: 'Thêm vào bộ thẻ của tôi',
+                  color: context.colors.textSecondary,
+                  iconSize: 22,
+                  strokeWidth: 1.8,
+                  onPressed: () => showAddKanjiToDeck(context, kanji),
+                ),
+              ],
+            ),
           ],
         ),
       ),

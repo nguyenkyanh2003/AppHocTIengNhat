@@ -31,7 +31,12 @@ class _FakeService extends FlashcardService {
   Future<FlashcardDeck> detail(String id) => _answer('detail $id', _deck(id));
 
   @override
-  Future<FlashcardDeck> createDeck(FlashcardDeckDraft draft) => _answer('create ${draft.title}', _deck('moi', title: draft.title));
+  Future<FlashcardDeck> createDeck(FlashcardDeckDraft draft) {
+    lastDeck = draft;
+    return _answer('create ${draft.title}', _deck('moi', title: draft.title));
+  }
+
+  FlashcardDeckDraft? lastDeck;
 
   @override
   Future<FlashcardDeck> updateDeck(String id, {required String title, required String description}) =>
@@ -143,6 +148,12 @@ void main() {
     expect(await provider.addCardToNewDeck('Từ yêu thích', _card), isNull);
 
     expect(service.calls, ['create Từ yêu thích', 'add moi 学生']);
+  });
+
+  test('thêm một chữ Kanji vào bộ mới thì bộ thuộc loại Kanji', () async {
+    await provider.addCardToNewDeck('Kanji bài 28', _card, category: 'kanji');
+
+    expect(service.lastDeck?.category, 'kanji');
   });
 
   test('mở bộ con rồi quay lại: bộ lớn còn nguyên nội dung, làm mới hỏng cũng không mất', () async {
