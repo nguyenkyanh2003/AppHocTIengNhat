@@ -18,7 +18,10 @@ export const createFlashcardRoutes = ({ service = flashcardService, authenticate
   const router = express.Router();
 
   router.get('/decks', authenticate, validate({ query: schema.listQuery }), asyncHandler(controller.listMine));
+  // Khai báo trước `/decks/:id` để "outline" không bị đọc thành id.
+  router.get('/decks/outline', authenticate, asyncHandler(controller.outline));
   router.get('/decks/:id', authenticate, deck, asyncHandler(controller.detail));
+  router.get('/decks/:id/study', authenticate, deck, asyncHandler(controller.studyDeck));
   router.post('/decks', authenticate, validate({ body: schema.createDeckBody }), asyncHandler(controller.createDeck));
   router.put('/decks/:id', authenticate, deck, validate({ body: schema.updateDeckBody }), asyncHandler(controller.updateDeck));
   router.delete('/decks/:id', authenticate, deck, asyncHandler(controller.removeDeck));

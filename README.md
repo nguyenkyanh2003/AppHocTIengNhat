@@ -41,7 +41,8 @@ MongoDB.
   nhiều lượt thì hỏi câu mở đầu hay câu đáp; thêm ý chính, nghe câu, điền từ. Mỗi lượt một bộ câu
   khác; nghe lại, nghe chậm từng đoạn; nộp bài để xem lời thoại có furigana và nhận XP.
 - **Luyện đề JLPT** — làm đề theo cấu trúc đề thật, tính điểm theo từng phần và lưu kết quả.
-- **Flashcard và ôn tập ngắt quãng** — bộ thẻ tự tạo hoặc sinh từ bài học, lịch ôn theo thuật
+- **Flashcard và ôn tập ngắt quãng** — bộ thẻ tự tạo, lồng nhau tới ba tầng (Bài 28 › Từ vựng ›
+  Động từ) và học được cả bộ một lượt, hoặc thẻ sinh từ bài học; lịch ôn theo thuật
   toán ngắt quãng để thẻ khó quay lại sớm hơn thẻ đã nhớ. Câu làm sai ở bài tập cũng đưa được vào
   lịch ôn từ trang kết quả.
 - **Học thử không cần tài khoản** — bảng chữ cái, luyện mặt chữ và tập viết mở được ngay từ màn
@@ -79,7 +80,7 @@ MongoDB.
                   └──────────────────────────┘
 ```
 
-Backend chia bốn tầng, gồm 24 module domain và 150 route công khai. Mỗi endpoint khai báo
+Backend chia bốn tầng, gồm 24 module domain và 152 route công khai. Mỗi endpoint khai báo
 schema zod và controller chỉ đọc dữ liệu đã validate; lỗi nghiệp vụ ném `ApiError` và được gom
 về một middleware duy nhất. Response theo một contract thống nhất: một tài nguyên trả
 `{ data }`, danh sách trả `{ data, total }`, có phân trang trả
@@ -457,7 +458,7 @@ cd FrontEnd; flutter test
 ```
 
 Test backend dùng repository và service giả truyền qua tham số, nên không test nào đụng
-MongoDB hay gọi API bên ngoài. Bộ test bao gồm smoke test Express, contract 150 route khoá
+MongoDB hay gọi API bên ngoài. Bộ test bao gồm smoke test Express, contract 152 route khoá
 bằng sha256, contract model, chấm điểm JLPT và bài tập, lịch ôn SRS, luật streak và import
 từ vựng.
 

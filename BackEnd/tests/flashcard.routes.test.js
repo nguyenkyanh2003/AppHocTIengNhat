@@ -55,6 +55,26 @@ test('GET /decks/:id bọc chi tiết trong `data`; id sai 400; không xem đư�
   assert.equal((await request(missing).get(`/api/flashcard/decks/${DECK_ID}`)).status, 404);
 });
 
+test('GET /decks/outline là danh sách phẳng, không bị đọc thành id; GET /decks/:id/study trả bộ kèm thẻ', async () => {
+  const { calls, service } = recording({ outline: [DECK], studyDeck: DECK });
+  const app = buildApp(service);
+
+  assert.deepEqual((await request(app).get('/api/flashcard/decks/outline')).body, { data: [DECK], total: 1 });
+  assert.deepEqual((await request(app).get(`/api/flashcard/decks/${DECK_ID}/study`)).body, { data: DECK });
+  assert.deepEqual(calls, [['outline', { userId: 'user-1' }], ['studyDeck', { userId: 'user-1', id: DECK_ID }]]);
+});
+
+test('bộ cha: nhận id khi tạo, nhận null khi đưa ra ngoài cùng, id sai là 400', async () => {
+  const { calls, service } = recording({ createDeck: DECK, updateDeck: DECK });
+  const app = buildApp(service);
+
+  await request(app).post('/api/flashcard/decks').send({ title: 'Phần nghe', parent: DECK_ID });
+  await request(app).put(`/api/flashcard/decks/${CARD_ID}`).send({ parent: null });
+  assert.equal(calls[0][1].input.parent, DECK_ID);
+  assert.deepEqual(calls[1][1].changes, { parent: null });
+  assert.equal((await request(app).put(`/api/flashcard/decks/${CARD_ID}`).send({ parent: { $ne: null } })).status, 400);
+});
+
 test('POST /decks: 201 kèm mặc định; thiếu tiêu đề, danh mục hay cấp độ lạ là 400; chủ bộ lấy từ phiên', async () => {
   const { calls, service } = recording({ createDeck: DECK });
   const app = buildApp(service);

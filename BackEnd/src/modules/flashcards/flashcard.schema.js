@@ -18,6 +18,8 @@ const deckFields = {
   is_public: z.boolean(),
   category: z.enum(DECK_CATEGORIES),
   level: z.enum(DECK_LEVELS),
+  /** Bộ chứa bộ này; `null` là đưa ra ngoài cùng. */
+  parent: objectId.nullable(),
 };
 
 const cardFields = {
@@ -42,6 +44,7 @@ export const createDeckBody = z.object({
   is_public: deckFields.is_public.default(false),
   category: deckFields.category.default('custom'),
   level: deckFields.level.optional(),
+  parent: deckFields.parent.optional(),
 });
 
 /** Sửa chỉ ghi trường được gửi, nên không có `.default()` ở đây. */

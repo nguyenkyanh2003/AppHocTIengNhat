@@ -16,7 +16,13 @@ class FlashcardProvider extends ChangeNotifier {
 
   final FlashcardService _service;
   late final _decks = PagedList<FlashcardDeck>(onChanged: _notify);
-  late final _detail = DetailState<FlashcardDeck>(idOf: (deck) => deck.id, onChanged: _notify);
+
+  /// Mỗi bộ đang mở một chỗ: mở "Phần nghe" từ "Bài 28" rồi quay lại thì trang
+  /// "Bài 28" bên dưới vẫn còn nội dung.
+  final _details = <String, DetailState<FlashcardDeck>>{};
+  ViewState<List<FlashcardDeck>> _outline = const ViewState.idle();
+  int _outlineGeneration = 0;
+  String? _openingStudyId;
   bool _saving = false;
   bool _disposed = false;
 
@@ -24,23 +30,59 @@ class FlashcardProvider extends ChangeNotifier {
   bool get hasMore => _decks.hasMore;
   bool get isLoadingMore => _decks.isLoadingMore;
   String? get loadMoreError => _decks.loadMoreError;
-  ViewState<FlashcardDeck> get detail => _detail.state;
   bool get isSaving => _saving;
 
-  /// Chi tiết của đúng bộ [id] (xem [DetailState.of]).
-  ViewState<FlashcardDeck> detailOf(String id) => _detail.of(id);
+  /// Mọi bộ kể cả bộ con, để chọn nơi chuyển bộ hay lưu thẻ vào.
+  ViewState<List<FlashcardDeck>> get outline => _outline;
+
+  /// Bộ đang lấy thẻ để vào học, để nút "Học" của nó hiện vòng xoay.
+  String? get openingStudyId => _openingStudyId;
+
+  /// Chi tiết của đúng bộ [id]; bộ chưa mở coi như đang tải.
+  ViewState<FlashcardDeck> detailOf(String id) => _details[id]?.of(id) ?? const ViewState.loading();
 
   Future<void> loadDecks() => _decks.load((page) => _service.listMine(page: page));
 
   Future<void> loadMore() => _decks.loadMore();
 
-  Future<void> loadDetail(String id) => _detail.load(id, () => _service.detail(id));
+  Future<void> loadDetail(String id) => _detailFor(id).load(id, () => _service.detail(id));
+
+  /// Làm mới bộ đang hiện khi quay lại nó: bộ con vừa mở có thể đã đổi.
+  Future<void> refreshDetail(String id) => _detailFor(id).refresh(id, () => _service.detail(id));
+
+  DetailState<FlashcardDeck> _detailFor(String id) =>
+      _details.putIfAbsent(id, () => DetailState(idOf: (deck) => deck.id, onChanged: _notify));
+
+  Future<void> loadOutline() async {
+    final generation = ++_outlineGeneration;
+    if (!_outline.hasData) _outline = const ViewState.loading();
+    _notify();
+    final result = await ViewState.guard(_service.outline);
+    if (generation != _outlineGeneration) return;
+    _outline = result;
+    _notify();
+  }
+
+  /// Bộ kèm đủ thẻ để vào học. Bộ không có bộ con thì dùng luôn thẻ đang có.
+  /// `null` khi đang mở một bộ khác.
+  Future<ViewState<FlashcardDeck>?> openStudy(FlashcardDeck deck) async {
+    if (deck.deckCount == 0 && deck.cards.isNotEmpty) return ViewState.data(deck);
+    if (_openingStudyId != null) return null;
+    _openingStudyId = deck.id;
+    _notify();
+    final result = await ViewState.guard(() => _service.studyDeck(deck.id));
+    _openingStudyId = null;
+    _notify();
+    return result;
+  }
 
   /// Trả cả bộ vừa tạo để màn mở thẳng bộ đó cho người học thêm thẻ.
   Future<ViewState<FlashcardDeck>> createDeck(FlashcardDeckDraft draft) => _save(() => _service.createDeck(draft));
 
   Future<String?> updateDeck(String id, {required String title, required String description}) =>
       _write(() => _service.updateDeck(id, title: title, description: description));
+
+  Future<String?> moveDeck(String id, String? parentId) => _write(() => _service.moveDeck(id, parentId));
 
   Future<String?> addCard(String deckId, FlashcardCardDraft card) => _write(() => _service.addCard(deckId, card));
 
@@ -58,7 +100,7 @@ class FlashcardProvider extends ChangeNotifier {
   Future<String?> deleteDeck(String id) async {
     final result = await ViewState.guard(() => _service.deleteDeck(id));
     if (!result.hasData) return result.errorOrNull;
-    _detail.remove(id);
+    _details.remove(id)?.clear();
     _reloadOpenList();
     return null;
   }
@@ -69,7 +111,13 @@ class FlashcardProvider extends ChangeNotifier {
   /// Về trạng thái chưa tải (đăng xuất).
   void clear() {
     _decks.clear();
-    _detail.clear();
+    for (final detail in _details.values) {
+      detail.clear();
+    }
+    _details.clear();
+    _outlineGeneration++;
+    _outline = const ViewState.idle();
+    _notify();
   }
 
   Future<String?> _write(Future<FlashcardDeck> Function() action) async => (await _save(action)).errorOrNull;
@@ -81,7 +129,7 @@ class FlashcardProvider extends ChangeNotifier {
 
     final result = await ViewState.guard(action);
     _saving = false;
-    if (result case ViewData(:final value)) _detail.replace(value);
+    if (result case ViewData(:final value)) _details[value.id]?.replace(value);
     _notify();
     if (result.hasData) _reloadOpenList();
     return result;
@@ -89,6 +137,7 @@ class FlashcardProvider extends ChangeNotifier {
 
   void _reloadOpenList() {
     if (_decks.state is! ViewIdle) _decks.reload();
+    if (_outline is! ViewIdle) loadOutline();
   }
 
   void _notify() {

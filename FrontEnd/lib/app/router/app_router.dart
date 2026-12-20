@@ -606,8 +606,9 @@ abstract final class AppRouter {
               routes: [
                 GoRoute(
                   path: 'new',
-                  builder: (context, state) =>
-                      const CreateFlashcardDeckScreen(),
+                  builder: (context, state) => CreateFlashcardDeckScreen(
+                    parentId: state.uri.queryParameters['parent'],
+                  ),
                 ),
                 GoRoute(
                   path: ':deckId',

@@ -42,19 +42,22 @@ Future<void> showDeleteFlashcardDialog(BuildContext context, FlashcardCard card,
   _report(messenger, await provider.deleteCard(deckId, card.id), 'Xoá thẻ thành công');
 }
 
-/// Xác nhận rồi xoá cả bộ thẻ; xoá xong thì quay về danh sách.
-Future<void> showDeleteFlashcardDeckDialog(BuildContext context, {required String deckId}) async {
+/// Xác nhận rồi xoá bộ thẻ cùng mọi bộ con; xoá xong thì quay về trang trước.
+Future<void> showDeleteFlashcardDeckDialog(BuildContext context, FlashcardDeck deck) async {
   final provider = context.read<FlashcardProvider>();
   final messenger = ScaffoldMessenger.of(context);
   final navigator = Navigator.of(context);
   final confirmed = await _confirm(
     context,
     title: 'Xoá bộ thẻ',
-    message: 'Bạn có chắc chắn muốn xoá bộ thẻ này? Hành động này không thể hoàn tác.',
+    message: deck.deckCount == 0
+        ? 'Bạn có chắc chắn muốn xoá bộ thẻ này? Hành động này không thể hoàn tác.'
+        : 'Xoá "${deck.title}" sẽ xoá luôn ${deck.deckCount} bộ con, tổng cộng ${deck.treeCardCount} thẻ, '
+            'và không thể hoàn tác. Muốn giữ bộ con nào thì chuyển nó ra trước.',
   );
   if (!confirmed) return;
 
-  final error = await provider.deleteDeck(deckId);
+  final error = await provider.deleteDeck(deck.id);
   _report(messenger, error, 'Xoá bộ thẻ thành công');
   if (error == null) navigator.pop();
 }

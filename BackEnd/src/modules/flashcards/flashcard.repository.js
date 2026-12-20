@@ -11,12 +11,21 @@ const visible = ({ id, userId }) => ({ _id: id, $or: [{ user: userId }, { is_pub
 
 /** Mọi truy vấn Mongoose của bộ thẻ. Thẻ là mảng con, sửa bằng lệnh nguyên tử trên cả bộ. */
 export const createFlashcardRepository = ({ FlashcardDeck: model }) => ({
-  findPage({ filter, skip, limit }) {
-    return model.find(filter).sort(RECENT_FIRST).skip(skip).limit(limit).lean();
+  /** Mọi bộ của một người, không kèm thẻ, để dựng cây. */
+  findOutline({ userId, publicOnly = false }) {
+    return model
+      .find({ user: userId, ...(publicOnly && { is_public: true }) })
+      .select('title description level parent total_cards study_count updated_at')
+      .sort({ _id: 1 })
+      .lean();
   },
 
-  count(filter) {
-    return model.countDocuments(filter);
+  findCards(ids) {
+    return model.find({ _id: { $in: ids } }).select('cards').lean();
+  },
+
+  findPage({ ids, skip, limit }) {
+    return model.find({ _id: { $in: ids } }).sort(RECENT_FIRST).skip(skip).limit(limit).lean();
   },
 
   findVisible(key) {
@@ -35,8 +44,8 @@ export const createFlashcardRepository = ({ FlashcardDeck: model }) => ({
     return model.findOneAndUpdate(owned(key), { $set: set }, AFTER_UPDATE).lean();
   },
 
-  deleteOwned(key) {
-    return model.findOneAndDelete(owned(key)).lean();
+  deleteOwned({ ids, userId }) {
+    return model.deleteMany({ _id: { $in: ids }, user: userId });
   },
 
   /** `total_cards` tăng cùng lệnh thêm thẻ, nên không lệch dù hai lần thêm chạy cùng lúc. */

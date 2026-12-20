@@ -10,7 +10,7 @@ class FlashcardService {
 
   static const pageSize = 20;
 
-  /// Bộ thẻ của người đang đăng nhập, bộ vừa dùng trước.
+  /// Bộ ngoài cùng của người đang đăng nhập, bộ vừa dùng trước.
   Future<Paged<FlashcardDeck>> listMine({int page = 1, int limit = pageSize}) async {
     final query = Uri(queryParameters: {'page': '$page', 'limit': '$limit'}).query;
     return Paged.fromJson(await _client.get('/flashcard/decks?$query'), FlashcardDeck.fromJson);
@@ -18,11 +18,22 @@ class FlashcardService {
 
   Future<FlashcardDeck> detail(String id) async => _deckOf(await _client.get('/flashcard/decks/$id'));
 
+  /// Mọi bộ của mình kể cả bộ con, dạng phẳng và không kèm thẻ.
+  Future<List<FlashcardDeck>> outline() async =>
+      listOf(await _client.get('/flashcard/decks/outline'), FlashcardDeck.fromJson);
+
+  /// Bộ kèm thẻ của cả các bộ con, để học một lượt.
+  Future<FlashcardDeck> studyDeck(String id) async => _deckOf(await _client.get('/flashcard/decks/$id/study'));
+
   Future<FlashcardDeck> createDeck(FlashcardDeckDraft draft) async =>
       _deckOf(await _client.post('/flashcard/decks', draft.toJson()));
 
   Future<FlashcardDeck> updateDeck(String id, {required String title, required String description}) async =>
       _deckOf(await _client.put('/flashcard/decks/$id', {'title': title, 'description': description}));
+
+  /// Chuyển bộ vào [parentId]; `null` là đưa ra ngoài cùng.
+  Future<FlashcardDeck> moveDeck(String id, String? parentId) async =>
+      _deckOf(await _client.put('/flashcard/decks/$id', {'parent': parentId}));
 
   Future<void> deleteDeck(String id) => _client.delete('/flashcard/decks/$id');
 

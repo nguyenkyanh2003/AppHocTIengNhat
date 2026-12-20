@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:apphoctiengnnhat/core/network/api_client.dart';
 import 'package:apphoctiengnnhat/core/network/api_envelope.dart';
-import 'package:apphoctiengnnhat/core/state/view_state.dart';
 import 'package:apphoctiengnnhat/features/flashcards/models/flashcard_deck.dart';
 import 'package:apphoctiengnnhat/features/flashcards/providers/flashcard_provider.dart';
 import 'package:apphoctiengnnhat/features/flashcards/services/flashcard_service.dart';
@@ -37,6 +36,15 @@ class _FakeService extends FlashcardService {
   @override
   Future<FlashcardDeck> updateDeck(String id, {required String title, required String description}) =>
       _answer('update $id $title', _deck(id, title: title));
+
+  @override
+  Future<List<FlashcardDeck>> outline() => _answer('outline', [_deck('d1')]);
+
+  @override
+  Future<FlashcardDeck> studyDeck(String id) => _answer('open study $id', _deck(id, cards: 5));
+
+  @override
+  Future<FlashcardDeck> moveDeck(String id, String? parentId) => _answer('move $id $parentId', _deck(id));
 
   @override
   Future<void> deleteDeck(String id) => _answer('delete $id', null);
@@ -82,7 +90,7 @@ void main() {
     await provider.loadDetail('d1');
 
     expect(provider.decks.errorOrNull, 'Mất kết nối');
-    expect(provider.detail.errorOrNull, 'Mất kết nối');
+    expect(provider.detailOf('d1').errorOrNull, 'Mất kết nối');
   });
 
   test('thao tác trên thẻ cập nhật bộ đang mở và tải lại danh sách đã mở', () async {
@@ -120,7 +128,7 @@ void main() {
     expect(await provider.updateDeck('d1', title: 'Mới', description: ''), 'Máy chủ đang bận');
     expect(await provider.deleteDeck('d1'), 'Máy chủ đang bận');
 
-    expect(provider.detail.valueOrNull?.title, 'Bộ thẻ');
+    expect(provider.detailOf('d1').valueOrNull?.title, 'Bộ thẻ');
   });
 
   test('xoá bộ đang mở thì bỏ chi tiết', () async {
@@ -128,13 +136,41 @@ void main() {
 
     expect(await provider.deleteDeck('d1'), isNull);
 
-    expect(provider.detail, isA<ViewIdle<FlashcardDeck>>());
+    expect(provider.detailOf('d1').hasData, isFalse);
   });
 
   test('thêm vào bộ mới: tạo bộ từ vựng rồi thêm thẻ vào chính bộ đó', () async {
     expect(await provider.addCardToNewDeck('Từ yêu thích', _card), isNull);
 
     expect(service.calls, ['create Từ yêu thích', 'add moi 学生']);
+  });
+
+  test('mở bộ con rồi quay lại: bộ lớn còn nguyên nội dung, làm mới hỏng cũng không mất', () async {
+    await provider.loadDetail('bai28');
+    await provider.loadDetail('nghe');
+    expect(provider.detailOf('bai28').hasData, isTrue);
+
+    service.failure = ApiException('Mất kết nối');
+    await provider.refreshDetail('bai28');
+    expect(provider.detailOf('bai28').hasData, isTrue);
+  });
+
+  test('vào học: bộ có bộ con thì lấy đủ thẻ từ server, bộ lẻ dùng thẻ đang có', () async {
+    const parent = FlashcardDeck(id: 'bai28', title: 'Bài 28', deckCount: 2, treeCardCount: 5);
+    expect((await provider.openStudy(parent))?.valueOrNull?.cardCount, 5);
+    expect((await provider.openStudy(_deck('le', cards: 2)))?.valueOrNull?.cardCount, 2);
+    expect(service.calls, ['open study bai28']);
+    expect(provider.openingStudyId, isNull);
+  });
+
+  test('chuyển bộ làm mới danh sách chọn bộ đang mở; đăng xuất xoá hết', () async {
+    await provider.loadOutline();
+    expect(await provider.moveDeck('d1', 'd2'), isNull);
+    await pumpEventQueue();
+    expect(service.calls, ['outline', 'move d1 d2', 'outline']);
+
+    provider.clear();
+    expect(provider.outline.hasData, isFalse);
   });
 
   test('ghi lượt học hỏng không làm phiền người học', () async {

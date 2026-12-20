@@ -12,7 +12,10 @@ import '../providers/flashcard_provider.dart';
 import '../widgets/flashcard_form_parts.dart';
 
 class CreateFlashcardDeckScreen extends StatefulWidget {
-  const CreateFlashcardDeckScreen({super.key});
+  const CreateFlashcardDeckScreen({super.key, this.parentId});
+
+  /// Tạo làm bộ con của bộ này; `null` là bộ ngoài cùng.
+  final String? parentId;
 
   /// Danh mục bộ thẻ và tên hiển thị.
   static const categories = {
@@ -37,6 +40,20 @@ class _CreateFlashcardDeckScreenState extends State<CreateFlashcardDeckScreen> {
   String _selectedCategory = 'custom';
   String? _selectedLevel;
   bool _isPublic = false;
+  FlashcardDeck? _parent;
+
+  /// Bộ con thường cùng danh mục, cấp độ và chế độ công khai với bộ chứa nó.
+  @override
+  void initState() {
+    super.initState();
+    final parentId = widget.parentId;
+    if (parentId == null) return;
+    final parent = _parent = context.read<FlashcardProvider>().detailOf(parentId).valueOrNull;
+    if (parent == null) return;
+    _selectedCategory = parent.category;
+    _selectedLevel = parent.level;
+    _isPublic = parent.isPublic;
+  }
 
   @override
   void dispose() {
@@ -54,6 +71,7 @@ class _CreateFlashcardDeckScreenState extends State<CreateFlashcardDeckScreen> {
           isPublic: _isPublic,
           category: _selectedCategory,
           level: _selectedLevel,
+          parentId: widget.parentId,
         ));
     if (!mounted) return;
 
@@ -67,11 +85,13 @@ class _CreateFlashcardDeckScreenState extends State<CreateFlashcardDeckScreen> {
     );
   }
 
+  bool get _isChild => widget.parentId != null;
+
   @override
   Widget build(BuildContext context) {
     const gap = SizedBox(height: AppSpacing.lg);
     return AppScaffold(
-      title: 'Tạo bộ thẻ mới',
+      title: _isChild ? 'Tạo bộ con' : 'Tạo bộ thẻ mới',
       body: ContentWidthLimit(
         child: Form(
           key: _formKey,
@@ -82,7 +102,7 @@ class _CreateFlashcardDeckScreenState extends State<CreateFlashcardDeckScreen> {
                 controller: _titleController,
                 decoration: flashcardInputDecoration(
                   label: 'Tiêu đề *',
-                  hint: 'Ví dụ: Từ vựng N5 Chủ đề Gia đình',
+                  hint: _isChild ? 'Ví dụ: Phần nghe, Từ vựng' : 'Ví dụ: Từ vựng N5 Chủ đề Gia đình',
                   icon: Icons.title,
                 ),
                 validator: requiredText('Vui lòng nhập tiêu đề'),
@@ -142,10 +162,13 @@ class _CreateFlashcardDeckScreenState extends State<CreateFlashcardDeckScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
-              const FlashcardInfoNote('Tạo xong, bộ thẻ mở ra ngay để bạn thêm thẻ.'),
+              FlashcardInfoNote(switch (_parent) {
+                final parent? => 'Bộ này sẽ nằm trong "${parent.title}". Tạo xong, nó mở ra ngay để bạn thêm thẻ.',
+                null => 'Tạo xong, bộ thẻ mở ra ngay để bạn thêm thẻ.',
+              }),
               const SizedBox(height: AppSpacing.xl),
               FlashcardSubmitButton(
-                label: 'Tạo bộ thẻ',
+                label: _isChild ? 'Tạo bộ con' : 'Tạo bộ thẻ',
                 loading: context.watch<FlashcardProvider>().isSaving,
                 onPressed: _createDeck,
               ),

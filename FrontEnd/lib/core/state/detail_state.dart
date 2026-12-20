@@ -36,6 +36,17 @@ class DetailState<T> {
     _onChanged();
   }
 
+  /// Lấy bản mới mà không che nội dung đang hiện; hỏng thì giữ bản cũ. Mục
+  /// chưa có nội dung thì tải như thường.
+  Future<void> refresh(String id, Future<T> Function() fetch) async {
+    if (id != _id || !_state.hasData) return load(id, fetch);
+    final generation = ++_generation;
+    final result = await ViewState.guard(fetch);
+    if (generation != _generation || !result.hasData) return;
+    _state = result;
+    _onChanged();
+  }
+
   /// Thay bằng bản server vừa trả sau một lần ghi, nếu đó là mục đang mở.
   void replace(T value) {
     if (_idOf(value) != _id) return;

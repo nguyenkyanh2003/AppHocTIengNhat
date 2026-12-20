@@ -428,10 +428,19 @@ async function personalFlow({ a, b }, { exerciseResult, exam }) {
   const cardId = withCard?.cards?.[0]?._id;
   await expect('sửa thẻ', a.api.put(`/flashcard/decks/${deck?._id}/cards/${cardId}`, { back: 'sinh viên' }));
   await expect('ghi lượt học', a.api.post(`/flashcard/decks/${deck?._id}/study`));
+  const child = await expect('tạo bộ con', a.api.post('/flashcard/decks', { title: 'Phần nghe', parent: deck?._id }), { status: 201 });
+  await expect('thêm thẻ vào bộ con', a.api.post(`/flashcard/decks/${child?._id}/cards`, { front: '駅', back: 'nhà ga' }), { status: 201 });
+  const parent = await expect('mở bộ lớn', a.api.get(`/flashcard/decks/${deck?._id}`));
+  check('bộ lớn thấy bộ con và tổng thẻ', parent?.children?.length === 1 && parent?.tree_cards === 2);
+  const study = await expect('học cả bộ con', a.api.get(`/flashcard/decks/${deck?._id}/study`));
+  check('thẻ bộ con nằm trong lượt học', study?.cards?.length === 2);
+  await expect('chọn bộ để chuyển', a.api.get('/flashcard/decks/outline'), { shape: 'list' });
+  await expectError('chuyển bộ lớn vào bộ con → 400', a.api.put(`/flashcard/decks/${deck?._id}`, { parent: child?._id }), 400);
   await expect('bộ thẻ của tôi', a.api.get('/flashcard/decks?page=1&limit=10'), { shape: 'paged' });
   await expectError('B mở bộ thẻ riêng của A → 404', b.api.get(`/flashcard/decks/${deck?._id}`), 404);
   await expect('xoá thẻ', a.api.delete(`/flashcard/decks/${deck?._id}/cards/${cardId}`));
   await expect('xoá bộ thẻ', a.api.delete(`/flashcard/decks/${deck?._id}`), { shape: 'deleted' });
+  await expectError('bộ con bị xoá theo bộ lớn → 404', a.api.get(`/flashcard/decks/${child?._id}`), 404);
 
   await expectError('B xem kết quả bài tập của A → 404', b.api.get(`/exercise/result/${exerciseResult?._id}`), 404);
   await expectError('B xem đáp án đề A đã thi → 403', b.api.get(`/jlpt/${exam?._id}/solutions`), 403);

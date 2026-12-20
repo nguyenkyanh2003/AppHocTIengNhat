@@ -1,4 +1,4 @@
-import { created, ok, paginated } from '../../shared/http/respond.js';
+import { created, list, ok, paginated } from '../../shared/http/respond.js';
 
 /**
  * Chủ bộ thẻ luôn lấy từ phiên đăng nhập (`req.user`), không bao giờ từ body.
@@ -11,6 +11,14 @@ export const createFlashcardController = (service) => {
   return {
     async listMine(req, res) {
       return paginated(res, await service.listMine({ userId: req.user._id, ...req.valid.query }));
+    },
+
+    async outline(req, res) {
+      return list(res, await service.outline({ userId: req.user._id }));
+    },
+
+    async studyDeck(req, res) {
+      return ok(res, await service.studyDeck(deckKey(req)));
     },
 
     async detail(req, res) {

@@ -7,6 +7,7 @@ import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/async_view.dart';
 import '../models/flashcard_deck.dart';
+import '../models/flashcard_deck_outline.dart';
 import '../providers/flashcard_provider.dart';
 
 /// Bảng dưới để thêm một từ vựng vào bộ thẻ có sẵn hoặc một bộ mới.
@@ -50,7 +51,7 @@ class _AddToFlashcardDialogState extends State<AddToFlashcardDialog> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<FlashcardProvider>().loadDecks();
+      if (mounted) context.read<FlashcardProvider>().loadOutline();
     });
   }
 
@@ -136,8 +137,8 @@ class _AddToFlashcardDialogState extends State<AddToFlashcardDialog> {
                     ? _NewDeckForm(
                         controller: _newDeckTitle, onSubmit: _addToNewDeck)
                     : AsyncView<List<FlashcardDeck>>(
-                        state: provider.decks,
-                        onRetry: provider.loadDecks,
+                        state: provider.outline,
+                        onRetry: provider.loadOutline,
                         isEmpty: (decks) => decks.isEmpty,
                         emptyTitle: 'Chưa có bộ flashcard nào',
                         emptyIcon: Icons.folder_open,
@@ -146,7 +147,7 @@ class _AddToFlashcardDialogState extends State<AddToFlashcardDialog> {
                           child: const Text('Tạo bộ mới'),
                         ),
                         builder: (context, decks) => _DeckPicker(
-                          decks: decks,
+                          nodes: arrangeDecks(decks),
                           selectedId: _selectedDeckId,
                           onSelect: (id) => setState(() => _selectedDeckId =
                               _selectedDeckId == id ? null : id),
@@ -228,15 +229,15 @@ class _CardPreview extends StatelessWidget {
   }
 }
 
-/// Chạm một bộ để chọn, rồi bấm "Thêm" trên chính bộ đó.
+/// Mọi bộ kể cả bộ con, kèm đường dẫn. Chạm một bộ để chọn, rồi bấm "Thêm" trên chính bộ đó.
 class _DeckPicker extends StatelessWidget {
   const _DeckPicker(
-      {required this.decks,
+      {required this.nodes,
       required this.selectedId,
       required this.onSelect,
       required this.onAdd});
 
-  final List<FlashcardDeck> decks;
+  final List<FlashcardDeckNode> nodes;
   final String? selectedId;
   final ValueChanged<String> onSelect;
   final ValueChanged<String> onAdd;
@@ -246,7 +247,7 @@ class _DeckPicker extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       children: [
-        for (final deck in decks)
+        for (final FlashcardDeckNode(:deck, :path) in nodes)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: CozyPanel(
@@ -258,7 +259,7 @@ class _DeckPicker extends StatelessWidget {
                 leading: const IconSquare(Icons.style_outlined),
                 title: Text(deck.title,
                     style: const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text('${deck.cardCount} thẻ'),
+                subtitle: Text([if (path.isNotEmpty) path.join(' › '), '${deck.cardCount} thẻ'].join(' · ')),
                 trailing: deck.id == selectedId
                     ? FilledButton(
                         onPressed: () => onAdd(deck.id),

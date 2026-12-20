@@ -25,6 +25,14 @@ class FlashcardCard {
       );
 }
 
+/// Tên và id của một bộ trên đường dẫn "Bài 28 › Từ vựng".
+class FlashcardDeckRef {
+  const FlashcardDeckRef({required this.id, required this.title});
+
+  final String id;
+  final String title;
+}
+
 /// Bộ thẻ tự tạo của người học (kiểu "set" của Quizlet).
 class FlashcardDeck {
   const FlashcardDeck({
@@ -36,7 +44,17 @@ class FlashcardDeck {
     this.category = 'custom',
     this.level,
     this.studyCount = 0,
-  });
+    this.parentId,
+    this.path = const [],
+    this.children = const [],
+    this.deckCount = 0,
+    int? totalCards,
+    int? treeCardCount,
+  })  : _totalCards = totalCards,
+        _treeCardCount = treeCardCount;
+
+  /// Số tầng lồng tối đa, khớp `MAX_DEPTH` trong `flashcard.tree.js` ở backend.
+  static const maxDepth = 3;
 
   final String id;
   final String title;
@@ -47,7 +65,29 @@ class FlashcardDeck {
   final String? level;
   final int studyCount;
 
-  int get cardCount => cards.length;
+  /// Bộ chứa bộ này; `null` là bộ ngoài cùng.
+  final String? parentId;
+
+  /// Các bộ chứa bộ này, từ ngoài vào trong. Chỉ có ở chi tiết.
+  final List<FlashcardDeckRef> path;
+
+  /// Bộ con trực tiếp, không kèm thẻ. Chỉ có ở chi tiết.
+  final List<FlashcardDeck> children;
+
+  /// Số bộ con ở mọi tầng bên trong.
+  final int deckCount;
+
+  final int? _totalCards;
+  final int? _treeCardCount;
+
+  /// Thẻ nằm ngay trong bộ này.
+  int get cardCount => cards.isEmpty ? _totalCards ?? 0 : cards.length;
+
+  /// Thẻ của bộ này và mọi bộ con: số thẻ khi bấm "Học".
+  int get treeCardCount => _treeCardCount ?? cardCount;
+
+  /// Còn tầng để thêm bộ con.
+  bool get canHaveChildren => path.length + 1 < maxDepth;
 
   factory FlashcardDeck.fromJson(JsonObject json) => FlashcardDeck(
         id: json['_id'] as String? ?? '',
@@ -61,6 +101,18 @@ class FlashcardDeck {
         category: json['category'] as String? ?? 'custom',
         level: json['level'] as String?,
         studyCount: (json['study_count'] as num?)?.toInt() ?? 0,
+        parentId: _nonEmpty(json['parent']),
+        path: [
+          for (final deck in json['path'] as List? ?? const [])
+            if (deck is Map) FlashcardDeckRef(id: deck['_id'] as String? ?? '', title: deck['title'] as String? ?? ''),
+        ],
+        children: [
+          for (final deck in json['children'] as List? ?? const [])
+            if (deck is Map) FlashcardDeck.fromJson(Map<String, dynamic>.from(deck)),
+        ],
+        deckCount: (json['deck_count'] as num?)?.toInt() ?? 0,
+        totalCards: (json['total_cards'] as num?)?.toInt(),
+        treeCardCount: (json['tree_cards'] as num?)?.toInt(),
       );
 }
 
@@ -72,6 +124,7 @@ class FlashcardDeckDraft {
     this.isPublic = false,
     this.category = 'custom',
     this.level,
+    this.parentId,
   });
 
   final String title;
@@ -80,12 +133,16 @@ class FlashcardDeckDraft {
   final String category;
   final String? level;
 
+  /// Tạo làm bộ con của bộ này.
+  final String? parentId;
+
   JsonObject toJson() => {
         'title': title,
         'description': description,
         'is_public': isPublic,
         'category': category,
         if (level != null) 'level': level,
+        if (parentId != null) 'parent': parentId,
       };
 }
 

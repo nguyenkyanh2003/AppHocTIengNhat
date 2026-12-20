@@ -22,6 +22,12 @@ const FlashcardDeckSchema = new mongoose.Schema({
         required: true,
         index: true 
     },                                                 // Người tạo bộ thẻ
+    // Bộ chứa bộ này ("Bài 28" chứa "Phần nghe"); null là bộ ngoài cùng.
+    parent: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'FlashcardDeck',
+        default: null
+    },
     cards: [FlashcardCardSchema],                     // Danh sách thẻ trong bộ
     is_public: { type: Boolean, default: false },     // Công khai hay riêng tư
     tags: [{ type: String }],                         // Tags để phân loại

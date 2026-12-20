@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../providers/flashcard_provider.dart';
 import '../models/flashcard_deck.dart';
@@ -9,6 +8,8 @@ import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/level_badge.dart';
 import '../../../shared/widgets/line_icon.dart';
+import 'flashcard_deck_card.dart';
+import 'flashcard_deck_path.dart';
 
 /// Tên, mô tả và số liệu của bộ thẻ.
 class FlashcardDeckHeader extends StatelessWidget {
@@ -31,8 +32,11 @@ class FlashcardDeckHeader extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionLabel('Bộ thẻ của tôi'),
-            AppGap.xs,
+            if (deck.path.isEmpty) ...[
+              const SectionLabel('Bộ thẻ của tôi'),
+              AppGap.xs,
+            ] else
+              FlashcardDeckPath(path: deck.path),
             Text(
               deck.title,
               style: AppTypography.heroDisplay(size: AppTypography.headline, color: colors.textPrimary),
@@ -49,20 +53,22 @@ class FlashcardDeckHeader extends StatelessWidget {
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
               children: [
-                SoftPill('${deck.cardCount} thẻ'),
+                SoftPill('${deck.treeCardCount} thẻ'),
+                if (deck.deckCount > 0) SoftPill('${deck.deckCount} bộ con'),
                 SoftPill('${deck.studyCount} lượt học', outlined: true),
                 if (deck.level != null) LevelBadge(deck.level!),
               ],
             ),
-            if (deck.cardCount > 0) ...[
+            if (deck.treeCardCount > 0) ...[
               AppGap.lg,
               SizedBox(
                 width: double.infinity,
                 child: CozyPrimaryButton(
-                  label: 'Bắt đầu học',
+                  label: deck.deckCount > 0 ? 'Học cả bộ' : 'Bắt đầu học',
+                  busy: context.select<FlashcardProvider, bool>((provider) => provider.openingStudyId == deck.id),
                   trailingIcon: CozyIcon.arrowRight,
                   height: 50,
-                  onPressed: () => _startStudy(context, deck),
+                  onPressed: () => startDeckStudy(context, deck),
                 ),
               ),
             ],
@@ -70,13 +76,5 @@ class FlashcardDeckHeader extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  void _startStudy(BuildContext context, FlashcardDeck deck) {
-    context.read<FlashcardProvider>().recordStudy(deck.id);
-
-    // `extra` mang theo bộ thẻ; mở thẳng URL này thì route tự đưa về
-    // trang bộ thẻ vì không có gì để khôi phục.
-    context.push('/flashcards/${deck.id}/study', extra: deck);
   }
 }
