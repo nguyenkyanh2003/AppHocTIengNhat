@@ -360,3 +360,24 @@ test('tự xoá tài khoản: cần mật khẩu; người xoá lấy từ phiê
   assert.deepEqual(response.body.data, { deleted: true });
   assert.deepEqual(calls, [{ actor: { _id: USER_ID, VaiTro: 'user' }, password: 'mat-khau' }]);
 });
+
+test('đăng nhập Google: chỉ nhận token dạng chuỗi, trình độ có thật; trả nguyên trạng thái của nghiệp vụ', async () => {
+  const calls = [];
+  const app = buildApp({
+    async loginWithGoogle(args) {
+      calls.push(args);
+      return { status: 'signup_required', email: 'lan@example.com', name: 'Lan' };
+    },
+  });
+  const send = (body) => request(app).post('/api/users/google').send(body);
+
+  for (const body of [{}, { idToken: '' }, { idToken: { $ne: null } }, { idToken: 't', trinhDo: 'N9' }, { idToken: 't', password: ['a'] }]) {
+    assert.equal((await send(body)).status, 400, JSON.stringify(body));
+  }
+  assert.deepEqual(calls, []);
+
+  const response = await send({ idToken: 't', trinhDo: 'N4', vaiTro: 'admin' });
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.body.data, { status: 'signup_required', email: 'lan@example.com', name: 'Lan' });
+  assert.deepEqual(calls, [{ idToken: 't', trinhDo: 'N4' }]);
+});

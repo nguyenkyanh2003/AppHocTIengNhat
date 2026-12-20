@@ -73,10 +73,27 @@ const refreshToken = z.string().min(1, 'Thiếu refresh token.').max(200);
 
 export const refreshBody = z.object({ refreshToken });
 
-/** Xoá tài khoản của chính mình: nhập lại mật khẩu, dù phiên đăng nhập còn hạn. */
-export const deleteSelfBody = z.object({
-  password: z.string().min(1, 'Vui lòng nhập mật khẩu.'),
+/** ID token của Google là JWT khoảng 1–2 nghìn ký tự. */
+const googleIdToken = z.string().min(1, 'Thiếu xác nhận của Google.').max(8192);
+
+/**
+ * Đăng nhập bằng Google. Lần gọi đầu chỉ có `idToken`; server trả lời còn thiếu gì
+ * (trình độ của người mới, mật khẩu của tài khoản cũ trùng email) thì app gọi lại kèm nó.
+ */
+export const googleLoginBody = z.object({
+  idToken: googleIdToken,
+  trinhDo: jlptLevel.optional(),
+  password: z.string().min(1, 'Vui lòng nhập mật khẩu.').optional(),
 });
+
+/**
+ * Xoá tài khoản của chính mình: xác nhận lại dù phiên đăng nhập còn hạn, bằng mật khẩu
+ * hoặc bằng Google khi tài khoản không có mật khẩu.
+ */
+export const deleteSelfBody = z
+  .object({ password: z.string().min(1, 'Vui lòng nhập mật khẩu.'), idToken: googleIdToken })
+  .partial()
+  .refine((body) => body.password || body.idToken, { message: 'Vui lòng nhập mật khẩu.', path: ['password'] });
 
 /** Đăng xuất không bắt buộc refresh token: client chỉ còn access token vẫn đăng xuất được. */
 export const logoutBody = z.object({ refreshToken: refreshToken.optional() });

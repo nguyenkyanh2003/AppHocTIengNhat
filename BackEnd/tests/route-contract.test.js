@@ -31,7 +31,7 @@ const routeMounts = new Map([
 ]);
 
 const routePattern = /router\.(get|post|put|patch|delete)\(\s*["']([^"']+)/g;
-const expectedCount = 152;
+const expectedCount = 153;
 // Update this digest only after intentionally reviewing a public route change.
 // 2026-09-14: +1 route `GET /api/lesson/situations` (danh sách tình huống có bài học).
 // 2026-09-20: -4 route ở đợt cutover đường ghi hoạt động (spec streak §3.1, §3.6).
@@ -111,7 +111,9 @@ const expectedCount = 152;
 // 2026-12-20: +2 route bộ thẻ lồng nhau — `GET /api/flashcard/decks/outline` (mọi bộ dạng phẳng, để chọn
 //   nơi chuyển bộ hay lưu thẻ vào) và `GET /api/flashcard/decks/:id/study` (thẻ của bộ kèm các bộ con,
 //   để học một lượt). Chỉ đọc. `GET /decks` giờ chỉ liệt kê bộ ngoài cùng.
-const expectedSignatureHash = '2345fce15a6d4a5861146c3a19b947f72feca7e0a999a7c02b1b378a86b675a4';
+// 2026-12-20: +1 route `POST /api/users/google` — đăng nhập bằng Google. Một route cho cả ba bước: vào
+//   luôn, hỏi trình độ của người mới, hỏi mật khẩu để nối tài khoản cũ trùng email (`data.status`).
+const expectedSignatureHash = '3a1431bc51c74aa3a014565419cd104689e019d22c7293c2ef32e27dc3e31a0f';
 
 const collectSignatures = async () => {
   const signatures = [];

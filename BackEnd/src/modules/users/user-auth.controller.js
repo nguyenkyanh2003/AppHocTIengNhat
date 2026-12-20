@@ -17,6 +17,11 @@ export const createUserAuthController = (service) => ({
     return ok(res, await service.login(req.valid.body), { message: 'Đăng nhập thành công' });
   },
 
+  /** Đã đăng nhập, hoặc còn thiếu trình độ / mật khẩu: xem `data.status`. */
+  async loginWithGoogle(req, res) {
+    return ok(res, await service.loginWithGoogle(req.valid.body));
+  },
+
   async refresh(req, res) {
     return ok(res, await service.refresh(req.valid.body));
   },

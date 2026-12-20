@@ -7,9 +7,20 @@ const UserSchema = new mongoose.Schema({
         unique: true,
         trim: true
     },
+    // Tài khoản tạo bằng Google không có mật khẩu cho tới khi tự đặt.
     MatKhau: {
         type: String,
-        required: true
+        required() { return this.password_set !== false; }
+    },
+    password_set: {
+        type: Boolean,
+        default: true
+    },
+    // Mã tài khoản Google (`sub`), không đổi kể cả khi người dùng đổi email.
+    google_id: {
+        type: String,
+        unique: true,
+        sparse: true
     },
     HoTen: {
         type: String,

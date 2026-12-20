@@ -7,6 +7,8 @@ import env from '../../config/env.js';
 import { ApiError } from '../../shared/http/api-error.js';
 import { getVietnamTime } from '../../shared/utils/timezone.js';
 import { authSessionRepository } from './auth-session.repository.js';
+import { googleIdentity } from './google-identity.js';
+import { pickUsername } from './google-username.js';
 import { publicUser } from './public-user.js';
 import { passwordResetMailer } from './user-auth.mailer.js';
 import { PASSWORD_MIN_LENGTH } from './user.schema.js';
@@ -42,6 +44,13 @@ const SESSION_ENDED = 'Phiên đăng nhập đã kết thúc. Vui lòng đăng n
 
 /** Cùng mã với middleware: client nhận mã này thì dọn phiên và về màn đăng nhập. */
 const sessionEnded = () => ApiError.unauthorized(SESSION_ENDED, { code: 'SESSION_EXPIRED' });
+
+/** Kết quả một lần bấm nút Google; hai trạng thái sau cần app hỏi thêm rồi gọi lại. */
+export const GOOGLE_STATUS = Object.freeze({
+  signedIn: 'signed_in',
+  signupRequired: 'signup_required',
+  linkRequired: 'link_required',
+});
 
 const defaultTokens = {
   generate: () => randomBytes(32).toString('base64url'),
@@ -93,8 +102,8 @@ const logMailFailure = (error) => {
 };
 
 /**
- * Rule nghiệp vụ của bốn luồng xác thực: đăng nhập, quên mật khẩu, đặt lại
- * mật khẩu và đổi mật khẩu.
+ * Rule nghiệp vụ của các luồng xác thực: đăng nhập (bằng mật khẩu hoặc Google),
+ * quên mật khẩu, đặt lại mật khẩu và đổi mật khẩu.
  *
  * Mọi phụ thuộc có tác dụng phụ (database, SMTP, bcrypt, đồng hồ) đều nhận qua
  * tham số, nên test dựng được chuỗi "đăng nhập → đổi mật khẩu → token cũ bị từ
@@ -105,6 +114,7 @@ export const createUserAuthService = ({
   sessionRepository: sessions = authSessionRepository,
   mailer = passwordResetMailer,
   passwordHasher = defaultHasher,
+  google = googleIdentity,
   jwtSecret = env.jwtSecret,
   frontendUrl = env.frontendUrl,
   now = getVietnamTime,
@@ -137,6 +147,65 @@ export const createUserAuthService = ({
   const revokeAllSessions = (userId) =>
     sessions.revokeAllForUser({ userId, reason: 'password_changed', at: now() });
 
+  const requireActive = (user) => {
+    if (user.TrangThai !== 'active') throw ApiError.forbidden('Tài khoản hiện không hoạt động.');
+  };
+
+  /** Mở phiên mới cho người đã xác thực xong và ghi nhận lần đăng nhập. */
+  const openSession = async (user) => {
+    const at = now();
+    const [updated, streak] = await Promise.all([
+      repository.touchLastLogin({ id: user._id, at }),
+      repository.readStreakSummary(user._id),
+    ]);
+
+    const refreshToken = tokens.generate();
+    const session = await sessions.create({
+      userId: user._id,
+      tokenHash: tokens.hash(refreshToken),
+      expiresAt: expiryFrom(at),
+    });
+
+    return { user: publicUser(updated ?? user), token: issueAccessToken(user, session), refreshToken, streak };
+  };
+
+  const signedIn = async (user) => ({ status: GOOGLE_STATUS.signedIn, ...(await openSession(user)) });
+
+  /**
+   * Nối tài khoản cũ trùng email. Đăng ký không xác minh email, nên trùng email chưa
+   * chứng minh được hai bên là một người: tự nối thì người đăng ký trước bằng email của
+   * người khác giữ được đường vào tài khoản đó. Vì thế hỏi mật khẩu một lần.
+   */
+  const linkExisting = async (user, { googleId, email }, password) => {
+    if (user.google_id) {
+      throw ApiError.conflict('Email này đã nối với một tài khoản Google khác.', { code: 'GOOGLE_ACCOUNT_MISMATCH' });
+    }
+    if (!password) return { status: GOOGLE_STATUS.linkRequired, email };
+    if (!(await passwordHasher.compare(password, user.MatKhau))) {
+      throw ApiError.unauthorized('Mật khẩu không đúng.', { code: 'WRONG_PASSWORD' });
+    }
+    requireActive(user);
+    const linked = await repository.linkGoogle({ id: user._id, googleId });
+    if (!linked) throw ApiError.conflict('Tài khoản vừa được nối với Google. Hãy bấm đăng nhập lại.');
+    return signedIn(linked);
+  };
+
+  const createFromGoogle = async ({ googleId, email, name }, trinhDo) => {
+    const username = await pickUsername({ name, isTaken: (candidate) => repository.usernameTaken(candidate) });
+    const at = now();
+    return repository.create({
+      TenDangNhap: username,
+      HoTen: name.slice(0, 100) || username,
+      Email: email,
+      google_id: googleId,
+      password_set: false,
+      TrinhDo: trinhDo,
+      VaiTro: 'user',
+      NgayTao: at,
+      LanDangNhapCuoi: at,
+    });
+  };
+
   return {
     async login({ username, password }) {
       const user = await repository.findByUsername(username);
@@ -147,24 +216,29 @@ export const createUserAuthService = ({
 
       // Xét trạng thái **sau** mật khẩu: chỉ ai biết đúng mật khẩu mới biết tài
       // khoản bị khoá — người dò tên chỉ nhận thông báo chung.
-      if (user.TrangThai !== 'active') {
-        throw ApiError.forbidden('Tài khoản hiện không hoạt động.');
+      requireActive(user);
+
+      return openSession(user);
+    },
+
+    /**
+     * Đăng nhập bằng Google. Tìm theo mã Google chứ không theo email: người dùng đổi
+     * email ở bên nào thì vẫn vào đúng tài khoản.
+     */
+    async loginWithGoogle({ idToken, trinhDo, password }) {
+      const identity = await google.verify(idToken);
+
+      const known = await repository.findByGoogleId(identity.googleId);
+      if (known) {
+        requireActive(known);
+        return signedIn(known);
       }
 
-      const at = now();
-      const [updated, streak] = await Promise.all([
-        repository.touchLastLogin({ id: user._id, at }),
-        repository.readStreakSummary(user._id),
-      ]);
+      const sameEmail = await repository.findByEmail(identity.email);
+      if (sameEmail) return linkExisting(sameEmail, identity, password);
 
-      const refreshToken = tokens.generate();
-      const session = await sessions.create({
-        userId: user._id,
-        tokenHash: tokens.hash(refreshToken),
-        expiresAt: expiryFrom(at),
-      });
-
-      return { user: publicUser(updated ?? user), token: issueAccessToken(user, session), refreshToken, streak };
+      if (!trinhDo) return { status: GOOGLE_STATUS.signupRequired, email: identity.email, name: identity.name };
+      return signedIn(await createFromGoogle(identity, trinhDo));
     },
 
     /**
@@ -335,6 +409,10 @@ export const createUserAuthService = ({
       if (!user) throw ApiError.notFound('Người dùng không tồn tại.');
 
       if (!isAdmin) {
+        // Không có mật khẩu cũ để hỏi; đặt mật khẩu đầu tiên đi qua email khôi phục.
+        if (user.password_set === false) {
+          throw ApiError.badRequest('Tài khoản này đăng nhập bằng Google, chưa có mật khẩu.', { code: 'PASSWORD_NOT_SET' });
+        }
         if (!oldPassword) {
           throw ApiError.badRequest(
             `Vui lòng cung cấp mật khẩu cũ và mật khẩu mới (mật khẩu tối thiểu ${PASSWORD_MIN_LENGTH} ký tự).`,

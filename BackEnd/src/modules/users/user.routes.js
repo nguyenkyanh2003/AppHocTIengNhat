@@ -55,6 +55,13 @@ export const createUserRoutes = ({
     validate({ body: schema.loginBody }),
     asyncHandler(auth.login),
   );
+  // Có nhập mật khẩu khi nối tài khoản cũ, nên cũng chịu giới hạn số lần sai.
+  router.post(
+    "/google",
+    authRateLimiter('google-login', { skipSuccessfulRequests: true }),
+    validate({ body: schema.googleLoginBody }),
+    asyncHandler(auth.loginWithGoogle),
+  );
   // Access token chỉ sống 15 phút: client đổi refresh token lấy cặp mới. Không
   // qua `authenticate` — chính access token hết hạn là lý do gọi route này.
   router.post("/refresh-token", validate({ body: schema.refreshBody }), asyncHandler(auth.refresh));

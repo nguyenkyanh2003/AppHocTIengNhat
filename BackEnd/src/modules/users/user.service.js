@@ -8,6 +8,7 @@ import { withoutUndefined } from '../../shared/utils/object.js';
 import { escapeRegExp } from '../../shared/utils/regexp.js';
 import { getVietnamTime } from '../../shared/utils/timezone.js';
 import { accountDataRepository } from './account-data.repository.js';
+import { googleIdentity } from './google-identity.js';
 import { publicUser } from './public-user.js';
 import { userRepository } from './user.repository.js';
 
@@ -50,6 +51,7 @@ export const createUserService = ({
     hash: (plain) => bcrypt.hash(plain, BCRYPT_ROUNDS),
     compare: (plain, hashed) => bcrypt.compare(plain, hashed),
   },
+  google = googleIdentity,
   now = getVietnamTime,
   images = imageStore,
 } = {}) => {
@@ -80,6 +82,22 @@ export const createUserService = ({
     const removed = await unitOfWork.run(({ session }) => accountData.eraseAccount({ userId, session }));
     if (!removed) throw userNotFound();
     await images.remove(removed.AnhDaiDien);
+  };
+
+  /** Đúng chủ tài khoản đang thao tác, không chỉ là người cầm máy còn phiên đăng nhập. */
+  const confirmOwner = async (user, { password, idToken }) => {
+    if (user.password_set === false) {
+      if (!idToken) throw ApiError.badRequest('Vui lòng xác nhận bằng Google.', { code: 'GOOGLE_REQUIRED' });
+      const { googleId } = await google.verify(idToken);
+      if (googleId !== user.google_id) {
+        throw ApiError.forbidden('Đây không phải tài khoản Google bạn dùng để đăng nhập.', { code: 'WRONG_GOOGLE_ACCOUNT' });
+      }
+      return;
+    }
+    if (!password) throw ApiError.badRequest('Vui lòng nhập mật khẩu.');
+    if (!(await passwordHasher.compare(password, user.MatKhau))) {
+      throw ApiError.forbidden('Mật khẩu không đúng.', { code: 'WRONG_PASSWORD' });
+    }
   };
 
   return {
@@ -178,18 +196,16 @@ export const createUserService = ({
     },
 
     /**
-     * Người học tự xoá tài khoản, xác nhận lại bằng mật khẩu. Tài khoản quản trị
-     * thì không: xoá nhầm quản trị viên cuối cùng là không ai vào được trang quản trị.
+     * Người học tự xoá tài khoản, xác nhận lại bằng mật khẩu (hoặc Google khi tài
+     * khoản không có mật khẩu). Tài khoản quản trị thì không: xoá nhầm quản trị viên cuối cùng là không ai vào được trang quản trị.
      */
-    async deleteOwnAccount({ actor, password }) {
+    async deleteOwnAccount({ actor, password, idToken }) {
       if (isAdmin(actor)) {
         throw ApiError.forbidden('Tài khoản quản trị không tự xoá được. Nhờ một quản trị viên khác xoá giúp.');
       }
       const user = await repository.findById(actor._id);
       if (!user) throw userNotFound();
-      if (!(await passwordHasher.compare(password, user.MatKhau))) {
-        throw ApiError.forbidden('Mật khẩu không đúng.', { code: 'WRONG_PASSWORD' });
-      }
+      await confirmOwner(user, { password, idToken });
       await erase(user._id);
     },
 

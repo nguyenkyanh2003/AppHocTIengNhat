@@ -61,6 +61,21 @@ export const createUserRepository = ({
     return userModel.findOne({ Email: email }).select(WITH_TOKEN_VERSION).lean();
   },
 
+  findByGoogleId(googleId) {
+    return userModel.findOne({ google_id: googleId }).select(WITH_TOKEN_VERSION).lean();
+  },
+
+  /**
+   * Nối tài khoản Google, chỉ khi tài khoản chưa nối với ai (`null` khớp cả document
+   * thiếu trường). Trả `null` khi một request khác vừa nối trước.
+   */
+  linkGoogle({ id, googleId }) {
+    return userModel
+      .findOneAndUpdate({ _id: id, google_id: null }, { $set: { google_id: googleId } }, { returnDocument: 'after' })
+      .select(WITH_TOKEN_VERSION)
+      .lean();
+  },
+
   findById(id) {
     return userModel.findById(id).select(WITH_TOKEN_VERSION).lean();
   },
@@ -87,7 +102,7 @@ export const createUserRepository = ({
     return userModel
       .findOneAndUpdate(
         { _id: id, ...versionMatch(expectedVersion) },
-        { $set: { MatKhau: passwordHash }, $inc: { tokenVersion: 1 } },
+        { $set: { MatKhau: passwordHash, password_set: true }, $inc: { tokenVersion: 1 } },
         { returnDocument: 'after' },
       )
       .select(WITH_TOKEN_VERSION)
@@ -102,7 +117,7 @@ export const createUserRepository = ({
     return userModel
       .findOneAndUpdate(
         { _id: id },
-        { $set: { MatKhau: passwordHash }, $inc: { tokenVersion: 1 } },
+        { $set: { MatKhau: passwordHash, password_set: true }, $inc: { tokenVersion: 1 } },
         { returnDocument: 'after' },
       )
       .select(WITH_TOKEN_VERSION)

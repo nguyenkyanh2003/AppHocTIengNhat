@@ -46,6 +46,8 @@ const env = Object.freeze({
   jwtSecret: process.env.JWT_SECRET,
   emailUser: process.env.EMAIL_USER,
   emailPassword: process.env.EMAIL_PASSWORD,
+  // OAuth client ID loại Web của Google, không phải secret. Bỏ trống thì tắt đăng nhập Google.
+  googleClientId: process.env.GOOGLE_CLIENT_ID?.trim() || undefined,
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:8080',
   trustProxySetting: process.env.TRUST_PROXY,
   // Kho dataset Hugging Face riêng tư chứa video, âm thanh; bỏ trống thì chỉ đọc từ ổ đĩa.

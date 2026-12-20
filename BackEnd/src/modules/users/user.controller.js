@@ -30,7 +30,7 @@ export const createUserController = (service) => ({
   },
 
   async deleteSelf(req, res) {
-    await service.deleteOwnAccount({ actor: req.user, password: req.valid.body.password });
+    await service.deleteOwnAccount({ actor: req.user, ...req.valid.body });
     return ok(res, { deleted: true }, { message: 'Đã xoá tài khoản và toàn bộ dữ liệu học.' });
   },
 
