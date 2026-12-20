@@ -87,12 +87,25 @@
     <p>Đang tải Mixi…</p>
   </div>
 
-  <script src="flutter_bootstrap.js" async></script>
   <script>
     window.addEventListener('flutter-first-frame', function () {
       var boot = document.getElementById('boot');
       if (boot) boot.remove();
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
     });
+
+    // Trình duyệt từng mở bản trước còn giữ main.dart.js cũ trong bộ nhớ của service
+    // worker mặc định. Xoá xong mới nạp ứng dụng, nếu không lần mở này vẫn ra bản cũ.
+    (async function () {
+      try {
+        var names = await caches.keys();
+        await Promise.all(names.filter(function (name) { return name.startsWith('flutter-'); })
+          .map(function (name) { return caches.delete(name); }));
+      } catch (error) {}
+      var script = document.createElement('script');
+      script.src = 'flutter_bootstrap.js';
+      document.body.appendChild(script);
+    })();
   </script>
 </body>
 </html>
