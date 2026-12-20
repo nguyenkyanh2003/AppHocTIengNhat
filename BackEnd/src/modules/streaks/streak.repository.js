@@ -393,11 +393,15 @@ export const createStreakRepository = ({
   },
 
   /**
-   * Tài khoản quản trị không xếp hạng: họ thử tính năng chứ không học, và điểm
-   * thử nghiệm của họ đẩy người học thật xuống.
+   * Những ai có streak mà không xếp hạng:
+   * - quản trị: họ thử tính năng chứ không học, điểm thử đẩy người học thật xuống;
+   * - tài khoản đã xoá mà streak cũ còn sót: lên bảng chỉ là một dòng không tên.
    */
-  adminUserIds() {
-    return userModel.distinct('_id', { VaiTro: 'admin' });
+  async unrankedUserIds() {
+    const ids = await streakModel.distinct('user');
+    const ranked = await userModel.distinct('_id', { _id: { $in: ids }, VaiTro: { $ne: 'admin' } });
+    const isRanked = new Set(ranked.map(String));
+    return ids.filter((id) => !isRanked.has(String(id)));
   },
 
   findSummaries({ userIds }) {

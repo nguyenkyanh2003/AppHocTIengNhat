@@ -60,8 +60,8 @@ const readOnlyRepository = ({
       calls.push(['topByTotalXp', limit]);
       return summaries.filter((s) => !excludeUserIds.map(String).includes(String(s.user))).slice(0, limit);
     },
-    async adminUserIds() {
-      calls.push(['adminUserIds']);
+    async unrankedUserIds() {
+      calls.push(['unrankedUserIds']);
       return admins;
     },
     async countRankedAbove(args) {

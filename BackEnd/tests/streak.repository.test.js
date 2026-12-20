@@ -539,10 +539,14 @@ test('countRankedAbove counts with the same order the list uses', async () => {
   });
 });
 
-test('adminUserIds lists every admin account by role field of the User model', async () => {
-  const User = fakeModel({ result: ['a1'] });
-  assert.deepEqual(await build({ User }).adminUserIds(), ['a1']);
-  assert.deepEqual(lastCall(User, 'distinct').slice(1), ['_id', { VaiTro: 'admin' }]);
+test('unrankedUserIds is every streak owner who is an admin or no longer has an account', async () => {
+  const User = fakeModel({ result: ['u1'] });
+  const UserStreak = fakeModel({ result: ['u1', 'admin', 'deleted'] });
+  assert.deepEqual(await build({ User, UserStreak }).unrankedUserIds(), ['admin', 'deleted']);
+  assert.deepEqual(lastCall(User, 'distinct').slice(1), [
+    '_id',
+    { _id: { $in: ['u1', 'admin', 'deleted'] }, VaiTro: { $ne: 'admin' } },
+  ]);
 });
 
 test('sumXpByUserBetween groups XP events per user over a Vietnamese day range', async () => {
