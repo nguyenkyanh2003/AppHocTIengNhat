@@ -2,13 +2,13 @@ import 'credential_format.dart';
 
 /// Kiểm ô email của form đăng ký và quên mật khẩu trước khi gửi lên server.
 ///
-/// Chỉ chặn lỗi gõ rõ ràng (thiếu `@`, thiếu tên miền, có dấu cách, có dấu tiếng
-/// Việt do quên tắt bộ gõ); server
-/// kiểm lại bằng `z.email()` trong `BackEnd/src/modules/users/user.schema.js`.
-/// Form không được chặt hơn server: chặn `lan+jp@gmail.com` hay đuôi dài như
-/// `.education` thì chủ địa chỉ đó không đăng ký hay lấy lại mật khẩu được.
+/// Dùng đúng biểu thức của `z.email()` trong `BackEnd/src/modules/users/user.schema.js`.
+/// Chặt hơn server thì chủ địa chỉ như `lan+jp@gmail.com` hay đuôi `.education`
+/// không đăng ký hay lấy lại mật khẩu được; lỏng hơn thì địa chỉ sai chỉ bị chặn ở
+/// server, và form báo một câu chung chung không chỉ ra ô nào.
 abstract final class EmailFormat {
-  static final _pattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
+  static final _pattern = RegExp(
+      r"^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$");
 
   /// Validator cho `TextFormField`: `null` là hợp lệ.
   static String? validate(String? value) {

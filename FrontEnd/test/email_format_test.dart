@@ -32,7 +32,10 @@ void main() {
     });
 
     test('chặn lỗi gõ rõ ràng', () {
-      for (final email in ['lan', 'lan@', 'lan@gmail', '@gmail.com', 'lan @gmail.com', 'lan@@gmail.com']) {
+      for (final email in [
+        'lan', 'lan@', 'lan@gmail', '@gmail.com', 'lan @gmail.com', 'lan@@gmail.com',
+        'lan..a@gmail.com', 'lan,a@gmail.com', 'lan@gmail.com.', 'lan.@gmail.com', 'lan@gmail.c0m',
+      ]) {
         expect(EmailFormat.validate(email), startsWith('Email không hợp lệ'), reason: email);
       }
     });
