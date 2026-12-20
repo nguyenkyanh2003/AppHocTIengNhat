@@ -8,6 +8,7 @@ import '../../../shared/widgets/async_view.dart';
 import '../../../shared/widgets/content_pane.dart';
 import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/cozy_marks.dart';
+import '../../auth/providers/auth_provider.dart';
 import '../models/offline_cache.dart';
 import '../providers/offline_mode_provider.dart';
 import '../services/offline_cache_service.dart';
@@ -102,8 +103,8 @@ class _OfflineModeBody extends StatelessWidget {
           ),
         const SizedBox(height: AppSpacing.lg),
         Text(
-          'Chỉ lưu nội dung học: bài học, từ vựng, Kanji và ngữ pháp. '
-          'Thông tin đăng nhập và tiến độ học không nằm trong bản tải này.',
+          'Tải bài học, mọi bộ từ vựng, Kanji và ngữ pháp của trình độ bạn chọn. '
+          'Video và âm thanh vẫn cần kết nối mạng.',
           textAlign: TextAlign.center,
           style: AppTypography.ui(size: AppTypography.caption, color: context.colors.textSecondary, height: 1.5),
         ),
@@ -113,7 +114,10 @@ class _OfflineModeBody extends StatelessWidget {
 
   Future<void> _download(BuildContext context) async {
     final provider = context.read<OfflineModeProvider>();
-    final selection = await showOfflineDownloadDialog(context);
+    final selection = await showOfflineDownloadDialog(
+      context,
+      level: Provider.of<AuthProvider?>(context, listen: false)?.user?.currentLevel,
+    );
     if (selection == null || !context.mounted) return;
     await _report(context, provider.download(selection));
   }
@@ -127,6 +131,7 @@ class _OfflineModeBody extends StatelessWidget {
   Future<void> _report(BuildContext context, Future<OfflineActionResult> action) async {
     final messenger = ScaffoldMessenger.of(context);
     final result = await action;
+    if (!context.mounted || !messenger.mounted) return;
     messenger.showSnackBar(
       SnackBar(
         content: Text(result.message),

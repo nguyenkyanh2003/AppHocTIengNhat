@@ -2,20 +2,15 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Bộ nhớ đệm nội dung cho chế độ ngoại tuyến.
-///
-/// Tách khỏi `ApiClient` để client HTTP chỉ lo việc gọi mạng. Quan trọng hơn:
-/// trước đây client tự giữ danh sách endpoint được cache, nên muốn cache thêm
-/// một màn hình phải sửa vào lớp hạ tầng. Giờ nơi gọi tự khai `cache: true`.
+/// Mỗi đường dẫn có một bản ghi riêng. Mở một trang chỉ giải mã trang đó,
+/// không cần đọc và ghi lại JSON của cả kho sau mỗi phản hồi.
 class OfflineCache {
   static const _enabledKey = 'offline_mode_enabled';
-
-  /// `v2`: phản hồi theo response contract `{ data }`. Bản `v1` lưu dạng cũ
-  /// (khoá `lessons`, `vocabularies`…) mà service không còn đọc được, nên bị
-  /// bỏ chứ không đọc lại — mở mạng là có bản mới.
   static const storageKey = 'offline_content_cache_v2';
-  static const _legacyKeys = ['offline_content_cache_v1'];
-  static const _maxEntries = 50;
+  static const _oldKey = 'offline_content_cache_v1';
+  static const _prefix = 'offline_content_cache_v3:';
+  /// Đủ cho một lượt tải trọn trình độ (khoảng 120 gói) cộng các trang mở thêm.
+  static const maxEntries = 250;
 
   static final OfflineCache _instance = OfflineCache._internal();
 
@@ -32,64 +27,145 @@ class OfflineCache {
     await prefs.setBool(_enabledKey, enabled);
   }
 
-  Future<dynamic> read(String key) async {
-    final entry = (await _readAll())[key];
-    return entry is Map ? entry['data'] : null;
+  // Xếp hàng thao tác trên đĩa, kể cả khi xoá lúc đăng xuất. Một lần ghi
+  // thất bại không được chặn các lần sau. Không giữ khoá trong lúc gọi mạng.
+  Future<void>? _pending;
+
+  Future<T> _run<T>(Future<T> Function(SharedPreferences) action, {bool migrate = true}) {
+    final previous = _pending;
+    Future<T> execute() async {
+      if (previous != null) await previous;
+      final prefs = await SharedPreferences.getInstance();
+      if (migrate) await _migrate(prefs);
+      return action(prefs);
+    }
+
+    final result = execute();
+    late final Future<void> done;
+    done = result.then<void>((_) {}, onError: (Object _) {}).whenComplete(() {
+      if (identical(done, _pending)) _pending = null;
+    });
+    _pending = done;
+    return result;
   }
 
-  Future<void> write(String key, dynamic value) async {
-    final cache = await _readAll();
-    cache[key] = {
-      'cachedAt': DateTime.now().toIso8601String(),
-      'data': value,
-    };
-    if (cache.length > _maxEntries) cache.remove(cache.keys.first);
+  Iterable<String> _entries(SharedPreferences prefs) => prefs.getKeys().where((key) => key.startsWith(_prefix));
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(storageKey, jsonEncode(cache));
+  // Dòng đầu là thời điểm ghi. Chọn mục cũ nhất mà không giải mã nội dung.
+  int _timestamp(String? record) {
+    if (record == null) return 0;
+    final end = record.indexOf('\n');
+    return end < 0 ? 0 : int.tryParse(record.substring(0, end)) ?? 0;
   }
 
-  /// Các key đang được lưu, dùng để làm mới toàn bộ cache.
-  Future<List<String>> keys() async => (await _readAll()).keys.toList();
+  Future<dynamic> read(String key) => _run((prefs) async {
+        final name = '$_prefix$key';
+        final record = prefs.get(name);
+        if (record is! String) return null;
+        try {
+          if (_timestamp(record) > 0) {
+            return jsonDecode(record.substring(record.indexOf('\n') + 1));
+          }
+        } on FormatException {
+          // Chỉ bỏ gói hỏng, các gói còn lại vẫn đọc được.
+        }
+        await prefs.remove(name);
+        return null;
+      });
 
-  Future<Map<String, dynamic>> info() async {
-    final cache = await _readAll();
-    DateTime? latest;
+  /// Mục [id] trong các danh sách đã lưu của [collection], dạng `{ data }` như
+  /// phản hồi chi tiết. Chỉ giải mã bản ghi có chứa [id].
+  Future<dynamic> findListed(String collection, String id) => _run((prefs) async {
+        for (final name in _entries(prefs)) {
+          final record = name.startsWith('$_prefix$collection') ? prefs.getString(name) : null;
+          if (record == null || !record.contains('"$id"')) continue;
+          try {
+            final response = jsonDecode(record.substring(record.indexOf('\n') + 1));
+            final data = response is Map ? response['data'] : null;
+            final items = data is Map ? data['words'] : data;
+            if (items is! List) continue;
+            for (final item in items) {
+              if (item is Map && item['_id'] == id) return {'data': item};
+            }
+          } on FormatException {
+            continue;
+          }
+        }
+        return null;
+      });
 
-    for (final entry in cache.values) {
-      if (entry is! Map || entry['cachedAt'] is! String) continue;
-      final date = DateTime.tryParse(entry['cachedAt'] as String);
-      if (date != null && (latest == null || date.isAfter(latest))) {
-        latest = date;
+  Future<void> remove(String key) => _run((prefs) async {
+        final name = '$_prefix$key';
+        if (prefs.containsKey(name)) await prefs.remove(name);
+      });
+
+  Future<void> write(String key, dynamic value) {
+    final record = '${DateTime.now().microsecondsSinceEpoch}\n${jsonEncode(value)}';
+    return _run((prefs) async {
+      final name = '$_prefix$key';
+      if (!await prefs.setString(name, record)) {
+        throw StateError('Không lưu được nội dung ngoại tuyến.');
+      }
+      final keys = _entries(prefs).toList();
+      if (keys.length <= maxEntries) return;
+      keys.remove(name);
+      final times = {for (final k in keys) k: _timestamp(prefs.getString(k))};
+      keys.sort((a, b) => times[a]!.compareTo(times[b]!));
+      for (final old in keys.take(keys.length + 1 - maxEntries)) {
+        await prefs.remove(old);
+      }
+    });
+  }
+
+  Future<List<String>> keys() => _run((prefs) async => [
+        for (final key in _entries(prefs)) key.substring(_prefix.length),
+      ]);
+
+  Future<Map<String, dynamic>> info() => _run((prefs) async {
+        var latest = 0;
+        var bytes = 0;
+        final keys = _entries(prefs).toList();
+        for (final key in keys) {
+          final record = prefs.getString(key) ?? '';
+          final time = _timestamp(record);
+          if (time > latest) latest = time;
+          bytes += utf8.encode(record).length;
+        }
+        return {
+          'items': keys.length,
+          'bytes': bytes,
+          'lastSync': latest == 0 ? null : DateTime.fromMicrosecondsSinceEpoch(latest),
+        };
+      });
+
+  Future<void> clear() => _run((prefs) async {
+        for (final key in [_oldKey, storageKey, ..._entries(prefs)]) {
+          if (!prefs.containsKey(key)) continue;
+          await prefs.remove(key);
+        }
+      }, migrate: false);
+
+  Future<void> _migrate(SharedPreferences prefs) async {
+    if (prefs.containsKey(_oldKey)) await prefs.remove(_oldKey);
+    final encoded = prefs.get(storageKey);
+    if (encoded == null) return;
+    dynamic old;
+    try {
+      if (encoded is String) old = jsonDecode(encoded);
+    } on FormatException {
+      // v2 hỏng: bỏ bản cũ và vẫn cho phép ghi mới.
+    }
+    if (old is Map) {
+      for (final entry in old.entries) {
+        final item = entry.value;
+        final name = '$_prefix${entry.key}';
+        if (item is! Map || !item.containsKey('data') || prefs.containsKey(name)) continue;
+        final date = DateTime.tryParse('${item['cachedAt']}') ?? DateTime.now();
+        if (!await prefs.setString(name, '${date.microsecondsSinceEpoch}\n${jsonEncode(item['data'])}')) {
+          throw StateError('Không chuyển được nội dung ngoại tuyến.');
+        }
       }
     }
-
-    return {
-      'items': cache.length,
-      'bytes': utf8.encode(jsonEncode(cache)).length,
-      'lastSync': latest,
-    };
-  }
-
-  Future<void> clear() async {
-    final prefs = await SharedPreferences.getInstance();
     await prefs.remove(storageKey);
-  }
-
-  Future<Map<String, dynamic>> _readAll() async {
-    final prefs = await SharedPreferences.getInstance();
-    for (final key in _legacyKeys) {
-      if (prefs.containsKey(key)) await prefs.remove(key);
-    }
-    final encoded = prefs.getString(storageKey);
-    if (encoded == null || encoded.isEmpty) return {};
-
-    try {
-      final decoded = jsonDecode(encoded);
-      return decoded is Map ? Map<String, dynamic>.from(decoded) : {};
-    } catch (_) {
-      await prefs.remove(storageKey);
-      return {};
-    }
   }
 }

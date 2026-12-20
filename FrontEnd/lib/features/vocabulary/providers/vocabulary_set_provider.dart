@@ -27,11 +27,23 @@ class VocabularySetProvider extends ChangeNotifier {
   /// không được ghi đè danh sách N3.
   int _setsGeneration = 0;
   int _detailGeneration = 0;
+  int _session = 0;
 
   String get level => _level;
   ViewState<List<VocabularySet>> get setsState => _sets;
   ViewState<VocabularySetDetail> get detailState => _detail;
   bool get isMarking => _isMarking;
+
+  void clear() {
+    _session++;
+    _setsGeneration++;
+    _detailGeneration++;
+    _level = levels.first;
+    _sets = const ViewState.idle();
+    _detail = const ViewState.idle();
+    _isMarking = false;
+    _notify();
+  }
 
   @override
   void dispose() {
@@ -121,17 +133,25 @@ class VocabularySetProvider extends ChangeNotifier {
     final targets = detail.words.where(select).toList();
     if (targets.isEmpty) return 0;
 
+    final session = _session;
+    final generation = _detailGeneration;
     _isMarking = true;
     _notify();
     try {
       for (final word in targets) {
+        if (session != _session || _disposed) return 0;
         await action(word.id);
       }
-      return targets.length;
+      return session == _session ? targets.length : 0;
     } finally {
-      _isMarking = false;
-      await loadSet(detail.set.id);
-      if (_sets.hasData) await loadSets(silent: true);
+      if (session == _session && !_disposed) {
+        _isMarking = false;
+        _notify();
+        await Future.wait([
+          if (generation == _detailGeneration) loadSet(detail.set.id),
+          if (_sets.hasData) loadSets(silent: true),
+        ]);
+      }
     }
   }
 }

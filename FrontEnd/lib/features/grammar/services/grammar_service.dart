@@ -30,5 +30,5 @@ class GrammarService {
   }
 
   Future<Grammar> detail(String id) async =>
-      objectOf(await _client.get('/grammar/$id', cache: true), Grammar.fromJson);
+      objectOf(await _client.get('/grammar/$id', cache: true, listedIn: '/grammar'), Grammar.fromJson);
 }

@@ -39,8 +39,15 @@ class JLPTPracticeProvider extends ChangeNotifier {
 
   /// Ghi câu trả lời. Đã trả lời thì không đổi được, vì đáp án đã hiện ra.
   void answer(int index, int choice) {
-    if (_answers.containsKey(index)) return;
+    if (index < 0 || index >= (_questions.valueOrNull?.length ?? 0) || _answers.containsKey(index)) return;
     _answers[index] = choice;
+    _notify();
+  }
+
+  void clear() {
+    _generation++;
+    _answers.clear();
+    _questions = const ViewState.idle();
     _notify();
   }
 

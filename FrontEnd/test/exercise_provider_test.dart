@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:apphoctiengnnhat/core/network/api_client.dart';
@@ -21,11 +23,13 @@ ExerciseResult _result(String id) => ExerciseResult(
     );
 
 class _FakeService extends ExerciseService {
+  Completer<void>? delay;
   final calls = <String>[];
   Object? failure;
 
   Future<T> _answer<T>(String call, T value) async {
     calls.add(call);
+    if (delay != null) await delay!.future;
     if (failure != null) throw failure!;
     return value;
   }
@@ -98,6 +102,16 @@ void main() {
     expect(service.calls.where((call) => call == 'submit e1 attempt-1 1'), hasLength(2));
   });
 
+  test('nộp xong thì danh sách phía sau tăng số lượt làm; nộp lỗi thì không', () async {
+    await provider.loadExercises();
+    await provider.submit('e1', answers: {'q1': 'a1'}, timeSpent: 42, attemptId: 'attempt-1');
+    expect(provider.exercises.valueOrNull?.single.totalAttempts, 1);
+
+    service.failure = ApiException('Mất kết nối');
+    await provider.submit('e1', answers: {'q1': 'a1'}, timeSpent: 42, attemptId: 'attempt-2');
+    expect(provider.exercises.valueOrNull?.single.totalAttempts, 1);
+  });
+
   test('chưa trả lời câu nào: không gửi lên server, báo ngay vì sao chưa nộp', () async {
     final submitted = await provider.submit('e1', answers: const {}, timeSpent: 42, attemptId: 'attempt-1');
 
@@ -136,6 +150,18 @@ void main() {
 
     expect(provider.checkOf('q1'), isA<ViewIdle<AnswerCheck>>());
     expect(provider.checkOf('q2'), isA<ViewIdle<AnswerCheck>>(), reason: 'kết quả về muộn thuộc lượt cũ');
+  });
+
+  test('chấm lại cùng câu trong lượt mới thì kết quả cũ đến muộn bị bỏ', () async {
+    final lateReply = Completer<void>();
+    service.delay = lateReply;
+    final old = provider.checkAnswer('e1', questionId: 'q1', answerId: 'a2');
+    provider.resetChecks();
+    service.delay = null;
+    await provider.checkAnswer('e1', questionId: 'q1', answerId: 'a1');
+    lateReply.complete();
+    await old;
+    expect(provider.checkOf('q1').valueOrNull?.answerId, 'a1');
   });
 
   test('lịch sử phân trang, tải thêm nối vào; lỗi hiện thành ViewFailure', () async {

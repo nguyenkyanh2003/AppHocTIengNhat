@@ -9,7 +9,7 @@ import '../models/exercise.dart';
 
 /// Đồng hồ và các nút chuyển câu, nộp bài.
 ///
-/// Chế độ Luyện không tính giờ nên [timeString] là `null` và đồng hồ ẩn đi.
+/// Chế độ Luyện không tính giờ nên [clock] là `null` và đồng hồ ẩn đi.
 ///
 /// Nằm thẳng trên nền giấy, không có thanh riêng: nút lùi vuông có viền, nút
 /// chính màu sage — cùng chân màn với phiên học bài.
@@ -17,7 +17,8 @@ class ExerciseBottomBar extends StatelessWidget {
   const ExerciseBottomBar({
     super.key,
     required this.exercise,
-    required this.timeString,
+    required this.clock,
+    required this.sealed,
     required this.pageController,
     required this.currentQuestionIndex,
     required this.isSubmitting,
@@ -25,7 +26,8 @@ class ExerciseBottomBar extends StatelessWidget {
   });
 
   final Exercise exercise;
-  final String? timeString;
+  final ValueNotifier<int>? clock;
+  final bool sealed;
   final PageController pageController;
   final int currentQuestionIndex;
   final bool isSubmitting;
@@ -34,15 +36,18 @@ class ExerciseBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isFirstQuestion = currentQuestionIndex == 0;
-    final isLastQuestion = currentQuestionIndex == exercise.questions.length - 1;
+    final showSubmit = sealed || currentQuestionIndex == exercise.questions.length - 1;
 
     return ContentPane(
       padding: const EdgeInsets.fromLTRB(20, AppSpacing.sm, 20, AppSpacing.xl),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (timeString case final time?) ...[
-            _Clock(timeString: time),
+          if (clock case final timer?) ...[
+            ValueListenableBuilder<int>(
+              valueListenable: timer,
+              builder: (_, elapsed, __) => _Clock(elapsed: elapsed),
+            ),
             const SizedBox(height: AppSpacing.md),
           ],
           Row(
@@ -60,13 +65,13 @@ class ExerciseBottomBar extends StatelessWidget {
               ],
               Expanded(
                 child: CozyPrimaryButton(
-                  label: isLastQuestion ? 'Nộp bài' : 'Câu tiếp',
+                  label: sealed && !isSubmitting ? 'Nộp lại' : (showSubmit ? 'Nộp bài' : 'Câu tiếp'),
                   height: 56,
                   busy: isSubmitting,
-                  leadingIcon: isLastQuestion ? CozyIcon.check : null,
-                  trailingIcon: isLastQuestion ? null : CozyIcon.arrowRight,
+                  leadingIcon: showSubmit ? CozyIcon.check : null,
+                  trailingIcon: showSubmit ? null : CozyIcon.arrowRight,
                   onPressed: () {
-                    if (isLastQuestion) {
+                    if (showSubmit) {
                       submitExercise();
                     } else {
                       pageController.nextPage(duration: AppDurations.normal, curve: Curves.easeInOut);
@@ -84,13 +89,15 @@ class ExerciseBottomBar extends StatelessWidget {
 
 /// Thời gian đã làm bài.
 class _Clock extends StatelessWidget {
-  const _Clock({required this.timeString});
+  const _Clock({required this.elapsed});
 
-  final String timeString;
+  final int elapsed;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final minutes = (elapsed ~/ 60).toString().padLeft(2, '0');
+    final seconds = (elapsed % 60).toString().padLeft(2, '0');
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
@@ -104,7 +111,7 @@ class _Clock extends StatelessWidget {
           Icon(Icons.timer_outlined, color: colors.textSecondary, size: 18),
           const SizedBox(width: 6),
           Text(
-            timeString,
+            '$minutes:$seconds',
             style: AppTypography.ui(size: AppTypography.bodySmall, weight: FontWeight.w800, color: colors.textPrimary)
                 .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
           ),

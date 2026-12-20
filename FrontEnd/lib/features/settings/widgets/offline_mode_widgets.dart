@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../shared/widgets/app_dialog.dart';
+import '../../../shared/widgets/cozy_controls.dart';
 import '../../../shared/widgets/cozy_marks.dart';
 import '../models/offline_cache.dart';
 
@@ -91,10 +93,13 @@ class OfflineCacheInfoCard extends StatelessWidget {
   }
 }
 
-/// Hỏi nhóm nội dung cần tải; `null` là người dùng huỷ.
-Future<OfflineContentSelection?> showOfflineDownloadDialog(BuildContext context) {
-  var selection = const OfflineContentSelection();
-  return showDialog<OfflineContentSelection>(
+/// Hỏi trình độ và nhóm nội dung cần tải; `null` là người dùng huỷ. [level] là
+/// trình độ của người học, chọn sẵn.
+Future<OfflineContentSelection?> showOfflineDownloadDialog(BuildContext context, {String? level}) {
+  var selection = OfflineContentSelection(
+    level: OfflineContentSelection.levels.contains(level) ? level! : OfflineContentSelection.levels.first,
+  );
+  return showAppDialog<OfflineContentSelection>(
     context: context,
     builder: (dialogContext) => StatefulBuilder(
       builder: (context, setDialogState) {
@@ -106,14 +111,25 @@ Future<OfflineContentSelection?> showOfflineDownloadDialog(BuildContext context)
             );
         return AlertDialog(
           title: const Text('Chọn nội dung tải về máy'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              option('Bài học', selection.lessons, (on) => selection.copyWith(lessons: on)),
-              option('Từ vựng', selection.vocabulary, (on) => selection.copyWith(vocabulary: on)),
-              option('Kanji', selection.kanji, (on) => selection.copyWith(kanji: on)),
-              option('Ngữ pháp', selection.grammar, (on) => selection.copyWith(grammar: on)),
-            ],
+          content: SizedBox(
+            width: double.maxFinite,
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                CozySegmentTabs<String>(
+                  expand: true,
+                  semanticLabel: 'Trình độ',
+                  options: [for (final level in OfflineContentSelection.levels) (level, level)],
+                  selected: selection.level,
+                  onChanged: (level) => setDialogState(() => selection = selection.copyWith(level: level)),
+                ),
+                AppGap.sm,
+                option('Bài học', selection.lessons, (on) => selection.copyWith(lessons: on)),
+                option('Từ vựng', selection.vocabulary, (on) => selection.copyWith(vocabulary: on)),
+                option('Kanji', selection.kanji, (on) => selection.copyWith(kanji: on)),
+                option('Ngữ pháp', selection.grammar, (on) => selection.copyWith(grammar: on)),
+              ],
+            ),
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Huỷ')),
@@ -130,7 +146,7 @@ Future<OfflineContentSelection?> showOfflineDownloadDialog(BuildContext context)
 
 /// Hỏi lại trước khi xoá toàn bộ bộ đệm.
 Future<bool> confirmClearOfflineCache(BuildContext context) async {
-  final confirmed = await showDialog<bool>(
+  final confirmed = await showAppDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: const Text('Xoá bản đã tải?'),

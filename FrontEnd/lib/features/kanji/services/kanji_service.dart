@@ -38,8 +38,9 @@ class KanjiService {
   /// Chi tiết một chữ kèm thẻ ôn của người đang xem.
   ///
   /// Không đặt `cache`: trạng thái "đã thêm vào ôn tập" đổi sau mỗi lần bấm,
-  /// bản lưu ngoại tuyến sẽ hiện trạng thái cũ (giống chi tiết từ vựng).
-  Future<Kanji> detail(String id) async => objectOf(await _client.get('/kanji/$id'), Kanji.fromJson);
+  /// bản lưu ngoại tuyến sẽ hiện trạng thái cũ (giống chi tiết từ vựng). Mất mạng
+  /// thì lấy nội dung chữ từ danh sách đã tải, không kèm thẻ ôn.
+  Future<Kanji> detail(String id) async => objectOf(await _client.get('/kanji/$id', listedIn: '/kanji'), Kanji.fromJson);
 
   /// Thêm chữ vào lịch ôn: tạo thẻ hộp 1, hoặc trả thẻ đã có (bấm hai lần
   /// vẫn một thẻ). Không cộng XP — XP đến từ các lượt ôn.

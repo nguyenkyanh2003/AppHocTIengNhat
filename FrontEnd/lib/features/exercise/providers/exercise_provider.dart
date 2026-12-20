@@ -14,6 +14,7 @@ class ExerciseProvider extends ChangeNotifier {
   final ExerciseService _service;
   ViewState<List<Exercise>> _exercises = const ViewState.idle();
   int _listGeneration = 0;
+  int _attemptGeneration = 0;
   late final _detail = DetailState<Exercise>(idOf: (exercise) => exercise.id, onChanged: _notify);
   late final _result = DetailState<ExerciseResult>(idOf: (result) => result.id, onChanged: _notify);
   late final _history = PagedList<ExerciseResult>(onChanged: _notify);
@@ -91,6 +92,12 @@ class ExerciseProvider extends ChangeNotifier {
     if (result.valueOrNull case ExerciseResult(:final id, xp: final reward?)) {
       _lastReward = (resultId: id, reward: reward);
     }
+    if (result.hasData) {
+      // Danh sách còn mở phía sau: quay lại là thấy lượt vừa nộp, không phải tải lại.
+      _exercises = _exercises.map(
+        (list) => [for (final item in list) item.id == exerciseId ? item.withOneMoreAttempt() : item],
+      );
+    }
     _submitting = false;
     _notify();
     if (result.hasData && _history.state is! ViewIdle) _history.reload();
@@ -100,14 +107,15 @@ class ExerciseProvider extends ChangeNotifier {
   /// Chấm một câu ở chế độ Luyện. Câu đã khoá thì bỏ qua lần chọn sau.
   Future<void> checkAnswer(String exerciseId, {required String questionId, required String answerId}) async {
     if (isLocked(questionId)) return;
+    final generation = _attemptGeneration;
     _checks[questionId] = const ViewState.loading();
     _notify();
 
     final result = await ViewState.guard(
       () => _service.check(exerciseId, questionId: questionId, answerId: answerId),
     );
-    // Lượt mới (bấm bắt đầu lại) đã xoá bảng chấm trong lúc chờ: kết quả này cũ.
-    if (!_checks.containsKey(questionId)) return;
+    // Lượt mới có thể đang chấm lại chính câu này.
+    if (generation != _attemptGeneration) return;
     _checks[questionId] = result;
     _notify();
   }
@@ -127,6 +135,7 @@ class ExerciseProvider extends ChangeNotifier {
 
   /// Bắt đầu lượt mới: quên các câu đã chấm của lượt trước.
   void resetChecks() {
+    _attemptGeneration++;
     _checks.clear();
     _notify();
   }
@@ -134,6 +143,7 @@ class ExerciseProvider extends ChangeNotifier {
   /// Về trạng thái chưa tải (đăng xuất).
   void clear() {
     _listGeneration++;
+    _attemptGeneration++;
     _exercises = const ViewState.idle();
     _lastReward = null;
     _checks.clear();

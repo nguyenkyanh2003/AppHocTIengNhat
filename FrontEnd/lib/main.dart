@@ -10,6 +10,7 @@ export './app/app.dart' show MyApp;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   useBundledFonts();
+  final theme = ThemeProvider.loadSaved();
   await ApiClient().init();
-  runApp(MyApp(initialThemeMode: await ThemeProvider.loadSaved()));
+  runApp(MyApp(initialThemeMode: await theme));
 }

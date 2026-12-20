@@ -16,7 +16,8 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.apphoctiengnhat.app"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_tts cần SDK 36, còn Flutter 3.29 mặc định dùng SDK 35.
+    compileSdk = maxOf(36, flutter.compileSdkVersion)
     ndkVersion = "27.0.12077973"
 
     compileOptions {

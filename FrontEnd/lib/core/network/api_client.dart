@@ -8,6 +8,7 @@ import 'package:http_parser/http_parser.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'offline_cache.dart';
+import 'offline_download.dart';
 
 class ApiClient {
   static const _configuredBaseUrl = String.fromEnvironment('API_BASE_URL');
@@ -31,6 +32,7 @@ class ApiClient {
   };
 
   final OfflineCache _cache = OfflineCache();
+  http.Client? _transport;
 
   static String get baseUrl {
     if (_configuredBaseUrl.isNotEmpty) {
@@ -68,8 +70,14 @@ class ApiClient {
   ApiClient._internal();
 
   Future<void> init() async {
-    _token = await _secureStorage.read(key: _tokenKey);
-    _refreshToken = await _secureStorage.read(key: _refreshKey);
+    // Giữ kết nối HTTP cho cả vòng đời ứng dụng, nhất là khi tải nhiều trang.
+    _transport ??= http.Client();
+    final tokens = await Future.wait([
+      _secureStorage.read(key: _tokenKey),
+      _secureStorage.read(key: _refreshKey),
+    ]);
+    _token = tokens.first;
+    _refreshToken = tokens.last;
     if (_token == null) {
       final prefs = await SharedPreferences.getInstance();
       final legacyToken = prefs.getString(_tokenKey);
@@ -394,9 +402,8 @@ class ApiClient {
     final keys = prefs.getKeys().where((key) =>
         key.startsWith('user_data_') ||
         key.startsWith('cached_') ||
-        key == 'current_user_id' ||
-        key == OfflineCache.storageKey);
-    await Future.wait(keys.map(prefs.remove));
+        key == 'current_user_id');
+    await Future.wait<void>([...keys.map(prefs.remove), _cache.clear()]);
   }
 
   Map<String, String> get _headers => {
@@ -408,18 +415,48 @@ class ApiClient {
   /// Gọi GET. Đặt [cache] khi endpoint trả về nội dung học tĩnh: kết quả được
   /// lưu lại và dùng làm dự phòng nếu người dùng bật chế độ ngoại tuyến và
   /// request thất bại.
-  Future<dynamic> get(String endpoint, {bool cache = false}) async {
+  ///
+  /// [listedIn] cho màn chi tiết: mất mạng mà chưa từng mở mục này thì lấy nó từ
+  /// danh sách đã lưu của `listedIn` (vd `/grammar`), không cần tải riêng từng mục.
+  Future<dynamic> get(String endpoint, {bool cache = false, String? listedIn}) async {
+    if (!cache && listedIn == null) return _jsonRequest('GET', endpoint);
+    final session = _sessionNumber;
+    final dynamic response;
     try {
-      final response = await _jsonRequest('GET', endpoint);
-      if (cache) await _cache.write(endpoint, response);
-      return response;
-    } on SessionChangedException {
-      rethrow;
-    } catch (_) {
-      if (!cache || !await _cache.isEnabled()) rethrow;
-      final cached = await _cache.read(endpoint);
+      response = await _jsonRequest('GET', endpoint);
+    } on ApiException catch (error) {
+      _requireSameSession(session);
+      // Quyền truy cập và nội dung đã bị gỡ luôn theo quyết định của máy chủ.
+      if (cache && _isWithdrawn(error)) await _forget(endpoint);
+      final temporary = error is NetworkException ||
+          (error is ServerException && (error.statusCode ?? 0) >= 500);
+      if (!temporary || !await _cache.isEnabled()) rethrow;
+      _requireSameSession(session);
+      final cached = (cache ? await _cache.read(endpoint) : null) ??
+          (listedIn == null ? null : await _cache.findListed(listedIn, endpoint.split('/').last));
+      _requireSameSession(session);
       if (cached == null) rethrow;
       return cached;
+    }
+    _requireSameSession(session);
+    if (!cache) return response;
+    try {
+      await _cache.write(endpoint, response);
+    } catch (error) {
+      // Hết chỗ lưu không làm mất nội dung vừa nhận thành công.
+      debugPrint('Không lưu được bộ nhớ đệm: ${error.runtimeType}');
+    }
+    _requireSameSession(session);
+    return response;
+  }
+
+  static bool _isWithdrawn(ApiException error) => error.statusCode == 403 || error.statusCode == 404;
+
+  Future<void> _forget(String endpoint) async {
+    try {
+      await _cache.remove(endpoint);
+    } catch (error) {
+      debugPrint('Không xoá được bản lưu: ${error.runtimeType}');
     }
   }
 
@@ -433,35 +470,50 @@ class ApiClient {
   Future<void> clearOfflineCache() => _cache.clear();
 
   Future<int> preloadOfflineContent({
+    String level = 'N5',
     bool lessons = true,
     bool vocabulary = true,
     bool kanji = true,
     bool grammar = true,
   }) async {
-    final endpoints = <String>[
-      if (lessons) '/lesson?limit=100',
-      if (vocabulary) '/vocabulary?limit=100',
-      if (kanji) '/kanji?limit=100',
-      if (grammar) '/grammar?limit=100',
-    ];
-    var loaded = 0;
-    for (final endpoint in endpoints) {
-      await get(endpoint, cache: true);
-      loaded++;
-    }
-    return loaded;
+    final session = _sessionNumber;
+    return downloadOfflineContent(
+      (endpoint) => _download(endpoint, session),
+      level: level,
+      lessons: lessons,
+      vocabulary: vocabulary,
+      kanji: kanji,
+      grammar: grammar,
+    );
+  }
+
+  // Tải chủ động phải ghi được bản mới, không được đếm bản dự phòng là thành công.
+  Future<dynamic> _download(String endpoint, int session) async {
+    _requireSameSession(session);
+    final response = await _jsonRequest('GET', endpoint);
+    _requireSameSession(session);
+    await _cache.write(endpoint, response);
+    _requireSameSession(session);
+    return response;
   }
 
   Future<int> syncOfflineCache() async {
+    final session = _sessionNumber;
     var synced = 0;
-    for (final endpoint in await _cache.keys()) {
+    await forEachOfflinePage(await _cache.keys(), (endpoint) async {
       try {
-        await _cache.write(endpoint, await _jsonRequest('GET', endpoint));
+        await _download(endpoint, session);
         synced++;
+      } on SessionChangedException {
+        rethrow;
+      } on ApiException catch (error) {
+        // Hết phiên thì mọi gói sau cũng hỏng; một gói bị gỡ thì chỉ bỏ gói đó.
+        if (error.statusCode == 401) rethrow;
+        if (_isWithdrawn(error)) await _forget(endpoint);
       } catch (_) {
         // Giữ giá trị cũ nếu một endpoint không làm mới được.
       }
-    }
+    });
     return synced;
   }
 
@@ -516,24 +568,9 @@ class ApiClient {
   ) async {
     try {
       final url = Uri.parse('$baseUrl$endpoint');
-      final encodedBody = body == null ? null : json.encode(body);
-      return switch (method) {
-        'GET' =>
-          await http.get(url, headers: _headers).timeout(_requestTimeout),
-        'POST' => await http
-            .post(url, headers: _headers, body: encodedBody)
-            .timeout(_requestTimeout),
-        'PUT' => await http
-            .put(url, headers: _headers, body: encodedBody)
-            .timeout(_requestTimeout),
-        'PATCH' => await http
-            .patch(url, headers: _headers, body: encodedBody)
-            .timeout(_requestTimeout),
-        'DELETE' => await http
-            .delete(url, headers: _headers, body: encodedBody)
-            .timeout(_requestTimeout),
-        _ => throw ArgumentError('HTTP method không được hỗ trợ: $method'),
-      };
+      final request = http.Request(method, url)..headers.addAll(_headers);
+      if (body != null) request.body = json.encode(body);
+      return await _send(request).timeout(_requestTimeout);
     } on ArgumentError {
       rethrow;
     } on TimeoutException {
@@ -542,6 +579,12 @@ class ApiClient {
       debugPrint('Lỗi kết nối: $error');
       throw NetworkException(_unreachableMessage);
     }
+  }
+
+  Future<http.Response> _send(http.BaseRequest request) async {
+    final client = _transport;
+    final stream = client == null ? await request.send() : await client.send(request);
+    return http.Response.fromStream(stream);
   }
 
   Future<Map<String, dynamic>> postMultipart(
@@ -619,8 +662,7 @@ class ApiClient {
         filename: fileName,
         contentType: _mediaTypeFor(fileName),
       ));
-      final streamed = await request.send().timeout(_uploadTimeout);
-      return await http.Response.fromStream(streamed);
+      return await _send(request).timeout(_uploadTimeout);
     } on TimeoutException {
       throw NetworkException('Tải tệp quá thời gian. Vui lòng thử lại.');
     } catch (error) {
@@ -656,11 +698,11 @@ class ApiClient {
   dynamic _handleResponse(http.Response response) {
     dynamic data;
     try {
-      data = response.body.isEmpty
+      data = response.bodyBytes.isEmpty
           ? <String, dynamic>{}
           : json.decode(response.body);
     } on FormatException {
-      throw ServerException('Máy chủ trả về dữ liệu không hợp lệ.');
+      throw ServerException('Máy chủ trả về dữ liệu không hợp lệ.', statusCode: response.statusCode);
     }
 
     final status = response.statusCode;

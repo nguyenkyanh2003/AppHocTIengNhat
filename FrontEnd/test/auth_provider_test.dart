@@ -26,6 +26,7 @@ class _FakeAuthService extends AuthService {
   final List<String> deleteAccountCalls = [];
   final List<String> forgottenUsers = [];
   int logoutCalls = 0;
+  int profileReads = 0;
 
   Object? changePasswordError;
   Object? resetPasswordError;
@@ -62,7 +63,10 @@ class _FakeAuthService extends AuthService {
   Future<User> login(String username, String password) async => _user();
 
   @override
-  Future<User> getCurrentUser(String userId) async => _user();
+  Future<User> getCurrentUser(String userId) async {
+    profileReads++;
+    return _user();
+  }
 
   @override
   Future<void> logout() async {
@@ -91,6 +95,18 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+  });
+
+  test('đăng nhập dùng hồ sơ có sẵn, phản hồi làm mới sau đăng xuất bị bỏ', () async {
+    final service = _FakeAuthService();
+    final provider = await _signedInProvider(service);
+    addTearDown(provider.dispose);
+    expect(service.profileReads, 0);
+    final refresh = provider.refreshUser();
+    provider.resetState();
+    await refresh;
+    expect(provider.user, isNull);
+    expect(service.profileReads, 1);
   });
 
   group('đổi mật khẩu', () {

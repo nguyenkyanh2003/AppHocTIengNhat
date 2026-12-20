@@ -34,6 +34,21 @@ class Exercise {
 
   int get questionCount => _questionCount ?? questions.length;
 
+  /// Chính bài này sau khi vừa có thêm một lượt nộp.
+  Exercise withOneMoreAttempt() => Exercise(
+        id: id,
+        title: title,
+        type: type,
+        level: level,
+        lessonId: lessonId,
+        description: description,
+        questions: questions,
+        timeLimit: timeLimit,
+        passScore: passScore,
+        totalAttempts: totalAttempts + 1,
+        questionCount: _questionCount,
+      );
+
   factory Exercise.fromJson(JsonObject json) {
     final lesson = json['lesson_id'];
     return Exercise(

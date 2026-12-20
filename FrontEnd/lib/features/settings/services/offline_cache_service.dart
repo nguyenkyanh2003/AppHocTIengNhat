@@ -24,6 +24,7 @@ class OfflineCacheService {
   /// Tải các nhóm nội dung đã chọn rồi bật dùng bộ đệm; trả số nhóm đã tải.
   Future<int> download(OfflineContentSelection selection) async {
     final loaded = await _client.preloadOfflineContent(
+      level: selection.level,
       lessons: selection.lessons,
       vocabulary: selection.vocabulary,
       kanji: selection.kanji,

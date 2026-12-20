@@ -59,9 +59,8 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<String?> login(String username, String password) => _run(() async {
+        // /users/login đã trả đủ hồ sơ và vai trò hiện tại.
         await _setUser(await _authService.login(username, password));
-        // Làm mới hồ sơ để có vai trò mới nhất; lỗi thì vẫn dùng hồ sơ trong phiên.
-        await refreshUser();
       });
 
   Future<String?> register(String username, String fullName, String email, String password, {String? level}) =>
@@ -126,6 +125,7 @@ class AuthProvider extends ChangeNotifier {
     final current = _user;
     if (current == null) return;
     final fresh = await ViewState.guard(() => _authService.getCurrentUser(current.id));
+    if (!identical(current, _user)) return;
     if (fresh.valueOrNull case final user?) await _setUser(user);
   }
 
@@ -167,6 +167,7 @@ class AuthProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _user = null;
     if (_apiClient.onSessionExpired == _handleSessionExpired) {
       _apiClient.onSessionExpired = null;
     }

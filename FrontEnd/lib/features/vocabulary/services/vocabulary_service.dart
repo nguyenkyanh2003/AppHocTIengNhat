@@ -49,22 +49,23 @@ class VocabularyService {
   }
 
   /// Không đặt `cache`: chi tiết mang lịch ôn cá nhân, và đặt lại lịch bằng
-  /// một bản lưu cũ sẽ gửi sai mốc hạn ôn kỳ vọng (spec SRS §4).
+  /// một bản lưu cũ sẽ gửi sai mốc hạn ôn kỳ vọng (spec SRS §4). Mất mạng thì
+  /// lấy nghĩa và ví dụ từ danh sách đã tải, không kèm lịch ôn.
   Future<Vocabulary> getVocabularyById(String id) async {
-    return objectOf(await _apiClient.get('/vocabulary/$id'), Vocabulary.fromJson);
+    return objectOf(await _apiClient.get('/vocabulary/$id', listedIn: '/vocabulary'), Vocabulary.fromJson);
   }
 
   /// Các bộ học của một cấp, kèm số từ đã học của người dùng.
   ///
-  /// Không đặt `cache`: số từ đã học đổi sau mỗi lần học, bản lưu ngoại tuyến
-  /// sẽ hiện tiến độ cũ.
+  /// Có mạng thì luôn là số mới; bản lưu chỉ dùng khi mất mạng, lúc đó số từ đã
+  /// học là của lần mở gần nhất.
   Future<List<VocabularySet>> getSets(String level) async {
-    return listOf(await _apiClient.get(_endpoint('/vocabulary/sets', {'level': level})), VocabularySet.fromJson);
+    return listOf(await _apiClient.get(_endpoint('/vocabulary/sets', {'level': level}), cache: true), VocabularySet.fromJson);
   }
 
   Future<VocabularySetDetail> getSet(String setId) async {
     return objectOf(
-      await _apiClient.get('/vocabulary/sets/${Uri.encodeComponent(setId)}'),
+      await _apiClient.get('/vocabulary/sets/${Uri.encodeComponent(setId)}', cache: true),
       VocabularySetDetail.fromJson,
     );
   }

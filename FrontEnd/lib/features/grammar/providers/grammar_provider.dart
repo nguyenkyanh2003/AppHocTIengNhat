@@ -27,6 +27,12 @@ class GrammarProvider extends ChangeNotifier {
   /// Nối trang kế tiếp; danh sách đang có giữ nguyên trong lúc tải và khi lỗi.
   Future<void> loadMore() => _list.loadMore();
 
+  void clear() {
+    _detailGeneration++;
+    _detail = const ViewState.idle();
+    _list.clear();
+  }
+
   Future<void> loadDetail(String id) async {
     final generation = ++_detailGeneration;
     _detail = const ViewState.loading();

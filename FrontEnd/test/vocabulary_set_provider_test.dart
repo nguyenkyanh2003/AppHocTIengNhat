@@ -97,6 +97,21 @@ void main() {
   });
 
   group('provider', () {
+    test('đổi tài khoản giữa lúc đánh dấu thì dừng bộ cũ và dùng cấp của người mới', () async {
+      final service = _FakeService()
+        ..detail = VocabularySetDetail(set: _set('N3.a'), words: [_word('a'), _word('b')]);
+      final provider = VocabularySetProvider(service: service)..useDefaultLevel('N3');
+      await provider.loadSet('N3.a');
+      final pending = provider.markCurrentSetLearned();
+      provider.clear();
+      provider.useDefaultLevel('N2');
+      expect(await pending, 0);
+      expect(service.marked, ['a']);
+      expect(provider.detailState.hasData, isFalse);
+      expect(provider.level, 'N2');
+      expect(provider.isMarking, isFalse);
+    });
+
     test('lấy cấp mặc định theo trình độ, chỉ khi chưa tải lần nào', () async {
       final service = _FakeService();
       final provider = VocabularySetProvider(service: service)

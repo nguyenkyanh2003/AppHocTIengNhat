@@ -21,6 +21,7 @@ class LessonProvider extends ChangeNotifier {
 
   /// Chi tiết các bài đã mở trong phiên, theo `id`.
   final Map<String, LessonDetail> _detailCache = {};
+  final Map<String, int> _pendingDetails = {};
   String? _detailId;
   ViewState<LessonDetail> _detail = const ViewState.idle();
   int _detailGeneration = 0;
@@ -105,12 +106,15 @@ class LessonProvider extends ChangeNotifier {
   /// thành màn lỗi; bài chưa từng mở thì báo lỗi.
   Future<void> loadLessonDetail(String id) async {
     final generation = ++_detailGeneration;
+    _pendingDetails[id] = generation;
     final cached = _detailCache[id];
     _detailId = id;
     _detail = cached == null ? const ViewState.loading() : ViewState.data(cached);
     _notify();
 
     final result = await ViewState.guard(() => _service.detail(id));
+    if (_pendingDetails[id] != generation || _disposed) return;
+    _pendingDetails.remove(id);
     if (result.valueOrNull case final detail?) _detailCache[id] = detail;
     // Người học đã mở bài khác trong lúc chờ: chỉ cất vào bộ nhớ.
     if (generation != _detailGeneration) return;
@@ -129,6 +133,7 @@ class LessonProvider extends ChangeNotifier {
     _search = null;
     _situations = const [];
     _detailCache.clear();
+    _pendingDetails.clear();
     _detailId = null;
     _detail = const ViewState.idle();
     _notify();

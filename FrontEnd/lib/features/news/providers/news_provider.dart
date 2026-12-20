@@ -24,6 +24,7 @@ class NewsProvider extends ChangeNotifier {
   List<News> _related = const [];
   ViewState<NewsReading> _reading = const ViewState.idle();
   int _detailGeneration = 0;
+  int _session = 0;
   bool _furigana = true;
 
   /// Từ đã đưa vào lịch ôn trong phiên, để nút trong tấm tra từ hiện "Đã thêm".
@@ -134,8 +135,9 @@ class NewsProvider extends ChangeNotifier {
   /// (mất mạng, chưa đăng nhập) để tấm tra từ báo lại.
   Future<bool> addToReview(String vocabularyId) async {
     if (_inReview.contains(vocabularyId)) return true;
+    final session = _session;
     final added = await ViewState.guard(() => _vocabulary.markAsLearned(vocabularyId));
-    if (added.errorOrNull != null) return false;
+    if (session != _session || added.errorOrNull != null) return false;
     _inReview.add(vocabularyId);
     _notify();
     return true;
@@ -144,6 +146,18 @@ class NewsProvider extends ChangeNotifier {
   void toggleBookmark(String newsId) {
     if (!_bookmarks.remove(newsId)) _bookmarks.add(newsId);
     _notify();
+  }
+
+  void clear() {
+    _session++;
+    _detailGeneration++;
+    _inReview.clear();
+    _bookmarks.clear();
+    _furigana = true;
+    _detail = const ViewState.idle();
+    _reading = const ViewState.idle();
+    _related = const [];
+    _list.clear();
   }
 
   void _notify() {

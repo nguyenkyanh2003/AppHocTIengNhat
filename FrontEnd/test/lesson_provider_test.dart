@@ -32,6 +32,17 @@ class _Backend {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  test('phản hồi đến sau đăng xuất không nạp lại bài của phiên cũ', () async {
+    final backend = _Backend();
+    await http.runWithClient(() async {
+      final provider = LessonProvider();
+      final first = provider.loadLessonDetail('a');
+      provider.clear();
+      await first;
+      expect(provider.detailOf('a').hasData, isFalse);
+    }, () => backend.client);
+  });
+
   test('mở lại bài đã xem hiện ngay từ bộ nhớ, rồi mới làm mới từ server', () async {
     final backend = _Backend();
     await http.runWithClient(() async {

@@ -10,6 +10,7 @@ import 'package:apphoctiengnnhat/app/shell/hub_screen.dart';
 import 'package:apphoctiengnnhat/app/theme/app_theme.dart';
 import 'package:apphoctiengnnhat/features/auth/providers/auth_provider.dart';
 import 'package:apphoctiengnnhat/features/auth/services/auth_service.dart';
+import 'package:apphoctiengnnhat/features/news/providers/news_provider.dart';
 import 'package:apphoctiengnnhat/features/notifications/providers/notification_provider.dart';
 import 'package:apphoctiengnnhat/features/notifications/services/notification_service.dart';
 
@@ -51,6 +52,7 @@ Widget _app(AuthProvider auth, {NotificationProvider? notifications}) {
   return MultiProvider(
     providers: [
       ChangeNotifierProvider<AuthProvider>.value(value: auth),
+      ChangeNotifierProvider(create: (_) => NewsProvider()),
       ChangeNotifierProvider<NotificationProvider>.value(
           value: notifications ?? NotificationProvider(service: _FakeNotificationService())),
     ],
@@ -139,6 +141,8 @@ void main() {
     expect(notifications.unreadCount, 2);
     await _openAccountHub(tester, AuthProvider(authService: _FakeAuthService()),
         notifications: notifications);
+    final news = tester.element(_logoutTile).read<NewsProvider>();
+    news.toggleBookmark('tin-cua-nguoi-truoc');
 
     await tester.tap(_logoutTile);
     await tester.pumpAndSettle();
@@ -146,6 +150,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(notifications.unreadCount, 0);
+    expect(news.isBookmarked('tin-cua-nguoi-truoc'), isFalse);
     expect(notifications.page.valueOrNull, isNull);
   });
 }

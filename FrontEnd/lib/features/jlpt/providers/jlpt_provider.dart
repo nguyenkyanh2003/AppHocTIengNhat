@@ -30,6 +30,11 @@ class JLPTProvider extends ChangeNotifier {
 
   Future<void> loadMore() => _exams.loadMore();
 
+  void clear() {
+    _level = null;
+    _exams.clear();
+  }
+
   void _notify() {
     if (!_disposed) notifyListeners();
   }

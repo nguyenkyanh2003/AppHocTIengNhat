@@ -30,7 +30,9 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   final Map<String, String> _userAnswers = {};
   final PageController _pageController = PageController();
   Timer? _timer;
-  int _secondsElapsed = 0;
+  final _elapsed = ValueNotifier(0);
+  bool _sealed = false;
+  final _dialogs = ExerciseDialogs();
   int _currentQuestionIndex = 0;
   bool _isStarted = false;
 
@@ -39,11 +41,8 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
 
   bool get _practice => _mode == ExerciseMode.practice;
 
-  /// Định danh lượt làm hiện tại, sinh khi bấm bắt đầu.
-  ///
-  /// Giữ nguyên suốt lượt: nộp bài lỗi mạng rồi bấm nộp lại vẫn là **một**
-  /// lượt, nên server trả lại kết quả cũ thay vì chấm và cộng XP lần nữa.
-  String _attemptId = newAttemptId();
+  /// Nộp lại sau lỗi mạng giữ nguyên mã lượt và đáp án để tránh cộng XP hai lần.
+  late String _attemptId;
 
   @override
   void initState() {
@@ -56,6 +55,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    _elapsed.dispose();
     _pageController.dispose();
     super.dispose();
   }
@@ -67,6 +67,9 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   void _startExercise() {
     setState(() {
       _isStarted = true;
+      _elapsed.value = 0;
+      _currentQuestionIndex = 0;
+      _sealed = false;
       // Lượt mới thì định danh mới — đây mới là "làm lại", khác với nộp lại.
       _attemptId = newAttemptId();
     });
@@ -75,47 +78,52 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   }
 
   void _startTimer() {
+    final limit = (_exercise?.timeLimit ?? 0) * 60;
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      // Luyện không hiện đồng hồ và không giới hạn giờ: chỉ ghi lại thời gian
-      // làm bài để nộp, không dựng lại màn mỗi giây.
-      if (_practice) {
-        _secondsElapsed++;
-        return;
+      if (_practice || limit <= 0 || timer.tick < limit) {
+        _elapsed.value = timer.tick;
+      } else {
+        timer.cancel();
+        _elapsed.value = limit;
+        _dialogs.dismiss();
+        if (_userAnswers.isEmpty) {
+          setState(() => _isStarted = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Hết giờ. Bạn chưa chọn đáp án nào nên có thể bắt đầu lại.')),
+          );
+        } else {
+          _submitExercise(timeUp: true);
+        }
       }
-      setState(() => _secondsElapsed++);
-      final limit = _exercise?.timeLimit ?? 0;
-      if (limit > 0 && _secondsElapsed >= limit * 60) _submitExercise(timeUp: true);
     });
   }
 
-  /// Nộp bài. Người học tự bấm nộp khi còn câu bỏ trống thì hỏi lại; hết giờ
-  /// thì nộp luôn — không còn gì để hỏi, và đồng hồ vẫn chạy sẽ mở thêm một hộp
-  /// thoại mỗi giây nếu cứ hỏi.
+  /// Tự bấm nộp khi còn câu bỏ trống thì hỏi lại. Hết giờ thì nộp luôn.
   Future<void> _submitExercise({bool timeUp = false}) async {
     final provider = context.read<ExerciseProvider>();
     final exercise = _exercise;
     if (provider.isSubmitting || exercise == null) return;
 
-    if (timeUp) {
-      _timer?.cancel();
-    } else if (_userAnswers.isNotEmpty && _userAnswers.length < exercise.questions.length) {
-      // Chưa trả lời câu nào thì không có gì để hỏi: provider báo ngay vì sao chưa nộp.
-      final submit = await confirmPartialSubmit(
+    if (!_sealed && !timeUp && _userAnswers.isNotEmpty && _userAnswers.length < exercise.questions.length) {
+      final submit = await _dialogs.confirmPartialSubmit(
         context,
         answered: _userAnswers.length,
         total: exercise.questions.length,
       );
-      if (!submit || provider.isSubmitting) return;
+      if (!submit || _sealed || provider.isSubmitting) return;
     }
     if (!mounted) return;
     // Bài rỗng thì provider từ chối ngay: đồng hồ chạy tiếp để người học làm bài.
-    if (_userAnswers.isNotEmpty) _timer?.cancel();
+    if (_userAnswers.isNotEmpty) {
+      _timer?.cancel();
+      _sealed = true;
+    }
 
     // Đúng sai do server chấm; lỗi thì giữ nguyên bài làm để nộp lại cùng lượt.
     final submitted = await provider.submit(
       widget.exerciseId,
       answers: Map.of(_userAnswers),
-      timeSpent: _secondsElapsed,
+      timeSpent: _elapsed.value,
       attemptId: _attemptId,
     );
     if (!mounted) return;
@@ -153,26 +161,17 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
     );
   }
 
-  /// Rời bài đang làm. Đã trả lời câu nào thì hỏi lại — bài làm chỉ nằm trong
-  /// state của màn, thoát là mất sạch.
-  ///
-  /// Mở thẳng đường dẫn bài tập (dán link, tải lại trang trên web) thì không có
-  /// gì để pop, nên lùi về danh sách bài tập chứ không để nút rời bài chết.
+  /// Xác nhận trước khi bỏ bài dở. Mở bằng liên kết thì trở về danh sách.
   Future<void> _leave() async {
-    if (_userAnswers.isNotEmpty &&
-        !await confirmLeaveExercise(context, answered: _userAnswers.length)) {
-      return;
-    }
+    if (context.read<ExerciseProvider>().isSubmitting) return;
+    if (_userAnswers.isNotEmpty && !await _dialogs.confirmLeave(context, answered: _userAnswers.length)) return;
     if (!mounted) return;
+    _timer?.cancel();
     context.canPop() ? context.pop() : context.go('/exercise');
   }
 
   Widget _buildExerciseScreen(Exercise exercise) {
     final provider = context.watch<ExerciseProvider>();
-    final minutes = _secondsElapsed ~/ 60;
-    final seconds = _secondsElapsed % 60;
-    final timeString =
-        '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
 
     return PopScope(
       // Nút Back của Android và của trình duyệt đi qua cùng cửa này với nút
@@ -211,12 +210,14 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                     index: index,
                     userAnswers: _userAnswers,
                     selectAnswer: _selectAnswer,
+                    readOnly: _sealed,
                     check: _practice ? provider.checkOf(exercise.questions[index].id) : null),
               ),
             ),
             ExerciseBottomBar(
                 exercise: exercise,
-                timeString: _practice ? null : timeString,
+                clock: _practice ? null : _elapsed,
+                sealed: _sealed,
                 pageController: _pageController,
                 currentQuestionIndex: _currentQuestionIndex,
                 isSubmitting: provider.isSubmitting,
@@ -230,6 +231,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   /// Thi: đổi phương án tuỳ ý tới khi nộp. Luyện: lần chọn đầu được chấm ngay
   /// và khoá câu lại, nên bài nộp ở cuối chấm đúng những gì người học đã thấy.
   void _selectAnswer(String questionId, String answerId) {
+    if (_sealed || !_isStarted || (_practice && context.read<ExerciseProvider>().isLocked(questionId))) return;
     setState(() => _userAnswers[questionId] = answerId);
     if (_practice) {
       context

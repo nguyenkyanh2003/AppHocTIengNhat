@@ -201,17 +201,15 @@ class LessonDetail {
           .toList();
     }
 
+    final vocabulary = safeListConvert(json['tuvungs']);
+    final grammar = safeListConvert(json['nguphaps']);
     return LessonDetail(
       lesson: Lesson.fromJson(json),
       // API trả về 'tuvungs' cho từ vựng đã populate
       // Hoặc có thể là 'vocabularies' nếu là full objects
-      vocabularies: safeListConvert(json['tuvungs']).isNotEmpty
-          ? safeListConvert(json['tuvungs'])
-          : safeListConvert(json['vocabularies']),
+      vocabularies: vocabulary.isNotEmpty ? vocabulary : safeListConvert(json['vocabularies']),
       kanjis: safeListConvert(json['kanjis']).map(Kanji.fromJson).toList(),
-      grammars: safeListConvert(json['nguphaps']).isNotEmpty
-          ? safeListConvert(json['nguphaps'])
-          : safeListConvert(json['grammars']),
+      grammars: grammar.isNotEmpty ? grammar : safeListConvert(json['grammars']),
     );
   }
 }

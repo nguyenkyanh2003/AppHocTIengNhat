@@ -69,6 +69,17 @@ void main() {
 
     tearDown(() => alerts.dispose());
 
+    test('kiểm tra trùng lúc có cùng một yêu cầu mạng', () async {
+      service.hold = Completer<void>();
+      alerts.start('u1');
+      final second = alerts.check();
+      expect(service.fetches, 1);
+      service.hold!.complete();
+      await second;
+      await alerts.check();
+      expect(service.fetches, 2);
+    });
+
     test('lần hỏi đầu chỉ ghi nhận cái đã có; từ lần sau mới báo cái mới tới', () async {
       service.unread.add(_notice('cu'));
       alerts.start('u1');

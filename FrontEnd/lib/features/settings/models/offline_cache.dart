@@ -18,15 +18,19 @@ class OfflineCacheStatus {
   bool get isEmpty => items == 0;
 }
 
-/// Nhóm nội dung người dùng chọn tải về để học ngoại tuyến.
+/// Trình độ và các nhóm nội dung người dùng chọn tải về để học ngoại tuyến.
 class OfflineContentSelection {
   const OfflineContentSelection({
+    this.level = 'N5',
     this.lessons = true,
     this.vocabulary = true,
     this.kanji = true,
     this.grammar = true,
   });
 
+  static const levels = ['N5', 'N4', 'N3', 'N2', 'N1'];
+
+  final String level;
   final bool lessons;
   final bool vocabulary;
   final bool kanji;
@@ -34,8 +38,9 @@ class OfflineContentSelection {
 
   bool get isEmpty => !lessons && !vocabulary && !kanji && !grammar;
 
-  OfflineContentSelection copyWith({bool? lessons, bool? vocabulary, bool? kanji, bool? grammar}) =>
+  OfflineContentSelection copyWith({String? level, bool? lessons, bool? vocabulary, bool? kanji, bool? grammar}) =>
       OfflineContentSelection(
+        level: level ?? this.level,
         lessons: lessons ?? this.lessons,
         vocabulary: vocabulary ?? this.vocabulary,
         kanji: kanji ?? this.kanji,

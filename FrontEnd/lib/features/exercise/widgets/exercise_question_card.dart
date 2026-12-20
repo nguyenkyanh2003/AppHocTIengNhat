@@ -26,12 +26,14 @@ class ExerciseQuestionCard extends StatelessWidget {
     required this.index,
     required this.userAnswers,
     required this.selectAnswer,
+    this.readOnly = false,
     this.check,
   });
 
   final Question question;
   final int index;
   final Map<String, String> userAnswers;
+  final bool readOnly;
   final void Function(String questionId, String answerId) selectAnswer;
   final ViewState<AnswerCheck>? check;
 
@@ -75,7 +77,7 @@ class ExerciseQuestionCard extends StatelessWidget {
               large: grid,
               numbered: true,
               stateOf: (index) => _stateOf(question.answers[index], selected: selected, checked: checked),
-              onPick: locked ? null : (index) => selectAnswer(question.id, question.answers[index].id),
+              onPick: locked || readOnly ? null : (index) => selectAnswer(question.id, question.answers[index].id),
             ),
             if (locked && checked != null) ...[
               const SizedBox(height: 10),

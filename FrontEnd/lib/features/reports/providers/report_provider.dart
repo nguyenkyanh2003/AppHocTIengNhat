@@ -24,6 +24,8 @@ class ReportProvider extends ChangeNotifier {
 
   Future<void> loadMore() => _mine.loadMore();
 
+  void clear() => _mine.clear();
+
   /// Gửi một báo cáo; trả `null` khi đã gửi, hoặc câu báo lỗi để màn hiện.
   /// Danh sách "Báo cáo của tôi" đã mở thì được làm mới để có bài vừa gửi.
   Future<String?> createReport({

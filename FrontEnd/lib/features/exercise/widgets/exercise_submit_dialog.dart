@@ -2,42 +2,57 @@ import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/app_dialog.dart';
 
-/// Hỏi lại khi người học bấm nộp lúc còn câu chưa trả lời.
-Future<bool> confirmPartialSubmit(BuildContext context, {required int answered, required int total}) async {
-  final submit = await showAppDialog<bool>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: const Text('Chưa hoàn thành'),
-      content: Text('Bạn mới trả lời $answered/$total câu.\nBạn có muốn nộp bài không?'),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Tiếp tục')),
-        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Nộp bài')),
-      ],
-    ),
-  );
-  return submit ?? false;
-}
+/// Chỉ đóng hộp thoại của bài đang làm khi hết giờ.
+class ExerciseDialogs {
+  bool _asking = false;
+  ModalRoute<Object?>? _active;
 
-/// Hỏi lại khi người học rời bài đang làm.
-///
-/// Bài làm chỉ nằm trong state của màn, nên thoát là mất sạch câu đã trả lời.
-/// Luồng học bài đã chặn lối thoát như vậy từ trước; bài tập có đồng hồ thì
-/// chưa, và đó là chỗ mất dữ liệu đau nhất.
-Future<bool> confirmLeaveExercise(BuildContext context, {required int answered}) async {
-  final leave = await showAppDialog<bool>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: const Text('Thoát bài tập?'),
-      content: Text('$answered câu đã trả lời sẽ không được lưu.'),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Làm tiếp')),
-        FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Thoát')),
-      ],
-    ),
-  );
-  return leave ?? false;
+  void dismiss() {
+    final route = _active;
+    if (route != null && route.isCurrent) route.navigator?.pop(false);
+  }
+
+  Future<bool> confirmPartialSubmit(BuildContext context, {required int answered, required int total}) =>
+      _confirm(context,
+          title: 'Chưa hoàn thành',
+          message: 'Bạn mới trả lời $answered/$total câu.\nBạn có muốn nộp bài không?',
+          cancel: 'Tiếp tục',
+          accept: 'Nộp bài');
+
+  Future<bool> confirmLeave(BuildContext context, {required int answered}) => _confirm(context,
+      title: 'Thoát bài tập?',
+      message: '$answered câu đã trả lời sẽ không được lưu.',
+      cancel: 'Làm tiếp',
+      accept: 'Thoát');
+
+  Future<bool> _confirm(
+    BuildContext context, {
+    required String title,
+    required String message,
+    required String cancel,
+    required String accept,
+  }) async {
+    if (_asking) return false;
+    _asking = true;
+    try {
+      final accepted = await showAppDialog<bool>(
+        context: context,
+        builder: (dialogContext) {
+          _active = ModalRoute.of(dialogContext);
+          return AlertDialog(
+            title: Text(title),
+            content: Text(message),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(cancel)),
+              FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(accept)),
+            ],
+          );
+        },
+      );
+      return accepted ?? false;
+    } finally {
+      _asking = false;
+      _active = null;
+    }
+  }
 }

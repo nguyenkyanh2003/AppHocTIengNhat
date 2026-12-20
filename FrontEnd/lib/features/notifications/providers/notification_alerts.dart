@@ -26,6 +26,7 @@ class NotificationAlerts extends ChangeNotifier {
   final List<AppNotification> _new = [];
   bool _baselined = false;
   Timer? _timer;
+  Future<void>? _checking;
   int _session = 0;
   bool _disposed = false;
 
@@ -41,13 +42,22 @@ class NotificationAlerts extends ChangeNotifier {
     _session++;
     _timer?.cancel();
     _timer = null;
+    _checking = null;
     _seen.clear();
     _new.clear();
     _baselined = false;
   }
 
-  Future<void> check() async {
+  // Khi quay lại app đúng lúc bộ hẹn giờ gọi API, chờ chung một phản hồi.
+  Future<void> check() {
+    if (_disposed || _timer == null) return Future.value();
     final session = _session;
+    return _checking ??= _fetch(session).whenComplete(() {
+      if (_session == session) _checking = null;
+    });
+  }
+
+  Future<void> _fetch(int session) async {
     final result = await ViewState.guard(() => _service.getNotifications(status: NotificationFilter.unread));
     if (session != _session || _disposed) return;
     final items = result.valueOrNull?.items;
