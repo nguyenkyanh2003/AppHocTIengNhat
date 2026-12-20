@@ -65,7 +65,7 @@ class _UserStatisticsScreenState extends State<UserStatisticsScreen> {
                       children: [
                         ProgressStatTile(
                           icon: Icons.star_outline,
-                          label: 'XP nhận được',
+                          label: 'XP nhận được, kể cả huy hiệu',
                           value: '${period.xp}',
                           color: AppColors.warning,
                         ),

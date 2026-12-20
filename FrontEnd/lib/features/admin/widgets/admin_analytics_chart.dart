@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/app_tokens.dart';
 
@@ -55,62 +58,66 @@ class AdminAnalyticsChart extends StatelessWidget {
                     Center(child: Text('Chưa có dữ liệu trong giai đoạn này.')),
               )
             else
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                reverse: true,
-                child: SizedBox(
-                  width: count * 46.0,
-                  height: 8 + 95 + 8 + labelHeight * 2,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: List.generate(count, (index) {
-                      final normalized =
-                          maxValue == 0 ? 0.0 : values[index] / maxValue;
-                      return SizedBox(
-                        width: 46,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            SizedBox(
-                              height: labelHeight,
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text('${values[index].round()}',
-                                    style: AppTypography.ui(size: AppTypography.caption)),
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Container(
-                              width: 24,
-                              // Ngày bằng 0 không có cột; ngày có số thì cao tối thiểu 8 để còn thấy.
-                              height: values[index] == 0 ? 0 : 8 + normalized * 95,
-                              decoration: BoxDecoration(
-                                color: context.colors
-                                    .readable(color)
-                                    .withValues(alpha: 0.8),
-                                borderRadius: const BorderRadius.vertical(
-                                  top: Radius.circular(4),
+              LayoutBuilder(builder: (context, constraints) {
+                // Ít ngày trên màn rộng thì trải đều; nhiều ngày thì cuộn ngang.
+                final slot = math.max(46.0, constraints.maxWidth / count);
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  reverse: true,
+                  child: SizedBox(
+                    width: count * slot,
+                    height: 8 + 95 + 8 + labelHeight * 2,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: List.generate(count, (index) {
+                        final normalized =
+                            maxValue == 0 ? 0.0 : values[index] / maxValue;
+                        return SizedBox(
+                          width: slot,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              SizedBox(
+                                height: labelHeight,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text('${values[index].round()}',
+                                      style: AppTypography.ui(size: AppTypography.caption)),
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            SizedBox(
-                              height: labelHeight,
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  _shortDate(labels[index]),
-                                  style: AppTypography.ui(size: AppTypography.caption),
+                              const SizedBox(height: AppSpacing.xs),
+                              Container(
+                                width: 24,
+                                // Ngày bằng 0 không có cột; ngày có số thì cao tối thiểu 8 để còn thấy.
+                                height: values[index] == 0 ? 0 : 8 + normalized * 95,
+                                decoration: BoxDecoration(
+                                  color: context.colors
+                                      .readable(color)
+                                      .withValues(alpha: 0.8),
+                                  borderRadius: const BorderRadius.vertical(
+                                    top: Radius.circular(4),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }),
+                              const SizedBox(height: AppSpacing.xs),
+                              SizedBox(
+                                height: labelHeight,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    _shortDate(labels[index]),
+                                    style: AppTypography.ui(size: AppTypography.caption),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+                    ),
                   ),
-                ),
-              ),
+                );
+              }),
           ],
         ),
       ),

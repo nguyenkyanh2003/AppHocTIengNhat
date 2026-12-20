@@ -296,17 +296,18 @@ class CozyTextLink extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
             child: Center(
               widthFactor: 1,
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: AppTypography.ui(
-                  size: AppTypography.bodySmall,
-                  weight: FontWeight.w700,
-                  color: color ?? colors.textSecondary,
-                ).copyWith(
-                  decoration: TextDecoration.underline,
-                  decorationColor: colors.border,
-                  decorationThickness: 2,
+              // Vạch là viền dưới chứ không phải `TextDecoration.underline`: gạch
+              // chân của chữ vẽ đè lên dấu nặng và đuôi g, p, y, chữ trông như bị cắt.
+              child: DecoratedBox(
+                decoration: BoxDecoration(border: Border(bottom: BorderSide(color: colors.border, width: 2))),
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.ui(
+                    size: AppTypography.bodySmall,
+                    weight: FontWeight.w700,
+                    color: color ?? colors.textSecondary,
+                  ),
                 ),
               ),
             ),

@@ -45,6 +45,7 @@ class AdminFilterChips<T> extends StatelessWidget {
     final isSelected = value == selected;
     final color = isSelected ? colorOf?.call(value) : null;
     return FilterChip(
+      showCheckmark: false,
       label: Text(label),
       selected: isSelected,
       onSelected: (_) => onSelected(value),

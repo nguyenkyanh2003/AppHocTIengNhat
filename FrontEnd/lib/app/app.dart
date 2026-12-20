@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -104,15 +105,33 @@ class _AppViewState extends State<_AppView> with WidgetsBindingObserver {
       supportedLocales: const [Locale('vi', 'VN')],
       routerConfig: _router,
       // Báo huy hiệu vừa nhận ở mọi màn, kể cả màn học toàn màn hình.
-      builder: (context, child) => SnackBarSizing(
-        child: UpNavigation(
-          parentOf: _parentOf,
-          child: AchievementToastHost(
-            onOpenAchievements: () => _router.push('/achievements'),
-            child: child ?? const SizedBox.shrink(),
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: systemBarsFor(Theme.of(context).brightness),
+        child: SnackBarSizing(
+          child: UpNavigation(
+            parentOf: _parentOf,
+            child: AchievementToastHost(
+              onOpenAchievements: () => _router.push('/achievements'),
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Giờ, pin, sóng của máy phải đọc được trên nền app: chữ tối ở giao diện sáng
+/// và ngược lại. `AppBar` tự đặt cho màn của nó; màn không có `AppBar` (đăng
+/// nhập, Trang chủ) thì không ai đặt, nên máy giữ màu của lần trước.
+SystemUiOverlayStyle systemBarsFor(Brightness brightness) {
+  final icons = brightness == Brightness.dark ? Brightness.light : Brightness.dark;
+  return SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: icons,
+    // iOS hiểu ngược lại: đây là độ sáng của nền phía sau chữ.
+    statusBarBrightness: brightness,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarIconBrightness: icons,
+  );
 }

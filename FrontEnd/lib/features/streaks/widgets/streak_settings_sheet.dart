@@ -134,6 +134,7 @@ class _StreakSettingsSheetState extends State<StreakSettingsSheet> {
             children: [
               for (final option in settings.goalOptions)
                 ChoiceChip(
+                  showCheckmark: false,
                   label: Text('$option XP'),
                   selected: goal == option,
                   onSelected: (_) => setState(() => _goal = option),

@@ -33,6 +33,7 @@ class ProgressPeriodSelector extends StatelessWidget {
         for (final MapEntry(key: period, value: label)
             in progressPeriods.entries)
           ChoiceChip(
+            showCheckmark: false,
             label: Text(label),
             selected: provider.selectedPeriod == period,
             onSelected: (_) => changeProgressPeriod(context, provider, period),

@@ -95,9 +95,8 @@ void main() {
   testWidgets('cột XP: tổng tuần, số ngày đạt mục tiêu, vạch mục tiêu; chạm cột để xem số của ngày đó', (tester) async {
     await _show(tester, WeekXpCard(week: stats.weekXp!));
 
-    expect(find.text('5/7 ngày đạt mục tiêu'), findsOneWidget);
+    expect(find.text('5/7 ngày đạt mục tiêu 20 XP'), findsOneWidget);
     expect(find.textContaining('130', findRichText: true), findsOneWidget);
-    expect(find.text('mục tiêu 20'), findsOneWidget);
     expect(find.text('Nay'), findsOneWidget);
     expect(find.text('8'), findsOneWidget, reason: 'mặc định hiện số của hôm nay');
     expect(find.bySemanticsLabel(RegExp(r'^XP theo ngày: T3 22, .*hôm nay 8\. Mục tiêu 20 XP mỗi ngày$')),

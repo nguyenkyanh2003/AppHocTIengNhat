@@ -53,7 +53,20 @@ class AppShell extends StatelessWidget {
     );
     final location = GoRouterState.of(context).uri.path;
     final index = AppNavigation.indexOfLocation(destinations, location);
+    final home = destinations.first.path;
 
+    // Phím Back của Android ở trang gốc của một tab: về Trang chủ trước, chỉ từ
+    // Trang chủ mới thoát app. Trang mở chồng trong tab đã tự lùi trước khi tới đây.
+    return PopScope(
+      canPop: location == home,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.go(home);
+      },
+      child: _layout(context, destinations, location, index),
+    );
+  }
+
+  Widget _layout(BuildContext context, List<AppDestination> destinations, String location, int index) {
     // Trang có trình báo tin riêng: thông báo nổi nằm trong trang nên nút "+"
     // của trang tự nhích lên. Dùng chung trình của cả app thì thông báo vẽ ở
     // khung ngoài và che mất nút đó bốn giây sau mỗi lần lưu.
@@ -103,24 +116,35 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       body: Row(
         children: [
-          SafeArea(
-            right: false,
-            child: _AdaptiveRail(
-              destinations: destinations,
-              selectedIndex: index,
-              extended: extended,
-              onSelect: (i) => _onSelect(context, destinations[i]),
-              // Đang ở trang tìm kiếm rồi thì không chồng thêm một trang nữa.
-              onSearch: () {
-                if (location != '/search') context.push('/search');
-              },
+          // Nền rail phủ cả phần tai thỏ và thanh trạng thái khi điện thoại nằm ngang.
+          ColoredBox(
+            color: NavigationRailTheme.of(context).backgroundColor ?? context.colors.surface,
+            child: SafeArea(
+              right: false,
+              child: _AdaptiveRail(
+                destinations: destinations,
+                selectedIndex: index,
+                extended: extended,
+                onSelect: (i) => _onSelect(context, destinations[i]),
+                // Đang ở trang tìm kiếm rồi thì không chồng thêm một trang nữa.
+                onSearch: () {
+                  if (location != '/search') context.push('/search');
+                },
+              ),
             ),
           ),
           const VerticalDivider(width: 1),
           // Mỗi trang trong `Navigator` có một lớp chặn giấu khỏi trình đọc màn
           // hình mọi thứ vẽ **trước** nó trong cùng khối ngữ nghĩa — ở đây là cả
           // rail. Tách trang thành khối riêng để lớp chặn chỉ có tác dụng bên trong.
-          Expanded(child: Semantics(container: true, explicitChildNodes: true, child: page)),
+          Expanded(
+            child: Semantics(
+              container: true,
+              explicitChildNodes: true,
+              // Rail đã né tai thỏ bên trái; để nguyên thì trang lùi vào thêm lần nữa.
+              child: MediaQuery.removePadding(context: context, removeLeft: true, child: page),
+            ),
+          ),
         ],
       ),
     );

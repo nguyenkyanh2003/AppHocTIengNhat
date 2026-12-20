@@ -440,6 +440,7 @@ class _VideoPicker extends StatelessWidget {
       children: [
         for (var index = 0; index < videos.length; index++)
           ChoiceChip(
+            showCheckmark: false,
             avatar: videos[index].isReview
                 ? const Icon(Icons.replay_circle_filled_outlined)
                 : null,

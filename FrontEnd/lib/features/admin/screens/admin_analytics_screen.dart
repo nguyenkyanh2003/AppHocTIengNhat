@@ -52,6 +52,7 @@ class _AnalyticsView extends StatelessWidget {
                   children: [
                     for (final MapEntry(:key, :value) in AdminAnalyticsProvider.periods.entries)
                       ChoiceChip(
+                        showCheckmark: false,
                         label: Text(value),
                         selected: provider.period == key,
                         onSelected: (selected) {

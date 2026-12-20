@@ -144,8 +144,11 @@ class _TimelineLines extends StatelessWidget {
                 if (index < 0 || index >= timeline.length || value != index.toDouble()) {
                   return const SizedBox.shrink();
                 }
-                return Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.xs),
+                return SideTitleWidget(
+                  axisSide: meta.axisSide,
+                  space: AppSpacing.xs,
+                  // Ngày đầu và ngày cuối nằm sát mép: dồn vào trong cho khỏi tràn ra viền thẻ.
+                  fitInside: SideTitleFitInsideData.fromTitleMeta(meta, distanceFromEdge: 0),
                   child: Text(DateFormat('dd/MM').format(timeline[index].dateTime), style: axisStyle),
                 );
               },

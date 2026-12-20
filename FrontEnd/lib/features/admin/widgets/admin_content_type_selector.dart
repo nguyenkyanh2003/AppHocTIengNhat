@@ -32,6 +32,8 @@ class AdminContentTypeSelector extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.sm),
                   child: ChoiceChip(
+                    // Dấu tick mặc định vẽ đè lên icon thành một cục.
+                    showCheckmark: false,
                     avatar: Icon(
                       icon,
                       size: 16,

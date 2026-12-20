@@ -37,6 +37,7 @@ class _HistoryActivityTabState extends State<HistoryActivityTab> {
     return Padding(
       padding: const EdgeInsets.only(right: AppSpacing.sm),
       child: ChoiceChip(
+        showCheckmark: false,
         label: Text(label),
         selected: _filter == value,
         onSelected: (_) => setState(() => _filter = value),

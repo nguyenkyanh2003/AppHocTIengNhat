@@ -90,6 +90,8 @@ class _VideoChoice extends StatelessWidget {
       children: [
         for (var index = 0; index < videos.length; index++)
           ChoiceChip(
+            // Tick ở đây nghĩa là cảnh đã có lời thoại, không phải đang chọn.
+            showCheckmark: false,
             avatar: videos[index].transcript.isEmpty ? null : const LineIcon(CozyIcon.check, size: 18),
             label: Text(switch (sceneNumber(videos, index)) {
               final number? => 'Cảnh $number: ${videos[index].title}',

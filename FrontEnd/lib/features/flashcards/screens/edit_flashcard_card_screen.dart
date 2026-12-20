@@ -83,7 +83,7 @@ class _EditFlashcardCardScreenState extends State<EditFlashcardCardScreen> {
             padding: AppSpacing.page,
             children: [
               const FlashcardInfoNote(
-                'Tạo thẻ flashcard giống Quizlet: Mặt trước thường là từ/câu hỏi, mặt sau là nghĩa/đáp án.',
+                'Mặt trước thường là từ hoặc câu hỏi, mặt sau là nghĩa hoặc đáp án.',
               ),
               section,
               const SectionLabel('Mặt trước'),

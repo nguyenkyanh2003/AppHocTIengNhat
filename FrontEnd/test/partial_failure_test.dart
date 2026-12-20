@@ -210,7 +210,7 @@ void main() {
       expect(find.byType(ErrorStateView), findsNothing);
       expect(find.text('Chuỗi dài nhất'), findsNothing);
       expect(find.text('Từ vựng đã học'), findsNothing);
-      expect(find.text('XP nhận được'), findsOneWidget);
+      expect(find.textContaining('XP nhận được'), findsOneWidget);
     }, backend.client);
   });
 

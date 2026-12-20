@@ -54,7 +54,7 @@ class _WeekXpCardState extends State<WeekXpCard> {
                     style: AppTypography.ui(size: 14, weight: FontWeight.w800, color: colors.textSecondary)),
               ),
               if (week.goalXp > 0)
-                Text('${week.reachedDays}/${days.length} ngày đạt mục tiêu',
+                Text('${week.reachedDays}/${days.length} ngày đạt mục tiêu ${week.goalXp} XP',
                     style: AppTypography.ui(size: 13, weight: FontWeight.w700, color: colors.textSecondary)),
             ],
           ),
@@ -115,27 +115,14 @@ class _WeekXpCardState extends State<WeekXpCard> {
                               bottom: 0,
                               child: Divider(height: 1, thickness: 1, color: colors.border),
                             ),
-                            if (week.goalXp > 0) ...[
+                            // Số của mục tiêu nằm ở dòng đầu thẻ: ghi cạnh vạch thì cột che mất chữ.
+                            if (week.goalXp > 0)
                               Positioned(
                                 left: 0,
                                 right: 0,
                                 bottom: heightOf(week.goalXp),
                                 child: DashedRule(color: colors.textSecondary, thickness: 1.5),
                               ),
-                              Positioned(
-                                right: 0,
-                                bottom: heightOf(week.goalXp) + 3,
-                                child: ColoredBox(
-                                  color: colors.surface,
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(left: 4),
-                                    child: Text('mục tiêu ${week.goalXp}',
-                                        style: AppTypography.ui(
-                                            size: 11, weight: FontWeight.w800, color: colors.textSecondary)),
-                                  ),
-                                ),
-                              ),
-                            ],
                             Positioned.fill(
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.end,

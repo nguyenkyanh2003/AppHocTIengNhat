@@ -90,11 +90,19 @@ class HelpScreen extends StatelessWidget {
                   ];
                   // Bốn ô một hàng khi đủ rộng, hai ô một hàng trên điện thoại.
                   final perRow = constraints.maxWidth >= 640 ? 4 : 2;
-                  final width = (constraints.maxWidth - AppSpacing.md * (perRow - 1)) / perRow;
-                  return Wrap(
+                  return Column(
                     spacing: AppSpacing.md,
-                    runSpacing: AppSpacing.md,
-                    children: [for (final tile in tiles) SizedBox(width: width, child: tile)],
+                    children: [
+                      for (var i = 0; i < tiles.length; i += perRow)
+                        // Ô cùng hàng cao bằng nhau dù phụ đề một ô xuống hai dòng.
+                        IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: AppSpacing.md,
+                            children: [for (final tile in tiles.skip(i).take(perRow)) Expanded(child: tile)],
+                          ),
+                        ),
+                    ],
                   );
                 },
               ),
