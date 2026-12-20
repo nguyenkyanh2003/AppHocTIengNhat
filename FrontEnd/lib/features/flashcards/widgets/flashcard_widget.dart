@@ -67,32 +67,37 @@ class _FlashcardWidgetState extends State<FlashcardWidget> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      hint: 'Lật thẻ',
-      child: InkWell(
-        focusNode: _focusNode,
-        borderRadius: AppRadius.xlAll,
-        onTap: _flip,
-        child: AnimatedBuilder(
-          animation: _animation,
-          builder: (context, _) {
-            final angle = _animation.value * math.pi;
-            final isBack = angle > math.pi / 2;
-            return Transform(
-              alignment: Alignment.center,
-              transform: Matrix4.identity()
-                ..setEntry(3, 2, 0.001)
-                ..rotateY(angle),
-              child: isBack
-                  ? Transform(
-                      alignment: Alignment.center,
-                      transform: Matrix4.identity()..rotateY(math.pi),
-                      child: _CardFace(side: 'Mặt sau', child: _back(context)),
-                    )
-                  : _CardFace(side: 'Mặt trước', child: _front(context)),
-            );
-          },
+    // Lề nằm ngoài vùng bấm: lề ở trong thì nền tô lúc có tiêu điểm hay rê chuột
+    // lòi ra thành hai mảng xám hai bên thẻ.
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Semantics(
+        button: true,
+        hint: 'Lật thẻ',
+        child: InkWell(
+          focusNode: _focusNode,
+          borderRadius: AppRadius.xlAll,
+          onTap: _flip,
+          child: AnimatedBuilder(
+            animation: _animation,
+            builder: (context, _) {
+              final angle = _animation.value * math.pi;
+              final isBack = angle > math.pi / 2;
+              return Transform(
+                alignment: Alignment.center,
+                transform: Matrix4.identity()
+                  ..setEntry(3, 2, 0.001)
+                  ..rotateY(angle),
+                child: isBack
+                    ? Transform(
+                        alignment: Alignment.center,
+                        transform: Matrix4.identity()..rotateY(math.pi),
+                        child: _CardFace(side: 'Mặt sau', child: _back(context)),
+                      )
+                    : _CardFace(side: 'Mặt trước', child: _front(context)),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -177,7 +182,6 @@ class _CardFace extends StatelessWidget {
     final colors = context.colors;
     return Container(
       height: 400,
-      margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
         color: colors.surface,
