@@ -38,6 +38,13 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(networkFirst(event));
 });
 
+// Máy chủ miễn phí đang thức dậy có thể trả trang chờ của nhà cung cấp thay cho
+// trang của app, kèm mã 200. Không nhận và không lưu trang đó.
+async function isWaitingPage(response) {
+  if (!(response.headers.get('content-type') ?? '').includes('text/html')) return false;
+  return !(await response.clone().text()).includes('flutter_bootstrap.js');
+}
+
 async function networkFirst(event) {
   const { request } = event;
   const cache = await caches.open(CACHE);
@@ -45,7 +52,7 @@ async function networkFirst(event) {
   try {
     const response = await fetch(request);
     // Máy chủ đang khởi động lại trả 5xx: bản đã lưu vẫn dùng được.
-    if (response.status >= 500) return (await saved()) ?? response;
+    if (response.status >= 500 || (await isWaitingPage(response))) return (await saved()) ?? response;
     if (response.status === 200) {
       const copy = response.clone();
       event.waitUntil(cache.put(request, copy).catch(() => {}));
