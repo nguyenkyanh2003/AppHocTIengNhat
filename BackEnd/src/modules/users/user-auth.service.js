@@ -152,8 +152,10 @@ export const createUserAuthService = ({
       }
 
       const at = now();
-      const updated = (await repository.touchLastLogin({ id: user._id, at })) ?? user;
-      const streak = await repository.readStreakSummary(user._id);
+      const [updated, streak] = await Promise.all([
+        repository.touchLastLogin({ id: user._id, at }),
+        repository.readStreakSummary(user._id),
+      ]);
 
       const refreshToken = tokens.generate();
       const session = await sessions.create({
@@ -162,7 +164,7 @@ export const createUserAuthService = ({
         expiresAt: expiryFrom(at),
       });
 
-      return { user: publicUser(updated), token: issueAccessToken(user, session), refreshToken, streak };
+      return { user: publicUser(updated ?? user), token: issueAccessToken(user, session), refreshToken, streak };
     },
 
     /**

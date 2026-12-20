@@ -29,12 +29,9 @@ const encodePath = (raw) => {
  */
 export const createMediaMirror = ({ repo, token, fetchImpl = fetch, now = Date.now } = {}) => {
   const links = new Map();
+  const pending = new Map();
 
-  /** Link ký sẵn của một tệp, hoặc `null` khi kho không có tệp đó. */
-  const linkOf = async (file) => {
-    const cached = links.get(file);
-    if (cached && cached.expiresAt > now()) return cached.url;
-
+  const lookup = async (file) => {
     const response = await fetchImpl(`${HUB}/datasets/${repo}/resolve/main/${file}`, {
       method: 'HEAD',
       redirect: 'manual',
@@ -52,6 +49,17 @@ export const createMediaMirror = ({ repo, token, fetchImpl = fetch, now = Date.n
     if (links.size >= MAX_LINKS) links.delete(links.keys().next().value);
     links.set(file, { url, expiresAt: now() + LINK_TTL_MS });
     return url;
+  };
+
+  // Trình phát có thể hỏi HEAD và nhiều đoạn của cùng tệp trước khi link đầu tiên về.
+  const linkOf = (file) => {
+    const cached = links.get(file);
+    if (cached && cached.expiresAt > now()) return cached.url;
+    if (cached) links.delete(file);
+    if (!pending.has(file)) {
+      pending.set(file, lookup(file).finally(() => pending.delete(file)));
+    }
+    return pending.get(file);
   };
 
   /** Middleware đặt **sau** `express.static`: tệp có trên đĩa thì không bao giờ tới đây. */

@@ -62,6 +62,27 @@ test('tệp không có trong kho là 404 như thường', async () => {
   assert.deepEqual(response.body, { message: 'API không tồn tại' });
 });
 
+test('ba yêu cầu đồng thời cùng tệp chỉ tra kho một lần và có thể thử lại sau lỗi', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  let resolve;
+  const first = new Promise((done) => { resolve = done; });
+  let calls = 0;
+  const serve = createMediaMirror({
+    fetchImpl: () => (++calls === 1 ? first : signed()),
+  })('uploads');
+  const serveClip = (method) => serve(
+    { method, path: '/clip.mp4' },
+    { setHeader() {}, redirect: (_, url) => url },
+    (error) => error,
+  );
+  const requests = ['HEAD', 'GET', 'GET'].map(serveClip);
+  resolve(new Response(null, { status: 503 }));
+  for (const result of await Promise.all(requests)) assert.ok(result instanceof Error);
+  assert.equal(calls, 1);
+  assert.equal(await serveClip('GET'), SIGNED);
+  assert.equal(calls, 2);
+});
+
 test('không cho trèo ra khỏi thư mục của kho', async () => {
   const { app, calls } = appWith(signed);
   for (const path of ['/uploads/%2e%2e%2fbi-mat.mp4', '/uploads/a%5c..%5cb.mp4', '/uploads/%zz']) {
