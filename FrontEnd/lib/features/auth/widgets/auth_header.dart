@@ -6,7 +6,7 @@ import '../../../shared/widgets/cozy_marks.dart';
 import '../../../shared/widgets/yuzu_mascot.dart';
 
 /// Lời chào đầu màn đăng nhập và đăng ký: một câu lớn canh trái, một câu nhỏ
-/// màu mực phụ — như lời chủ quán, không phải tiêu đề biểu mẫu.
+/// màu mực phụ — như lời chào, không phải tiêu đề biểu mẫu.
 class AuthHeader extends StatelessWidget {
   const AuthHeader({super.key, required this.title, required this.subtitle});
 

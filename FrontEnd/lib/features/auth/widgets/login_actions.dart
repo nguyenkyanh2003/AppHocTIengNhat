@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../app/app_brand.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../shared/widgets/cozy_controls.dart';
@@ -55,7 +56,7 @@ class LoginNewcomerActions extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Lần đầu ghé quán?',
+        Text('Lần đầu trải nghiệm $appName?',
             textAlign: TextAlign.center,
             style: AppTypography.ui(size: AppTypography.bodySmall, color: colors.textSecondary)),
         const SizedBox(height: AppSpacing.sm),
