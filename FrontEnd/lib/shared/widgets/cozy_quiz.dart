@@ -10,7 +10,7 @@ import 'cozy_marks.dart';
 import 'line_icon.dart';
 import 'reveal_on_appear.dart';
 
-/// Bộ khung chung của mọi phiên luyện chọn đáp án (bài tập, bảng chữ, Cầu Hán
+/// Bộ khung chung của mọi phiên luyện chọn đáp án (bài tập, bảng chữ, đoán nghĩa qua Hán
 /// Việt, điền ngữ pháp, chặng ôn) theo bản thiết kế Japanese Cozy: đầu phiên
 /// có hàng ô từng câu, phương án là thẻ giấy, chấm xong thì khoanh vòng mực đáp
 /// án đúng và gạch chéo phương án chọn sai — như giáo viên chấm bài.

@@ -106,7 +106,7 @@ final Map<String, LineIconData> _lineIcons = {
   '/grammar': CozyIcon.grammar,
   '/kana': CozyIcon.grid,
   '/exercise': CozyIcon.pencil,
-  '/hanviet': CozyIcon.bridge,
+  '/hanviet': CozyIcon.bulb,
   '/jlpt': CozyIcon.target,
   '/listening': CozyIcon.headphones,
   '/news': CozyIcon.news,

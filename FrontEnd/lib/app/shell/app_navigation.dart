@@ -182,8 +182,8 @@ abstract final class AppNavigation {
           ),
           AppNavEntry(
             path: '/hanviet',
-            label: 'Cầu Hán Việt',
-            subtitle: 'Đoán nghĩa qua âm Hán Việt',
+            label: 'Đoán nghĩa qua Hán Việt',
+            subtitle: 'Dựa vào âm Hán Việt để đoán từ tiếng Nhật',
             icon: Icons.psychology_alt_outlined,
             color: AppColors.kanji,
             group: 'Luyện tập',

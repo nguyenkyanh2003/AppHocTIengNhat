@@ -17,7 +17,7 @@ import '../widgets/hanviet_question_view.dart';
 import '../widgets/hanviet_quiz_intro.dart';
 import '../widgets/hanviet_quiz_summary.dart';
 
-/// Cầu Hán Việt: nhìn chữ và âm Hán Việt, đoán nghĩa. Khoảng một phần tư số câu
+/// Đoán nghĩa qua Hán Việt: nhìn chữ và âm Hán Việt, đoán nghĩa. Khoảng một phần tư số câu
 /// là "bẫy" — âm Hán Việt dẫn tới một nghĩa tiếng Việt quen mà sai.
 ///
 /// Cấp mặc định theo trình độ trong hồ sơ; [service] chỉ để test truyền service giả.
@@ -52,7 +52,7 @@ class _QuizView extends StatelessWidget {
     return QuizScaffold(
       header: asking
           ? QuizHeader(
-              title: 'Cầu Hán Việt',
+              title: 'Đoán nghĩa qua Hán Việt',
               pill: quiz.level,
               index: quiz.index,
               total: quiz.total,
@@ -62,7 +62,7 @@ class _QuizView extends StatelessWidget {
             )
           : ContentWidthLimit(
               child: CozyTopBar(
-                title: 'Cầu Hán Việt',
+                title: 'Đoán nghĩa qua Hán Việt',
                 leading: CozyIcon.close,
                 leadingTooltip: 'Rời phiên luyện',
                 onLeading: leave,

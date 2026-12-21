@@ -285,8 +285,8 @@ void main() {
     )));
     await tester.pumpAndSettle();
 
-    expect(find.text('Cầu Hán Việt'), findsOneWidget);
-    expect(find.text('Nhớ âm CƯỜNG là đoán được nghĩa của cả họ từ:'), findsOneWidget);
+    expect(find.text('Đoán nghĩa qua Hán Việt'), findsOneWidget);
+    expect(find.text('Nhớ âm CƯỜNG là dễ đoán nghĩa những từ này:'), findsOneWidget);
     expect(find.text('強調'), findsOneWidget);
     expect(find.text('Bẫy Hán Việt'), findsOneWidget);
     expect(find.textContaining('học, học tập', findRichText: true), findsOneWidget);

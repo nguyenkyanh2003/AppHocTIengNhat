@@ -9,7 +9,7 @@ import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/pronounce.dart';
 import '../models/hanviet.dart';
 
-/// Một câu đoán nghĩa: chữ to trên tờ giấy, âm Hán Việt gạch chân cát làm cầu,
+/// Một câu đoán nghĩa: chữ to trên tờ giấy, âm Hán Việt gạch chân cát làm gợi ý,
 /// bốn nghĩa để chọn. Chọn xong thì đánh dấu ngay trên phương án và hiện lời
 /// giải; câu bẫy dùng dấu "!" màu đất để khác với một câu sai thường.
 class HanvietQuestionView extends StatelessWidget {

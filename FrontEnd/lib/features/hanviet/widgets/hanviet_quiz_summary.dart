@@ -48,12 +48,13 @@ class HanvietQuizSummary extends StatelessWidget {
       children: [
         DoneHero(
           pose: perfect ? YuzuPose.cheer : YuzuPose.sit,
-          stamp: perfect ? '橋' : null,
+          stamp: perfect ? '漢' : null,
           height: 220,
           semanticLabel: perfect ? 'Mèo Yuzu chúc mừng bạn' : 'Mèo Yuzu cùng bạn xem lại',
         ),
         DoneHeadline(
-            kicker: level == null ? 'Cầu Hán Việt' : 'Cầu Hán Việt · $level', title: '$correct/$total câu đúng'),
+            kicker: level == null ? 'Đoán nghĩa qua Hán Việt' : 'Đoán nghĩa qua Hán Việt · $level',
+            title: '$correct/$total câu đúng'),
         DoneNote(perfect
             ? 'Âm Hán Việt không lừa được bạn câu nào.'
             : traps > 0

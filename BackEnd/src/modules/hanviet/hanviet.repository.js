@@ -15,7 +15,7 @@ const HAS_HANVIET = { hanviet: { $nin: [null, ''] } };
  */
 export const KANJI_COMPOUND = new RegExp('^[一-鿿々]{2,}[぀-ゟ]*$');
 
-/** Truy vấn Mongoose của Cầu Hán Việt. Chỉ đọc. */
+/** Truy vấn Mongoose của Đoán nghĩa qua Hán Việt. Chỉ đọc. */
 export const createHanvietRepository = ({ Kanji: kanjiModel = Kanji, Vocabulary: vocabularyModel = Vocabulary } = {}) => ({
   findKanji(id) {
     return kanjiModel.findById(id).select('character hanviet meaning level').lean();

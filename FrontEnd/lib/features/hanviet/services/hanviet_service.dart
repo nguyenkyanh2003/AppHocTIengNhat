@@ -2,7 +2,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/api_envelope.dart';
 import '../models/hanviet.dart';
 
-/// Cầu Hán Việt. Không đặt `cache`: họ từ nhỏ, tải lại nhanh; trò luyện mỗi lượt một bộ câu mới.
+/// Đoán nghĩa qua Hán Việt. Không đặt `cache`: họ từ nhỏ, tải lại nhanh; trò luyện mỗi lượt một bộ câu mới.
 class HanvietService {
   HanvietService({ApiClient? client}) : _apiClient = client ?? ApiClient();
 

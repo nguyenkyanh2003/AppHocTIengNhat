@@ -6,7 +6,7 @@ import '../../core/state/view_state.dart';
 import 'cozy_controls.dart';
 import 'line_icon.dart';
 
-/// Nút đưa những gì vừa làm sai vào lịch ôn, dùng ở cuối Cầu Hán Việt, chặng ôn
+/// Nút đưa những gì vừa làm sai vào lịch ôn, dùng ở cuối Đoán nghĩa qua Hán Việt, chặng ôn
 /// và kết quả bài tập. Thêm xong thì thay bằng một dòng nói khi nào gặp lại.
 class AddToReview extends StatelessWidget {
   const AddToReview({super.key, required this.label, required this.noun, required this.state, required this.onAdd});

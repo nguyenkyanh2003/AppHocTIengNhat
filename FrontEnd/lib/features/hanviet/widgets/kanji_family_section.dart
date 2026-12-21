@@ -11,7 +11,7 @@ import '../models/hanviet.dart';
 import '../providers/kanji_family_provider.dart';
 import 'hanviet_text.dart';
 
-/// "Cầu Hán Việt" trên trang một chữ Kanji: các từ cùng gốc, mỗi từ kèm âm Hán
+/// "Đoán nghĩa qua Hán Việt" trên trang một chữ Kanji: các từ cùng gốc, mỗi từ kèm âm Hán
 /// Việt với âm của chính chữ này được tô đậm, và các bẫy Hán Việt chứa chữ đó.
 class KanjiFamilySection extends StatelessWidget {
   const KanjiFamilySection({super.key});
@@ -31,7 +31,7 @@ class KanjiFamilySection extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(left: AppSpacing.xs, bottom: AppSpacing.xs),
-            child: Text('Cầu Hán Việt',
+            child: Text('Đoán nghĩa qua Hán Việt',
                 style:
                     AppTypography.ui(size: AppTypography.subtitle, weight: FontWeight.w800, color: colors.textPrimary)),
           ),
@@ -74,7 +74,7 @@ class _FamilyBodyState extends State<_FamilyBody> {
           Padding(
             padding: const EdgeInsets.only(left: AppSpacing.xs, bottom: AppSpacing.md),
             child: Text(
-              'Nhớ âm ${family.hanviet.toUpperCase()} là đoán được nghĩa của cả họ từ:',
+              'Nhớ âm ${family.hanviet.toUpperCase()} là dễ đoán nghĩa những từ này:',
               style: AppTypography.ui(size: 14, color: colors.textSecondary, height: 1.4),
             ),
           ),

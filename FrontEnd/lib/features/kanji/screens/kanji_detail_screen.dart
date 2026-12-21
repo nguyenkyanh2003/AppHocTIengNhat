@@ -24,7 +24,7 @@ import '../widgets/kanji_readings_card.dart';
 import '../widgets/kanji_review_button.dart';
 import '../widgets/kanji_stroke_order_card.dart';
 
-/// Chi tiết một chữ Kanji: Hán Việt, nghĩa, cách đọc, Cầu Hán Việt (từ cùng
+/// Chi tiết một chữ Kanji: Hán Việt, nghĩa, cách đọc, Đoán nghĩa qua Hán Việt (từ cùng
 /// gốc và bẫy), thứ tự nét (mở màn luyện viết), ví dụ — và nút đưa chữ vào
 /// lịch ôn tập (spec Kanji SRS §3).
 ///

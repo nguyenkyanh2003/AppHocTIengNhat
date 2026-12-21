@@ -35,7 +35,7 @@ const toTrapDto = ({ word, reading, hanviet, literal, meaning, level }) => ({
 });
 
 /**
- * Cầu Hán Việt: nối chữ Kanji với những từ người Việt đã biết qua âm Hán Việt,
+ * Đoán nghĩa qua Hán Việt: nối chữ Kanji với những từ người Việt đã biết qua âm Hán Việt,
  * và chỉ ra những chỗ âm Hán Việt dẫn đi sai nghĩa.
  */
 export const createHanvietService = ({

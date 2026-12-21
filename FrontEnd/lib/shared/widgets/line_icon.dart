@@ -32,7 +32,7 @@ enum CozyIcon implements LineIconData {
   home(['M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z']),
   book(['M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z', 'M5 17a3 3 0 0 1 3-3h11']),
   grammar(['M4 6h16 M4 12h10 M4 18h13']),
-  bridge(['M3 17h18 M5 17v-4 M19 17v-4 M3 13c3-5 15-5 18 0']),
+  bulb(['M9 17c0-2.4-3-3.7-3-7a6 6 0 0 1 12 0c0 3.3-3 4.6-3 7z', 'M10 20.5h4']),
   bars(['M5 20v-7M12 20V5M19 20v-10']),
   bell(['M6 16V11a6 6 0 0 1 12 0v5l2 2H4z', 'M10 21h4']),
   flag(['M6 2h12v20l-6-4.5L6 22z'], filled: true),
