@@ -18,6 +18,9 @@ services:
         value: https://mixi-app.onrender.com
       - key: CORS_ORIGINS
         value: https://mixi-app.onrender.com
+      # OAuth client ID loại Web: mã công khai, không phải secret. Dùng cho cả server lẫn bản web.
+      - key: GOOGLE_CLIENT_ID
+        value: 695277495843-j10uft447ojcv3omtuuep5lm119sdrov.apps.googleusercontent.com
       # Ba proxy đứng trước: Cloudflare và hai lớp của Render. Để ít hơn thì mọi người
       # dùng chung IP của proxy và chung một hạn mức đăng nhập.
       - key: TRUST_PROXY
