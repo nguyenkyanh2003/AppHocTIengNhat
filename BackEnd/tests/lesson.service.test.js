@@ -43,6 +43,8 @@ test('list dựng filter theo level/type/situation/search và tính totalPages',
     { title: { $regex: 'tàu', $options: 'i' } },
     { description: { $regex: 'tàu', $options: 'i' } },
   ]);
+  // `_id` ở cuối: hai bài cùng cấp, cùng số thứ tự vẫn có thứ tự cố định giữa các trang.
+  assert.deepEqual(captured.sort, { level: -1, order: 1, _id: 1 });
   assert.equal(captured.skip, 5);
   assert.equal(captured.limit, 5);
   assert.equal(result.total, 12);

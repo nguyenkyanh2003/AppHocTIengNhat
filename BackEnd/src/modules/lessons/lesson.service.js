@@ -22,7 +22,7 @@ export const createLessonService = ({ lessonRepository: repository }) => ({
     const [items, total] = await Promise.all([
       repository.findMany({
         filter,
-        sort: { level: -1, order: 1 },
+        sort: { level: -1, order: 1, _id: 1 },
         skip: (page - 1) * limit,
         limit,
       }),

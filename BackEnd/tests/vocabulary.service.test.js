@@ -93,7 +93,7 @@ test('danh sách tính skip/limit từ page và limit', async () => {
   const [, findPageArgs] = repository.calls.find(([name]) => name === 'findPage');
   assert.equal(findPageArgs.skip, 40);
   assert.equal(findPageArgs.limit, 20);
-  assert.deepEqual(findPageArgs.sort, { word: 1 });
+  assert.deepEqual(findPageArgs.sort, { word: 1, _id: 1 });
   assert.deepEqual(result, { items: [VOCABULARY], page: 3, limit: 20, total: 1 });
 });
 
@@ -105,6 +105,20 @@ test('sort mặc định là mới nhất theo _id vì model không có createdA
 
   const [, findPageArgs] = repository.calls.find(([name]) => name === 'findPage');
   assert.deepEqual(findPageArgs.sort, { _id: -1 });
+});
+
+/**
+ * Nhiều từ cùng cấp, cùng mặt chữ, mà MongoDB không giữ thứ tự giữa các mục bằng
+ * nhau: thiếu `_id` ở cuối thì lật trang có thể lặp từ này và sót từ khác.
+ */
+test('mọi kiểu sắp xếp đều kết thúc bằng _id để lật trang không lặp, không sót', async () => {
+  for (const sortBy of ['alphabet', 'difficulty', 'newest']) {
+    const repository = fakeVocabularyRepository();
+    await buildService({ repository }).list({ userId: 'u1', page: 1, limit: 20, sortBy });
+
+    const [, { sort }] = repository.calls.find(([name]) => name === 'findPage');
+    assert.equal(Object.keys(sort).at(-1), '_id', `sortBy=${sortBy}`);
+  }
 });
 
 test('lọc "đã học" được đẩy vào filter, và count dùng đúng filter đó', async () => {

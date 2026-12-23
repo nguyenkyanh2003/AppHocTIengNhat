@@ -20,10 +20,14 @@ const ITEM_TYPE = 'Vocabulary';
  * `Vocabulary` không bật `timestamps`, nên `createdAt` không tồn tại và sort
  * theo nó không có tác dụng. `_id` của MongoDB đã mã hoá thời điểm tạo, nên
  * sort giảm dần theo `_id` chính là "mới nhất trước".
+ *
+ * Kiểu nào cũng phải kết thúc bằng `_id`: hàng nghìn từ cùng `level` và nhiều từ
+ * cùng `word`, mà MongoDB không giữ thứ tự giữa các mục bằng nhau, nên thiếu nó
+ * thì lật trang lặp từ này và sót từ khác.
  */
 const SORT_OPTIONS = Object.freeze({
-  alphabet: { word: 1 },
-  difficulty: { level: -1 },
+  alphabet: { word: 1, _id: 1 },
+  difficulty: { level: -1, _id: 1 },
   newest: { _id: -1 },
 });
 
