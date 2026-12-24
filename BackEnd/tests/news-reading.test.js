@@ -66,6 +66,60 @@ test('furigana không lặp phần kana đã có trên mặt chữ', () => {
   assert.deepEqual(rubyParts('カタカナ', 'かたかな'), [{ base: 'カタカナ' }]);
 });
 
+/**
+ * Kho giữ chú thích của giáo trình (trợ từ đi kèm, đuôi な, お lịch sự) vì thẻ ôn
+ * cần chúng; trong bài đọc chúng che mất từ hoặc bị in lên chữ Hán.
+ */
+test('chú thích của giáo trình không cản khớp từ và không lọt vào furigana', () => {
+  const noted = buildDictionary({
+    words: [
+      { _id: 'n1', word: '簡単「な」', hiragana: 'かんたん「な」', meaning: 'Đơn giản' },
+      { _id: 'n2', word: '開きます', hiragana: '[きょうしつを~]ひらきます', meaning: 'Mở [lớp học]' },
+      { _id: 'n3', word: '必要', hiragana: 'ひつよう[な]', meaning: 'Cần thiết' },
+      { _id: 'n4', word: '後', hiragana: 'のち(に)', meaning: 'Sau' },
+      { _id: 'n5', word: '番線', hiragana: 'ばんせん~', meaning: 'Sân ga số -' },
+      { _id: 'n6', word: '~円', hiragana: '~えん', meaning: '- Yên' },
+      { _id: 'n7', word: '「友達に~」', hiragana: '「ともだちに~」', meaning: 'Gặp [bạn]' },
+      { _id: 'n8', word: 'お疲れ様でした。', hiragana: '「どうも」おつかれさまでした。', meaning: 'Cám ơn anh/chị.' },
+    ],
+  });
+
+  // Phụ tố viết với ~ không thành từ đứng riêng, nên 円 ở cuối không khớp.
+  const { title, words } = buildReading({ title: '簡単に開きます。必要な後、番線でお疲れ様でした。円' }, noted);
+  assert.deepEqual(title.at(-1), { text: '。円' });
+  assert.deepEqual(
+    Object.values(words).map(({ word, reading, ruby }) => [word, reading, ruby[0].ruby]),
+    [
+      ['簡単', 'かんたん', 'かんたん'],
+      ['開きます', 'ひらきます', 'ひら'],
+      ['必要', 'ひつよう', 'ひつよう'],
+      ['後', 'のち', 'のち'],
+      ['番線', 'ばんせん', 'ばんせん'],
+      ['お疲れ様でした', 'おつかれさまでした', undefined],
+    ],
+  );
+  assert.equal(words['開きます'].meanings[0].meaning, 'Mở [lớp học]');
+});
+
+test('từ có お lịch sự: một chữ Hán thì giữ お để không in sai cách đọc trong động từ', () => {
+  const polite = buildDictionary({
+    words: [
+      { _id: 'p1', word: '「お」話', hiragana: '「お」はなし', meaning: 'Câu chuyện' },
+      { _id: 'p2', word: '「お」正月', hiragana: '「お」しょうがつ', meaning: 'Tết' },
+      { _id: 'p3', word: '城', hiragana: '「お」しろ', meaning: 'Lâu đài' },
+    ],
+    kanji: [{ character: '話', hanviet: 'THOẠI' }],
+  });
+  assert.deepEqual(segmentText('話して', polite), [{ text: '話', kanji: '話' }, { text: 'して' }]);
+
+  const { words } = buildReading({ title: 'お話、正月、城' }, polite);
+  assert.deepEqual(Object.values(words).map(({ word, reading }) => [word, reading]), [
+    ['お話', 'おはなし'],
+    ['正月', 'しょうがつ'],
+    ['城', 'しろ'],
+  ]);
+});
+
 test('bảng tra chỉ gồm mục bài dùng; một mặt chữ nhiều nghĩa giữ thứ tự từ điển', () => {
   const reading = buildReading({ title: '方', html: '<p>日本語の勉強</p><img src="/x.png">' }, dictionary);
 

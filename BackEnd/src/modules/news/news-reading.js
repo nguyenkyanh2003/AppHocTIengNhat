@@ -59,7 +59,34 @@ export const htmlToBlocks = (html = '') => {
     .map((text) => ({ type: 'paragraph', text }));
 };
 
-const matchable = (word) => typeof word === 'string' && (KANJI.test(word) || KATAKANA.test(word));
+const matchable = (word) => KANJI.test(word) || KATAKANA.test(word);
+
+/**
+ * Bỏ chú thích của giáo trình, chỉ giữ phần thật sự xuất hiện trong văn bản:
+ * `[きょうしつを~]ひらきます` → `ひらきます`, `簡単「な」` → `簡単`, `お疲れ様でした。`
+ * → `お疲れ様でした`. Kho vẫn giữ nguyên chú thích, vì thẻ ôn cần nó để dạy trợ
+ * từ đi kèm và phân biệt hai nghĩa của cùng một từ.
+ */
+const withoutNotes = (text) =>
+  (text ?? '')
+    .replace(/\[[^\]]*\]|［[^］]*］|\([^)]*\)|（[^）]*）|「[^」]*」/gu, '')
+    .replace(/[。.?？]+$/u, '')
+    .trim();
+
+/**
+ * Mục từ điển với mặt chữ và cách đọc đã bỏ chú thích.
+ *
+ * `「お」話` bỏ ngoặc thì chỉ còn 話, và 話して sẽ bị in cách đọc はなし. Mặt chữ
+ * còn đúng một ký tự thì giữ cả phần trong ngoặc: お話 / おはなし.
+ *
+ * Dấu `~` chỉ bỏ ở cách đọc. Mặt chữ còn `~` là phụ tố (`~円`, `~月`): để nguyên
+ * thì không khớp vào đâu, còn bỏ đi thì 月 trong mọi bài sẽ mang cách đọc がつ.
+ */
+const plainEntry = (entry) => {
+  const single = Array.from(withoutNotes(entry.word)).length === 1 && /「/u.test(entry.word);
+  const plain = (text) => withoutNotes(single ? text?.replace(/[「」]/gu, '') : text);
+  return { ...entry, word: plain(entry.word), hiragana: plain(entry.hiragana).replace(/[~〜～]/gu, '') };
+};
 
 /**
  * Từ điển để cắt chữ: `words` theo mặt chữ (một mặt chữ có thể có vài nghĩa,
@@ -68,8 +95,8 @@ const matchable = (word) => typeof word === 'string' && (KANJI.test(word) || KAT
 export const buildDictionary = ({ words = [], kanji = [] }) => {
   const byWord = new Map();
   let longest = 1;
-  for (const entry of words) {
-    const word = entry.word?.trim();
+  for (const entry of words.map(plainEntry)) {
+    const { word } = entry;
     if (!matchable(word) || word.length > MAX_WORD_LENGTH) continue;
     if (!byWord.has(word)) byWord.set(word, []);
     byWord.get(word).push(entry);
