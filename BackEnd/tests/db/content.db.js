@@ -148,6 +148,30 @@ test('sửa, xoá bài học không có là null và false; sửa chỉ ghi trư
   assert.equal(await lessonRepository.deleteById(lesson._id), false);
 });
 
+test('xoá bài học chỉ còn ngữ pháp đã ẩn: xoá được, ngữ pháp ẩn rời khỏi bài', async () => {
+  const lesson = await makeLesson();
+  const hidden = await makeGrammar({ lesson_id: lesson._id, is_active: false });
+  assert.equal((await lessonRepository.countRelated([lesson._id])).grammar, 0);
+  assert.equal(await lessonRepository.deleteById(lesson._id), true);
+  assert.equal((await db()('grammars').where({ id: hidden._id }).first()).lesson_id, null);
+});
+
+test('bài học còn ngữ pháp đang dùng thì khoá ngoại chặn xoá, không gỡ nhầm mục nào', async () => {
+  const lesson = await makeLesson();
+  const [shown, hidden] = [await makeGrammar({ lesson_id: lesson._id }), await makeGrammar({ lesson_id: lesson._id, is_active: false })];
+  await assert.rejects(lessonRepository.deleteById(lesson._id), { errno: 1451 });
+  const kept = await db()('grammars').whereIn('id', [shown._id, hidden._id]).pluck('lesson_id');
+  assert.deepEqual(kept, [lesson._id, lesson._id]);
+});
+
+test('tạo và sửa bài học trả đủ trường nội dung như danh sách, là mã theo thứ tự', async () => {
+  const created = await lessonRepository.create({ title: 'Bài mới', level: 'N5', order: 1 });
+  assert.deepEqual([created.videos, created.vocabularies, created.grammars, created.kanjis], [[], [], [], []]);
+  const word = await makeWord({ lesson: created._id });
+  await db()('lesson_vocabularies').insert({ lesson_id: created._id, vocabulary_id: word._id, position: 0 });
+  assert.deepEqual((await lessonRepository.updateById(created._id, { title: 'Đổi tên' })).vocabularies, [word._id]);
+});
+
 test('gắn nội dung vào bài: nối vào cuối, không lặp; bài chưa có dòng nối thì bỏ qua để không che khoá ngoại', async () => {
   const [from, to, plainLesson] = [await makeLesson(), await makeLesson(), await makeLesson()];
   const [a, b] = [await makeWord(), await makeWord()];

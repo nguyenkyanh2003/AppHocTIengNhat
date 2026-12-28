@@ -61,6 +61,11 @@ export const database = {
     return beginOn(this.on());
   },
 
+  /** Thử một câu truy vấn, để sai địa chỉ hay mật khẩu thì server dừng ngay lúc khởi động. */
+  async check() {
+    await this.on().raw('SELECT 1');
+  },
+
   async close() {
     await pool?.destroy();
     pool = undefined;

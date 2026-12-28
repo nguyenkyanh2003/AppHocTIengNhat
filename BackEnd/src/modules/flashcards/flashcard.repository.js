@@ -1,5 +1,6 @@
 import { database } from '../../shared/db/database.js';
 import { flashcardDecks, flashcards } from '../../shared/db/tables.js';
+import { unitOfWork as defaultUnitOfWork } from '../../shared/db/unit-of-work.js';
 
 const OUTLINE_FIELDS = ['title', 'description', 'level', 'parent', 'study_count', 'updated_at'];
 const DECK_ID = flashcardDecks.column('_id');
@@ -15,7 +16,7 @@ const readCard = (row) => {
  *
  * Người dùng sửa được bộ của chính họ; xem được bộ của mình và bộ người khác để công khai.
  */
-export const createFlashcardRepository = ({ db = database } = {}) => {
+export const createFlashcardRepository = ({ db = database, unitOfWork = defaultUnitOfWork } = {}) => {
   const decks = (session) => db.on(session)(flashcardDecks.name);
   const owned = ({ id, userId }) => decks().where({ id, user_id: userId });
   const visible = ({ id, userId }) => decks().where({ id })
@@ -42,7 +43,7 @@ export const createFlashcardRepository = ({ db = database } = {}) => {
    * cần sửa, hoặc bộ không phải của người dùng, thì kết quả là `null`.
    */
   const changeCards = async (key, change) => {
-    const done = await db.on().transaction(async (session) => {
+    const done = await unitOfWork.run(async ({ session }) => {
       const own = await decks(session).where({ id: key.id, user_id: key.userId }).forUpdate().first('id');
       if (!own || !(await change(session(flashcards.name)))) return false;
       await decks(session).where({ id: key.id }).update({ updated_at: new Date() });

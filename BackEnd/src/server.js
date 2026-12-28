@@ -4,8 +4,8 @@ import { fileURLToPath } from 'url';
 import app from './app.js';
 import env from './config/env.js';
 import { validateEnvironment } from './config/env.js';
-import { connectDatabase, disconnectDatabase } from './config/database.js';
 import { warnIfMailerBroken } from './modules/users/user-auth.mailer.js';
+import { database } from './shared/db/database.js';
 
 const __filename = fileURLToPath(import.meta.url);
 let server;
@@ -13,7 +13,8 @@ let shuttingDown = false;
 
 export const startServer = async () => {
   validateEnvironment();
-  await connectDatabase();
+  await database.check();
+  console.log(`✅ Kết nối MySQL, cơ sở dữ liệu '${env.mysql.database}', thành công!`);
 
   server = app.listen(env.port, () => {
     console.log(`🚀 Server đang chạy trên cổng ${env.port}`);
@@ -33,7 +34,7 @@ export const shutdownServer = async (signal = 'SIGINT') => {
   }
 
   console.log(`\n🛑 Nhận ${signal}, đang đóng kết nối MySQL...`);
-  await disconnectDatabase();
+  await database.close();
   console.log('✅ Đã đóng kết nối MySQL');
 };
 

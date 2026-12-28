@@ -127,6 +127,13 @@ export const idParams = z.object({ id: objectId });
 export const avatarParams = z.object({ userID: objectId });
 
 /**
+ * Một ngày trên lịch, không phải một thời điểm. App gửi nửa đêm theo giờ máy người dùng mà
+ * không kèm múi giờ; đọc nó như một thời điểm thì máy chủ chạy giờ Việt Nam lưu lùi một ngày.
+ */
+const calendarDay = z.string().transform((value) => value.slice(0, 10)).pipe(z.iso.date('Ngày không hợp lệ.'))
+  .transform((day) => new Date(`${day}T00:00:00Z`));
+
+/**
  * Tên trường giữ như Flutter đang gửi (`hoTen`, `trinhDo`...); service đổi sang
  * tên field tiếng Việt của model. Vai trò, trạng thái, mật khẩu, ảnh không sửa
  * được ở đây — trường lạ bị bỏ.
@@ -140,7 +147,7 @@ export const updateProfileBody = nonEmpty(
       soDienThoai: optionalText(20),
       diaChi: optionalText(200),
       gioiTinh: z.enum(GENDERS),
-      ngaySinh: z.coerce.date(),
+      ngaySinh: calendarDay,
     })
     .partial(),
 );

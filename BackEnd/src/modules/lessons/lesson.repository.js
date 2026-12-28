@@ -1,5 +1,6 @@
 import { database } from '../../shared/db/database.js';
 import { exercises, grammars, kanjis, LESSON_LINKS, lessons, lessonVideos, vocabularies } from '../../shared/db/tables.js';
+import { unitOfWork as defaultUnitOfWork } from '../../shared/db/unit-of-work.js';
 
 const SEARCHED_FIELDS = ['title', 'description'];
 
@@ -40,7 +41,7 @@ const readVideo = (row) => {
  * Từ vựng, ngữ pháp và Kanji có hai cách gắn với bài: bảng nối (một mục nằm ở nhiều bài
  * được, có thứ tự) và khoá ngoại `lesson_id` trên chính mục đó (bài gốc).
  */
-export const createLessonRepository = ({ db = database } = {}) => {
+export const createLessonRepository = ({ db = database, unitOfWork = defaultUnitOfWork } = {}) => {
   const matching = ({ type, ...filter }) => (query) => {
     query.where(lessons.matching(filter, SEARCHED_FIELDS));
     if (type) query.where(lessons.containing(['type'], type));
@@ -49,7 +50,24 @@ export const createLessonRepository = ({ db = database } = {}) => {
   const videosOf = async (lessonIds, columns) =>
     groupBy(await db.on()(lessonVideos.name).whereIn('lesson_id', lessonIds).select(columns).orderBy('position'), 'lesson_id', readVideo);
 
-  const findPlain = async (id) => lessons.fromRow(await db.on()(lessons.name).where({ id }).first());
+  /** Bài học kèm video và **mã** nội dung theo thứ tự trong bài. */
+  const withLinks = async (rows, videoColumns) => {
+    const ids = rows.map((row) => row.id);
+    const kinds = Object.entries(CONTENT);
+    const [videos, ...links] = await Promise.all([
+      videosOf(ids, videoColumns),
+      ...kinds.map(async ([, { table, column }]) =>
+        groupBy(await db.on()(table).whereIn('lesson_id', ids).orderBy('position'), 'lesson_id', (row) => row[column])),
+    ]);
+    return rows.map((row) => ({
+      ...lessons.fromRow(row),
+      videos: videos.get(row.id) ?? [],
+      ...Object.fromEntries(kinds.map(([field], index) => [field, links[index].get(row.id) ?? []])),
+    }));
+  };
+
+  /** Bài vừa ghi, `null` khi không có bài này. */
+  const findSaved = async (id) => (await withLinks(await db.on()(lessons.name).where({ id }), lessonVideos.columns()))[0] ?? null;
 
   /** Nội dung gắn qua bảng nối, theo thứ tự trong bài. Ngữ pháp đã xoá mềm vẫn còn dòng nối nên phải lọc. */
   const linkedContent = async ({ table, column, items }, lessonId) => {
@@ -74,18 +92,7 @@ export const createLessonRepository = ({ db = database } = {}) => {
         .orderBy(['level', 'position', 'id'])
         .offset(skip)
         .limit(limit);
-      const ids = rows.map((row) => row.id);
-      const kinds = Object.entries(CONTENT);
-      const [videos, ...links] = await Promise.all([
-        videosOf(ids, without(lessonVideos, HEAVY_VIDEO_FIELDS)),
-        ...kinds.map(async ([, { table, column }]) =>
-          groupBy(await db.on()(table).whereIn('lesson_id', ids).orderBy('position'), 'lesson_id', (row) => row[column])),
-      ]);
-      return rows.map((row) => ({
-        ...lessons.fromRow(row),
-        videos: videos.get(row.id) ?? [],
-        ...Object.fromEntries(kinds.map(([field], index) => [field, links[index].get(row.id) ?? []])),
-      }));
+      return withLinks(rows, without(lessonVideos, HEAVY_VIDEO_FIELDS));
     },
 
     async count(filter) {
@@ -94,7 +101,7 @@ export const createLessonRepository = ({ db = database } = {}) => {
     },
 
     async findById(id) {
-      const lesson = await findPlain(id);
+      const lesson = lessons.fromRow(await db.on()(lessons.name).where({ id }).first());
       if (!lesson) return null;
       const kinds = Object.entries(CONTENT);
       const [videos, ...contents] = await Promise.all([
@@ -131,17 +138,24 @@ export const createLessonRepository = ({ db = database } = {}) => {
     async create(input) {
       const row = lessons.newRow(input);
       await db.on()(lessons.name).insert(row);
-      return findPlain(row.id);
+      return findSaved(row.id);
     },
 
     /** `null` khi không có bài này. */
     async updateById(id, input) {
       await db.on()(lessons.name).where({ id }).update(lessons.changes(input));
-      return findPlain(id);
+      return findSaved(id);
     },
 
-    async deleteById(id) {
-      return (await db.on()(lessons.name).where({ id }).delete()) > 0;
+    /**
+     * Ngữ pháp đã ẩn vẫn giữ `lesson_id`, và khoá ngoại không cho xoá bài khi còn mục trỏ tới:
+     * gỡ chúng khỏi bài trước. Còn mục đang dùng thì khoá ngoại vẫn chặn và cả hai lệnh cùng huỷ.
+     */
+    deleteById(id) {
+      return unitOfWork.run(async ({ session }) => {
+        await session(grammars.name).where(grammars.matching({ lesson_id: id, is_active: false })).update(grammars.changes({ lesson_id: null }));
+        return (await session(lessons.name).where({ id }).delete()) > 0;
+      });
     },
 
     /** Ngữ pháp đã xoá mềm không tính: quản trị viên không thấy nó để gỡ khỏi bài. */

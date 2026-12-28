@@ -60,6 +60,25 @@ test('bộ thẻ: người khác chỉ xem được bộ công khai và không s
   assert.equal((await db()('flashcard_decks')).length, 0);
 });
 
+test('bộ thẻ: sửa thẻ vướng khoá chéo với giao dịch khác thì tự chạy lại, không báo lỗi', async () => {
+  const { _id: userId } = await makeUser();
+  const [deck, other] = [await decks.create({ user: userId, title: 'Một' }), await decks.create({ user: userId, title: 'Hai' })];
+  const { cards: [card] } = await decks.pushCard({ id: deck._id, userId, card: { front: 'a', back: 'b' } });
+  for (let index = 0; index < 20; index += 1) await decks.pushCard({ id: other._id, userId, card: { front: `${index}`, back: 'x' } });
+
+  // Giao dịch kia đã sửa nhiều dòng hơn, nên khi khoá chéo MySQL huỷ bên sửa thẻ.
+  const rival = await db().transaction();
+  await rival('flashcards').whereIn('deck_id', [deck._id, other._id]).update({ front_subtext: 'x' });
+  const editing = decks.updateCard({ id: deck._id, userId, cardId: card._id, changes: { back: 'mới' } });
+  const outcome = editing.then((value) => ({ value }), (error) => ({ error }));
+  await new Promise((resolve) => { setTimeout(resolve, 300); });
+  await rival('flashcard_decks').where({ id: deck._id }).forUpdate().first('id');
+  await rival.commit();
+  const { value, error } = await outcome;
+  assert.equal(error, undefined);
+  assert.equal(value.cards[0].back, 'mới');
+});
+
 test('sổ tay: của chính mình, lọc theo loại, tìm nguyên văn trong tiêu đề hoặc nội dung', async () => {
   const [{ _id: userId }, { _id: other }] = [await makeUser(), await makeUser()];
   const note = await notes.create({ user_id: userId, title: 'Học C++', content: 'x', type: 'general' });
