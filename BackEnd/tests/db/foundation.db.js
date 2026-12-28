@@ -3,9 +3,9 @@ import test from 'node:test';
 
 import { database } from '../../src/shared/db/database.js';
 import { isDuplicateKeyError } from '../../src/shared/db/duplicate-key.js';
-import { news, users, vocabularies } from '../../src/shared/db/tables.js';
+import { lessonProgress, lessonProgressItems, news, srsCards, users, vocabularies } from '../../src/shared/db/tables.js';
 import { unitOfWork } from '../../src/shared/db/unit-of-work.js';
-import { insert, useDatabase } from './support.js';
+import { insert, makeKanji, makeLesson, makeUser, makeWord, useDatabase } from './support.js';
 
 const db = useDatabase();
 const word = (over) => ({ word: 'はし', hiragana: 'はし', meaning: 'cầu', ...over });
@@ -44,6 +44,22 @@ test('tìm trong cột JSON cũng không phân biệt hoa thường', async () =
   await insert(vocabularies, word({ examples: [{ vietnamese: 'Qua CẦU 50%' }] }));
   assert.equal((await find(vocabularies, ['examples'], 'cầu 50%')).length, 1);
   assert.equal((await find(vocabularies, ['examples'], 'cầu 5_%')).length, 0);
+});
+
+test('thẻ ôn và mục đã học trỏ tới đúng một nội dung, đúng loại đã khai', async () => {
+  const [user, lesson, vocabulary, kanji] = await Promise.all([makeUser(), makeLesson(), makeWord(), makeKanji()]);
+  const refused = (table, doc) => assert.rejects(insert(table, doc), { errno: 3819 });
+  const card = { user: user._id, next_review: new Date() };
+  await refused(srsCards, { ...card, item_type: 'Vocabulary' });
+  await refused(srsCards, { ...card, item_type: 'Vocabulary', kanji: kanji._id });
+  await refused(srsCards, { ...card, item_type: 'Kanji', kanji: kanji._id, vocabulary: vocabulary._id });
+  await refused(srsCards, { ...card, item_type: 'Kanji', kanji: kanji._id, box: 6 });
+  await insert(srsCards, { ...card, item_type: 'Kanji', kanji: kanji._id });
+
+  const progress = await insert(lessonProgress, { user: user._id, lesson: lesson._id, last_studied_at: new Date() });
+  await refused(lessonProgressItems, { progress: progress._id });
+  await refused(lessonProgressItems, { progress: progress._id, kanji: kanji._id, vocabulary: vocabulary._id });
+  await insert(lessonProgressItems, { progress: progress._id, vocabulary: vocabulary._id });
 });
 
 test('danh sách rỗng không thành lỗi cú pháp', async () => {

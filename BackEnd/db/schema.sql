@@ -307,6 +307,8 @@ CREATE TABLE jlpt_questions (
 -- ============================ 4. Tiến độ và kết quả ============================
 
 -- Thẻ ôn trỏ tới đúng một trong ba loại nội dung, mỗi loại có khóa ngoại riêng.
+-- `item_valid` là cột MySQL tự tính, không lưu và không ghi được; CHECK đọc qua cột này vì
+-- TiDB không cho CHECK nhắc thẳng tới cột khóa ngoại.
 CREATE TABLE srs_cards (
   id            CHAR(24) PRIMARY KEY,
   user_id       CHAR(24) NOT NULL,
@@ -319,16 +321,17 @@ CREATE TABLE srs_cards (
   next_review   DATETIME(3) NOT NULL,
   created_at    DATETIME(3) NOT NULL,
   updated_at    DATETIME(3) NOT NULL,
+  item_valid    BOOLEAN AS (
+    (item_type = 'Vocabulary') = (vocabulary_id IS NOT NULL)
+    AND (item_type = 'Kanji') = (kanji_id IS NOT NULL)
+    AND (item_type = 'ExerciseQuestion') = (question_id IS NOT NULL)
+  ) VIRTUAL,
   UNIQUE KEY uq_cards_vocabulary (user_id, vocabulary_id),
   UNIQUE KEY uq_cards_kanji (user_id, kanji_id),
   UNIQUE KEY uq_cards_question (user_id, question_id),
   KEY ix_cards_due (user_id, next_review, id),
   CONSTRAINT ck_cards_box CHECK (box BETWEEN 1 AND 5),
-  CONSTRAINT ck_cards_one_item CHECK (
-    (item_type = 'Vocabulary') = (vocabulary_id IS NOT NULL)
-    AND (item_type = 'Kanji') = (kanji_id IS NOT NULL)
-    AND (item_type = 'ExerciseQuestion') = (question_id IS NOT NULL)
-  ),
+  CONSTRAINT ck_cards_one_item CHECK (item_valid = 1),
   CONSTRAINT fk_cards_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
   CONSTRAINT fk_cards_vocabulary FOREIGN KEY (vocabulary_id) REFERENCES vocabularies (id) ON DELETE RESTRICT,
   CONSTRAINT fk_cards_kanji FOREIGN KEY (kanji_id) REFERENCES kanjis (id) ON DELETE RESTRICT,
@@ -359,12 +362,13 @@ CREATE TABLE lesson_progress_items (
   vocabulary_id CHAR(24) NULL,
   grammar_id    CHAR(24) NULL,
   kanji_id      CHAR(24) NULL,
+  item_count    TINYINT AS (
+    (vocabulary_id IS NOT NULL) + (grammar_id IS NOT NULL) + (kanji_id IS NOT NULL)
+  ) VIRTUAL,
   UNIQUE KEY uq_items_vocabulary (progress_id, vocabulary_id),
   UNIQUE KEY uq_items_grammar (progress_id, grammar_id),
   UNIQUE KEY uq_items_kanji (progress_id, kanji_id),
-  CONSTRAINT ck_items_one CHECK (
-    (vocabulary_id IS NOT NULL) + (grammar_id IS NOT NULL) + (kanji_id IS NOT NULL) = 1
-  ),
+  CONSTRAINT ck_items_one CHECK (item_count = 1),
   CONSTRAINT fk_items_progress FOREIGN KEY (progress_id) REFERENCES lesson_progress (id) ON DELETE CASCADE,
   CONSTRAINT fk_items_vocabulary FOREIGN KEY (vocabulary_id) REFERENCES vocabularies (id) ON DELETE CASCADE,
   CONSTRAINT fk_items_grammar FOREIGN KEY (grammar_id) REFERENCES grammars (id) ON DELETE CASCADE,

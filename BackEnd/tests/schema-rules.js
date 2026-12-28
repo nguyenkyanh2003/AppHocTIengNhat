@@ -15,11 +15,11 @@ const parseColumn = ([, name, type, rest]) => {
   }];
 };
 
-/** `{ tên bảng: { tên cột: { type, required, values, size, defaultValue } } }`. */
+/** `{ tên bảng: { tên cột: { type, required, values, size, defaultValue } } }`, bỏ cột MySQL tự tính (`AS (…) VIRTUAL`). */
 export const schemaColumns = Object.fromEntries(
   [...schemaSql.matchAll(/CREATE TABLE (\w+) \(\n([\s\S]*?)\n\) DEFAULT/g)].map(([, table, body]) => [
     table,
-    Object.fromEntries([...body.matchAll(/^ {2}`?([a-z_]+)`? +(ENUM\([^)]*\)|[A-Z]+(?:\([\d,]+\))?)(.*)$/gm)].map(parseColumn)),
+    Object.fromEntries([...body.matchAll(/^ {2}`?([a-z_]+)`? +(ENUM\([^)]*\)|[A-Z]+(?:\([\d,]+\))?)(.*)$/gm)].filter(([, , , rest]) => !rest.startsWith(' AS (')).map(parseColumn)),
   ]),
 );
 
