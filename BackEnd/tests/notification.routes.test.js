@@ -13,7 +13,7 @@ const ID = '507f1f77bcf86cd799439011';
 const DTO = { id: ID, title: 'Chào', message: 'Học tiếp nhé', type: 'SYSTEM', data: {}, is_read: false, read_at: null, created_at: '2026-11-04T08:00:00.000Z' };
 
 /**
- * App tối thiểu: router thật + service giả + auth giả, không cần MongoDB. Gắn
+ * App tối thiểu: router thật + service giả + auth giả, không cần MySQL. Gắn
  * cả `timezoneMiddleware` như `app.js`, để test thấy đúng response client nhận.
  */
 const buildApp = (service, { admin = true } = {}) => {

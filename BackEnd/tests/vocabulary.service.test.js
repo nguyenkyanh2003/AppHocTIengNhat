@@ -52,7 +52,7 @@ const fakeSrsRepository = (overrides = {}) => ({
   ...overrides,
 });
 
-/** Không có mục tiêu học tập nào để xét — test không chạm MongoDB. */
+/** Không có mục tiêu học tập nào để xét — test không chạm MySQL. */
 const NO_GOALS = Object.freeze({ recordReached: async () => [] });
 const NO_BADGES = Object.freeze({ awardEarnedAchievements: async () => [] });
 const DIRECT_UNIT_OF_WORK = Object.freeze({ run: (fn) => fn({ session: 'session' }) });

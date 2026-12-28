@@ -76,7 +76,7 @@ const fakeSessionRepository = () => {
   };
 };
 
-/** Repository giả giữ nguyên ngữ nghĩa version của bản thật, không cần MongoDB. */
+/** Repository giả giữ nguyên ngữ nghĩa version của bản thật, không cần MySQL. */
 const fakeUserRepository = (seed = [VICTIM]) => {
   const store = seed.map((user) => ({ ...user }));
 
@@ -425,7 +425,7 @@ test('chuỗi đăng nhập → đổi mật khẩu → token cũ bị từ ch�
 
 test('xác thực tra phiên và người dùng cùng lúc, không đợi nhau', async () => {
   // Mỗi request đã đăng nhập đều qua đây: tra tuần tự là thêm một vòng tới
-  // MongoDB (~70 ms với Atlas) cho mọi API.
+  // cơ sở dữ liệu trên đám mây (vài chục ms) cho mọi API.
   const repository = fakeUserRepository();
   const service = buildService({ repository });
   const { token } = await service.login({ username: 'victim', password: 'correct-horse' });

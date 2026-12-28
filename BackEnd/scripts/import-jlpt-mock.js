@@ -1,10 +1,9 @@
-import 'dotenv/config';
 import { readFile } from 'node:fs/promises';
-import mongoose from 'mongoose';
 
-import JLPT from '../model/JLPT.js';
+import { jlptStore, readExams } from './content-store.js';
 import { applyPlan, parseFlags, planUpserts, printPlan } from './content-upsert.js';
 import { buildMockExam, validateMockExam } from './jlpt-mock.js';
+import { runScript } from './run-script.js';
 
 /**
  * Nạp đề luyện tập JLPT N5–N1 soạn riêng (xem `jlpt-mock.js`).
@@ -28,21 +27,10 @@ const run = async () => {
   const exams = raws.map(buildMockExam);
   for (const exam of exams) console.log(`   • ${exam.title}: ${exam.total_score} điểm, đỗ từ ${exam.pass_score}`);
 
-  await mongoose.connect(process.env.MONGODB_URI, { dbName: process.env.DB_NAME || 'AppHocTiengNhat' });
-  try {
-    const existing = await JLPT.find({ title: { $in: exams.map((exam) => exam.title) } }).lean();
-    const plan = planUpserts({ rows: exams, existing, keyOf: (exam) => exam.title });
-    if (!flags.dryRun) await applyPlan({ model: JLPT, plan, overwrite: flags.overwrite });
-    printPlan('Đề luyện tập JLPT', plan, flags);
-    return true;
-  } finally {
-    await mongoose.disconnect();
-  }
+  const existing = await readExams(exams.map((exam) => exam.title));
+  const plan = planUpserts({ rows: exams, existing, keyOf: (exam) => exam.title });
+  if (!flags.dryRun) await applyPlan({ store: jlptStore, plan, overwrite: flags.overwrite });
+  printPlan('Đề luyện tập JLPT', plan, flags);
 };
 
-run()
-  .then((ok) => process.exit(ok ? 0 : 1))
-  .catch((error) => {
-    console.error('❌', error.message);
-    process.exit(1);
-  });
+await runScript(run);

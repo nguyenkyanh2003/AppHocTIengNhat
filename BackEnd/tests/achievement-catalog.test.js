@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import Achievement from '../model/Achievement.js';
 import { ACHIEVEMENTS } from '../scripts/achievement-catalog.js';
 import { isConsistentRequirement, metricOf } from '../src/modules/achievements/achievement-rules.js';
 import { STREAK_MILESTONES } from '../src/modules/streaks/streak-policy.js';
+import { achievements } from '../src/shared/db/tables.js';
+import { problemsWriting } from './schema-rules.js';
 
 test('every badge has a criterion the server can verify on its own', () => {
   for (const badge of ACHIEVEMENTS) {
     assert.notEqual(metricOf(badge), null, badge.name);
     assert.ok(isConsistentRequirement(badge), badge.name);
-    assert.equal(new Achievement(badge).validateSync(), undefined, badge.name);
+    assert.deepEqual(problemsWriting(achievements, badge), [], badge.name);
   }
 });
 

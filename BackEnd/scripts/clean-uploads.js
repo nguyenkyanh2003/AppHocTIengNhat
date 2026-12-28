@@ -11,11 +11,9 @@ import { readdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import mongoose from 'mongoose';
-
-import env from '../src/config/env.js';
+import { database } from '../src/shared/db/database.js';
 import { UPLOADS_ROOT } from '../src/shared/files/image-store.js';
-import User from '../model/User.js';
+import { runScript } from './run-script.js';
 
 /** Thư mục chứa ảnh người dùng tải lên; các thư mục khác trong uploads/ là nội dung của app. */
 export const IMAGE_FOLDERS = ['avatars', 'group-avatars'];
@@ -39,30 +37,22 @@ const uploadedImages = () =>
     }
   });
 
-const referencedImages = async () => {
-  const users = await User.find({ AnhDaiDien: { $regex: '^/uploads/' } }).select('AnhDaiDien').lean();
-  return users.map((user) => user.AnhDaiDien);
-};
+const referencedImages = () => database.on()('users').where('avatar_url', 'like', '/uploads/%').pluck('avatar_url');
 
 const main = async () => {
   const apply = process.argv.includes('--apply');
-  await mongoose.connect(env.mongoUri, { dbName: env.databaseName });
-  try {
-    const orphans = orphanUploads({ files: uploadedImages(), referenced: await referencedImages() });
-    if (orphans.length === 0) {
-      console.log('✅ Không có ảnh nào bị bỏ rơi.');
-      return;
-    }
-    for (const publicPath of orphans) {
-      if (apply) rmSync(path.join(UPLOADS_ROOT, publicPath.slice('/uploads/'.length)));
-      console.log(`${apply ? '🗑️  đã xoá' : '•'} ${publicPath}`);
-    }
-    console.log(apply
-      ? `\n✅ Đã xoá ${orphans.length} ảnh không còn dùng.`
-      : `\n🔍 ${orphans.length} ảnh không còn bản ghi nào dùng. Chạy lại với --apply để xoá.`);
-  } finally {
-    await mongoose.disconnect();
+  const orphans = orphanUploads({ files: uploadedImages(), referenced: await referencedImages() });
+  if (orphans.length === 0) {
+    console.log('✅ Không có ảnh nào bị bỏ rơi.');
+    return;
   }
+  for (const publicPath of orphans) {
+    if (apply) rmSync(path.join(UPLOADS_ROOT, publicPath.slice('/uploads/'.length)));
+    console.log(`${apply ? '🗑️  đã xoá' : '•'} ${publicPath}`);
+  }
+  console.log(apply
+    ? `\n✅ Đã xoá ${orphans.length} ảnh không còn dùng.`
+    : `\n🔍 ${orphans.length} ảnh không còn bản ghi nào dùng. Chạy lại với --apply để xoá.`);
 };
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+if (import.meta.url === pathToFileURL(process.argv[1]).href) await runScript(main);

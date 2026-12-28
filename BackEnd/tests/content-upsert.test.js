@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import mongoose from 'mongoose';
-
 import { applyPlan, changedFields, parseFlags, planUpserts } from '../scripts/content-upsert.js';
+import { newId } from '../src/shared/db/new-id.js';
 
 const keyOf = (row) => row.character;
 
@@ -18,10 +17,10 @@ test('re-running the same content changes nothing, ignoring ids the database add
   const row = { character: '学', examples: [{ word: '学生', meaning: 'Học sinh' }] };
   const existing = [
     {
-      _id: new mongoose.Types.ObjectId(),
+      _id: newId(),
       character: '学',
-      // Mongoose thêm `_id` cho subdocument và giá trị mặc định cho trường file không có.
-      examples: [{ _id: new mongoose.Types.ObjectId(), word: '学生', meaning: 'Học sinh' }],
+      // Câu hỏi, đáp án đọc từ bảng riêng có `_id`; cột file không có thì mang giá trị mặc định.
+      examples: [{ _id: newId(), word: '学生', meaning: 'Học sinh' }],
       onyomi: [],
       createdAt: new Date(),
     },
@@ -35,7 +34,7 @@ test('re-running the same content changes nothing, ignoring ids the database add
 });
 
 test('different content is reported with the fields that differ, keeping the existing id', () => {
-  const id = new mongoose.Types.ObjectId();
+  const id = newId();
   const plan = planUpserts({
     rows: [{ character: '学', meaning: 'Học tập', level: 'N5' }],
     existing: [{ _id: id, character: '学', meaning: 'Học', level: 'N5' }],
@@ -54,23 +53,23 @@ test('a key repeated inside the file is flagged, not imported twice', () => {
   assert.deepEqual(plan.duplicates, ['学']);
 });
 
-test('changed fields compare dates and object ids by value', () => {
-  const id = new mongoose.Types.ObjectId();
+test('changed fields compare dates by value', () => {
+  const id = newId();
   assert.deepEqual(
     changedFields(
       { lesson_id: id, published: new Date('2026-01-01T00:00:00Z') },
-      { lesson_id: new mongoose.Types.ObjectId(id.toHexString()), published: new Date('2026-01-01T00:00:00Z') },
+      { lesson_id: id, published: new Date('2026-01-01T00:00:00Z') },
     ),
     [],
   );
 });
 
-test('apply only overwrites existing documents when asked to, and never deletes', async () => {
+test('apply only overwrites existing records when asked to, and never deletes', async () => {
   const calls = [];
-  const model = {
-    insertMany: async (rows) => calls.push(['insertMany', rows.length]),
-    updateOne: async (filter, update) => calls.push(['updateOne', filter, update]),
-    deleteMany: async () => assert.fail('không bao giờ xoá'),
+  const store = {
+    create: async (row) => calls.push(['create', row]),
+    updateById: async (change) => calls.push(['updateById', change]),
+    deleteById: async () => assert.fail('không bao giờ xoá'),
   };
   const plan = {
     create: [{ character: '日' }],
@@ -79,12 +78,12 @@ test('apply only overwrites existing documents when asked to, and never deletes'
     duplicates: [],
   };
 
-  await applyPlan({ model, plan, overwrite: false });
-  assert.deepEqual(calls, [['insertMany', 1]]);
+  await applyPlan({ store, plan, overwrite: false });
+  assert.deepEqual(calls, [['create', { character: '日' }]]);
 
   calls.length = 0;
-  await applyPlan({ model, plan, overwrite: true });
-  assert.deepEqual(calls[1], ['updateOne', { _id: 'k1' }, { $set: { character: '学', meaning: 'Học tập' } }]);
+  await applyPlan({ store, plan, overwrite: true });
+  assert.deepEqual(calls[1], ['updateById', { id: 'k1', set: { character: '学', meaning: 'Học tập' } }]);
 });
 
 test('unknown flags are rejected instead of silently ignored', () => {

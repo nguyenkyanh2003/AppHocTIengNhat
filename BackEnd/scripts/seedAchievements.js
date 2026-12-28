@@ -1,46 +1,21 @@
-import mongoose from 'mongoose';
-import dotenv from 'dotenv';
-import Achievement from '../model/Achievement.js';
-import { ACHIEVEMENTS as achievements } from './achievement-catalog.js';
+import { achievements } from '../src/shared/db/tables.js';
+import { ACHIEVEMENTS } from './achievement-catalog.js';
+import { readAll, tableStore } from './content-store.js';
+import { applyPlan, planUpserts, printPlan } from './content-upsert.js';
+import { runScript } from './run-script.js';
 
-dotenv.config({ quiet: true });
+/**
+ * Nạp danh mục huy hiệu. Danh mục trong mã nguồn luôn thắng: huy hiệu đã có được cập nhật
+ * theo tên và giữ nguyên mã, nên tiến độ người học vẫn trỏ đúng.
+ *
+ *   node scripts/seedAchievements.js [--dry-run]
+ */
+const run = async () => {
+  const dryRun = process.argv.includes('--dry-run');
+  const existing = await readAll(achievements, { where: { name: ACHIEVEMENTS.map((badge) => badge.name) } });
+  const plan = planUpserts({ rows: ACHIEVEMENTS, existing, keyOf: (badge) => badge.name });
+  if (!dryRun) await applyPlan({ store: tableStore(achievements), plan, overwrite: true });
+  printPlan('Huy hiệu', plan, { dryRun, overwrite: true });
+};
 
-const dryRun = process.argv.includes('--dry-run');
-
-async function seedAchievements() {
-  const mongoURI = process.env.MONGODB_URI;
-  if (!mongoURI) throw new Error('MONGODB_URI not defined in .env');
-
-  await mongoose.connect(mongoURI, { dbName: process.env.DB_NAME || 'AppHocTiengNhat' });
-  console.log(`✅ Connected to MongoDB${dryRun ? ' (--dry-run, không ghi)' : ''}`);
-
-  try {
-    const existing = new Set(
-      (await Achievement.find({ name: { $in: achievements.map((a) => a.name) } }).select('name').lean()).map(
-        (a) => a.name,
-      ),
-    );
-    const created = achievements.filter((a) => !existing.has(a.name)).length;
-
-    if (!dryRun) {
-      await Achievement.bulkWrite(
-        achievements.map((achievement) => ({
-          updateOne: {
-            filter: { name: achievement.name },
-            update: { $set: achievement, $setOnInsert: { is_active: true } },
-            upsert: true,
-          },
-        })),
-      );
-    }
-
-    console.log(`✨ ${achievements.length} huy hiệu: tạo mới ${created}, cập nhật ${achievements.length - created}`);
-  } finally {
-    await mongoose.connection.close();
-  }
-}
-
-seedAchievements().catch((error) => {
-  console.error('❌ Error seeding achievements:', error);
-  process.exit(1);
-});
+await runScript(run);

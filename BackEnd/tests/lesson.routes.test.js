@@ -15,7 +15,7 @@ const passthrough = (user) => (req, _res, next) => {
   next();
 };
 
-/** App tối thiểu: router thật + service giả + auth giả, không cần MongoDB. Mount path khớp app.js thật (`/api/lesson`, số ít). */
+/** App tối thiểu: router thật + service giả + auth giả, không cần MySQL. Mount path khớp app.js thật (`/api/lesson`, số ít). */
 const buildApp = (service) => {
   const app = express();
   app.use(express.json());
@@ -90,7 +90,7 @@ test('GET /:id bọc chi tiết bài trong `data`', async () => {
   assert.deepEqual(response.body.data.tuvungs, [{ _id: 'v1' }]);
 });
 
-test('GET /:id với id không phải ObjectId bị chặn 400', async () => {
+test('GET /:id với id không phải 24 ký tự hex bị chặn 400', async () => {
   const app = buildApp({ getDetail: async () => assert.fail('không được gọi service') });
 
   const response = await request(app).get('/api/lesson/khong-phai-object-id');

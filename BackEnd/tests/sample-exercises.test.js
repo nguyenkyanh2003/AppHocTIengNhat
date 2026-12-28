@@ -1,18 +1,28 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import mongoose from 'mongoose';
-
-import Exercise from '../model/Exercise.js';
 import { loadVideoKeyPhrases } from '../scripts/lesson-video-phrases.js';
 import { buildChoices, exercisesForLesson, grammarExerciseForLesson, SAMPLE_EXERCISES } from '../scripts/sample-exercises.js';
 import { SITUATIONAL_LESSONS } from '../scripts/situational-lessons.js';
+import { exerciseAnswers, exerciseQuestions, exercises } from '../src/shared/db/tables.js';
+import { problemsWriting } from './schema-rules.js';
 
 /**
  * Bài tập mẫu được nạp thẳng vào DB demo, nên lỗi dữ liệu chỉ lộ ra khi người
- * học làm bài. Kiểm ở đây những gì model không tự bắt được: đúng một đáp án
+ * học làm bài. Kiểm ở đây cả những gì MySQL không tự bắt được: đúng một đáp án
  * đúng, đáp án không trùng chữ, và đáp án đúng khớp bảng từ của bài.
  */
+
+const ID = 'x'.repeat(24);
+
+/** Những chỗ MySQL sẽ từ chối khi ghi bài tập này cùng câu hỏi và đáp án của nó. */
+const problemsOf = ({ questions, ...exercise }) => [
+  ...problemsWriting(exercises, { ...exercise, lesson_id: ID }),
+  ...questions.flatMap(({ answers, ...question }, position) => [
+    ...problemsWriting(exerciseQuestions, { ...question, exercise: ID, position }),
+    ...answers.flatMap((answer, order) => problemsWriting(exerciseAnswers, { ...answer, question: ID, position: order })),
+  ]),
+];
 
 test('every topic lesson gets a meaning, a reading and a dialogue exercise', () => {
   assert.equal(SAMPLE_EXERCISES.length, SITUATIONAL_LESSONS.length * 3);
@@ -21,12 +31,8 @@ test('every topic lesson gets a meaning, a reading and a dialogue exercise', () 
   assert.equal(new Set(keys).size, keys.length, 'tiêu đề bài tập không được trùng trong một bài');
 });
 
-test('every exercise passes the Exercise model validation', () => {
-  const lessonId = new mongoose.Types.ObjectId();
-  for (const { exercise } of SAMPLE_EXERCISES) {
-    const error = new Exercise({ ...exercise, lesson_id: lessonId }).validateSync();
-    assert.equal(error, undefined, `${exercise.title}: ${error?.message}`);
-  }
+test('every exercise fits its tables', () => {
+  for (const { exercise } of SAMPLE_EXERCISES) assert.deepEqual(problemsOf(exercise), [], exercise.title);
 });
 
 test('every question has four distinct answers and exactly one is correct', () => {
@@ -138,11 +144,10 @@ const grammars = [
   ['Thể bị động (〜られる)', 'Bị..., được...'],
 ].map(([title, meaning], index) => grammarOf(title, meaning, index));
 
-test('grammar exercises pass the model validation and have one correct answer out of four', () => {
+test('grammar exercises fit their tables and have one correct answer out of four', () => {
   const exercise = grammarExerciseForLesson(grammarLesson, grammars);
-  const error = new Exercise({ ...exercise, lesson_id: new mongoose.Types.ObjectId() }).validateSync();
 
-  assert.equal(error, undefined);
+  assert.deepEqual(problemsOf(exercise), []);
   assert.equal(exercise.type, 'Ngữ pháp');
   assert.equal(exercise.title, 'Ngữ pháp — Đi tàu');
   assert.equal(exercise.level, 'N4');

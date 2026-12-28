@@ -1,8 +1,8 @@
-import 'dotenv/config';
 import { readFile } from 'node:fs/promises';
-import mongoose from 'mongoose';
 
-import Vocabulary from '../model/Vocabulary.js';
+import { vocabularies as vocabularyTable } from '../src/shared/db/tables.js';
+import { readAll, tableStore } from './content-store.js';
+import { runScript } from './run-script.js';
 import { planVocabularyExamples } from './vocab-examples.js';
 
 /**
@@ -26,34 +26,21 @@ const run = async () => {
     readExamples('vocab-examples-authored.json'),
     readExamples('vocab-examples-tatoeba.json'),
   ]);
-  await mongoose.connect(process.env.MONGODB_URI, { dbName: process.env.DB_NAME || 'AppHocTiengNhat' });
-  console.log(`✅ Đã kết nối ${mongoose.connection.name}`);
 
-  try {
-    const vocabularies = await Vocabulary.find().select('word hiragana level examples').lean();
-    const updates = planVocabularyExamples({ vocabularies, authored, tatoeba });
-    const bySource = (source) => updates.filter((update) => update.source === source).length;
-    console.log(`\n📝 ${updates.length} từ sẽ có câu ví dụ: ${bySource('authored')} câu soạn, ${bySource('tatoeba')} câu Tatoeba`);
-    for (const update of updates.slice(0, 5)) console.log(`   • ${update.word}: ${update.examples[0].sentence}`);
+  const vocabularies = await readAll(vocabularyTable, { fields: ['word', 'hiragana', 'level', 'examples'] });
+  const updates = planVocabularyExamples({ vocabularies, authored, tatoeba });
+  const bySource = (source) => updates.filter((update) => update.source === source).length;
+  console.log(`\n📝 ${updates.length} từ sẽ có câu ví dụ: ${bySource('authored')} câu soạn, ${bySource('tatoeba')} câu Tatoeba`);
+  for (const update of updates.slice(0, 5)) console.log(`   • ${update.word}: ${update.examples[0].sentence}`);
 
-    if (!apply) {
-      console.log('\n🔍 Chỉ đọc. Chạy lại với --apply để ghi.');
-      return true;
-    }
-    for (const { id, examples } of updates) {
-      await Vocabulary.updateOne({ _id: id, $or: [{ examples: { $exists: false } }, { examples: { $size: 0 } }] }, { $set: { examples } });
-    }
-    const remaining = await Vocabulary.countDocuments({ $or: [{ examples: { $exists: false } }, { examples: { $size: 0 } }] });
-    console.log(`\n🔧 Đã ghi ${updates.length} từ · còn ${remaining} từ chưa có câu ví dụ`);
-    return true;
-  } finally {
-    await mongoose.disconnect();
+  if (!apply) {
+    console.log('\n🔍 Chỉ đọc. Chạy lại với --apply để ghi.');
+    return;
   }
+  const store = tableStore(vocabularyTable);
+  for (const { id, examples } of updates) await store.updateById({ id, set: { examples } });
+  const remaining = vocabularies.filter((word) => word.examples.length === 0).length - updates.length;
+  console.log(`\n🔧 Đã ghi ${updates.length} từ · còn ${remaining} từ chưa có câu ví dụ`);
 };
 
-run()
-  .then((ok) => process.exit(ok ? 0 : 1))
-  .catch((error) => {
-    console.error('❌', error.message);
-    process.exit(1);
-  });
+await runScript(run);

@@ -1,16 +1,15 @@
 import fs from 'node:fs/promises';
 
-import mongoose from 'mongoose';
-import dotenv from 'dotenv';
 
-import Vocabulary from '../model/Vocabulary.js';
 import {
   planTagUpdate,
   reviewTagRows,
   tagKey,
 } from '../src/modules/vocabulary/vocabulary-tags.review.js';
-
-dotenv.config();
+import { database } from '../src/shared/db/database.js';
+import { vocabularies } from '../src/shared/db/tables.js';
+import { readAll } from './content-store.js';
+import { runScript } from './run-script.js';
 
 const DEFAULT_FILE = 'data/vocabulary-tags.json';
 const LOG_LIMIT = 30;
@@ -41,63 +40,56 @@ const main = async () => {
   const { accepted, errors } = reviewTagRows(rows);
   printSample('Dòng lỗi, bỏ qua', errors, (e) => `dòng ${e.line}: ${e.messages.join(' ')}`);
 
-  const uri = process.env.MONGODB_URI;
-  if (!uri) throw new Error('Thiếu MONGODB_URI trong .env.');
-  await mongoose.connect(uri, { dbName: process.env.DB_NAME || 'AppHocTiengNhat' });
 
-  try {
-    const existing = await Vocabulary.find({})
-      .select('word hiragana level topic word_type difficulty')
-      .lean();
-    const byKey = new Map(existing.map((doc) => [tagKey(doc), doc]));
+  const existing = await readAll(vocabularies, {
+    fields: ['word', 'hiragana', 'level', 'topic', 'word_type', 'difficulty'],
+  });
+  const byKey = new Map(existing.map((doc) => [tagKey(doc), doc]));
 
-    const missing = [];
-    const mismatched = [];
-    const conflicts = [];
-    const writes = [];
-    let unchanged = 0;
+  const missing = [];
+  const mismatched = [];
+  const conflicts = [];
+  const writes = [];
+  let unchanged = 0;
 
-    for (const row of accepted) {
-      const doc = byKey.get(tagKey(row));
-      if (!doc) {
-        missing.push(row);
-        continue;
-      }
-
-      const plan = planTagUpdate(doc, row, { overwrite: args.overwrite });
-      if (plan.levelMismatch) {
-        mismatched.push({ row, level: doc.level });
-        continue;
-      }
-      plan.conflicts.forEach((conflict) => conflicts.push({ row, ...conflict }));
-      if (Object.keys(plan.set).length === 0) {
-        if (plan.conflicts.length === 0) unchanged += 1;
-        continue;
-      }
-      writes.push({ updateOne: { filter: { _id: doc._id }, update: { $set: plan.set } } });
+  for (const row of accepted) {
+    const doc = byKey.get(tagKey(row));
+    if (!doc) {
+      missing.push(row);
+      continue;
     }
 
-    printSample('Không có trong DB', missing, (r) => `${r.word} (${r.hiragana}) ${r.level}`);
-    printSample('Khác cấp độ, không ghi', mismatched, (m) =>
-      `${m.row.word} (${m.row.hiragana}): file ${m.row.level}, DB ${m.level}`);
-    printSample('Xung đột, không ghi (dùng --overwrite nếu chắc chắn)', conflicts, (c) =>
-      `${c.row.word} (${c.row.hiragana}) ${c.field}: DB "${c.current}" ≠ file "${c.incoming}"`);
-
-    if (!args.dryRun && writes.length > 0) {
-      await Vocabulary.bulkWrite(writes, { ordered: false });
+    const plan = planTagUpdate(doc, row, { overwrite: args.overwrite });
+    if (plan.levelMismatch) {
+      mismatched.push({ row, level: doc.level });
+      continue;
     }
-
-    const verb = args.dryRun ? 'sẽ cập nhật' : 'đã cập nhật';
-    console.log(`\nTổng: ${rows.length} dòng — ${verb} ${writes.length}, không đổi ${unchanged}, ` +
-      `xung đột ${conflicts.length}, khác cấp ${mismatched.length}, ` +
-      `không có trong DB ${missing.length}, lỗi ${errors.length}.`);
-    if (args.dryRun) console.log('(--dry-run: chưa ghi gì)');
-  } finally {
-    await mongoose.disconnect();
+    plan.conflicts.forEach((conflict) => conflicts.push({ row, ...conflict }));
+    if (Object.keys(plan.set).length === 0) {
+      if (plan.conflicts.length === 0) unchanged += 1;
+      continue;
+    }
+    writes.push({ id: doc._id, set: plan.set });
   }
+
+  printSample('Không có trong DB', missing, (r) => `${r.word} (${r.hiragana}) ${r.level}`);
+  printSample('Khác cấp độ, không ghi', mismatched, (m) =>
+    `${m.row.word} (${m.row.hiragana}): file ${m.row.level}, DB ${m.level}`);
+  printSample('Xung đột, không ghi (dùng --overwrite nếu chắc chắn)', conflicts, (c) =>
+    `${c.row.word} (${c.row.hiragana}) ${c.field}: DB "${c.current}" ≠ file "${c.incoming}"`);
+
+  if (!args.dryRun) {
+    // Nhiều từ nhận cùng một bộ nhãn: mỗi bộ một lệnh thay vì mỗi từ một lệnh.
+    for (const group of Map.groupBy(writes, ({ set }) => JSON.stringify(set)).values()) {
+      await database.on()(vocabularies.name).whereIn('id', group.map(({ id }) => id)).update(vocabularies.changes(group[0].set));
+    }
+  }
+
+  const verb = args.dryRun ? 'sẽ cập nhật' : 'đã cập nhật';
+  console.log(`\nTổng: ${rows.length} dòng — ${verb} ${writes.length}, không đổi ${unchanged}, ` +
+    `xung đột ${conflicts.length}, khác cấp ${mismatched.length}, ` +
+    `không có trong DB ${missing.length}, lỗi ${errors.length}.`);
+  if (args.dryRun) console.log('(--dry-run: chưa ghi gì)');
 };
 
-main().catch((error) => {
-  console.error(error.message);
-  process.exit(1);
-});
+await runScript(main);

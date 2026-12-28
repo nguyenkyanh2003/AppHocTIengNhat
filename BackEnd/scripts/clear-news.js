@@ -1,25 +1,8 @@
-import mongoose from 'mongoose';
-import dotenv from 'dotenv';
-import News from '../model/News.js';
+import { database } from '../src/shared/db/database.js';
+import { runScript } from './run-script.js';
 
-dotenv.config();
-
-const clearNews = async () => {
-    try {
-        const mongoURI = process.env.MONGODB_URI;
-        await mongoose.connect(mongoURI, {
-            dbName: process.env.DB_NAME || 'AppHocTiengNhat'
-        });
-        console.log('✅ Kết nối MongoDB thành công');
-
-        await News.deleteMany({});
-        console.log('✅ Đã xóa tất cả tin tức cũ');
-
-        await mongoose.disconnect();
-        console.log('✅ Ngắt kết nối MongoDB');
-    } catch (error) {
-        console.error('❌ Lỗi:', error);
-    }
-};
-
-clearNews();
+/** Xoá mọi bài đọc, để nạp lại bằng `seed-news.js`. */
+await runScript(async () => {
+  const removed = await database.on()('news').delete();
+  console.log(`🗑️  Đã xoá ${removed} bài đọc.`);
+});

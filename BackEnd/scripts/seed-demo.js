@@ -1,21 +1,17 @@
-
 import bcrypt from 'bcrypt';
-import dotenv from 'dotenv';
-import mongoose from 'mongoose';
 
-import ActivityEvent from '../model/ActivityEvent.js';
-import Exercise from '../model/Exercise.js';
-import ExerciseResult from '../model/ExerciseResult.js';
-import SRSProgress from '../model/SRSProgress.js';
-import StreakDay from '../model/StreakDay.js';
-import User from '../model/User.js';
-import UserAchievement from '../model/UserAchievement.js';
-import UserStreak from '../model/UserStreak.js';
-import Vocabulary from '../model/Vocabulary.js';
-import { unitOfWork } from '../src/shared/db/unit-of-work.js';
-import { streakService } from '../src/modules/streaks/streak.service.js';
+import { exerciseQuestionRepository } from '../src/modules/exercise/exercise-question.repository.js';
+import { exerciseSubmissionRepository } from '../src/modules/exercise/exercise-submission.repository.js';
 import { POLICY_VERSION } from '../src/modules/streaks/streak-policy.js';
+import { streakRepository } from '../src/modules/streaks/streak.repository.js';
 import { dayKey } from '../src/modules/streaks/streak-rules.js';
+import { streakService } from '../src/modules/streaks/streak.service.js';
+import { database } from '../src/shared/db/database.js';
+import {
+  activityEvents, exercises as exerciseTable, srsCards, streakDays, users, vocabularies,
+} from '../src/shared/db/tables.js';
+import { unitOfWork } from '../src/shared/db/unit-of-work.js';
+import { readAll, tableStore } from './content-store.js';
 import {
   buildBulkProgress,
   DEMO_DUE_COUNT,
@@ -26,110 +22,93 @@ import {
   DEMO_VOCABULARIES,
 } from './demo-dataset.js';
 import { buildDemoJournal, summarizeJournal } from './demo-history.js';
+import { runScript } from './run-script.js';
 import { SAMPLE_EXERCISES } from './sample-exercises.js';
-
-dotenv.config({ quiet: true });
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 const LEARNER = 'demo_hocvien';
 const ALL_ACCOUNTS = [...DEMO_USERS, ...DEMO_PEERS];
 
-const connect = async () => {
-  const uri = process.env.MONGODB_URI;
-  if (!uri) throw new Error('Thiếu MONGODB_URI trong .env');
-  await mongoose.connect(uri, { dbName: process.env.DB_NAME || 'AppHocTiengNhat' });
-  console.log(`✅ Đã kết nối ${mongoose.connection.name}`);
-};
-
 const upsertUsers = async (accounts) => {
-  const ids = new Map();
+  const store = tableStore(users);
+  const names = accounts.map((account) => account.username);
+  const readIds = async () =>
+    new Map((await readAll(users, { where: { TenDangNhap: names }, fields: ['TenDangNhap'] })).map((user) => [user.TenDangNhap, user._id]));
+  const existing = await readIds();
   for (const account of accounts) {
-    const hashed = await bcrypt.hash(account.password, 10);
-    const doc = await User.findOneAndUpdate(
-      { TenDangNhap: account.username },
-      {
-        $set: {
-          HoTen: account.fullName,
-          MatKhau: hashed,
-          Email: account.email,
-          TrinhDo: account.level,
-          VaiTro: account.role,
-          role: account.role,
-        },
-      },
-      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
-    );
-    ids.set(account.username, doc._id);
+    const doc = {
+      TenDangNhap: account.username,
+      HoTen: account.fullName,
+      MatKhau: await bcrypt.hash(account.password, 10),
+      Email: account.email,
+      TrinhDo: account.level,
+      VaiTro: account.role,
+    };
+    const id = existing.get(account.username);
+    if (id) await store.updateById({ id, set: doc });
+    else await store.create(doc);
   }
   console.log(`👤 ${accounts.length} tài khoản`);
-  return ids;
+  return readIds();
 };
 
 /**
- * Upsert theo (`word`, `hiragana`) — đúng unique index của `Vocabulary`. Từ đã
- * có giữ nguyên nghĩa và ví dụ; không đụng `lesson` — liên kết từ–bài thuộc về
- * `seed-situational-lessons.js`.
+ * Từ nhận ra theo khoá duy nhất (`word`, `hiragana`). Từ đã có giữ nguyên nghĩa và ví dụ;
+ * không đụng `lesson`: liên kết từ–bài thuộc về `seed-situational-lessons.js`.
  */
 const upsertVocabularies = async () => {
-  const ids = new Map();
-  for (const { word, hiragana, ...content } of DEMO_VOCABULARIES) {
-    const doc = await Vocabulary.findOneAndUpdate(
-      { word, hiragana },
-      { $setOnInsert: content },
-      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
-    );
-    ids.set(word, doc._id);
-  }
+  const keyOf = ({ word, hiragana }) => `${word}|${hiragana}`;
+  const wanted = new Set(DEMO_VOCABULARIES.map(keyOf));
+  const readIds = async () =>
+    new Map((await readAll(vocabularies, { where: { word: DEMO_VOCABULARIES.map((row) => row.word) }, fields: ['word', 'hiragana'] }))
+      .filter((row) => wanted.has(keyOf(row)))
+      .map((row) => [row.word, row._id]));
+  const existing = await readIds();
+  for (const row of DEMO_VOCABULARIES) if (!existing.has(row.word)) await tableStore(vocabularies).create(row);
   console.log(`📝 ${DEMO_VOCABULARIES.length} từ vựng`);
-  return ids;
+  return readIds();
 };
 
-const upsertCard = (userId, itemId, { box, streak, dueInDays }, now) => ({
-  updateOne: {
-    filter: { user: userId, item_id: itemId, item_type: 'Vocabulary' },
-    update: { $set: { box, streak, next_review: new Date(now + dueInDays * DAY_IN_MS) } },
-    upsert: true,
-  },
-});
+/** Đặt thẻ đúng hộp và lịch của kịch bản demo; thẻ đã có thì đặt lại. */
+const upsertCards = async (userId, cards) => {
+  if (cards.length === 0) return;
+  const now = Date.now();
+  const rows = cards.map(({ wordId, box, streak, dueInDays }) =>
+    srsCards.newRow({
+      user: userId, item_type: 'Vocabulary', vocabulary: wordId, box, streak, next_review: new Date(now + dueInDays * DAY_IN_MS),
+    }));
+  await database.on()(srsCards.name).insert(rows)
+    .onConflict(['user_id', 'vocabulary_id']).merge(['box', 'streak', 'next_review', 'updated_at']);
+};
 
 /** Thẻ SRS dựng sẵn của học viên: có thẻ quá hạn, đến hạn hôm nay và chưa tới hạn. */
 const upsertLearnerCards = async (learnerId, vocabularyIds) => {
-  const now = Date.now();
-  const ops = DEMO_SRS_PROGRESS.filter((row) => vocabularyIds.has(row.word)).map((row) =>
-    upsertCard(learnerId, vocabularyIds.get(row.word), row, now),
-  );
-  await SRSProgress.bulkWrite(ops);
-  console.log(`🔁 ${ops.length} thẻ SRS của học viên, ${DEMO_DUE_COUNT} thẻ đến hạn`);
+  const cards = DEMO_SRS_PROGRESS.filter((row) => vocabularyIds.has(row.word))
+    .map((row) => ({ ...row, wordId: vocabularyIds.get(row.word) }));
+  await upsertCards(learnerId, cards);
+  console.log(`🔁 ${cards.length} thẻ SRS của học viên, ${DEMO_DUE_COUNT} thẻ đến hạn`);
 };
 
 /**
  * Thêm `count` thẻ đến hạn trên các từ N5 có sẵn, ngoài bộ 15 từ demo. Chọn
- * theo `_id` tăng dần (lùi `offset` từ) nên chạy lại vẫn là đúng những từ đó.
+ * theo mã tăng dần (lùi `offset` từ) nên chạy lại vẫn là đúng những từ đó.
  */
 const upsertBulkCards = async (userId, count, excludeIds, offset = 0) => {
-  const words = await Vocabulary.find({ level: 'N5', _id: { $nin: excludeIds } })
-    .sort({ _id: 1 })
-    .skip(offset)
-    .limit(count)
-    .select('_id')
-    .lean();
-  const now = Date.now();
-  const schedule = buildBulkProgress(words.length);
-  if (words.length > 0) {
-    await SRSProgress.bulkWrite(words.map((word, index) => upsertCard(userId, word._id, schedule[index], now)));
-  }
-  return words.length;
+  const wordIds = await database.on()(vocabularies.name).where({ level: 'N5' }).whereNotIn('id', excludeIds)
+    .orderBy('id').offset(offset).limit(count).pluck('id');
+  const schedule = buildBulkProgress(wordIds.length);
+  await upsertCards(userId, wordIds.map((wordId, index) => ({ ...schedule[index], wordId })));
+  return wordIds.length;
 };
 
-/** Bài tập mẫu có thật trong DB, theo cấp của user, kèm câu hỏi và `_id` đáp án. */
-const sampleExercisesFor = (levels) =>
-  Exercise.find({
-    title: { $in: SAMPLE_EXERCISES.map((row) => row.exercise.title) },
-    level: { $in: levels },
-    is_active: true,
-  })
-    .sort({ _id: 1 })
-    .lean();
+/** Bài tập mẫu có thật trong DB, theo cấp của user, kèm câu hỏi và mã đáp án. */
+const sampleExercisesFor = async (levels) => {
+  const rows = await readAll(exerciseTable, {
+    where: { title: SAMPLE_EXERCISES.map((row) => row.exercise.title), level: levels, is_active: true },
+  });
+  const questions = await exerciseQuestionRepository.findByExercises(rows.map((row) => row._id));
+  return rows.map((row) => ({ ...row, questions: questions.get(row._id) ?? [] }));
+};
 
 /**
  * Ghi lịch sử học của một user trong **một** transaction: event, kết quả bài
@@ -138,18 +117,14 @@ const sampleExercisesFor = (levels) =>
  */
 const seedHistory = ({ userId, username, profile, exercises }) =>
   unitOfWork.run(async ({ session }) => {
-    const cards = await SRSProgress.find({ user: userId, item_type: 'Vocabulary' })
-      .sort({ _id: 1 })
-      .select('_id')
-      .session(session)
-      .lean();
+    // Khoá dòng tóm tắt trước như mọi đường ghi khác, để không giẫm lên lượt học thật.
+    const current = await streakRepository.ensureSummary({ userId, session });
+    const cards = await readAll(srsCards, { where: { user: userId, item_type: 'Vocabulary' }, fields: ['user'], session });
+    const readDays = (status) => readAll(streakDays, { where: { user: userId, status }, fields: ['day_key'], session });
     // Chỉ ngày đã có hoạt động thật mới được giữ nguyên. Ngày `legacy` (chép từ
     // thời đăng nhập cũng tính) không chứng minh được là có học, nên được nâng
     // lên `studied` và giữ dấu nguồn, đúng như đường ghi thật làm (spec §3.2).
-    const studiedBefore = await StreakDay.find({ user: userId, status: 'studied' })
-      .select('day_key')
-      .session(session)
-      .lean();
+    const studiedBefore = await readDays('studied');
     const journal = buildDemoJournal({
       userId,
       username,
@@ -160,43 +135,38 @@ const seedHistory = ({ userId, username, profile, exercises }) =>
       skipDays: new Set(studiedBefore.map((day) => day.day_key)),
     });
 
-    if (journal.events.length > 0) await ActivityEvent.insertMany(journal.events, { session });
-    if (journal.results.length > 0) await ExerciseResult.insertMany(journal.results, { session });
-    if (journal.days.length > 0) {
-      await StreakDay.bulkWrite(
-        journal.days.map(({ user, day_key: day, origin, status, ...counts }) => ({
-          updateOne: {
-            filter: { user, day_key: day },
-            update: { $set: { status }, $setOnInsert: { origin }, $inc: counts },
-            upsert: true,
-          },
-        })),
-        { session },
-      );
+    if (journal.events.length > 0) {
+      await session(activityEvents.name).insert(journal.events.map((event) => activityEvents.newRow(event)));
+    }
+    for (const result of journal.results) await exerciseSubmissionRepository.createResult(result, { session });
+    for (const day of journal.days) {
+      await streakRepository.upsertDay({
+        userId,
+        dayKey: day.day_key,
+        status: day.status,
+        origin: day.origin,
+        incDirectXp: day.direct_xp,
+        incReviewCount: day.review_count,
+        incCorrect: day.correct_self_reports,
+        incWrong: day.wrong_self_reports,
+        session,
+      });
     }
 
     // Tóm tắt suy ra lại từ **toàn bộ** nhật ký của user, kể cả hoạt động thật.
-    const studied = await StreakDay.find({ user: userId, status: 'studied' }).select('day_key').session(session).lean();
-    const [xp] = await ActivityEvent.aggregate([
-      { $match: { user: userId } },
-      { $group: { _id: null, total: { $sum: '$xp_delta' } } },
-    ]).session(session);
-    const current = await UserStreak.findOne({ user: userId }).session(session).lean();
+    const studied = await readDays('studied');
+    const [{ total }] = await session(activityEvents.name).where({ user_id: userId }).sum({ total: 'xp_delta' });
 
-    const legacyDays = await StreakDay.countDocuments({ user: userId, status: 'legacy' }).session(session);
-
-    const summary = summarizeJournal({ studiedDays: studied.map((day) => day.day_key), totalXp: xp?.total ?? 0 });
-    summary.legacy_day_count = legacyDays;
+    const summary = summarizeJournal({ studiedDays: studied.map((day) => day.day_key), totalXp: total ?? 0 });
+    summary.legacy_day_count = (await readDays('legacy')).length;
     // Mốc cũ (baseline legacy) chỉ được giữ, không bị hạ.
-    summary.longest_streak = Math.max(summary.longest_streak, current?.longest_streak ?? 0);
-    if (current?.tracking_started_day && current.tracking_started_day < summary.tracking_started_day) {
+    summary.longest_streak = Math.max(summary.longest_streak, current.longest_streak);
+    if (current.tracking_started_day && current.tracking_started_day < summary.tracking_started_day) {
       summary.tracking_started_day = current.tracking_started_day;
     }
-    await UserStreak.updateOne(
-      { user: userId },
-      { $set: { ...summary, policy_version: POLICY_VERSION }, $inc: { revision: 1 } },
-      { upsert: true, session },
-    );
+    await streakRepository.casSummary({
+      userId, expectedRevision: current.revision, patch: { ...summary, policy_version: POLICY_VERSION }, session,
+    });
 
     const awarded = await streakService.awardEarnedAchievements(userId, { session });
     return { ...journal, summary, awarded };
@@ -256,28 +226,13 @@ const seed = async ({ withProgress, withHistory, bulk }) => {
 };
 
 /**
- * Xoá tài khoản demo và mọi dữ liệu học của họ. Từ vựng giữ lại: chúng nằm
- * trong bộ bài chủ đề và có thể là từ của đợt import.
+ * Xoá tài khoản demo; mọi dữ liệu học của họ mất theo nhờ khoá ngoại. Từ vựng giữ lại:
+ * chúng nằm trong bộ bài chủ đề và có thể là từ của đợt nhập giáo trình.
  */
 const reset = async () => {
-  const users = await User.find({ TenDangNhap: { $in: ALL_ACCOUNTS.map((account) => account.username) } })
-    .select('_id')
-    .lean();
-  const userIds = users.map((user) => user._id);
-  const byUser = { user: { $in: userIds } };
-
-  const removed = {
-    srs: (await SRSProgress.deleteMany(byUser)).deletedCount,
-    events: (await ActivityEvent.deleteMany(byUser)).deletedCount,
-    days: (await StreakDay.deleteMany(byUser)).deletedCount,
-    results: (await ExerciseResult.deleteMany({ user_id: { $in: userIds } })).deletedCount,
-    badges: (await UserAchievement.deleteMany(byUser)).deletedCount,
-    streak: (await UserStreak.deleteMany(byUser)).deletedCount,
-    users: (await User.deleteMany({ _id: { $in: userIds } })).deletedCount,
-  };
-
-  console.log('🗑️  Đã xoá dữ liệu demo:');
-  for (const [name, count] of Object.entries(removed)) console.log(`   ${name.padEnd(8)} ${count}`);
+  const removed = await database.on()(users.name)
+    .whereIn('username', ALL_ACCOUNTS.map((account) => account.username)).delete();
+  console.log(`🗑️  Đã xoá ${removed} tài khoản demo cùng dữ liệu học của họ.`);
 };
 
 /** `--bulk=<n>`: số nguyên dương có trần, để một lần gõ nhầm không tạo hàng nghìn thẻ. */
@@ -294,22 +249,14 @@ const bulkCount = (args) => {
 const main = async () => {
   const args = process.argv.slice(2);
   const bulk = bulkCount(args);
-  await connect();
-  try {
-    if (args.includes('--reset')) await reset();
-    else {
-      await seed({
-        withProgress: !args.includes('--no-progress'),
-        withHistory: !args.includes('--no-history'),
-        bulk,
-      });
-    }
-  } finally {
-    await mongoose.disconnect();
+  if (args.includes('--reset')) await reset();
+  else {
+    await seed({
+      withProgress: !args.includes('--no-progress'),
+      withHistory: !args.includes('--no-history'),
+      bulk,
+    });
   }
 };
 
-main().catch((error) => {
-  console.error('❌ Lỗi khi chạy seed-demo:', error.message);
-  process.exitCode = 1;
-});
+await runScript(main);

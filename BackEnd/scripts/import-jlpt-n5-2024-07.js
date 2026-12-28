@@ -1,11 +1,10 @@
-import 'dotenv/config';
 import { access, copyFile, mkdir, readFile } from 'node:fs/promises';
-import mongoose from 'mongoose';
 
-import JLPT from '../model/JLPT.js';
+import { jlptStore, readExams } from './content-store.js';
 import { applyPlan, parseFlags, planUpserts, printPlan } from './content-upsert.js';
 import { audioFilesOf, linkExamAudio } from './jlpt-audio.js';
 import { buildMockExam, validateMockExam } from './jlpt-mock.js';
+import { runScript } from './run-script.js';
 
 /**
  * Nạp đề N5 tháng 7/2024 kèm phần Nghe tháng 7/2017.
@@ -47,26 +46,16 @@ const run = async () => {
 
   const exam = buildMockExam(linkExamAudio(raw, `/uploads/DeThi/${EXAM}`));
 
-  await mongoose.connect(process.env.MONGODB_URI, { dbName: process.env.DB_NAME || 'AppHocTiengNhat' });
-  try {
-    const existing = await JLPT.find({ title: exam.title }).lean();
-    const plan = planUpserts({ rows: [exam], existing, keyOf: (doc) => doc.title });
-    if (!flags.dryRun) {
-      // Chép file trước khi ghi đề: đề hiện ra là nghe được ngay.
-      await mkdir(AUDIO_TARGET, { recursive: true });
-      await Promise.all(files.map((file) => copyFile(new URL(file, AUDIO_SOURCE), new URL(file, AUDIO_TARGET))));
-      await applyPlan({ model: JLPT, plan, overwrite: flags.overwrite });
-    }
-    printPlan(exam.title, plan, flags);
-    console.log(`   file nghe    ${files.length}`);
-  } finally {
-    await mongoose.disconnect();
+  const existing = await readExams([exam.title]);
+  const plan = planUpserts({ rows: [exam], existing, keyOf: (doc) => doc.title });
+  if (!flags.dryRun) {
+    // Chép file trước khi ghi đề: đề hiện ra là nghe được ngay.
+    await mkdir(AUDIO_TARGET, { recursive: true });
+    await Promise.all(files.map((file) => copyFile(new URL(file, AUDIO_SOURCE), new URL(file, AUDIO_TARGET))));
+    await applyPlan({ store: jlptStore, plan, overwrite: flags.overwrite });
   }
+  printPlan(exam.title, plan, flags);
+  console.log(`   file nghe    ${files.length}`);
 };
 
-run()
-  .then(() => process.exit(0))
-  .catch((error) => {
-    console.error('❌', error.message);
-    process.exit(1);
-  });
+await runScript(run);

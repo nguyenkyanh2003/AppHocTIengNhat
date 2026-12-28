@@ -32,7 +32,7 @@ const recordingService = (overrides = {}) => {
   };
 };
 
-/** App tối thiểu: router thật + service giả + auth giả, không cần MongoDB. */
+/** App tối thiểu: router thật + service giả + auth giả, không cần MySQL. */
 const buildApp = (service, { authenticateAsAdmin = asUser } = {}) => {
   const app = express();
   app.use(express.json());

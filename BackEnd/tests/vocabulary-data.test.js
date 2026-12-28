@@ -12,7 +12,7 @@ import { reviewTagRows, tagKey } from '../src/modules/vocabulary/vocabulary-tags
  * Kho từ vựng dựng lại từ repo phải ra đúng kho đang chạy: nhập các file trong
  * `data/vocabulary/`, áp `vocabulary-fixes.json` (không còn gì để ghi), seed bài
  * tình huống, gắn `vocabulary-tags.json`. Test này giữ bốn nguồn đó khớp nhau mà
- * không cần MongoDB.
+ * không cần MySQL.
  */
 
 const LEVEL_FILES = Object.freeze({ N5: 'n5.csv', N4: 'n4.csv', N3: 'n3.csv', N2: 'n2.csv', N1: 'n1.csv' });

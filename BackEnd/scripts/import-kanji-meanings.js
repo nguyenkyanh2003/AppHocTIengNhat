@@ -1,9 +1,10 @@
-import 'dotenv/config';
 import { readFile } from 'node:fs/promises';
-import mongoose from 'mongoose';
 
-import Kanji from '../model/Kanji.js';
+import { kanjiRepository } from '../src/modules/kanji/kanji.repository.js';
+import { kanjis } from '../src/shared/db/tables.js';
+import { readAll } from './content-store.js';
 import { planKanjiMeanings } from './kanji-meanings.js';
+import { runScript } from './run-script.js';
 
 /**
  * Điền nghĩa tiếng Việt (và sửa âm Hán Việt nhập máy) cho Kanji N3–N1
@@ -24,50 +25,34 @@ const readVietnamese = async () => {
   return Object.assign({}, ...parts);
 };
 
-const missingMeaning = { $or: [{ meaning: { $exists: false } }, { meaning: null }, { meaning: '' }] };
-
 const run = async () => {
   const unknown = process.argv.slice(2).filter((flag) => flag !== '--apply');
   if (unknown.length > 0) throw new Error(`Cờ không nhận ra: ${unknown.join(', ')}`);
   const apply = process.argv.includes('--apply');
 
   const vietnamese = await readVietnamese();
-  await mongoose.connect(process.env.MONGODB_URI, { dbName: process.env.DB_NAME || 'AppHocTiengNhat' });
-  console.log(`✅ Đã kết nối ${mongoose.connection.name}`);
 
-  try {
-    const kanji = await Kanji.find().select('character hanviet meaning level').lean();
-    const updates = planKanjiMeanings({ kanji, vietnamese });
-    const before = new Map(kanji.map((item) => [String(item._id), item.hanviet ?? '']));
-    const renamed = updates.filter(
-      (update) => update.set.hanviet && update.set.hanviet !== before.get(String(update.id)).normalize('NFC'),
-    );
-    const normalized = updates.filter((update) => update.set.hanviet).length - renamed.length;
-    console.log(
-      `\n📝 ${updates.length} chữ sẽ có nghĩa tiếng Việt · ${renamed.length} chữ sửa âm Hán Việt · ${normalized} chữ chỉ chuẩn hoá Unicode`,
-    );
-    for (const update of renamed.slice(0, 12)) {
-      console.log(`   • ${update.character}: ${before.get(String(update.id)) || '—'} → ${update.set.hanviet} (${update.set.meaning})`);
-    }
-
-    if (!apply) {
-      console.log('\n🔍 Chỉ đọc. Chạy lại với --apply để ghi.');
-      return true;
-    }
-    for (const { id, set } of updates) {
-      await Kanji.updateOne({ _id: id, ...missingMeaning }, { $set: set });
-    }
-    const remaining = await Kanji.countDocuments(missingMeaning);
-    console.log(`\n🔧 Đã ghi ${updates.length} chữ · còn ${remaining} chữ chưa có nghĩa tiếng Việt`);
-    return true;
-  } finally {
-    await mongoose.disconnect();
+  const kanji = await readAll(kanjis, { fields: ['character', 'hanviet', 'meaning', 'level'] });
+  const updates = planKanjiMeanings({ kanji, vietnamese });
+  const before = new Map(kanji.map((item) => [String(item._id), item.hanviet ?? '']));
+  const renamed = updates.filter(
+    (update) => update.set.hanviet && update.set.hanviet !== before.get(String(update.id)).normalize('NFC'),
+  );
+  const normalized = updates.filter((update) => update.set.hanviet).length - renamed.length;
+  console.log(
+    `\n📝 ${updates.length} chữ sẽ có nghĩa tiếng Việt · ${renamed.length} chữ sửa âm Hán Việt · ${normalized} chữ chỉ chuẩn hoá Unicode`,
+  );
+  for (const update of renamed.slice(0, 12)) {
+    console.log(`   • ${update.character}: ${before.get(String(update.id)) || '—'} → ${update.set.hanviet} (${update.set.meaning})`);
   }
+
+  if (!apply) {
+    console.log('\n🔍 Chỉ đọc. Chạy lại với --apply để ghi.');
+    return;
+  }
+  for (const { id, set } of updates) await kanjiRepository.updateById({ id, set });
+  const remaining = (await readAll(kanjis, { fields: ['meaning'] })).filter((item) => !item.meaning).length;
+  console.log(`\n🔧 Đã ghi ${updates.length} chữ · còn ${remaining} chữ chưa có nghĩa tiếng Việt`);
 };
 
-run()
-  .then((ok) => process.exit(ok ? 0 : 1))
-  .catch((error) => {
-    console.error('❌', error.message);
-    process.exit(1);
-  });
+await runScript(run);

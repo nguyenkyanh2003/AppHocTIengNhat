@@ -1,16 +1,12 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import mongoose from 'mongoose';
-import dotenv from 'dotenv';
-
-import Vocabulary from '../model/Vocabulary.js';
-import Lesson from '../model/Lesson.js';
 import { mapHeaders, planWordUpdate, reviewRows } from '../src/modules/vocabulary/vocabulary-import.review.js';
 import { parseCsv, parseWorkbook } from '../src/modules/vocabulary/vocabulary-import.file.js';
-
-dotenv.config();
-
+import { vocabularyRepository } from '../src/modules/vocabulary/vocabulary.repository.js';
+import { lessons, vocabularies } from '../src/shared/db/tables.js';
+import { countAll, readAll } from './content-store.js';
+import { runScript } from './run-script.js';
 
 const LOG_LIMIT_DEFAULT = 50;
 
@@ -45,72 +41,47 @@ const readFile = async (file) => {
   throw new Error(`Định dạng không hỗ trợ: ${extension || '(không có đuôi)'}. Dùng .csv hoặc .xlsx.`);
 };
 
-const connect = async () => {
-  const uri = process.env.MONGODB_URI;
-  if (!uri) throw new Error('Thiếu MONGODB_URI trong .env.');
-  await mongoose.connect(uri, { dbName: process.env.DB_NAME || 'AppHocTiengNhat' });
-};
+const INSERT_BATCH = 250;
+
+const keyOf = ({ word, hiragana }) => `${word}|${hiragana}`;
 
 /**
- * Ghi một từ, trả về việc đã xảy ra: `created`, `updated` hay `unchanged`.
- *
- * Phân biệt `updated` với `unchanged` để báo cáo nói được sự thật. Chạy lại
- * cùng một file mà thấy "đã cập nhật 800 từ" thì không ai biết upsert có thật
- * sự idempotent hay không; thấy "800 không đổi" thì biết ngay.
- *
- * `$setOnInsert` cho `lesson`: đã gán bài rồi thì lần nhập sau không được
- * lặng lẽ gỡ ra chỉ vì file lần này không có cột bài học.
+ * Các trường file **thật sự có**. Ghi `null` đè lên giá trị đã có nghĩa là một file thiếu
+ * cột sẽ xoá sạch dữ liệu của lần nhập trước — vd nhập bổ sung cấp độ xong rồi nhập lại
+ * file gốc là mất hết Hán-Việt.
  */
-const upsertWord = async (row, { lessonId, overwrite }) => {
-  const key = { word: row.word, hiragana: row.hiragana };
-  const existing = await Vocabulary.findOne(key).lean();
-
-  // Chỉ ghi những trường file **thật sự có**. Ghi `null` đè lên giá trị đã có
-  // nghĩa là một file thiếu cột sẽ xoá sạch dữ liệu của lần nhập trước — vd
-  // nhập bổ sung cấp độ xong rồi nhập lại file gốc là mất hết Hán-Việt.
-  const incoming = { meaning: row.meaning };
-  if (row.usage_context) incoming.usage_context = row.usage_context;
-  if (row.level) incoming.level = row.level;
-  if (row.hanviet) incoming.hanviet = row.hanviet;
-  if (row.verb_group) incoming.verb_group = row.verb_group;
-  if (row.lessonTitle) incoming.source_lesson = row.lessonTitle;
-  if (row.examples.length > 0) incoming.examples = row.examples;
-  if (lessonId) incoming.lesson = lessonId;
-
-  if (!existing) {
-    await Vocabulary.updateOne(key, { $set: incoming }, { upsert: true, runValidators: true });
-    return { outcome: 'created', conflicts: [] };
-  }
-
-  const planned = planWordUpdate(existing, incoming, { overwrite });
-  const { fields } = planned;
-  const conflicts = planned.conflicts.map((conflict) => ({ line: row.line, word: row.word, ...conflict }));
-
-  if (Object.keys(fields).length === 0) {
-    return { outcome: conflicts.length > 0 ? 'conflict' : 'unchanged', conflicts };
-  }
-
-  await Vocabulary.updateOne(key, { $set: fields }, { runValidators: true });
-  return { outcome: conflicts.length > 0 ? 'conflict' : 'updated', conflicts };
-};
+const incomingFields = (row, lessonId) => ({
+  meaning: row.meaning,
+  ...(row.usage_context && { usage_context: row.usage_context }),
+  ...(row.level && { level: row.level }),
+  ...(row.hanviet && { hanviet: row.hanviet }),
+  ...(row.verb_group && { verb_group: row.verb_group }),
+  ...(row.lessonTitle && { source_lesson: row.lessonTitle }),
+  ...(row.examples.length > 0 && { examples: row.examples }),
+  ...(lessonId && { lesson: lessonId }),
+});
 
 /**
- * Tìm các cặp `(word, hiragana)` đã trùng sẵn trong DB.
+ * Chia các dòng của file thành từ mới, từ cần sửa, từ không đổi và xung đột.
  *
- * Phải chạy **trước** khi ghi. Unique index `(word, hiragana)` là thứ khiến
- * upsert an toàn, nhưng Mongoose không dựng được index đó nếu dữ liệu hiện có
- * đã vi phạm — và nó báo lỗi qua event `index` của model chứ không ném ra chỗ
- * gọi. Không kiểm ở đây thì kịch bản tệ nhất là: index không tồn tại, upsert
- * vẫn chạy, và bản sao cứ sinh ra trong im lặng đúng như công cụ cũ.
+ * Phân biệt "cập nhật" với "không đổi" để báo cáo nói được sự thật: chạy lại cùng một file
+ * mà thấy "đã cập nhật 800 từ" thì không ai biết lần nhập có thật sự lặp lại được không.
  */
-const findExistingDuplicates = async () => {
-  const groups = await Vocabulary.aggregate([
-    { $group: { _id: { word: '$word', hiragana: '$hiragana' }, count: { $sum: 1 } } },
-    { $match: { count: { $gt: 1 } } },
-    { $sort: { count: -1 } },
-    { $limit: 20 },
-  ]);
-  return groups;
+const planImport = (rows, existing, { lessonId, overwrite }) => {
+  const plan = { created: [], updated: [], unchanged: 0, conflicts: [] };
+  for (const row of rows) {
+    const incoming = incomingFields(row, lessonId);
+    const current = existing.get(keyOf(row));
+    if (!current) {
+      plan.created.push({ word: row.word, hiragana: row.hiragana, ...incoming });
+      continue;
+    }
+    const { fields, conflicts } = planWordUpdate(current, incoming, { overwrite });
+    if (Object.keys(fields).length > 0) plan.updated.push({ id: current._id, fields });
+    else if (conflicts.length === 0) plan.unchanged += 1;
+    plan.conflicts.push(...conflicts.map((conflict) => ({ line: row.line, word: row.word, ...conflict })));
+  }
+  return plan;
 };
 
 const printErrors = (errors, limit) => {
@@ -168,62 +139,38 @@ const main = async () => {
     return;
   }
 
-  await connect();
-  try {
-    const duplicates = await findExistingDuplicates();
-    if (duplicates.length > 0) {
-      console.error(`\n❌ DB đang có ${duplicates.length} cặp (từ, cách đọc) bị trùng sẵn.`);
-      console.error('   Phải dọn trước khi nhập, nếu không unique index không dựng được:');
-      for (const group of duplicates) {
-        console.error(`   · ${group._id.word} (${group._id.hiragana}) — ${group.count} bản ghi`);
-      }
-      process.exitCode = 1;
-      return;
-    }
-
-    let lessonId = null;
-    if (args.lesson) {
-      const lesson = await Lesson.findOne({ title: args.lesson }).lean();
-      // Không tự tạo bài học: một lỗi gõ tên sẽ sinh ra bài ma, và từ vựng
-      // rơi vào đó thì không ai tìm thấy.
-      if (!lesson) throw new Error(`Không tìm thấy bài học có title "${args.lesson}".`);
-      lessonId = lesson._id;
-    }
-
-    const tally = { created: 0, updated: 0, unchanged: 0, conflict: 0 };
-    const conflicts = [];
-    for (const row of accepted) {
-      const result = await upsertWord(row, { lessonId, overwrite: args.overwrite });
-      tally[result.outcome] += 1;
-      conflicts.push(...result.conflicts);
-    }
-
-    console.log(
-      `
-✅ Ghi xong: ${tally.created} thêm mới · ${tally.updated} cập nhật · ${tally.unchanged} không đổi`,
-    );
-    if (conflicts.length > 0) {
-      console.log(`
-⚠️  ${conflicts.length} giá trị khác với DB, KHÔNG ghi đè:`);
-      for (const conflict of conflicts.slice(0, args.maxErrors)) {
-        console.log(`   dòng ${String(conflict.line).padStart(4)} · ${conflict.word} · ${conflict.field}`);
-        console.log(`        DB đang có : ${conflict.current}`);
-        console.log(`        file muốn  : ${conflict.incoming}`);
-      }
-      if (conflicts.length > args.maxErrors) {
-        console.log(`   … và ${conflicts.length - args.maxErrors} xung đột nữa.`);
-      }
-      console.log('   Thêm --overwrite nếu muốn file thắng.');
-    }
-    console.log(`   Tổng số từ trong DB: ${await Vocabulary.countDocuments()}`);
-  } finally {
-    await mongoose.disconnect();
+  let lessonId = null;
+  if (args.lesson) {
+    const lesson = (await readAll(lessons, { where: { title: args.lesson }, fields: ['title'] }))[0];
+    // Không tự tạo bài học: một lỗi gõ tên sẽ sinh ra bài ma, và từ vựng
+    // rơi vào đó thì không ai tìm thấy.
+    if (!lesson) throw new Error(`Không tìm thấy bài học có title "${args.lesson}".`);
+    lessonId = lesson._id;
   }
+
+  const existing = new Map((await readAll(vocabularies)).map((word) => [keyOf(word), word]));
+  const { created, updated, unchanged, conflicts } = planImport(accepted, existing, { lessonId, overwrite: args.overwrite });
+  for (let at = 0; at < created.length; at += INSERT_BATCH) {
+    await vocabularyRepository.insertMany(created.slice(at, at + INSERT_BATCH));
+  }
+  for (const { id, fields } of updated) await vocabularyRepository.updateById(id, fields);
+
+  console.log(`\n✅ Ghi xong: ${created.length} thêm mới · ${updated.length} cập nhật · ${unchanged} không đổi`);
+  if (conflicts.length > 0) {
+    console.log(`\n⚠️  ${conflicts.length} giá trị khác với DB, KHÔNG ghi đè:`);
+    for (const conflict of conflicts.slice(0, args.maxErrors)) {
+      console.log(`   dòng ${String(conflict.line).padStart(4)} · ${conflict.word} · ${conflict.field}`);
+      console.log(`        DB đang có : ${conflict.current}`);
+      console.log(`        file muốn  : ${conflict.incoming}`);
+    }
+    if (conflicts.length > args.maxErrors) {
+      console.log(`   … và ${conflicts.length - args.maxErrors} xung đột nữa.`);
+    }
+    console.log('   Thêm --overwrite nếu muốn file thắng.');
+  }
+  console.log(`   Tổng số từ trong DB: ${await countAll(vocabularies)}`);
 
   if (errors.length > 0) process.exitCode = 1;
 };
 
-main().catch((error) => {
-  console.error(`❌ ${error.message}`);
-  process.exitCode = 1;
-});
+await runScript(main);

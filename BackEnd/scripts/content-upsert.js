@@ -1,17 +1,15 @@
 import { isDeepStrictEqual } from 'node:util';
-/** Bỏ `_id` của subdocument và đổi ObjectId/Date về chuỗi để so nội dung. */
+
+/** Bỏ `_id` của câu hỏi, đáp án và đổi giờ về chuỗi để so nội dung. */
 const comparable = (value) => {
   if (Array.isArray(value)) return value.map(comparable);
   if (value instanceof Date) return value.toISOString();
-  if (value && typeof value === 'object') {
-    if (typeof value.toHexString === 'function') return value.toHexString();
-    return Object.fromEntries(
-      Object.entries(value)
-        .filter(([key]) => key !== '_id')
-        .map(([key, inner]) => [key, comparable(inner)]),
-    );
-  }
-  return value;
+  if (value === null || typeof value !== 'object') return value;
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([key]) => key !== '_id')
+      .map(([key, inner]) => [key, comparable(inner)]),
+  );
 };
 
 /** Những trường file có mà giá trị trong DB khác. Trường file không có thì không xét. */
@@ -49,13 +47,11 @@ export const planUpserts = ({ rows, existing, keyOf }) => {
   return plan;
 };
 
-/** Ghi kế hoạch: tạo bản ghi mới; chỉ ghi đè bản ghi khác nhau khi được phép. */
-export const applyPlan = async ({ model, plan, overwrite }) => {
-  if (plan.create.length > 0) await model.insertMany(plan.create, { ordered: true });
+/** Ghi kế hoạch qua [store] (`content-store.js`): thêm bản ghi mới; chỉ ghi đè bản ghi khác nhau khi được phép. */
+export const applyPlan = async ({ store, plan, overwrite }) => {
+  for (const row of plan.create) await store.create(row);
   if (!overwrite) return;
-  for (const { id, row } of plan.update) {
-    await model.updateOne({ _id: id }, { $set: row }, { runValidators: true });
-  }
+  for (const { id, row } of plan.update) await store.updateById({ id, set: row });
 };
 
 /** In báo cáo số bản ghi theo từng nhóm, kèm tên trường khác nhau của bản ghi xung đột. */

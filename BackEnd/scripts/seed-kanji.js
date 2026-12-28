@@ -1,10 +1,8 @@
-
-import mongoose from 'mongoose';
-import dotenv from 'dotenv';
-import Kanji from '../model/Kanji.js';
+import { kanjiRepository } from '../src/modules/kanji/kanji.repository.js';
+import { kanjis } from '../src/shared/db/tables.js';
+import { readAll } from './content-store.js';
 import { applyPlan, parseFlags, planUpserts, printPlan } from './content-upsert.js';
-
-dotenv.config({ quiet: true });
+import { runScript } from './run-script.js';
 
 // Dữ liệu mẫu 40 Kanji cơ bản. 20 chữ cuối mảng được chọn để mỗi bài N5 có bước
 // Chữ Hán; chạy `link-lesson-kanji.js` sau khi seed để gắn chữ vào bài.
@@ -539,20 +537,11 @@ const kanjiData = [
 
 const run = async () => {
   const flags = parseFlags();
-  await mongoose.connect(process.env.MONGODB_URI, { dbName: process.env.DB_NAME || 'AppHocTiengNhat' });
-  console.log(`✅ Đã kết nối MongoDB${flags.dryRun ? ' (--dry-run, không ghi)' : ''}`);
 
-  try {
-    const existing = await Kanji.find({ character: { $in: kanjiData.map((kanji) => kanji.character) } }).lean();
-    const plan = planUpserts({ rows: kanjiData, existing, keyOf: (kanji) => kanji.character });
-    if (!flags.dryRun) await applyPlan({ model: Kanji, plan, overwrite: flags.overwrite });
-    printPlan('Kanji', plan, flags);
-  } finally {
-    await mongoose.connection.close();
-  }
+  const existing = await readAll(kanjis, { where: { character: kanjiData.map((kanji) => kanji.character) } });
+  const plan = planUpserts({ rows: kanjiData, existing, keyOf: (kanji) => kanji.character });
+  if (!flags.dryRun) await applyPlan({ store: kanjiRepository, plan, overwrite: flags.overwrite });
+  printPlan('Kanji', plan, flags);
 };
 
-run().catch((error) => {
-  console.error('❌ Lỗi:', error.message);
-  process.exit(1);
-});
+await runScript(run);

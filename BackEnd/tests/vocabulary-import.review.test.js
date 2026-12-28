@@ -46,7 +46,7 @@ test('optional columns are recognised but never required', () => {
 test('Japanese text is normalized so the same word never lands twice', () => {
   // Nửa-độ-rộng, đầy-độ-rộng và khoảng trắng U+3000 là ba cách viết khác nhau
   // của cùng một từ. Không chuẩn hoá thì unique index vô dụng: ｶﾞｸｾｲ và がくせい
-  // là hai bản ghi khác nhau với Mongo.
+  // là hai bản ghi khác nhau với cơ sở dữ liệu.
   assert.equal(normalizeJapanese('　学生　'), '学生');
   assert.equal(normalizeJapanese('ｶﾞｸｾｲ'), 'ガクセイ');
   assert.equal(normalizeJapanese('ＡＢＣ'), 'ABC');

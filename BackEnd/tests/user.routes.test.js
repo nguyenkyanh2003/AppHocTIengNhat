@@ -14,7 +14,7 @@ const passthrough = (user) => (req, _res, next) => {
   next();
 };
 
-/** App tối thiểu: router thật + service giả + auth giả, không cần MongoDB. */
+/** App tối thiểu: router thật + service giả + auth giả, không cần MySQL. */
 const buildApp = (authService, { userService = {}, file } = {}) => {
   const app = express();
   app.use(express.json());
@@ -66,7 +66,7 @@ test('email dạng mảng bị chặn trước khi chạm tới nghiệp vụ', 
   assert.equal(service.calls.length, 0);
 });
 
-test('email dạng toán tử Mongo bị chặn', async () => {
+test('email gửi lên dạng object bị chặn', async () => {
   const service = recordingService();
   const app = buildApp(service);
 

@@ -1,15 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import StreakSettings, {
-  SETTINGS_GOAL_OPTIONS,
-  SETTINGS_REMINDER_WINDOW,
-} from '../model/StreakSettings.js';
 import {
-  DAILY_GOAL_OPTIONS,
   DEFAULT_DAILY_GOAL,
   DEFAULT_REMINDER_TIME,
-  REMINDER_WINDOW,
 } from '../src/modules/streaks/streak-policy.js';
 import {
   effectiveGoal,
@@ -18,6 +12,7 @@ import {
   planGoalChange,
   settingsView,
 } from '../src/modules/streaks/streak-settings.js';
+import { schemaColumns } from './schema-rules.js';
 
 const TODAY = '2026-09-25';
 const TOMORROW = '2026-09-26';
@@ -110,47 +105,12 @@ test('qua ngày hiệu lực thì không còn gì "đang chờ"', () => {
   assert.equal(view.next_goal_from, null);
 });
 
-// --- model --------------------------------------------------------------------
+// --- bảng streak_settings -------------------------------------------------------
 
-test('model dùng đúng hằng số của chính sách', () => {
-  // Model không import tầng nghiệp vụ; test này là thứ giữ hai bên khớp nhau.
-  assert.deepEqual([...SETTINGS_GOAL_OPTIONS], [...DAILY_GOAL_OPTIONS]);
-  assert.deepEqual({ ...SETTINGS_REMINDER_WINDOW }, { ...REMINDER_WINDOW });
-  const doc = new StreakSettings({ user: '507f1f77bcf86cd799439011' });
-  assert.equal(doc.daily_goal_xp, DEFAULT_DAILY_GOAL);
-  assert.equal(doc.reminder_time, DEFAULT_REMINDER_TIME);
-  assert.equal(doc.reminder_enabled, false);
-  assert.equal(doc.revision, 0);
-  assert.equal(doc.validateSync(), undefined);
-});
-
-test('model mỗi user chỉ một bản cài đặt', () => {
-  const user = StreakSettings.schema.path('user');
-  assert.equal(user.options.unique, true);
-  assert.equal(user.options.required, true);
-});
-
-test('model chặn mục tiêu lạ, giờ ngoài khung và ngày hiệu lực sai định dạng', () => {
-  const doc = new StreakSettings({
-    user: '507f1f77bcf86cd799439011',
-    daily_goal_xp: 25,
-    previous_goal_xp: 15,
-    reminder_time: '22:30',
-    goal_effective_from: '2026-02-30',
-  });
-  const error = doc.validateSync();
-  assert.ok(error);
-  assert.deepEqual(
-    Object.keys(error.errors).sort(),
-    ['daily_goal_xp', 'goal_effective_from', 'previous_goal_xp', 'reminder_time'],
-  );
-});
-
-test('model chấp nhận previous_goal_xp và ngày hiệu lực để trống', () => {
-  const doc = new StreakSettings({
-    user: '507f1f77bcf86cd799439011',
-    previous_goal_xp: null,
-    goal_effective_from: null,
-  });
-  assert.equal(doc.validateSync(), undefined);
+test('giá trị mặc định của bảng khớp với chính sách', () => {
+  const columns = schemaColumns.streak_settings;
+  assert.equal(Number(columns.daily_goal_xp.defaultValue), DEFAULT_DAILY_GOAL);
+  assert.equal(columns.reminder_time.defaultValue, DEFAULT_REMINDER_TIME);
+  assert.equal(columns.reminder_enabled.defaultValue, 'FALSE');
+  assert.equal(columns.previous_goal_xp.nullable && columns.goal_effective_from.nullable, true);
 });

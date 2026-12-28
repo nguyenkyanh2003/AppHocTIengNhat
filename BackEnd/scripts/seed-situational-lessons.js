@@ -1,189 +1,151 @@
-
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
-import dotenv from 'dotenv';
-import mongoose from 'mongoose';
-
-import Exercise from '../model/Exercise.js';
-import ExerciseResult from '../model/ExerciseResult.js';
-import Grammar from '../model/Grammar.js';
-import Kanji from '../model/Kanji.js';
-import Lesson from '../model/Lesson.js';
-import LessonProgress from '../model/LessonProgress.js';
-import Vocabulary from '../model/Vocabulary.js';
+import {
+  exerciseResults, exercises, grammars, kanjis, lessonProgress, lessons, vocabularies,
+} from '../src/shared/db/tables.js';
+import { unitOfWork } from '../src/shared/db/unit-of-work.js';
+import { readAll, saveLessonLinks, tableStore } from './content-store.js';
+import { runScript } from './run-script.js';
 import { SITUATIONAL_LESSONS } from './situational-lessons.js';
 
-dotenv.config({ quiet: true });
-
+/**
+ * Nạp 40 bài học theo tình huống cùng từ vựng của bài.
+ *
+ *   node scripts/seed-situational-lessons.js             # tạo bài mới, cập nhật bài đã có
+ *   node scripts/seed-situational-lessons.js --replace   # gỡ thêm mọi bài không thuộc bộ này
+ *   thêm --dry-run để xem trước mà không ghi
+ */
 const dryRun = process.argv.includes('--dry-run');
 const replace = process.argv.includes('--replace');
 const BACKUP_DIR = new URL('../backups/', import.meta.url);
 
+const wordKey = ({ word, hiragana }) => `${word}|${hiragana}`;
+
 /**
  * Bài trong bộ là toàn bộ nội dung của bài đó: thiếu `dialogue` nghĩa là bài
  * không có hội thoại soạn sẵn (bài có video dùng kịch bản video), nên phải ghi
- * mảng rỗng — `$set` bỏ qua trường vắng mặt, hội thoại cũ sẽ còn nằm lại.
+ * mảng rỗng, không thì hội thoại cũ sẽ còn nằm lại.
  */
-const upsertLesson = async ({ vocabularies, dialogue = [], ...rest }) => {
-  const lesson = { ...rest, dialogue };
-  const existing = await Lesson.findOne({ title: lesson.title }).lean();
-
-  if (dryRun) {
-    return { id: existing?._id ?? null, created: !existing };
-  }
-
-  const saved = await Lesson.findOneAndUpdate(
-    { title: lesson.title },
-    { $set: lesson },
-    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true, runValidators: true },
-  );
-
-  return { id: saved._id, created: !existing };
+const saveLesson = async ({ vocabularies: _words, dialogue = [], ...rest }, existingId) => {
+  const store = tableStore(lessons);
+  const doc = { ...rest, dialogue };
+  if (existingId) await store.updateById({ id: existingId, set: doc });
+  else await store.create(doc);
+  return (await readAll(lessons, { where: { title: doc.title }, fields: ['title'] }))[0]._id;
 };
 
 /**
- * Upsert một từ vựng và trả về `_id` của nó.
+ * Mã của các từ trong bài, tạo từ còn thiếu.
  *
  * Từ đã có (ví dụ đã nhập từ bộ N5 trước đó) **không** bị đổi `lesson`: đổi sẽ
  * cướp từ khỏi bài học đang sở hữu nó và làm hỏng tiến độ/thống kê của bài đó.
- * Liên kết với bài chủ đề đi qua mảng `Lesson.vocabularies` thay vì ghi đè.
+ * Liên kết với bài chủ đề đi qua bảng `lesson_vocabularies`.
  *
  * Từ có `link` (cùng một từ giáo trình, chỉ khác chú thích) được tìm theo khoá
  * giáo trình, để bài trỏ tới bản đó thay vì sinh lại bản sao đã gộp.
  */
-const upsertVocabulary = async (row, lessonId, level) => {
-  const key = row.link ?? { word: row.word, hiragana: row.hiragana };
-  const existing = await Vocabulary.findOne(key).lean();
-
-  if (dryRun) return { id: existing?._id ?? null, created: !existing };
-  if (existing) return { id: existing._id, created: false };
-
-  const saved = await Vocabulary.findOneAndUpdate(
-    key,
-    { $set: { meaning: row.meaning }, $setOnInsert: { ...key, lesson: lessonId, level } },
-    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true, runValidators: true },
-  );
-
-  return { id: saved._id, created: true };
+const saveWords = async (lesson, lessonId, idOfWord) => {
+  const missing = lesson.vocabularies.filter((row) => !idOfWord.has(wordKey(row.link ?? row)));
+  for (const row of missing) {
+    const { word, hiragana } = row.link ?? row;
+    const created = vocabularies.newRow({ word, hiragana, meaning: row.meaning, lesson: lessonId, level: lesson.level });
+    await unitOfWork.run(({ session }) => session(vocabularies.name).insert(created));
+    idOfWord.set(wordKey({ word, hiragana }), created.id);
+  }
+  return lesson.vocabularies.map((row) => idOfWord.get(wordKey(row.link ?? row)));
 };
 
 /**
  * Gỡ mọi bài học không thuộc bộ chủ đề, cùng dữ liệu chỉ có nghĩa khi bài còn.
  *
- * Bài tập, kết quả làm bài và tiến độ học của bài bị gỡ cũng bị xoá:
- * `Exercise.lesson_id` là bắt buộc, giữ lại thì thành bài tập trỏ vào hư
- * không. Từ vựng, kanji, ngữ pháp chỉ bị gỡ liên kết — chúng là nội dung dùng
- * được ở chỗ khác (SRS, tra từ), không thuộc riêng bài nào.
+ * Bài tập, kết quả làm bài và tiến độ học của bài bị gỡ cũng bị xoá. Từ vựng,
+ * kanji, ngữ pháp chỉ bị gỡ liên kết: chúng là nội dung dùng được ở chỗ khác
+ * (SRS, tra từ), không thuộc riêng bài nào.
  *
  * Mọi bản ghi sắp xoá hoặc sửa được ghi ra file JSON trước khi ghi DB, nên có
  * thể khôi phục bằng tay.
  */
 const replaceStaleLessons = async () => {
-  const keepTitles = SITUATIONAL_LESSONS.map((lesson) => lesson.title);
-  const lessons = await Lesson.find({ title: { $nin: keepTitles } }).lean();
+  const keepTitles = new Set(SITUATIONAL_LESSONS.map((lesson) => lesson.title));
+  const stale = (await readAll(lessons)).filter((lesson) => !keepTitles.has(lesson.title));
 
   console.log('\n🧹 Dọn bài học không thuộc bộ chủ đề:');
-  if (lessons.length === 0) {
+  if (stale.length === 0) {
     console.log('   Không có bài nào cần dọn.');
     return;
   }
 
-  const lessonIds = lessons.map((lesson) => lesson._id);
-  const exercises = await Exercise.find({ lesson_id: { $in: lessonIds } }).lean();
-  const exerciseIds = exercises.map((exercise) => exercise._id);
+  const lessonIds = stale.map((lesson) => lesson._id);
+  const staleExercises = await readAll(exercises, { where: { lesson_id: lessonIds } });
+  const removed = {
+    lessons: stale,
+    exercises: staleExercises,
+    exerciseResults: await readAll(exerciseResults, { where: { exercise_id: staleExercises.map((exercise) => exercise._id) } }),
+    lessonProgresses: await readAll(lessonProgress, { where: { lesson: lessonIds } }),
+  };
+  const unlinked = {
+    vocabularies: await readAll(vocabularies, { where: { lesson: lessonIds }, fields: ['lesson'] }),
+    kanjis: await readAll(kanjis, { where: { lessonId: lessonIds }, fields: ['lessonId'] }),
+    grammars: await readAll(grammars, { where: { lesson_id: lessonIds }, fields: ['lesson_id'] }),
+  };
 
-  const [exerciseResults, lessonProgresses, vocabularies, kanjis, grammars] =
-    await Promise.all([
-      ExerciseResult.find({ exercise_id: { $in: exerciseIds } }).lean(),
-      LessonProgress.find({ lesson: { $in: lessonIds } }).lean(),
-      Vocabulary.find({ lesson: { $in: lessonIds } }).select('_id lesson').lean(),
-      Kanji.find({ lessonId: { $in: lessonIds } }).select('_id lessonId').lean(),
-      Grammar.find({ lesson_id: { $in: lessonIds } }).select('_id lesson_id').lean(),
-    ]);
-
-  for (const lesson of lessons) console.log(`   ✖ ${lesson.level} ${lesson.title}`);
+  for (const lesson of stale) console.log(`   ✖ ${lesson.level} ${lesson.title}`);
   console.log(
-    `   Xoá: ${lessons.length} bài học, ${exercises.length} bài tập, ` +
-      `${exerciseResults.length} kết quả làm bài, ${lessonProgresses.length} tiến độ học`,
+    `   Xoá: ${stale.length} bài học, ${staleExercises.length} bài tập, ` +
+      `${removed.exerciseResults.length} kết quả làm bài, ${removed.lessonProgresses.length} tiến độ học`,
   );
   console.log(
-    `   Gỡ liên kết, giữ nội dung: ${vocabularies.length} từ vựng, ` +
-      `${kanjis.length} kanji, ${grammars.length} ngữ pháp`,
+    `   Gỡ liên kết, giữ nội dung: ${unlinked.vocabularies.length} từ vựng, ` +
+      `${unlinked.kanjis.length} kanji, ${unlinked.grammars.length} ngữ pháp`,
   );
-
   if (dryRun) return;
 
   await mkdir(BACKUP_DIR, { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const backupFile = new URL(`lessons-${stamp}.json`, BACKUP_DIR);
-  await writeFile(
-    backupFile,
-    JSON.stringify(
-      { lessons, exercises, exerciseResults, lessonProgresses, vocabularies, kanjis, grammars },
-      null,
-      2,
-    ),
-    'utf8',
-  );
+  await writeFile(backupFile, JSON.stringify({ ...removed, ...unlinked }, null, 2), 'utf8');
   console.log(`   💾 Sao lưu: ${fileURLToPath(backupFile)}`);
 
-  // Xoá từ lá lên gốc: nếu dừng giữa chừng, không bao giờ còn bản ghi con trỏ
-  // vào một bài học đã mất.
-  await ExerciseResult.deleteMany({ _id: { $in: exerciseResults.map((r) => r._id) } });
-  await Exercise.deleteMany({ _id: { $in: exerciseIds } });
-  await LessonProgress.deleteMany({ _id: { $in: lessonProgresses.map((p) => p._id) } });
-  await Vocabulary.updateMany({ lesson: { $in: lessonIds } }, { $unset: { lesson: '' } });
-  await Kanji.updateMany({ lessonId: { $in: lessonIds } }, { $unset: { lessonId: '' } });
-  await Grammar.updateMany({ lesson_id: { $in: lessonIds } }, { $unset: { lesson_id: '' } });
-  await Lesson.deleteMany({ _id: { $in: lessonIds } });
+  // Từ lá lên gốc, đúng thứ tự khoá ngoại đòi; hỏng giữa chừng thì không mất gì.
+  await unitOfWork.run(async ({ session }) => {
+    await session(exerciseResults.name).whereIn('exercise_id', staleExercises.map((exercise) => exercise._id)).delete();
+    await session(exercises.name).whereIn('lesson_id', lessonIds).delete();
+    for (const table of [vocabularies, kanjis, grammars]) {
+      await session(table.name).whereIn('lesson_id', lessonIds).update({ lesson_id: null });
+    }
+    await session(lessons.name).whereIn('id', lessonIds).delete();
+  });
 };
 
 const run = async () => {
-  await mongoose.connect(process.env.MONGODB_URI, {
-    dbName: process.env.DB_NAME || 'AppHocTiengNhat',
-  });
-  console.log(`✅ Đã kết nối MongoDB${dryRun ? ' (chế độ --dry-run, không ghi)' : ''}`);
-
+  if (dryRun) console.log('🔍 --dry-run: không ghi gì.');
+  const idOfLesson = new Map((await readAll(lessons, { fields: ['title'] })).map((lesson) => [lesson.title, lesson._id]));
+  const idOfWord = new Map((await readAll(vocabularies, { fields: ['word', 'hiragana'] })).map((word) => [wordKey(word), word._id]));
   const report = { lessonsCreated: 0, lessonsUpdated: 0, wordsCreated: 0, wordsReused: 0 };
 
   for (const lesson of SITUATIONAL_LESSONS) {
-    const { id, created } = await upsertLesson(lesson);
-    report[created ? 'lessonsCreated' : 'lessonsUpdated'] += 1;
+    const existingId = idOfLesson.get(lesson.title);
+    const missing = lesson.vocabularies.filter((row) => !idOfWord.has(wordKey(row.link ?? row))).length;
+    report[existingId ? 'lessonsUpdated' : 'lessonsCreated'] += 1;
+    report.wordsCreated += missing;
+    report.wordsReused += lesson.vocabularies.length - missing;
     console.log(
-      `${created ? '➕' : '♻️ '} ${lesson.level} ${lesson.title} — ` +
+      `${existingId ? '♻️ ' : '➕'} ${lesson.level} ${lesson.title} — ` +
         `${lesson.dialogue?.length ?? 0} lượt thoại, ${lesson.vocabularies.length} từ vựng`,
     );
+    if (dryRun) continue;
 
-    const vocabularyIds = [];
-    for (const row of lesson.vocabularies) {
-      const result = await upsertVocabulary(row, id, lesson.level);
-      report[result.created ? 'wordsCreated' : 'wordsReused'] += 1;
-      if (result.id) vocabularyIds.push(result.id);
-    }
-
-    if (!dryRun && id) {
-      await Lesson.updateOne({ _id: id }, { $set: { vocabularies: vocabularyIds } });
-    }
+    const id = await saveLesson(lesson, existingId);
+    await saveLessonLinks({ kind: 'vocabulary', lessonId: id, ids: await saveWords(lesson, id, idOfWord) });
   }
 
   console.log('\n📊 Bộ bài chủ đề:');
   console.log(`   Bài học: tạo mới ${report.lessonsCreated}, cập nhật ${report.lessonsUpdated}`);
-  console.log(
-    `   Từ vựng: tạo mới ${report.wordsCreated}, dùng lại từ đã có ${report.wordsReused}`,
-  );
+  console.log(`   Từ vựng: tạo mới ${report.wordsCreated}, dùng lại từ đã có ${report.wordsReused}`);
 
-  // Dọn sau khi bộ mới đã nằm trong DB: nếu upsert lỗi giữa chừng thì chưa có
-  // bài cũ nào bị xoá.
+  // Dọn sau khi bộ mới đã nằm trong DB: nếu ghi lỗi giữa chừng thì chưa có bài cũ nào bị xoá.
   if (replace) await replaceStaleLessons();
-
-  if (dryRun) console.log('\n🔍 --dry-run: không ghi gì vào database.');
-
-  await mongoose.connection.close();
 };
 
-run().catch(async (error) => {
-  console.error('❌ Lỗi:', error.message);
-  await mongoose.connection.close();
-  process.exit(1);
-});
+await runScript(run);

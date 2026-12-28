@@ -79,7 +79,7 @@ export const updateBody = z
 
 /**
  * Một câu trả lời ở chế độ Luyện, chấm ngay khi chọn. Hai mã đều là id con
- * trong `questions[]` của bài tập nên phải đúng dạng ObjectId.
+ * trong `questions[]` của bài tập nên phải đúng dạng mã 24 ký tự hex.
  */
 export const checkBody = z.object({
   question_id: objectId,

@@ -9,7 +9,7 @@ import { createSearchRoutes } from '../src/modules/search/search.routes.js';
 
 const RESULT = { id: 'k1', type: 'kanji', title: '月', subtitle: 'Nguyệt', description: 'Mặt trăng', image_url: null, level: 'N5' };
 
-/** App tối thiểu: router thật + service giả + auth giả, không cần MongoDB. */
+/** App tối thiểu: router thật + service giả + auth giả, không cần MySQL. */
 const buildApp = (service) => {
   const app = express();
   app.use(

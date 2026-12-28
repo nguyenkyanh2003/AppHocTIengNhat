@@ -5,7 +5,7 @@ import { createHomeTodayService, HOME_LESSON_LIMIT } from '../src/modules/progre
 
 const words = (count) => Array.from({ length: count }, (_, index) => ({ _id: `w${index}`, word: `từ ${index}` }));
 
-/** Service giả của ba module, ghi lại lời gọi; không chạm MongoDB. */
+/** Service giả của ba module, ghi lại lời gọi; không chạm MySQL. */
 const fakes = ({ progress = [], lessons = [], vocabulary = words(0) } = {}) => {
   const calls = { lessons: [], vocabulary: [] };
   return {

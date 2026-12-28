@@ -12,7 +12,7 @@ import {
 
 const VALID = { username: 'an', hoTen: 'Nguyễn An', email: 'an@example.com', password: '12345678' };
 
-/** Router thật; mọi ca ở đây bị chặn ở schema nên không chạm tới MongoDB. */
+/** Router thật; mọi ca ở đây bị chặn ở schema nên không chạm tới MySQL. */
 const buildApp = () => {
   const app = express();
   app.use(express.json());

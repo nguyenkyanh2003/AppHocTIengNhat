@@ -13,7 +13,7 @@ const NO_ACHIEVEMENTS = Object.freeze({
   markCompleted: async () => assert.fail('không có huy hiệu nào để ghi'),
 });
 
-/** Không có mục tiêu học tập nào để xét — test streak không chạm MongoDB. */
+/** Không có mục tiêu học tập nào để xét — test streak không chạm MySQL. */
 const NO_GOALS = Object.freeze({ recordReached: async () => [] });
 const TODAY = '2026-09-11';
 
@@ -592,7 +592,7 @@ const unlockingAchievements = (unlocked) => ({
   },
 });
 
-/** Cổng thông báo giả: ghi lại thông báo huy hiệu đã gửi, không chạm MongoDB. */
+/** Cổng thông báo giả: ghi lại thông báo huy hiệu đã gửi, không chạm MySQL. */
 const recordingNotifications = () => ({
   sent: [],
   async achievementUnlocked(args) {

@@ -1,10 +1,6 @@
-
-import mongoose from 'mongoose';
-import dotenv from 'dotenv';
-import JLPT from '../model/JLPT.js';
+import { jlptStore, readExams } from './content-store.js';
 import { applyPlan, parseFlags, planUpserts, printPlan } from './content-upsert.js';
-
-dotenv.config({ quiet: true });
+import { runScript } from './run-script.js';
 
 /**
  * Tên cũ của đề này ở DB đã seed trước 2026-12-11 ("Mini Test" là chữ Anh lạc
@@ -100,21 +96,12 @@ const sampleExam = {
 
 const run = async () => {
   const flags = parseFlags();
-  await mongoose.connect(process.env.MONGODB_URI, { dbName: process.env.DB_NAME || 'AppHocTiengNhat' });
-  console.log(`✅ Đã kết nối MongoDB${flags.dryRun ? ' (--dry-run, không ghi)' : ''}`);
 
-  try {
-    const existing = await JLPT.find({ title: { $in: [sampleExam.title, ...LEGACY_TITLES] } }).lean();
-    const keyOf = (exam) => (LEGACY_TITLES.includes(exam.title) ? sampleExam.title : exam.title);
-    const plan = planUpserts({ rows: [sampleExam], existing, keyOf });
-    if (!flags.dryRun) await applyPlan({ model: JLPT, plan, overwrite: flags.overwrite });
-    printPlan('Đề JLPT', plan, flags);
-  } finally {
-    await mongoose.connection.close();
-  }
+  const existing = await readExams([sampleExam.title, ...LEGACY_TITLES]);
+  const keyOf = (exam) => (LEGACY_TITLES.includes(exam.title) ? sampleExam.title : exam.title);
+  const plan = planUpserts({ rows: [sampleExam], existing, keyOf });
+  if (!flags.dryRun) await applyPlan({ store: jlptStore, plan, overwrite: flags.overwrite });
+  printPlan('Đề JLPT', plan, flags);
 };
 
-run().catch((error) => {
-  console.error('❌ Lỗi:', error.message);
-  process.exit(1);
-});
+await runScript(run);

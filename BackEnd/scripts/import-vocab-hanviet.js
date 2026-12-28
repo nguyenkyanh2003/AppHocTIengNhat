@@ -1,8 +1,6 @@
-import 'dotenv/config';
-import mongoose from 'mongoose';
-
-import Kanji from '../model/Kanji.js';
-import Vocabulary from '../model/Vocabulary.js';
+import { kanjis, vocabularies as vocabularyTable } from '../src/shared/db/tables.js';
+import { readAll, tableStore } from './content-store.js';
+import { runScript } from './run-script.js';
 import { HANVIET_OVERRIDES, planVocabularyHanviet } from './vocab-hanviet.js';
 
 /**
@@ -16,48 +14,28 @@ import { HANVIET_OVERRIDES, planVocabularyHanviet } from './vocab-hanviet.js';
  * tay trong `HANVIET_OVERRIDES`. Chạy lại an toàn.
  */
 
-const blankHanviet = { $or: [{ hanviet: { $exists: false } }, { hanviet: null }, { hanviet: '' }] };
-
 const run = async () => {
   const unknown = process.argv.slice(2).filter((flag) => flag !== '--apply');
   if (unknown.length > 0) throw new Error(`Cờ không nhận ra: ${unknown.join(', ')}`);
   const apply = process.argv.includes('--apply');
 
-  await mongoose.connect(process.env.MONGODB_URI, { dbName: process.env.DB_NAME || 'AppHocTiengNhat' });
-  console.log(`✅ Đã kết nối ${mongoose.connection.name}`);
 
-  try {
-    const [vocabularies, kanji] = await Promise.all([
-      Vocabulary.find({ $or: [blankHanviet, { word: { $in: Object.keys(HANVIET_OVERRIDES) } }] })
-        .select('word hanviet level')
-        .lean(),
-      Kanji.find().select('character hanviet').lean(),
-    ]);
-    const updates = planVocabularyHanviet({ vocabularies, kanji });
-    console.log(`\n📝 ${updates.length}/${vocabularies.length} từ trống âm Hán Việt sẽ được điền`);
-    for (const update of updates.slice(0, 10)) console.log(`   • ${update.word} → ${update.hanviet}`);
+  const [words, kanji] = await Promise.all([
+    readAll(vocabularyTable, { fields: ['word', 'hanviet', 'level'] }),
+    readAll(kanjis, { fields: ['character', 'hanviet'] }),
+  ]);
+  const vocabularies = words.filter(({ word, hanviet }) => !hanviet || Object.hasOwn(HANVIET_OVERRIDES, word));
+  const updates = planVocabularyHanviet({ vocabularies, kanji });
+  console.log(`\n📝 ${updates.length}/${vocabularies.length} từ trống âm Hán Việt sẽ được điền`);
+  for (const update of updates.slice(0, 10)) console.log(`   • ${update.word} → ${update.hanviet}`);
 
-    if (!apply) {
-      console.log('\n🔍 Chỉ đọc. Chạy lại với --apply để ghi.');
-      return true;
-    }
-    const current = new Map(vocabularies.map((item) => [String(item._id), item.hanviet]));
-    for (const { id, hanviet } of updates) {
-      // Chỉ ghi khi âm vẫn như lúc đọc: trống, hoặc đúng âm ghép máy sắp được sửa.
-      const before = current.get(String(id));
-      const guard = before ? { hanviet: before } : blankHanviet;
-      await Vocabulary.updateOne({ _id: id, ...guard }, { $set: { hanviet } });
-    }
-    console.log(`\n🔧 Đã ghi ${updates.length} từ`);
-    return true;
-  } finally {
-    await mongoose.disconnect();
+  if (!apply) {
+    console.log('\n🔍 Chỉ đọc. Chạy lại với --apply để ghi.');
+    return;
   }
+  const store = tableStore(vocabularyTable);
+  for (const { id, hanviet } of updates) await store.updateById({ id, set: { hanviet } });
+  console.log(`\n🔧 Đã ghi ${updates.length} từ`);
 };
 
-run()
-  .then((ok) => process.exit(ok ? 0 : 1))
-  .catch((error) => {
-    console.error('❌', error.message);
-    process.exit(1);
-  });
+await runScript(run);

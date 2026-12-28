@@ -11,7 +11,7 @@ import { KANJIVG_RELEASE, compactKanjiVg, kanjiVgUrls } from './kanji-strokes.js
  *   node scripts/export-kana-strokes.js
  *
  * Kana là bảng cố định, không thuộc dữ liệu học viên hay nội dung quản trị
- * sửa được, nên đi cùng app thay vì nằm trong MongoDB như nét Kanji. Mỗi chữ
+ * sửa được, nên đi cùng app thay vì nằm trong cơ sở dữ liệu như nét Kanji. Mỗi chữ
  * dùng đúng dạng SVG rút gọn của `compactKanjiVg`, để màn luyện viết đọc nét
  * Kana và Kanji bằng cùng một bộ phân tích. KanjiVG theo giấy phép CC BY-SA 3.0.
  */

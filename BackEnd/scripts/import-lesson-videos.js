@@ -2,16 +2,11 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import mongoose from 'mongoose';
-import dotenv from 'dotenv';
-
-import Lesson from '../model/Lesson.js';
 import { reviewLessonVideos } from '../src/modules/lessons/lesson-video.review.js';
+import { lessons as lessonTable } from '../src/shared/db/tables.js';
+import { readAll, saveLessonVideos } from './content-store.js';
 import { contentHash, faststart, mp4Duration } from './mp4-file.js';
-
-dotenv.config({ quiet: true });
-
-
+import { runScript } from './run-script.js';
 
 const BACKEND_DIR = fileURLToPath(new URL('..', import.meta.url));
 const DATA_DIR = path.join(BACKEND_DIR, 'data', 'lesson-videos');
@@ -148,35 +143,24 @@ const main = async () => {
 
   printTranscriptCoverage(manifests);
 
-  const uri = process.env.MONGODB_URI;
-  if (!uri) throw new Error('Thiếu MONGODB_URI trong .env.');
-  await mongoose.connect(uri, { dbName: process.env.DB_NAME || 'AppHocTiengNhat' });
-
-  try {
-    const titles = manifests.map((manifest) => manifest.title);
-    const lessons = await Lesson.find({ title: { $in: titles } }).select('_id title').lean();
-    const idOf = new Map(lessons.map((lesson) => [lesson.title, lesson._id]));
-    const missing = titles.filter((title) => !idOf.has(title));
-    if (missing.length > 0) {
-      throw new Error(`Chưa có bài học: ${missing.join(', ')}. Chạy seed-situational-lessons.js trước.`);
-    }
-
-    if (args.dryRun) {
-      console.log(`\n(--dry-run: ${manifests.length} bài hợp lệ, chưa sửa file và chưa ghi DB)`);
-      return;
-    }
-
-    for (const { title, videos } of manifests) {
-      const clean = videos.map(({ optimized, ...video }) => video);
-      await Lesson.updateOne({ _id: idOf.get(title) }, { $set: { videos: clean } }, { runValidators: true });
-    }
-    console.log(`\nĐã ghi video cho ${manifests.length} bài học.`);
-  } finally {
-    await mongoose.disconnect();
+  const titles = manifests.map((manifest) => manifest.title);
+  const lessons = await readAll(lessonTable, { where: { title: titles }, fields: ['title'] });
+  const idOf = new Map(lessons.map((lesson) => [lesson.title, lesson._id]));
+  const missing = titles.filter((title) => !idOf.has(title));
+  if (missing.length > 0) {
+    throw new Error(`Chưa có bài học: ${missing.join(', ')}. Chạy seed-situational-lessons.js trước.`);
   }
+
+  if (args.dryRun) {
+    console.log(`\n(--dry-run: ${manifests.length} bài hợp lệ, chưa sửa file và chưa ghi DB)`);
+    return;
+  }
+
+  for (const { title, videos } of manifests) {
+    const clean = videos.map(({ optimized, ...video }) => video);
+    await saveLessonVideos({ lessonId: idOf.get(title), videos: clean });
+  }
+  console.log(`\nĐã ghi video cho ${manifests.length} bài học.`);
 };
 
-main().catch((error) => {
-  console.error(error.message);
-  process.exit(1);
-});
+await runScript(main);

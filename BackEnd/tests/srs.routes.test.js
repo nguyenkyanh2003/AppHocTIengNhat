@@ -18,7 +18,7 @@ const passthrough = (req, _res, next) => {
   next();
 };
 
-/** Router thật + service giả + auth giả: kiểm status và hình dạng response, không cần MongoDB. */
+/** Router thật + service giả + auth giả: kiểm status và hình dạng response, không cần MySQL. */
 const buildApp = (service = {}) => {
   const app = express();
   app.use(express.json());

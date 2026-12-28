@@ -1,35 +1,32 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import mongoose from 'mongoose';
-
-import ExerciseResult from '../model/ExerciseResult.js';
-import StreakDay from '../model/StreakDay.js';
-import ActivityEvent from '../model/ActivityEvent.js';
 import { DEMO_LEARNER_HISTORY, DEMO_PEERS } from '../scripts/demo-dataset.js';
 import { buildDemoJournal, studyDays, summarizeJournal } from '../scripts/demo-history.js';
 import { SAMPLE_EXERCISES } from '../scripts/sample-exercises.js';
 import { scoreExerciseAnswers } from '../src/modules/exercise/exercise-scoring.service.js';
 import { rewardFor, sourceCapFor } from '../src/modules/streaks/streak-policy.js';
+import { newId } from '../src/shared/db/new-id.js';
+import { activityEvents, exerciseResultAnswers, exerciseResults, streakDays } from '../src/shared/db/tables.js';
+import { problemsWriting } from './schema-rules.js';
 
 const TODAY = '2026-09-23';
-const USER = new mongoose.Types.ObjectId();
-const oid = () => new mongoose.Types.ObjectId();
+const USER = newId();
 
 /** Bài tập mẫu thật, gắn `_id` như khi đã nạp vào DB. */
 const exercises = SAMPLE_EXERCISES.filter((row) => row.exercise.level === 'N5')
   .slice(0, 6)
   .map(({ exercise }) => ({
     ...exercise,
-    _id: oid(),
+    _id: newId(),
     questions: exercise.questions.map((question) => ({
       ...question,
-      _id: oid(),
-      answers: question.answers.map((answer) => ({ ...answer, _id: oid() })),
+      _id: newId(),
+      answers: question.answers.map((answer) => ({ ...answer, _id: newId() })),
     })),
   }));
 
-const cards = Array.from({ length: 23 }, oid);
+const cards = Array.from({ length: 23 }, () => newId());
 
 const journalFor = (overrides = {}) =>
   buildDemoJournal({
@@ -128,14 +125,14 @@ test('a demo learner redoing the same exercise never earns more than its cap', (
   }
 });
 
-test('documents pass their Mongoose model validation', () => {
+test('every row fits its table', () => {
   const { events, days, results } = journalFor();
-  for (const [Model, docs] of [
-    [ActivityEvent, events],
-    [StreakDay, days],
-    [ExerciseResult, results],
-  ]) {
-    for (const doc of docs) assert.equal(new Model(doc).validateSync(), undefined);
+  for (const event of events) assert.deepEqual(problemsWriting(activityEvents, event), []);
+  for (const day of days) assert.deepEqual(problemsWriting(streakDays, day), []);
+  for (const { user_answers: answers, ...result } of results) {
+    assert.deepEqual(problemsWriting(exerciseResults, result), []);
+    answers.forEach((answer, position) =>
+      assert.deepEqual(problemsWriting(exerciseResultAnswers, { ...answer, result: newId(), position }), []));
   }
 });
 
@@ -158,7 +155,7 @@ test('without cards or exercises the journal simply has nothing for them', () =>
 test('peers have distinct paces for a meaningful leaderboard', () => {
   const xpOf = (peer) =>
     buildDemoJournal({
-      userId: oid(),
+      userId: newId(),
       username: peer.username,
       profile: peer.history,
       todayKey: TODAY,

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import LessonProgress from '../model/LessonProgress.js';
 import { createLessonProgressService } from '../src/modules/lesson-progress/lesson-progress.service.js';
 import { xpFor } from '../src/modules/streaks/streak-policy.js';
 
@@ -24,16 +23,41 @@ const applyTotals = (doc, totals) => {
   doc.total_kanjis = totals.kanjis;
 };
 
-/**
- * Repository giả dùng **model thật trong bộ nhớ**: `markItemLearned` và
- * `unmarkItemLearned` là code thật, chỉ `save()` được bỏ đi. Nhờ vậy test khẳng
- * định được ràng buộc "counter luôn bằng độ dài mảng ID" mà không cần MongoDB.
- */
+const FIELDS = Object.freeze({
+  vocabulary: ['learned_vocabulary_ids', 'completed_vocabularies'],
+  grammar: ['learned_grammar_ids', 'completed_grammars'],
+  kanji: ['learned_kanji_ids', 'completed_kanjis'],
+});
+
+/** Bản ghi tiến độ của một người trong một bài, chưa học mục nào. */
+const newProgress = (over = {}) => ({
+  user: USER_ID,
+  lesson: LESSON_ID,
+  is_completed: false,
+  ...Object.fromEntries(Object.values(FIELDS).flatMap(([ids, count]) => [[ids, []], [count, 0]])),
+  ...over,
+});
+
+/** Như repository thật: số đã học luôn đếm từ danh sách mục, đủ mục thì bài hoàn thành. */
+const setLearned = (doc, { itemType, itemId, learned, at }) => {
+  const [ids, count] = FIELDS[itemType];
+  const others = doc[ids].filter((id) => id !== itemId);
+  doc[ids] = learned ? [...others, itemId] : others;
+  doc[count] = doc[ids].length;
+  const complete = learned
+    && doc.completed_vocabularies === doc.total_vocabularies
+    && doc.completed_grammars === doc.total_grammars
+    && doc.completed_kanjis === doc.total_kanjis;
+  if (complete && !doc.is_completed) Object.assign(doc, { is_completed: true, completed_at: at });
+  if (!learned) Object.assign(doc, { is_completed: false, completed_at: null });
+};
+
+/** Repository giả giữ một bản ghi trong bộ nhớ. Truy vấn thật được kiểm ở `tests/db/study.db.js`. */
 const fakeRepository = ({ content = CONTENT, seed = null } = {}) => {
   const state = { doc: seed };
 
   const ensureDoc = () => {
-    state.doc ??= new LessonProgress({ user: USER_ID, lesson: LESSON_ID });
+    state.doc ??= newProgress();
     return state.doc;
   };
 
@@ -41,15 +65,15 @@ const fakeRepository = ({ content = CONTENT, seed = null } = {}) => {
     state,
 
     findLessonContent: async () => content,
-    findProgress: async () => (state.doc ? state.doc.toObject() : null),
-    findAllProgress: async () => (state.doc ? [state.doc.toObject()] : []),
+    findProgress: async () => (state.doc ? { ...state.doc } : null),
+    findAllProgress: async () => (state.doc ? [{ ...state.doc }] : []),
 
     startProgress: async ({ totals, at }) => {
       const created = state.doc === null;
       const doc = ensureDoc();
       applyTotals(doc, totals);
       doc.last_studied_at = at;
-      return { progress: doc.toObject(), created };
+      return { progress: { ...doc }, created };
     },
 
     applyItemLearned: async ({ totals, itemType, itemId, learned, at }) => {
@@ -57,15 +81,14 @@ const fakeRepository = ({ content = CONTENT, seed = null } = {}) => {
       applyTotals(doc, totals);
       const wasCompleted = doc.is_completed === true;
 
-      if (learned) doc.markItemLearned(itemType, itemId);
-      else doc.unmarkItemLearned(itemType, itemId);
+      setLearned(doc, { itemType, itemId, learned, at });
 
       if (!wasCompleted && doc.is_completed && !doc.completion_reward_state) {
         doc.completion_reward_state = 'pending';
       }
 
       doc.last_studied_at = at;
-      return doc.toObject();
+      return { ...doc };
     },
 
     saveCompletion: async ({ content: source, completedAt, lastStudiedAt, rewardState }) => {
@@ -88,7 +111,7 @@ const fakeRepository = ({ content = CONTENT, seed = null } = {}) => {
       doc.last_studied_at = lastStudiedAt;
       doc.completion_reward_state = rewardState;
 
-      return doc.toObject();
+      return { ...doc };
     },
 
     markCompletionRewardGranted: async () => {
@@ -134,7 +157,7 @@ const fakeStreak = () => {
 const SESSION = 'session-1';
 const fakeUnitOfWork = { run: (fn) => fn({ session: SESSION }) };
 
-/** Bộ xét mục tiêu giả: ghi lại lời gọi, không chạm MongoDB. */
+/** Bộ xét mục tiêu giả: ghi lại lời gọi, không chạm cơ sở dữ liệu. */
 const fakeGoals = () => ({
   calls: [],
   async recordReached(args) {
@@ -240,12 +263,7 @@ test('thử lại sau lỗi giữa chừng vẫn nhận đủ thưởng và khô
 });
 
 test('bản ghi cũ đã hoàn thành được chuẩn hoá nhưng không nhận thưởng hồi tố', async () => {
-  const legacy = new LessonProgress({
-    user: USER_ID,
-    lesson: LESSON_ID,
-    is_completed: true,
-    completed_at: new Date('2025-12-01T00:00:00.000Z'),
-  });
+  const legacy = newProgress({ is_completed: true, completed_at: new Date('2025-12-01T00:00:00.000Z') });
   const repository = fakeRepository({ seed: legacy });
   const service = buildService(repository);
 
@@ -265,7 +283,7 @@ test('hoàn thành lại bài đã nhận thưởng vẫn xét mục tiêu trong
   // Bài vừa được thêm chữ mới: hoàn thành lại làm tăng số đã học dù không còn
   // thưởng và không có hoạt động nào được ghi, nên phải tự xét mục tiêu.
   const repository = fakeRepository({
-    seed: new LessonProgress({ user: USER_ID, lesson: LESSON_ID, is_completed: true, completion_reward_state: 'granted' }),
+    seed: newProgress({ is_completed: true, completion_reward_state: 'granted' }),
   });
   const service = buildService(repository);
 
@@ -279,7 +297,7 @@ test('hoàn thành lại bài đã nhận thưởng vẫn xét mục tiêu trong
 
 test('bản ghi hoàn thành từ trước khi có khoá thưởng cũng được xét mục tiêu khi hoàn thành lại', async () => {
   const repository = fakeRepository({
-    seed: new LessonProgress({ user: USER_ID, lesson: LESSON_ID, is_completed: true }),
+    seed: newProgress({ is_completed: true }),
   });
   const service = buildService(repository);
 

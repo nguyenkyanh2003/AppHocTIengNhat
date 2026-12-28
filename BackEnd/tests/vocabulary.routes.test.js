@@ -16,7 +16,7 @@ const passthrough = (user) => (req, _res, next) => {
   next();
 };
 
-/** App tối thiểu: router thật + service giả + auth giả, không cần MongoDB. */
+/** App tối thiểu: router thật + service giả + auth giả, không cần MySQL. */
 const buildApp = (service) => {
   const app = express();
   app.use(express.json());

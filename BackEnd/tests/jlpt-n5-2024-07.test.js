@@ -2,10 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import JLPT from '../model/JLPT.js';
 import { audioFilesOf, linkExamAudio } from '../scripts/jlpt-audio.js';
 import { buildMockExam, validateMockExam } from '../scripts/jlpt-mock.js';
 import { scaleJlptScore } from '../src/modules/jlpt/jlpt-scale.js';
+import { jlptExams, jlptQuestionGroups, jlptQuestions } from '../src/shared/db/tables.js';
+import { problemsWriting } from './schema-rules.js';
 
 const raw = JSON.parse(readFileSync(new URL('../data/content/jlpt-n5-2024-07.json', import.meta.url), 'utf8'));
 const listening = raw.sections.choukai;
@@ -18,22 +19,26 @@ test('đề N5 7/2024 hợp lệ, đủ số câu từng phần của đề gi�
   assert.deepEqual(listening.map((group) => group.questions.length), [7, 6, 5, 6]);
 });
 
-test('đề ghi được vào model, kể cả câu nghe ba phương án', async () => {
-  const exam = new JLPT(buildMockExam(linkExamAudio(raw, '/uploads/DeThi/n5')));
-  await exam.validate();
+test('đề ghi được vào ba bảng, kể cả câu nghe ba phương án', () => {
+  const { sections, ...exam } = buildMockExam(linkExamAudio(raw, '/uploads/DeThi/n5'));
+  assert.deepEqual(problemsWriting(jlptExams, exam), []);
   assert.equal(exam.year, 2024);
   assert.equal(exam.month, 7);
-  assert.equal(exam.sections.choukai[2].questions[0].choices.length, 3);
+
+  const at = { exam: 'x'.repeat(24), position: 0 };
+  for (const [section, items] of Object.entries(sections)) {
+    for (const { questions, ...item } of items) {
+      if (questions) assert.deepEqual(problemsWriting(jlptQuestionGroups, { ...item, ...at, section }), []);
+      for (const question of questions ?? [item]) assert.deepEqual(problemsWriting(jlptQuestions, { ...question, ...at, section }), []);
+    }
+  }
+  assert.equal(sections.choukai[2].questions[0].choices.length, 3);
 });
 
-test('model vẫn từ chối câu hai hoặc năm phương án', async () => {
+test('câu hai hoặc năm phương án bị từ chối', () => {
   for (const choices of [['a', 'b'], ['a', 'b', 'c', 'd', 'e']]) {
-    const exam = new JLPT({
-      title: 'x',
-      level: 'N5',
-      sections: { moji_goi: [{ mondai: 1, question_text: 'x', choices, correct_answer: 0 }] },
-    });
-    await assert.rejects(exam.validate(), /choices/);
+    const exam = { ...raw, sections: { moji_goi: [{ mondai: 1, question_text: 'x', choices, correct_answer: 0, explanation: 'x' }] } };
+    assert.deepEqual(validateMockExam(exam), ['moji_goi[0]: cần đúng 4 lựa chọn']);
   }
 });
 

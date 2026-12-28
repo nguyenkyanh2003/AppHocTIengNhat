@@ -1,10 +1,8 @@
-
-import mongoose from 'mongoose';
-import dotenv from 'dotenv';
-import Grammar from '../model/Grammar.js';
+import { grammarRepository } from '../src/modules/grammar/grammar.repository.js';
+import { grammars as grammarTable } from '../src/shared/db/tables.js';
+import { readAll } from './content-store.js';
 import { applyPlan, parseFlags, planUpserts, printPlan } from './content-upsert.js';
-
-dotenv.config({ quiet: true });
+import { runScript } from './run-script.js';
 
 /** Cùng một tiêu đề có thể xuất hiện ở hai cấp với cách dùng khác nhau. */
 const grammarKey = (grammar) => `${grammar.level}:${grammar.title}`;
@@ -192,20 +190,11 @@ const grammars = [
 
 const run = async () => {
   const flags = parseFlags();
-  await mongoose.connect(process.env.MONGODB_URI, { dbName: process.env.DB_NAME || 'AppHocTiengNhat' });
-  console.log(`✅ Đã kết nối MongoDB${flags.dryRun ? ' (--dry-run, không ghi)' : ''}`);
 
-  try {
-    const existing = await Grammar.find({ title: { $in: grammars.map((grammar) => grammar.title) } }).lean();
-    const plan = planUpserts({ rows: grammars, existing, keyOf: grammarKey });
-    if (!flags.dryRun) await applyPlan({ model: Grammar, plan, overwrite: flags.overwrite });
-    printPlan('Ngữ pháp', plan, flags);
-  } finally {
-    await mongoose.connection.close();
-  }
+  const existing = await readAll(grammarTable, { where: { title: grammars.map((grammar) => grammar.title) } });
+  const plan = planUpserts({ rows: grammars, existing, keyOf: grammarKey });
+  if (!flags.dryRun) await applyPlan({ store: grammarRepository, plan, overwrite: flags.overwrite });
+  printPlan('Ngữ pháp', plan, flags);
 };
 
-run().catch((error) => {
-  console.error('❌ Lỗi:', error.message);
-  process.exit(1);
-});
+await runScript(run);
