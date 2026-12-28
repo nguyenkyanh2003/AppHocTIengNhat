@@ -1,13 +1,13 @@
 /**
- * Kiểm thử thực tế qua HTTP: server đang chạy + MongoDB thật trong `.env`.
+ * Kiểm thử thực tế qua HTTP: server đang chạy + MySQL thật trong `.env`.
  *
  *   npm run dev                  # cửa sổ khác
  *   node scripts/smoke-api.js
  *
  * Tạo ba tài khoản tạm `zz_smoke_*` (người học A, B và một admin), đi qua các luồng chính
  * bằng đúng request app gửi, kiểm mã HTTP và hình dạng response contract (`conventions.md`),
- * rồi xoá mọi thứ các tài khoản tạm đã tạo, trả lại các bộ đếm lượt xem đã tăng và so số
- * bản ghi từng collection với lúc bắt đầu. Lần chạy hỏng giữa chừng để lại gì thì lần sau
+ * rồi xoá mọi thứ các tài khoản tạm đã tạo, trả lại các bộ đếm lượt làm bài đã tăng và so số
+ * dòng từng bảng với lúc bắt đầu. Lần chạy hỏng giữa chừng để lại gì thì lần sau
  * dọn trước khi chạy. Không chạy với NODE_ENV=production.
  */
 import { randomUUID } from 'node:crypto';
@@ -15,23 +15,14 @@ import { readdirSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import mongoose from 'mongoose';
-
 import env from '../src/config/env.js';
-import Achievement from '../model/Achievement.js';
-import ActivityEvent from '../model/ActivityEvent.js';
-import Exercise from '../model/Exercise.js';
-import Grammar from '../model/Grammar.js';
-import SRSProgress from '../model/SRSProgress.js';
-import User from '../model/User.js';
-import Vocabulary from '../model/Vocabulary.js';
+import { database } from '../src/shared/db/database.js';
+import { likePattern } from '../src/shared/db/define-table.js';
+import { LINK_TABLES, TABLES } from '../src/shared/db/tables.js';
 
 const API = process.env.SMOKE_API_URL ?? `http://localhost:${env.port}/api`;
 const PREFIX = 'zz_smoke_';
 const PASSWORD = 'mat-khau-smoke-1';
-
-/** Trường trỏ tới người dùng trong các model (`ref: 'User'`). */
-const USER_FIELDS = ['user', 'user_id', 'recipient', 'sender', 'creator_id'];
 
 // ------------------------------------------------------------------- báo kết quả
 
@@ -114,40 +105,31 @@ const expectError = (label, pending, status) => expect(label, pending, { status,
 
 // --------------------------------------------------------- dữ liệu tạm và dọn dẹp
 
-/** Bộ đếm lượt làm bài bị tăng trong lần chạy, để trả lại khi dọn. Mở ngữ pháp, tin, đề JLPT không còn đếm lượt xem. */
-const counters = [];
-const countView = (model, id, field) => counters.push({ model, id, field });
+const db = database.on();
 
-const collectionOf = (model) => mongoose.connection.db.collection(model.collection.name);
+/** Bài tập bị tăng lượt làm trong lần chạy, để trả lại khi dọn. */
+const attempted = [];
+const countAttempt = (exerciseId) => attempted.push(exerciseId);
 
-/** Thứ tạo trong lần chạy mà không tìm lại được theo tên: tài khoản admin đã xoá, nội dung admin thêm. */
-const created = { users: [], grammar: [], achievements: [], vocabulary: [], exercises: [] };
+const rowCounts = async () =>
+  Object.fromEntries(await Promise.all([...TABLES.map((table) => table.name), ...LINK_TABLES].map(async (name) => {
+    const [{ rows }] = await db(name).count({ rows: '*' });
+    return [name, rows];
+  })));
 
-const collectionCounts = async () => {
-  const counts = {};
-  for (const { name } of await mongoose.connection.db.listCollections().toArray()) {
-    counts[name] = await mongoose.connection.db.collection(name).countDocuments();
-  }
-  return counts;
-};
+/** Nội dung quản trị viên thử thêm, nhận ra bằng tiền tố tên. */
+const SMOKE_CONTENT = { grammars: 'title', vocabularies: 'word', exercises: 'title', achievements: 'name' };
 
-/** Xoá mọi tài khoản `zz_smoke_*` (cả của lần chạy trước) và mọi thứ trỏ về chúng. */
+/**
+ * Xoá mọi tài khoản `zz_smoke_*` (cả của lần chạy trước) cùng nội dung tạm. Dữ liệu học của
+ * tài khoản mất theo nhờ khoá ngoại, nên xoá tài khoản trước rồi mới tới nội dung.
+ */
 const purgeSmokeData = async () => {
-  const db = mongoose.connection.db;
-  const users = await collectionOf(User).find({ TenDangNhap: { $regex: `^${PREFIX}` } }).toArray();
-  const ids = [...users.map((user) => user._id), ...created.users.map((id) => new mongoose.Types.ObjectId(id))];
-  if (ids.length > 0) {
-    const owned = { $or: USER_FIELDS.map((field) => ({ [field]: { $in: ids } })) };
-    for (const { name } of await db.listCollections().toArray()) {
-      if (name !== User.collection.name) await db.collection(name).deleteMany(owned);
-    }
-    await collectionOf(User).deleteMany({ _id: { $in: ids } });
+  const removed = await db('users').where('username', 'like', likePattern(PREFIX).slice(1)).delete();
+  for (const [table, column] of Object.entries(SMOKE_CONTENT)) {
+    await db(table).where(column, 'like', likePattern(PREFIX).slice(1)).delete();
   }
-  await Grammar.deleteMany({ $or: [{ _id: { $in: created.grammar } }, { title: { $regex: `^${PREFIX}` } }] });
-  await Vocabulary.deleteMany({ $or: [{ _id: { $in: created.vocabulary } }, { word: { $regex: `^${PREFIX}` } }] });
-  await Exercise.deleteMany({ $or: [{ _id: { $in: created.exercises } }, { title: { $regex: `^${PREFIX}` } }] });
-  await Achievement.deleteMany({ $or: [{ _id: { $in: created.achievements } }, { name: { $regex: `^${PREFIX}` } }] });
-  return ids.length;
+  return removed;
 };
 
 /** Tệp trong `uploads/` (đường dẫn tương đối), để xoá đúng những tệp lần chạy này tạo. */
@@ -160,15 +142,15 @@ const removeNewUploads = (before) => {
 };
 
 const restoreCounters = async () => {
-  for (const { model, id, field } of counters) {
-    await collectionOf(model).updateOne({ _id: new mongoose.Types.ObjectId(id) }, { $inc: { [field]: -1 } });
-  }
+  for (const id of attempted) await db('exercises').where({ id }).decrement('total_attempts', 1);
 };
+
+const CARD_COLUMN = { Vocabulary: 'vocabulary_id', Kanji: 'kanji_id', ExerciseQuestion: 'question_id' };
 
 /** Thẻ ôn đến hạn từ một giờ trước; trả mốc hạn đúng như client sẽ đọc. */
 const makeDue = async (userId, itemId, itemType) => {
   const due = new Date(Date.now() - 60 * 60 * 1000);
-  await SRSProgress.updateOne({ user: userId, item_id: itemId, item_type: itemType }, { $set: { next_review: due } });
+  await db('srs_cards').where({ user_id: userId, [CARD_COLUMN[itemType]]: itemId }).update({ next_review: due });
   return due.toISOString();
 };
 
@@ -191,9 +173,8 @@ async function authFlow() {
     const user = await expect(`đăng ký ${role}`, request('POST', '/users/register', { body: account(role) }), { status: 201 });
     check(`đăng ký ${role}: không trả mật khẩu`, user && !('MatKhau' in user));
     people[role] = { id: user?._id, username: account(role).username };
-    if (user?._id) created.users.push(user._id);
   }
-  await User.updateOne({ _id: people.admin.id }, { $set: { VaiTro: 'admin' } });
+  await db('users').where({ id: people.admin.id }).update({ role: 'admin' });
 
   for (const person of Object.values(people)) {
     const session = await expect(`đăng nhập ${person.username}`, login(person.username));
@@ -292,7 +273,7 @@ async function learningLoop({ a }, { lesson, word, kanji }) {
     timeSpent: 30,
   };
   const result = await expect('nộp bài → 201', a.api.post(`/exercise/submit/${exercise?._id}`, submission), { status: 201 });
-  countView(Exercise, exercise?._id, 'total_attempts');
+  countAttempt(exercise?._id);
   const replay = await expect('gửi lại cùng lượt → 200, cùng kết quả', a.api.post(`/exercise/submit/${exercise?._id}`, submission));
   check('gửi lại không tạo kết quả mới', replay?._id === result?._id);
 
@@ -306,7 +287,7 @@ async function learningLoop({ a }, { lesson, word, kanji }) {
     a.api.post(`/exercise/submit/${exercise?._id}`, { ...submission, attempt_id: randomUUID() }),
     { status: 201 },
   );
-  countView(Exercise, exercise?._id, 'total_attempts');
+  countAttempt(exercise?._id);
   check('làm lại cùng kết quả không cộng thêm XP', redo?.xp?.awarded === 0 && redo?.xp?.remaining === 10 - tier, JSON.stringify(redo?.xp));
 
   // Hai lượt mới nộp cùng lúc vào một bài chưa làm: transaction phải xếp chúng
@@ -317,14 +298,14 @@ async function learningLoop({ a }, { lesson, word, kanji }) {
     const race = await Promise.all(
       [1, 2].map(() => a.api.post(`/exercise/submit/${other._id}`, { attempt_id: randomUUID(), answers, timeSpent: 20 })),
     );
-    race.forEach(() => countView(Exercise, other._id, 'total_attempts'));
+    race.forEach(() => countAttempt(other._id));
     check('hai lượt nộp song song đều được chấm', race.every((response) => response.status === 201), race.map((r) => r.status).join(', '));
     const [left, right] = race.map((response) => response.body?.data);
     const awarded = [left?.xp?.awarded, right?.xp?.awarded];
     check('hai lượt song song chỉ nhận XP một lần', awarded[0] + awarded[1] === (left?.passed ? 10 : 5), awarded.join(' + '));
   }
   const paid = new Map();
-  for (const event of await ActivityEvent.find({ user: a.id, type: 'exercise.submit' }).lean()) {
+  for (const event of await db('activity_events').where({ user_id: a.id, type: 'exercise.submit' })) {
     paid.set(event.source_id, (paid.get(event.source_id) ?? 0) + event.xp_delta);
   }
   check('nhật ký: không bài nào cho quá 10 XP', paid.size > 0 && [...paid.values()].every((xp) => xp <= 10), JSON.stringify([...paid.values()]));
@@ -545,14 +526,12 @@ async function adminFlow({ a, b, admin }) {
     name: `${PREFIX}badge_${stamp}`, name_vi: 'Smoke', description: 'smoke', description_vi: 'smoke', icon: '🧪',
     category: 'vocabulary', requirement_type: 'count', requirement_value: 99999, is_active: false,
   }), { status: 201 });
-  created.achievements.push(badge?._id);
   await expect('admin sửa huy hiệu', admin.api.put(`/achievement/admin/${badge?._id}`, { xp_reward: 5 }));
   await expect('admin xoá huy hiệu', admin.api.delete(`/achievement/admin/${badge?._id}`), { shape: 'deleted' });
 
   const grammar = await expect('admin thêm ngữ pháp', admin.api.post('/grammar', {
     title: `${PREFIX}grammar_${stamp}`, structure: 'N + です', meaning: 'là', level: 'N5',
   }), { status: 201 });
-  created.grammar.push(grammar?._id);
   await expect('admin sửa ngữ pháp', admin.api.put(`/grammar/${grammar?._id}`, { meaning: 'là (sửa)' }));
   await expect('admin xoá ngữ pháp', admin.api.delete(`/grammar/${grammar?._id}`), { shape: 'deleted' });
   const partial = await expect('tìm ngữ pháp bằng một phần chuỗi', a.api.get(`/grammar?level=N5&search=${encodeURIComponent('です')}`), { shape: 'paged' });
@@ -562,7 +541,6 @@ async function adminFlow({ a, b, admin }) {
   const word = await expect('admin thêm từ không thuộc bài nào', admin.api.post('/vocabulary', {
     word: `${PREFIX}${stamp}`, hiragana: 'すもく', meaning: 'thử', level: 'N5',
   }), { status: 201 });
-  created.vocabulary.push(word?._id);
   const foundWords = await expect('tìm từ theo từ khoá và cấp độ', admin.api.get(`/vocabulary?level=N5&search=${PREFIX}${stamp}`), { shape: 'paged' });
   check('tìm ra đúng từ vừa thêm', foundWords?.length === 1 && foundWords[0]._id === word?._id);
   await expect('B đánh dấu đã học từ đó', b.api.post(`/vocabulary/${word?._id}/mark-learned`));
@@ -586,7 +564,6 @@ async function exerciseAdminFlow({ a, admin }) {
     questions: [{ content: '本?', answers }],
   };
   const exercise = await expect('admin thêm bài tập (ẩn)', admin.api.post('/exercise/admin', draft), { status: 201 });
-  created.exercises.push(exercise?._id);
   await expectError('trùng tên trong cùng bài học → 409', admin.api.post('/exercise/admin', draft), 409);
   await expectError('câu không có đáp án đúng → 400', admin.api.post('/exercise/admin', {
     ...draft, questions: [{ content: '本?', answers: answers.map((answer) => ({ ...answer, is_correct: false })) }],
@@ -623,12 +600,11 @@ async function logoutFlow({ a }) {
 
 const main = async () => {
   if (env.nodeEnv === 'production') throw new Error('Không chạy smoke test trên production.');
-  await mongoose.connect(env.mongoUri, { dbName: env.databaseName });
-  console.log(`Smoke test ${API} trên database '${mongoose.connection.name}'`);
+  console.log(`Smoke test ${API} trên database '${env.mysql.database}'`);
 
   const leftover = await purgeSmokeData();
   if (leftover > 0) console.log(`Đã dọn ${leftover} tài khoản tạm của lần chạy trước.`);
-  const baseline = await collectionCounts();
+  const baseline = await rowCounts();
   const filesBefore = uploadedFiles();
 
   try {
@@ -649,11 +625,11 @@ const main = async () => {
     // Tải ảnh của người khác bị chặn sau khi multer đã ghi tệp, nên dọn theo thư mục chứ không theo database.
     removeNewUploads(filesBefore);
     check('không còn tệp tải lên của lần chạy', uploadedFiles().length === filesBefore.length);
-    const after = await collectionCounts();
+    const after = await rowCounts();
     const drift = Object.keys({ ...baseline, ...after }).filter((name) => (baseline[name] ?? 0) !== (after[name] ?? 0));
-    check('số bản ghi mọi collection khớp lúc bắt đầu', drift.length === 0,
+    check('số dòng mọi bảng khớp lúc bắt đầu', drift.length === 0,
       drift.map((name) => `${name}: ${baseline[name] ?? 0} → ${after[name] ?? 0}`).join(', '));
-    await mongoose.disconnect();
+    await database.close();
   }
 
   console.log(`\n${passed} đạt, ${failures.length} hỏng`);

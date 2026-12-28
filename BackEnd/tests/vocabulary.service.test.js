@@ -22,10 +22,6 @@ const fakeVocabularyRepository = (overrides = {}) => {
       calls.push(['findAll', args]);
       return [];
     },
-    findDetailById: async (id) => {
-      calls.push(['findDetailById', id]);
-      return VOCABULARY;
-    },
     findById: async (id) => {
       calls.push(['findById', id]);
       return VOCABULARY;
@@ -216,7 +212,7 @@ test('chi tiết từ vựng chưa học có srs_progress null', async () => {
 });
 
 test('chi tiết từ vựng không tồn tại trả về lỗi 404', async () => {
-  const repository = fakeVocabularyRepository({ findDetailById: async () => null });
+  const repository = fakeVocabularyRepository({ findPopulatedById: async () => null });
 
   await assert.rejects(
     () => buildService({ repository }).getById({ id: 'v404', userId: 'u1' }),
@@ -476,7 +472,7 @@ test('import Excel ghi mọi dòng trong một transaction', async () => {
 
 test('chi tiết từ vựng kèm phân tích chữ Hán và từ liên quan', async () => {
   const repository = fakeVocabularyRepository({
-    findDetailById: async () => ({ _id: 'v1', word: '名前', hanviet: 'DANH TIỀN', level: 'N5' }),
+    findPopulatedById: async () => ({ _id: 'v1', word: '名前', hanviet: 'DANH TIỀN', level: 'N5' }),
     findRelated: async ({ characters }) => {
       assert.deepEqual(characters, ['名', '前']);
       return [{ _id: 'v2', word: '名刺' }];

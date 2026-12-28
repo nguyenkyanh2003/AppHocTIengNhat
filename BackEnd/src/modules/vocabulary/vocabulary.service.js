@@ -126,7 +126,7 @@ export const createVocabularyService = ({
     },
 
     async getById({ id, userId }) {
-      const vocabulary = await repository.findDetailById(id);
+      const vocabulary = await repository.findPopulatedById(id);
       if (!vocabulary) throw ApiError.notFound('Không tìm thấy từ vựng.');
 
       const characters = kanjiCharacters(vocabulary.word);
