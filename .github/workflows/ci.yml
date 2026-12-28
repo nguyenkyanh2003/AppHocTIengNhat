@@ -13,6 +13,19 @@ jobs:
     defaults:
       run:
         working-directory: BackEnd
+    # Cho `npm run test:db`; địa chỉ và mật khẩu khớp với `tests/db/test.env`.
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: mixi_test
+        ports:
+          - 3399:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -pmixi_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v4
 
@@ -30,7 +43,12 @@ jobs:
         env:
           NODE_ENV: test
           JWT_SECRET: ci-only-secret-value-at-least-32-characters
-          MONGODB_URI: mongodb://127.0.0.1:27017/ci-placeholder
+
+      - name: Run database tests
+        run: npm run test:db
+        env:
+          NODE_ENV: test
+          JWT_SECRET: ci-only-secret-value-at-least-32-characters
 
   flutter:
     name: FrontEnd (Flutter)

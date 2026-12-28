@@ -37,7 +37,7 @@ abstract final class PrivacyPolicy {
           'để chặn việc đoán mật khẩu.',
     ]),
     PolicySection('Lưu ở đâu', [
-      'Tài khoản và dữ liệu học lưu trong cơ sở dữ liệu MongoDB Atlas (dịch vụ đám mây). Ảnh đại diện lưu '
+      'Tài khoản và dữ liệu học lưu trong cơ sở dữ liệu TiDB Cloud (dịch vụ đám mây). Ảnh đại diện lưu '
           'trên máy chủ của ứng dụng.',
       'Trên máy của bạn, ứng dụng giữ mã đăng nhập trong kho bảo mật của thiết bị hoặc trình duyệt, bản sao '
           'dữ liệu đã tải để học khi mất mạng và bài thi thử đang làm dở (tối đa 7 ngày). Đăng xuất là xoá '

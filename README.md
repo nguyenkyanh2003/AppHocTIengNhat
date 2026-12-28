@@ -8,7 +8,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.29-02569B?logo=flutter&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
-![MongoDB](https://img.shields.io/badge/MongoDB-8-47A248?logo=mongodb&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 
 [Tính năng](#tính-năng) · [Bắt đầu](#bắt-đầu) · [Tài khoản demo](#tài-khoản-demo) · [Kiểm thử](#kiểm-thử) · [Triển khai](#phát-hành-và-triển-khai)
 
@@ -23,7 +23,7 @@ bài tập → ôn thẻ đến hạn → nhìn thấy tiến độ và chuỗi 
 nội dung để tra cứu.
 
 Ứng dụng gồm một client Flutter (Web + Android) và một REST API Node.js/Express chạy trên
-MongoDB.
+MySQL.
 
 ## Tính năng
 
@@ -67,7 +67,7 @@ MongoDB.
                                 │  HTTP + JWT (Bearer)
                                 ▼
 ┌─────────────────── Express API (BackEnd/src/) ────────────────────┐
-│  routes ──► controller ──► service ──► repository ──► Mongoose    │
+│  routes ──► controller ──► service ──► repository ──► Knex        │
 │     │           │             │            │                      │
 │     │           │             │            └─ nơi duy nhất query  │
 │     │           │             └─ rule nghiệp vụ, ném ApiError     │
@@ -76,11 +76,11 @@ MongoDB.
 └───────────────────────────────┬───────────────────────────────────┘
                                 ▼
                   ┌──────────────────────────┐
-                  │  MongoDB — 26 collection │
+                  │      MySQL — 38 bảng     │
                   └──────────────────────────┘
 ```
 
-Backend chia bốn tầng, gồm 24 module domain và 152 route công khai. Mỗi endpoint khai báo
+Backend chia bốn tầng, gồm 24 module domain và 153 route công khai. Mỗi endpoint khai báo
 schema zod và controller chỉ đọc dữ liệu đã validate; lỗi nghiệp vụ ném `ApiError` và được gom
 về một middleware duy nhất. Response theo một contract thống nhất: một tài nguyên trả
 `{ data }`, danh sách trả `{ data, total }`, có phân trang trả
@@ -98,7 +98,7 @@ Chi tiết: [system-overview.md](docs/architecture/system-overview.md) ·
 | Lớp | Công nghệ |
 | --- | --- |
 | Backend | Node.js 22 · Express 5 · ES Modules |
-| Database | MongoDB (Atlas hoặc local) · Mongoose 9 |
+| Database | MySQL 8 (TiDB Cloud hoặc local) · Knex · mysql2 |
 | Xác thực | JWT · bcrypt · rate limit cho nhóm route auth |
 | Validation | zod — schema theo domain + middleware `validate` |
 | Frontend | Flutter 3.29 · Dart 3.7 · Provider · go_router |
@@ -111,7 +111,7 @@ Chi tiết: [system-overview.md](docs/architecture/system-overview.md) ·
 ### Yêu cầu
 
 - **Node.js 20+** và npm (kiểm chứng với Node.js 22.15.0 / npm 10.9.2)
-- **MongoDB** — Atlas hoặc MongoDB Server chạy local
+- **MySQL 8.0+** chạy local, hoặc một cluster TiDB Cloud (tương thích MySQL)
 - **Flutter stable**, Dart `>=3.0.0 <4.0.0` (kiểm chứng với Flutter 3.29.3 / Dart 3.7.2)
 
 ### 1. Cài đặt backend
@@ -125,47 +125,58 @@ Copy-Item .env.example .env
 
 ### 2. Cấu hình `.env`
 
-Điền tối thiểu `MONGODB_URI`, `DB_NAME` và `JWT_SECRET`. Sinh khoá ngẫu nhiên:
+Điền tối thiểu `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE` và
+`JWT_SECRET`. Sinh khoá ngẫu nhiên:
 
 ```powershell
 node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 ```
 
-Với MongoDB Atlas, dán connection string và thay `<db_password>` bằng mật khẩu thật, xoá luôn
-hai dấu ngoặc nhọn. Không thêm tên database vào path của URI — code chọn database qua
-`DB_NAME`. Mật khẩu chứa `@ : / ? # %` phải percent-encode. Nhớ thêm IP hiện tại vào
-**Atlas → Network Access**.
+Chưa có MySQL thì chạy bằng Docker rồi ghi đúng các giá trị này vào `.env`:
+
+```powershell
+docker run -d --name mixi-mysql -p 127.0.0.1:3306:3306 -e MYSQL_ROOT_PASSWORD=<mật khẩu> -e MYSQL_DATABASE=mixi mysql:8.0
+```
+
+Với TiDB Cloud, lấy host, cổng `4000` và user ở nút **Connect**, tạo cơ sở dữ liệu bằng
+`CREATE DATABASE mixi` trong SQL Editor, và chạy `SET GLOBAL tidb_enable_check_constraint = ON`
+(TiDB mặc định bỏ qua ràng buộc `CHECK`). Kết nối tới máy chủ ở xa luôn được mã hoá.
+
+Tạo 38 bảng trong cơ sở dữ liệu còn trống (định nghĩa ở `BackEnd/db/schema.sql`):
+
+```powershell
+npm run db:schema
+```
 
 ### 3. Nạp dữ liệu mẫu
 
-Chạy theo đúng thứ tự — kho từ vựng trước, để bài học trỏ vào từ giáo trình đã có thay vì tạo
-bản sao với nghĩa khác; bài học trước nhãn chia bộ, Kanji và bài tập vì chúng gắn vào bài:
+Chạy theo đúng thứ tự: kho từ vựng trước, để bài học trỏ vào từ giáo trình đã có thay vì tạo
+bản sao với nghĩa khác; bài học trước nhãn chia bộ, Kanji và ngữ pháp vì chúng gắn vào bài; bài tập
+sau cùng vì câu hỏi sinh từ những gì đã gắn vào bài:
 
 ```powershell
 foreach ($f in 'n5','n4','n3','n2','n1','legacy-lessons') { node scripts/import-vocabulary.js --file "data/vocabulary/$f.csv" }
-node scripts/apply-vocabulary-fixes.js     # kiểm file sửa — kho vừa nhập đã gồm mọi dòng sửa, không còn gì để ghi
 node scripts/seed-situational-lessons.js   # 40 bài theo tình huống (N5 12, N4 19, N3 9), bài nào cũng có video
 node scripts/import-lesson-videos.js --all # gắn 160 video kèm lời thoại của 40 bài, xem mục dưới
 node scripts/apply-vocabulary-tags.js      # gắn nhãn chia bộ học cho mọi từ, gồm cả từ của bài tình huống
-node scripts/seed-exercises.js             # 120 bài tập mẫu: nghĩa từ, cách đọc, hội thoại của 40 bài
 node scripts/seed-kanji.js
+node scripts/link-lesson-kanji.js --apply  # gắn Kanji vào bài có từ dùng chữ đó
 node scripts/seed-grammar.js
-node scripts/sync-lesson-relations.js
+node scripts/import-grammar-catalog.js --apply   # 107 mẫu ngữ pháp N5–N3, gắn vào bài học
+node scripts/seed-exercises.js             # bài tập mẫu của 40 bài: nghĩa từ, cách đọc, ngữ pháp, hội thoại
 node scripts/seed-jlpt.js                  # đề luyện JLPT
 node scripts/import-jlpt-mock.js           # 5 đề luyện tập N5–N1 soạn riêng
 node scripts/import-vocab-examples.js --apply   # câu ví dụ cho từ vựng (mục "Nội dung bổ sung")
 node scripts/import-vocab-hanviet.js --apply    # âm Hán Việt còn trống, ghép từ kho Kanji
-node scripts/import-grammar-catalog.js --apply --relink=N3   # 107 mẫu ngữ pháp N5–N3, gắn vào bài học
 node scripts/seedAchievements.js           # danh mục huy hiệu
+node scripts/seed-news.js                  # bài đọc ở mục Tin tức
 node scripts/seed-demo.js --bulk=30        # tài khoản demo, lịch sử học 20 ngày, 4 bạn học, huy hiệu
 ```
 
 Các seeder trên upsert theo khoá tự nhiên (tiêu đề bài, mặt chữ Kanji, tên huy hiệu...) nên
-chạy lại không nhân bản dữ liệu và không đổi `_id` — tiến độ học, lịch ôn và lịch sử thi vẫn
+chạy lại không nhân bản dữ liệu và không đổi `id` — tiến độ học, lịch ôn và lịch sử thi vẫn
 trỏ đúng. Bản ghi đã có mà khác nội dung được báo là xung đột và giữ nguyên, trừ khi chạy lại
 với `--overwrite`; thêm `--dry-run` để xem trước mà không ghi.
-
-MongoDB tạo database lười nên database chỉ xuất hiện sau khi seeder đầu tiên ghi document.
 
 ### Kho từ vựng
 
@@ -188,12 +199,10 @@ upsert theo `(word, hiragana)`: ô trống trong DB được điền, ô khác D
 có `--overwrite`. Vì vậy:
 
 - sửa nghĩa hay Hán Việt: sửa trong CSV rồi nhập lại file đó với `--overwrite`;
-- đổi mặt chữ hay cách đọc (khoá của từ): thêm dòng `rename` vào `vocabulary-fixes.json` rồi chạy
-  `apply-vocabulary-fixes.js` — bản ghi giữ `_id` nên thẻ ôn và liên kết bài học không mất — và sửa
-  luôn dòng đó trong CSV.
+- đổi mặt chữ hay cách đọc (khoá của từ): sửa ở trang quản trị, bản ghi giữ `id` nên thẻ ôn và liên
+  kết bài học không mất, rồi sửa luôn dòng đó trong CSV. Chỉ sửa CSV thì lần nhập sau tạo ra từ mới.
 
-`apply-vocabulary-fixes.js` và `apply-vocabulary-tags.js` chạy lại không ghi gì thêm; script sửa dừng,
-không ghi dòng nào, nếu DB khác lúc soát (nghĩa đã bị sửa tay, khoá mới đã là từ khác).
+`apply-vocabulary-tags.js` chạy lại không ghi gì thêm.
 
 ### Kho Kanji JLPT N5–N1
 
@@ -243,7 +252,7 @@ Foundation), được dùng miễn phí cho mục đích giáo dục phi thươn
 | File | Nội dung |
 | --- | --- |
 | `data/audio/` | 1.129 file mp3 tải từ trang giáo trình (~640 MB); **không vào git**, triển khai phải chép thư mục này sang máy chủ |
-| `data/listening/irodori.json` | Lời thoại có furigana của 455 đoạn, gom theo quyển → bài → hoạt động; API đọc thẳng file này, không cần nhập vào MongoDB |
+| `data/listening/irodori.json` | Lời thoại có furigana của 455 đoạn, gom theo quyển → bài → hoạt động; API đọc thẳng file này, không cần nhập vào cơ sở dữ liệu |
 | `data/listening/irodori-vi.json` | Tên tiếng Việt của chủ đề, bài và hoạt động, soạn tay |
 | `scripts/build-irodori-listening.py` | Dựng lại `irodori.json` từ PDF lời thoại (スクリプト) và mục lục của giáo trình |
 
@@ -348,26 +357,7 @@ giữ nguyên file mô tả. Tiêu đề cảnh chưa gõ câu nào thì bỏ qu
 `import-lesson-videos.js` in ra cảnh nào còn thiếu, và `stage-lesson-videos.js` nhập lại video gốc
 cũng không đụng tới lời thoại đã gõ.
 
-### Chuyển dữ liệu streak cũ
-
-Database có dữ liệu từ trước đợt đổi đường ghi XP (2026-09-20) cần chép lịch sử cũ sang nhật
-ký mới một lần. Thứ tự bắt buộc — migration từ chối ghi nếu chưa có bản sao lưu đã khôi phục thử:
-
-```powershell
-node scripts/audit-user-streak.js                    # chỉ đọc: số liệu và múi giờ gợi ý
-node scripts/backup-collections.js                   # ra backups/<thời điểm>/
-node scripts/restore-collections.js --dir backups/<thời điểm> --target-db AppHocTiengNhat_restore_check
-node scripts/migrate-streak-legacy.js --legacy-tz Asia/Ho_Chi_Minh              # chạy thử
-node scripts/migrate-streak-legacy.js --legacy-tz Asia/Ho_Chi_Minh --apply --backup backups/<thời điểm>   --drop-legacy-arrays --remove-orphans
-```
-
-Chỉ truyền `--legacy-tz` khi audit xác định được múi giờ; không có cờ này migration bỏ qua
-phần ngày cũ thay vì đoán. Chạy lại an toàn, không bao giờ sửa `total_xp`. Database
-`AppHocTiengNhat` đã được chuyển ngày 2026-09-23.
-
-`node scripts/smoke-learning-loop.js` chạy thử vòng ôn SRS → XP → chuỗi ngày trên một database
-riêng `<DB_NAME>_smoke` cùng cluster: transaction, hai lượt ôn đồng thời, rollback. Database đó
-tự xoá sau khi chạy.
+### Dọn ảnh không còn dùng
 
 `node scripts/clean-uploads.js` liệt kê ảnh đại diện và ảnh nhóm học cũ (tính năng đã gỡ) trong `uploads/` không còn bản
 ghi nào dùng (ảnh cũ từ trước khi app biết xoá ảnh lúc thay); thêm `--apply` để xoá.
@@ -428,7 +418,7 @@ Nguồn đầy đủ: `BackEnd/.env.example`.
 
 | Biến | Ràng buộc |
 | --- | --- |
-| `MONGODB_URI` | Không được rỗng |
+| `MYSQL_HOST` · `MYSQL_USER` · `MYSQL_DATABASE` | Không được rỗng |
 | `JWT_SECRET` | Tối thiểu 32 ký tự |
 | `PORT` | Số nguyên 1–65535 |
 | `BYPASS_AUTH` | Không được `true` khi `NODE_ENV=production` |
@@ -438,7 +428,8 @@ Nguồn đầy đủ: `BackEnd/.env.example`.
 
 | Nhóm | Biến |
 | --- | --- |
-| App | `DB_NAME` · `NODE_ENV` · `CORS_ORIGINS` · `TRUST_PROXY` (số reverse proxy đứng trước server, bỏ trống khi chạy thẳng) |
+| Cơ sở dữ liệu | `MYSQL_PORT` (mặc định 3306) · `MYSQL_PASSWORD` · `MYSQL_SSL` (chỉ đặt `false` khi MySQL nằm cùng mạng Docker riêng) |
+| App | `NODE_ENV` · `CORS_ORIGINS` · `TRUST_PROXY` (số reverse proxy đứng trước server, bỏ trống khi chạy thẳng) |
 | Email khôi phục mật khẩu | `EMAIL_USER` · `EMAIL_PASSWORD` (Gmail app password) |
 | Đăng nhập Google | `GOOGLE_CLIENT_ID` — bỏ trống thì tắt, xem [Đăng nhập bằng Google](#đăng-nhập-bằng-google) |
 | Frontend | `FRONTEND_URL` — gốc của link trong email đặt lại mật khẩu |
@@ -453,21 +444,29 @@ bị lộ nghĩa là bất kỳ ai cũng tự ký được token admin.
 ## Kiểm thử
 
 ```powershell
-cd BackEnd;  npm test                    # node --test, không cần MongoDB
+cd BackEnd;  npm test                    # node --test, không cần MySQL
+cd BackEnd;  npm run test:db             # repository và script chạy trên MySQL thật, xem dưới
 cd FrontEnd; dart analyze --fatal-infos
 cd FrontEnd; flutter test
 ```
 
-Test backend dùng repository và service giả truyền qua tham số, nên không test nào đụng
-MongoDB hay gọi API bên ngoài. Bộ test bao gồm smoke test Express, contract 153 route khoá
-bằng sha256, contract model, chấm điểm JLPT và bài tập, lịch ôn SRS, luật streak và import
-từ vựng.
+`npm test` dùng repository và service giả truyền qua tham số, nên không đụng MySQL hay gọi API bên
+ngoài. Bộ test bao gồm smoke test Express, contract 153 route khoá bằng sha256, chấm điểm JLPT và bài
+tập, lịch ôn SRS, luật streak và import từ vựng.
+
+`npm run test:db` chạy các câu truy vấn thật: khoá ngoại, ràng buộc, giao dịch, hai lượt ôn đồng thời.
+Mỗi tệp tự tạo một cơ sở dữ liệu tạm rồi xoá, không đụng dữ liệu của app. Bộ này cần MySQL ở đúng địa
+chỉ trong `tests/db/test.env`:
+
+```powershell
+docker run -d --name mixi-mysql-test -p 127.0.0.1:3399:3306 -e MYSQL_ROOT_PASSWORD=mixi_test mysql:8.0
+```
 
 Kiểm trên server thật và database thật (trước buổi demo, hoặc sau khi đổi hình dạng response):
 
 ```powershell
 cd BackEnd; npm run dev                      # cửa sổ 1
-cd BackEnd; node scripts/smoke-api.js        # cửa sổ 2: ~185 bước qua HTTP, tự dọn dữ liệu thử
+cd BackEnd; node scripts/smoke-api.js        # cửa sổ 2: 247 bước qua HTTP, tự dọn dữ liệu thử
 cd BackEnd; node scripts/check-email.js      # Gmail có nhận EMAIL_USER / EMAIL_PASSWORD không (không gửi thư)
 ```
 
@@ -510,9 +509,9 @@ phát hành được bản cập nhật cho app đã lên cửa hàng.
 
 `deploy/` chạy cả hệ thống trên một máy Linux có Docker: API trong container, Caddy làm reverse
 proxy có HTTPS tự động (Let's Encrypt), và cả hai dùng chung một tên miền — bản web ở `/`, API ở
-`/api`, media ở `/uploads` và `/media`. Cùng một origin nên bản web không vướng CORS. MongoDB
-dùng Atlas như lúc phát triển; muốn chạy MongoDB trên cùng máy thì thêm `--profile local-db`
-và đặt `MONGODB_URI=mongodb://mongo:27017`.
+`/api`, media ở `/uploads` và `/media`. Cùng một origin nên bản web không vướng CORS. Cơ sở
+dữ liệu dùng TiDB Cloud như lúc phát triển; muốn chạy MySQL trên cùng máy thì thêm
+`--profile local-db` và đặt các biến `MYSQL_*` như chú thích trong `docker-compose.yml`.
 
 1. Trỏ bản ghi A của tên miền về IP máy chủ, mở cổng 80 và 443.
 2. Trên máy chủ: clone repo, tạo `BackEnd/.env` như mục [Cấu hình `.env`](#2-cấu-hình-env).
@@ -553,10 +552,11 @@ có CDN, việc này cần sửa cách lưu đường dẫn video.
 container là bộ đếm về 0, và nếu chạy nhiều bản API sau load balancer thì mỗi bản đếm riêng, nên
 giới hạn thực tế nhân lên theo số bản. `deploy/` chạy đúng một container nên giới hạn vẫn đúng.
 Muốn mở rộng ra nhiều instance thì chuyển bộ đếm sang một store dùng chung (Redis, hoặc một
-collection MongoDB có TTL index) trước đã.
+bảng MySQL có cột hết hạn) trước đã.
 
-**Cảnh báo `npm audit` còn lại.** `npm audit --omit=dev` báo 8 lỗ hổng (2 high, 6 moderate),
-tất cả nằm trong chuỗi phụ thuộc của `exceljs` 4.x (`unzipper`, `archiver`, `glob`, `uuid`).
+**Cảnh báo `npm audit` còn lại.** `npm audit --omit=dev` báo 4 lỗ hổng (2 high, 2 moderate). Ba
+cái nằm trong chuỗi phụ thuộc của `exceljs` 4.x (`unzipper`, `uuid`); cái còn lại ở `semver`, chỉ
+xảy ra khi đọc một dải phiên bản do người lạ gửi vào, việc app không làm. Với `exceljs`,
 "Bản sửa" mà npm gợi ý là hạ xuống `exceljs@1.7.0`, cũ hơn và đổi API, nên không áp. Mức rủi ro
 thực tế thấp: app chỉ dùng `workbook.xlsx.load(buffer)` để đọc file Excel admin tải lên, đọc trong
 bộ nhớ, không giải nén ra ổ đĩa (lỗi Zip Slip của `unzipper` cần bước đó) và không ghi file
@@ -565,7 +565,7 @@ lên và chạy lại `npm test`.
 
 ### Triển khai miễn phí (Render + Hugging Face)
 
-`render.yaml` dựng web và API trong một container trên Render Free; MongoDB vẫn ở Atlas. Render
+`render.yaml` dựng web và API trong một container trên Render Free; cơ sở dữ liệu ở TiDB Cloud. Render
 Free không có ổ đĩa lâu dài, nên video và âm thanh nằm ở một kho dataset Hugging Face **riêng tư**:
 server giữ token, xin link ký sẵn có hạn rồi chuyển hướng trình phát tới đó
 (`BackEnd/src/shared/files/media-mirror.js`).
@@ -580,8 +580,8 @@ server giữ token, xin link ký sẵn có hạn rồi chuyển hướng trình 
    hf upload <tài khoản>/mixi-media BackEnd/data/audio audio --type dataset
    ```
 
-2. Atlas → Network Access: cho phép `0.0.0.0/0`, vì Render Free không có IP cố định riêng.
-3. Render → New → Blueprint → chọn repo. Điền `MONGODB_URI`, `HF_MEDIA_REPO`
+2. TiDB Cloud → cluster → Networking: để Public Endpoint mở, vì Render Free không có IP cố định riêng.
+3. Render → New → Blueprint → chọn repo. Điền `MYSQL_HOST`, `MYSQL_USER`, `MYSQL_PASSWORD`, `HF_MEDIA_REPO`
    (`<tài khoản>/mixi-media`) và `HF_TOKEN` (token **chỉ đọc**, giới hạn đúng kho đó).
 4. Build APK với `API_BASE_URL=https://<tên>.onrender.com/api`, đẩy lên kho ở `download/mixi.apk`;
    link tải là `https://<tên>.onrender.com/download/mixi.apk`.
@@ -682,10 +682,10 @@ BackEnd/
 │   ├── middleware/         auth · upload · security (rate limit) · error
 │   ├── modules/            24 domain: vocabulary · srs · lessons · kanji
 │   │                       grammar · exercise · jlpt · users · streaks…
-│   └── shared/http/        api-error · async-handler · respond · validate
-├── model/                  26 Mongoose model
+│   └── shared/             http/ (api-error · respond · validate) · db/ (Knex, mô tả bảng, giao dịch)
+├── db/schema.sql           38 bảng: khoá chính, khoá ngoại, ràng buộc, index
 ├── scripts/                seed-* · import-* · make-admin
-└── tests/                  test đơn vị, không cần DB
+└── tests/                  test đơn vị, không cần DB · db/ chạy trên MySQL thật
 
 FrontEnd/
 ├── lib/
