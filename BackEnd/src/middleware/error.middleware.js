@@ -1,12 +1,15 @@
-import mongoose from 'mongoose';
 import multer from 'multer';
 
 import env from '../config/env.js';
+import { isDuplicateKeyError } from '../shared/db/duplicate-key.js';
 import { ApiError } from '../shared/http/api-error.js';
 
 export const notFoundHandler = (req, res) => {
   res.status(404).json({ message: 'API không tồn tại' });
 };
+
+/** Giá trị không vừa cột: quá dài, vượt khoảng số, sai ENUM, sai kiểu hoặc vi phạm CHECK. */
+const INVALID_VALUE_ERRNOS = new Set([1406, 1264, 1265, 1366, 3819]);
 
 const GENERIC_MESSAGE = 'Đã có lỗi xảy ra ở máy chủ';
 
@@ -21,37 +24,13 @@ const translate = (err) => {
     };
   }
 
-  if (err instanceof mongoose.Error.ValidationError) {
-    return {
-      status: 400,
-      message: 'Dữ liệu không hợp lệ.',
-      code: 'VALIDATION_ERROR',
-      details: Object.values(err.errors).map((issue) => ({
-        path: issue.path,
-        message: issue.message,
-      })),
-    };
+  if (isDuplicateKeyError(err)) {
+    return { status: 409, message: 'Dữ liệu đã tồn tại.', code: 'DUPLICATE_KEY' };
   }
 
-  if (err instanceof mongoose.Error.CastError) {
-    return {
-      status: 400,
-      message: 'Định danh không hợp lệ.',
-      code: 'INVALID_ID',
-      details: [{ path: err.path, message: `Giá trị không hợp lệ: ${err.value}` }],
-    };
-  }
-
-  if (err?.code === 11000) {
-    return {
-      status: 409,
-      message: 'Dữ liệu đã tồn tại.',
-      code: 'DUPLICATE_KEY',
-      details: Object.keys(err.keyPattern ?? {}).map((path) => ({
-        path,
-        message: 'Giá trị đã được sử dụng.',
-      })),
-    };
+  // Schema zod đã chặn gần hết; đây là chốt cuối khi giá trị vẫn không vừa cột.
+  if (INVALID_VALUE_ERRNOS.has(err?.errno)) {
+    return { status: 400, message: 'Dữ liệu không hợp lệ.', code: 'VALIDATION_ERROR' };
   }
 
   if (err instanceof multer.MulterError) {

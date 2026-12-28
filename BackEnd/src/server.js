@@ -32,9 +32,9 @@ export const shutdownServer = async (signal = 'SIGINT') => {
     await new Promise((resolve) => server.close(resolve));
   }
 
-  console.log(`\n🛑 Nhận ${signal}, đang đóng kết nối MongoDB...`);
+  console.log(`\n🛑 Nhận ${signal}, đang đóng kết nối MySQL...`);
   await disconnectDatabase();
-  console.log('✅ Đã đóng kết nối MongoDB');
+  console.log('✅ Đã đóng kết nối MySQL');
 };
 
 const isMainModule = process.argv[1]

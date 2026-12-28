@@ -1,9 +1,10 @@
+/** Lỗi MySQL khi một lệnh ghi đụng khoá duy nhất (ER_DUP_ENTRY). */
+export const DUPLICATE_KEY = 1062;
+
 /**
- * Lỗi trùng khoá của MongoDB (E11000).
- *
- * Mongoose có lúc bọc lỗi driver trong `cause` (bulk write, transaction), nên
- * xét cả hai tầng. Nhận ra đúng lỗi này để trả 409 kèm lời giải thích, thay vì
- * để nó rơi xuống nhánh 500 "Lỗi máy chủ" kèm chuỗi lỗi thô của driver.
+ * Nhận ra đúng lỗi trùng khoá để trả 409 kèm lời giải thích, thay vì để nó rơi xuống
+ * nhánh 500 kèm chuỗi lỗi thô của MySQL. Truyền [key] để hỏi đúng một khoá: bảng có
+ * nhiều khoá duy nhất thì trùng email không được hiểu thành trùng tên đăng nhập.
  */
-export const isDuplicateKeyError = (error) =>
-  error?.code === 11000 || error?.cause?.code === 11000;
+export const isDuplicateKeyError = (error, key) =>
+  error?.errno === DUPLICATE_KEY && (key === undefined || String(error.sqlMessage ?? error.message).includes(key));

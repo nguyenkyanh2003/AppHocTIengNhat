@@ -37,9 +37,26 @@ const isProxyEntry = (entry) => {
   return rest.length === 0 && isIP(address) !== 0 && (prefix === undefined || /^[0-9]{1,3}$/.test(prefix));
 };
 
+const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
+
+/**
+ * Địa chỉ MySQL từ các biến `MYSQL_*`. Máy chủ ở xa thì bắt buộc mã hoá đường truyền, trừ
+ * khi đặt `MYSQL_SSL=false` (vd. hai container trong cùng một mạng Docker).
+ */
+export const parseMysql = (source) => {
+  const host = source.MYSQL_HOST?.trim();
+  return {
+    host,
+    port: Number.parseInt(source.MYSQL_PORT || '3306', 10),
+    user: source.MYSQL_USER?.trim(),
+    password: source.MYSQL_PASSWORD ?? '',
+    database: source.MYSQL_DATABASE?.trim(),
+    ssl: source.MYSQL_SSL ? source.MYSQL_SSL.trim() !== 'false' : !LOCAL_HOSTS.has(host),
+  };
+};
+
 const env = Object.freeze({
-  mongoUri: process.env.MONGODB_URI,
-  databaseName: process.env.DB_NAME || 'AppHocTiengNhat',
+  mysql: parseMysql(process.env),
   port: Number.parseInt(process.env.PORT || '3000', 10),
   nodeEnv: process.env.NODE_ENV || 'development',
   bypassAuth: process.env.BYPASS_AUTH === 'true',
@@ -63,8 +80,9 @@ const env = Object.freeze({
 });
 
 export const validateEnvironment = () => {
-  if (!env.mongoUri) {
-    throw new Error('MONGODB_URI không được cấu hình.');
+  const { host, user, database } = env.mysql;
+  if (!host || !user || !database) {
+    throw new Error('Chưa cấu hình MySQL: cần MYSQL_HOST, MYSQL_USER và MYSQL_DATABASE.');
   }
 
   if (!env.jwtSecret || env.jwtSecret.length < 32) {

@@ -1,19 +1,10 @@
-import mongoose from 'mongoose';
+import { database } from '../shared/db/database.js';
 import env from './env.js';
 
+/** Thử một câu truy vấn để sai địa chỉ hay mật khẩu thì server dừng ngay lúc khởi động. */
 export const connectDatabase = async () => {
-  if (!env.mongoUri) {
-    throw new Error('MONGODB_URI không được định nghĩa trong file .env');
-  }
-
-  await mongoose.connect(env.mongoUri, {
-    dbName: env.databaseName,
-  });
-
-  console.log(`✅ Kết nối MongoDB Database '${mongoose.connection.name}' thành công!`);
+  await database.on().raw('SELECT 1');
+  console.log(`✅ Kết nối MySQL, cơ sở dữ liệu '${env.mysql.database}', thành công!`);
 };
 
-export const disconnectDatabase = async () => {
-  await mongoose.connection.close();
-};
-
+export const disconnectDatabase = () => database.close();
