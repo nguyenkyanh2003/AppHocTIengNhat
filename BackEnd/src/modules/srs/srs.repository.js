@@ -1,260 +1,202 @@
-import mongoose from 'mongoose';
-
-import Exercise from '../../../model/Exercise.js';
-import Kanji from '../../../model/Kanji.js';
-import SRSProgress from '../../../model/SRSProgress.js';
-import Vocabulary from '../../../model/Vocabulary.js';
+import { database } from '../../shared/db/database.js';
+import { exerciseQuestions, exercises, kanjis, srsCards, vocabularies } from '../../shared/db/tables.js';
+import { exerciseQuestionRepository } from '../exercise/exercise-question.repository.js';
+import { vietnamDay } from '../streaks/streak-day.sql.js';
 
 /**
  * Truy cập dữ liệu tiến độ ôn tập.
  *
- * Các module khác (vocabulary, kanji) đi qua repository này thay vì tự query
- * `SRSProgress`, để hình dạng dữ liệu SRS chỉ được biết ở một chỗ. Ngoài
- * `SRSProgress`, repository chỉ đọc nội dung cần để vẽ hai mặt thẻ.
+ * Các module khác (vocabulary, kanji) đi qua repository này thay vì tự query bảng
+ * `srs_cards`, để hình dạng dữ liệu SRS chỉ được biết ở một chỗ. Ngoài bảng đó,
+ * repository chỉ đọc nội dung cần để vẽ hai mặt thẻ.
  *
- * Mọi truy vấn đều lọc theo `user`: không có hàm nào đọc hay ghi tiến độ chỉ
- * bằng `_id`, nên không đường nào chạm được thẻ của người khác.
+ * Mọi truy vấn đều lọc theo `user`: không có hàm nào đọc hay ghi tiến độ chỉ bằng
+ * `_id`, nên không đường nào chạm được thẻ của người khác.
  */
-
-const byId = (idFilter) => ({ _id: idFilter });
 
 /**
- * Nội dung mặt thẻ theo từng loại: tìm bằng gì, lấy trường nào — đủ để vẽ, không
- * kéo cả document — và document đọc được đổi ra nội dung thẻ thế nào.
- *
- * Câu hỏi bài tập nằm **trong** document bài tập, nên `_id` của nó được tìm ở
- * `questions._id` và mỗi bài trả ra đúng những câu được hỏi tới. Bài đang ẩn thì
- * người học không được thấy câu của nó nữa: thẻ ra dạng mất nội dung.
+ * Mỗi loại thẻ có một khoá ngoại riêng tới nội dung của nó. Ngoài repository, thẻ vẫn là
+ * cặp (`item_type`, `item_id`): service không cần biết dữ liệu nằm ở cột nào.
  */
-const CARD_CONTENT = Object.freeze({
-  Vocabulary: {
-    filter: byId,
-    fields: 'word hiragana meaning hanviet level examples audio_url image_url usage_context',
-    toItems: (docs) => docs,
-  },
-  Kanji: {
-    filter: byId,
-    fields: 'character hanviet onyomi kunyomi meaning level examples',
-    toItems: (docs) => docs,
-  },
-  ExerciseQuestion: {
-    filter: (idFilter) => ({ 'questions._id': idFilter, is_active: true }),
-    fields: 'title level questions',
-    toItems: (exercises, ids) => {
-      const wanted = new Set(ids.map(String));
-      return exercises.flatMap(({ title, level, questions = [] }) =>
-        questions
-          .filter((question) => wanted.has(String(question._id)))
-          .map((question) => ({ ...question, level, exercise_title: title })));
-    },
-  },
-});
+const ITEM_FIELD = Object.freeze({ Vocabulary: 'vocabulary', Kanji: 'kanji', ExerciseQuestion: 'question' });
 
-/** Bộ lọc theo loại thẻ; không truyền loại nghĩa là mọi loại. */
-const typeFilter = (itemType) => (itemType ? { item_type: itemType } : {});
+const VOCABULARY_FIELDS = ['word', 'hiragana', 'meaning', 'hanviet', 'level', 'examples', 'audio_url', 'image_url', 'usage_context'];
+const KANJI_FIELDS = ['character', 'hanviet', 'onyomi', 'kunyomi', 'meaning', 'level', 'examples'];
 
-const isDuplicateKey = (error) => error?.code === 11000;
+const itemField = (itemType) => {
+  if (!Object.hasOwn(ITEM_FIELD, itemType)) throw new RangeError(`Chưa hỗ trợ nội dung SRS loại ${itemType}.`);
+  return ITEM_FIELD[itemType];
+};
 
-/**
- * `aggregate` không ép kiểu như `find`: so `user` (ObjectId) với một chuỗi sẽ
- * không khớp dòng nào và thống kê ra toàn số 0, không lỗi gì.
- */
-const toObjectId = (value) =>
-  value instanceof mongoose.Types.ObjectId ? value : new mongoose.Types.ObjectId(String(value));
+const readCard = (row) => {
+  if (!row) return null;
+  const { vocabulary, kanji, question, ...card } = srsCards.fromRow(row);
+  return { ...card, item_id: vocabulary ?? kanji ?? question };
+};
 
-export const createSrsRepository = ({
-  SRSProgress: model = SRSProgress,
-  contentModels = { Vocabulary, Kanji, ExerciseQuestion: Exercise },
-} = {}) => {
-  const contentModel = (itemType) => {
-    const content = contentModels[itemType];
-    if (!content) throw new RangeError(`Chưa hỗ trợ nội dung SRS loại ${itemType}.`);
-    return content;
+const ownCard = ({ userId, itemId, itemType }) => srsCards.matching({ user: userId, [itemField(itemType)]: itemId });
+
+/** Thẻ của một người; không truyền loại nghĩa là mọi loại. */
+const ownCards = ({ userId, itemType }) => srsCards.matching({ user: userId, item_type: itemType });
+
+export const createSrsRepository = ({ db = database, questions = exerciseQuestionRepository } = {}) => {
+  const cards = (session) => db.on(session)(srsCards.name);
+
+  const findProgress = async ({ userId, itemId, itemType, session }) =>
+    readCard(await cards(session).where(ownCard({ userId, itemId, itemType })).first());
+
+  /**
+   * Thêm thẻ; thẻ đã có thì giữ nguyên lịch. Trả mã các thẻ vừa thử thêm: mã nào có trong
+   * bảng sau lệnh này thì đúng là thẻ mới.
+   */
+  const insertMissing = async ({ userId, itemIds, itemType, initial }) => {
+    const rows = itemIds.map((itemId) =>
+      srsCards.newRow({ user: userId, item_type: itemType, [itemField(itemType)]: itemId, ...initial }));
+    await cards().insert(rows).onConflict().merge(['user_id']);
+    return rows.map((row) => row.id);
   };
 
-  const findProgress = ({ userId, itemId, itemType, session }) =>
-    model.findOne({ user: userId, item_id: itemId, item_type: itemType }).session(session).lean();
+  const countWhere = async (...conditions) => {
+    const query = cards().count({ total: '*' });
+    for (const condition of conditions) query.where(...condition);
+    const [{ total }] = await query;
+    return total;
+  };
 
   return {
-    /** Danh sách id item mà user đã học, dạng chuỗi. */
-    async findLearnedItemIds({ userId, itemType }) {
-      const rows = await model
-        .find({ user: userId, item_type: itemType })
-        .select('item_id')
-        .lean();
-
-      return rows.map((row) => row.item_id.toString());
+    /** Danh sách id item mà user đã học. */
+    findLearnedItemIds({ userId, itemType }) {
+      return cards().where(ownCards({ userId, itemType })).pluck(srsCards.column(itemField(itemType)));
     },
 
     findProgress,
 
     /**
-     * Tạo tiến độ nếu chưa có, trả tiến độ đã có nếu có — kể cả khi hai request
-     * đánh dấu cùng lúc: bên thua unique index đọc lại đúng bản ghi bên thắng
-     * vừa tạo thay vì báo lỗi (spec SRS §3.3).
+     * Tạo tiến độ nếu chưa có, trả tiến độ đã có nếu có — kể cả khi hai request đánh dấu
+     * cùng lúc: khoá duy nhất chỉ cho một bên tạo, bên kia đọc lại đúng thẻ đó (spec SRS §3.3).
      */
-    async ensureProgress({ userId, itemId, itemType, initial }) {
+    async ensureProgress({ userId, itemId, itemType, initial: { box, streak, next_review } }) {
       const existing = await findProgress({ userId, itemId, itemType });
       if (existing) return { progress: existing, created: false };
 
-      try {
-        const created = await model.create({
-          user: userId,
-          item_id: itemId,
-          item_type: itemType,
-          box: initial.box,
-          next_review: initial.next_review,
-          streak: initial.streak,
-        });
-        return { progress: created.toObject(), created: true };
-      } catch (error) {
-        if (!isDuplicateKey(error)) throw error;
-        return { progress: await findProgress({ userId, itemId, itemType }), created: false };
-      }
+      const [id] = await insertMissing({ userId, itemIds: [itemId], itemType, initial: { box, streak, next_review } });
+      const progress = await findProgress({ userId, itemId, itemType });
+      return { progress, created: progress?._id === id };
     },
 
-    /**
-     * Như [ensureProgress] cho nhiều nội dung cùng loại, trong một lệnh. Thẻ đã có
-     * giữ nguyên lịch (`$setOnInsert`). Trả số thẻ **mới** tạo.
-     */
-    async ensureManyProgress({ userId, itemIds, itemType, initial }) {
-      const result = await model.bulkWrite(
-        itemIds.map((itemId) => ({
-          updateOne: {
-            filter: { user: userId, item_id: itemId, item_type: itemType },
-            update: { $setOnInsert: initial },
-            upsert: true,
-          },
-        })),
-        { ordered: false },
-      );
-      return result.upsertedCount ?? 0;
+    /** Như [ensureProgress] cho nhiều nội dung cùng loại, trong một lệnh. Trả số thẻ **mới** tạo. */
+    async ensureManyProgress(input) {
+      if (input.itemIds.length === 0) return 0;
+      return countWhere([srsCards.matching({ _id: await insertMissing(input) })]);
     },
 
     /**
      * Một đợt thẻ đến hạn, hạn sớm nhất trước.
      *
-     * Loại trừ nằm **trong** truy vấn, trước sort/limit: lọc ở client sau khi
-     * nhận thì N thẻ vừa bỏ qua có thể chiếm hết đợt và chặn mọi thẻ phía sau.
-     * Loại theo `_id` của thẻ: `item_id` chỉ là duy nhất trong từng loại thẻ.
-     * `_id` là khoá phụ để hai thẻ cùng hạn luôn ra cùng thứ tự (spec §3.4).
+     * Loại trừ nằm **trong** truy vấn, trước sort/limit: lọc ở client sau khi nhận thì N
+     * thẻ vừa bỏ qua có thể chiếm hết đợt và chặn mọi thẻ phía sau. `id` là khoá phụ để hai
+     * thẻ cùng hạn luôn ra cùng thứ tự (spec §3.4).
      */
-    findDueBatch({ userId, itemType, now, excludeCardIds = [], limit }) {
-      const filter = { user: userId, ...typeFilter(itemType), next_review: { $lte: now } };
-      if (excludeCardIds.length > 0) filter._id = { $nin: excludeCardIds };
-
-      return model.find(filter).sort({ next_review: 1, _id: 1 }).limit(limit).lean();
+    async findDueBatch({ userId, itemType, now, excludeCardIds = [], limit }) {
+      const rows = await cards()
+        .where(ownCards({ userId, itemType }))
+        .where('next_review', '<=', now)
+        .whereNotIn('id', excludeCardIds)
+        .orderBy(['next_review', 'id'])
+        .limit(limit);
+      return rows.map(readCard);
     },
 
     countDue({ userId, itemType, now }) {
-      return model.countDocuments({ user: userId, ...typeFilter(itemType), next_review: { $lte: now } });
+      return countWhere([ownCards({ userId, itemType })], ['next_review', '<=', now]);
     },
 
     /** Số thẻ đến hạn của từng loại, dạng `[{ _id: item_type, count }]`. */
     countDueByType({ userId, now }) {
-      return model.aggregate([
-        { $match: { user: toObjectId(userId), next_review: { $lte: now } } },
-        { $group: { _id: '$item_type', count: { $sum: 1 } } },
-      ]);
+      return cards().where(ownCards({ userId })).where('next_review', '<=', now)
+        .select({ _id: 'item_type' }).count({ count: '*' }).groupBy('item_type');
     },
 
     /**
-     * Số thẻ đến hạn trước [until], gộp theo ngày lịch ở [timeZone], dạng
-     * `[{ _id: 'YYYY-MM-DD', count }]`. Thẻ quá hạn mang ngày cũ của nó; service
-     * dồn chúng vào hôm nay.
+     * Số thẻ đến hạn trước [until], gộp theo ngày lịch Việt Nam, dạng
+     * `[{ _id: 'YYYY-MM-DD', count }]`. Thẻ quá hạn mang ngày cũ của nó; service dồn chúng
+     * vào hôm nay.
      */
-    countDueByDay({ userId, itemType, until, timeZone }) {
-      return model.aggregate([
-        { $match: { user: toObjectId(userId), ...typeFilter(itemType), next_review: { $lt: until } } },
-        {
-          $group: {
-            _id: { $dateToString: { format: '%Y-%m-%d', date: '$next_review', timezone: timeZone } },
-            count: { $sum: 1 },
-          },
-        },
-      ]);
+    countDueByDay({ userId, itemType, until }) {
+      return cards().where(ownCards({ userId, itemType })).where('next_review', '<', until)
+        .select({ _id: vietnamDay(db.on(), 'next_review') }).count({ count: '*' }).groupBy('_id');
     },
 
     /** Số thẻ **chưa** đến hạn lúc [after] mà sẽ đến hạn trước hoặc đúng [until]. */
     countDueBetween({ userId, itemType, after, until }) {
-      return model.countDocuments({
-        user: userId,
-        ...typeFilter(itemType),
-        next_review: { $gt: after, $lte: until },
-      });
+      return countWhere([ownCards({ userId, itemType })], ['next_review', '>', after], ['next_review', '<=', until]);
     },
 
     /** Số thẻ theo từng hộp, dạng `[{ _id: box, count }]`. */
     countByBox({ userId, itemType }) {
-      return model.aggregate([
-        { $match: { user: toObjectId(userId), ...typeFilter(itemType) } },
-        { $group: { _id: '$box', count: { $sum: 1 } } },
-      ]);
+      return cards().where(ownCards({ userId, itemType })).select({ _id: 'box' }).count({ count: '*' }).groupBy('box');
     },
 
     /** Số thẻ một loại của user, đến hạn hay chưa. */
     countCards({ userId, itemType }) {
-      return model.countDocuments({ user: userId, item_type: itemType });
+      return countWhere([ownCards({ userId, itemType })]);
     },
 
     /**
-     * Còn ai đang ôn nội dung này không — mọi user. Dùng để chặn xoá nội dung
-     * khi nó vẫn nằm trong lịch ôn của người học.
+     * Còn ai đang ôn nội dung này không — mọi user. Dùng để chặn xoá nội dung khi nó vẫn
+     * nằm trong lịch ôn của người học.
      */
     async hasCardsForItem({ itemType, itemId }) {
-      return Boolean(await model.exists({ item_id: itemId, item_type: itemType }));
+      return Boolean(await cards().where(srsCards.matching({ [itemField(itemType)]: itemId })).first('id'));
     },
 
     /**
      * Ghi lịch mới **chỉ khi** thẻ vẫn đúng như lúc đọc. Trả `null` khi thua.
      *
-     * So cả `box`, `streak` và `next_review` chứ không chỉ `_id`: đó là cách hai
-     * lượt trả lời đồng thời, hay một lượt trả lời chạy đua với reset, không
-     * thể cùng thắng. `dueBy` thêm điều kiện "vẫn đến hạn" cho lượt ôn; reset
-     * không truyền vì reset được phép khi chưa đến hạn. Không upsert: thẻ vừa
-     * bị xoá thì không được tạo lại ở đây (spec §3.5).
+     * So cả `box`, `streak` và `next_review` chứ không chỉ `_id`: đó là cách hai lượt trả
+     * lời đồng thời, hay một lượt trả lời chạy đua với reset, không thể cùng thắng. `dueBy`
+     * thêm điều kiện "vẫn đến hạn" cho lượt ôn; reset không truyền vì reset được phép khi
+     * chưa đến hạn. Thẻ vừa bị xoá thì không được tạo lại ở đây (spec §3.5).
      */
-    compareAndSet({ progress, expectedNextReview, dueBy, next, session }) {
-      const filter = {
+    async compareAndSet({ progress, expectedNextReview, dueBy, next, session }) {
+      const query = cards(session).where(srsCards.matching({
         _id: progress._id,
         user: progress.user,
-        item_id: progress.item_id,
-        item_type: progress.item_type,
         box: progress.box,
         streak: progress.streak,
-        next_review: dueBy ? { $eq: expectedNextReview, $lte: dueBy } : expectedNextReview,
-      };
-      const update = {
-        $set: { box: next.box, streak: next.streak, next_review: next.next_review },
-      };
-
-      return model.findOneAndUpdate(filter, update, {
-        returnDocument: 'after',
-        runValidators: true,
-        lean: true,
-        session,
-      });
+        next_review: expectedNextReview,
+      }));
+      if (dueBy) query.where('next_review', '<=', dueBy);
+      const { box, streak, next_review } = next;
+      const won = await query.update(srsCards.changes({ box, streak, next_review }));
+      return won ? readCard(await cards(session).where({ id: progress._id }).first()) : null;
     },
 
-    async deleteProgress({ userId, itemId, itemType }) {
-      const result = await model.deleteOne({
-        user: userId,
-        item_id: itemId,
-        item_type: itemType,
-      });
-
-      return result.deletedCount ?? 0;
+    deleteProgress(card) {
+      return cards().where(ownCard(card)).delete();
     },
 
-    /** Nội dung của nhiều thẻ trong **một** truy vấn, không `findById` trong vòng lặp. */
+    /**
+     * Nội dung của nhiều thẻ cùng loại trong **một** lượt đọc. Câu hỏi của bài tập đang ẩn
+     * không được trả ra: người học không được thấy nó nữa, thẻ ra dạng mất nội dung.
+     */
     async findContentByIds({ itemType, ids }) {
       if (ids.length === 0) return [];
-      const { filter, fields, toItems } = CARD_CONTENT[itemType];
-      return toItems(await contentModel(itemType).find(filter({ $in: ids })).select(fields).lean(), ids);
+      if (itemField(itemType) === 'question') return questions.findActiveByIds(ids);
+      const [table, fields] = itemType === 'Vocabulary' ? [vocabularies, VOCABULARY_FIELDS] : [kanjis, KANJI_FIELDS];
+      return (await db.on()(table.name).select(table.columns(fields)).whereIn('id', ids)).map(table.fromRow);
     },
 
     async contentExists({ itemType, itemId, session }) {
-      return Boolean(await contentModel(itemType).exists(CARD_CONTENT[itemType].filter(itemId)).session(session));
+      if (itemField(itemType) === 'question') {
+        return Boolean(await db.on(session)(exerciseQuestions.name)
+          .join(exercises.name, exercises.column('_id'), exerciseQuestions.column('exercise'))
+          .where(exerciseQuestions.matching({ _id: itemId }))
+          .where(exercises.matching({ is_active: true }))
+          .first(exerciseQuestions.column('_id')));
+      }
+      const table = itemType === 'Vocabulary' ? vocabularies : kanjis;
+      return Boolean(await db.on(session)(table.name).where({ id: itemId }).first('id'));
     },
   };
 };

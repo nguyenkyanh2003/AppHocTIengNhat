@@ -4,7 +4,7 @@ import { scaleJlptScore } from '../jlpt/jlpt-scale.js';
 import { srsRepository } from '../srs/srs.repository.js';
 import { srsService } from '../srs/srs.service.js';
 import { streakReadService } from '../streaks/streak-read.service.js';
-import { addDays, dayKey } from '../streaks/streak-rules.js';
+import { addDays, dayKey, startOfDay } from '../streaks/streak-rules.js';
 import { progressRepository } from './progress.repository.js';
 
 /** Số ngày lịch Việt Nam của mỗi kỳ, **tính cả hôm nay**. */
@@ -12,12 +12,6 @@ const PERIOD_DAYS = Object.freeze({ week: 7, month: 30, year: 365 });
 const ADMIN_PERIOD_DAYS = Object.freeze({ '7d': 7, '30d': 30, '90d': 90 });
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
-
-/**
- * Giờ Việt Nam lệch cố định +07:00, không có giờ mùa hè — nên nửa đêm của một
- * ngày lịch quy ra mốc UTC bằng một phép ghép chuỗi.
- */
-const startOfDay = (key) => new Date(`${key}T00:00:00+07:00`);
 
 /** Khoảng `[from, to)` phủ trọn các ngày lịch từ `fromKey` tới `toKey`. */
 const dayRange = (fromKey, toKey) => ({ from: startOfDay(fromKey), to: startOfDay(addDays(toKey, 1)) });
@@ -63,9 +57,8 @@ const percent = (completed, total) => (total === 0 ? 0 : Math.round((completed /
 /**
  * Một dòng tiến độ bài học cho client và file xuất dữ liệu.
  *
- * `lean()` không chạy virtual nên `overall_progress` tính lại ở đây, cùng công
- * thức với virtual của model. Bỏ các mảng ID đã học và trạng thái thưởng: đó là
- * chi tiết nội bộ, người học không đọc được gì từ chúng.
+ * Bỏ các mảng ID đã học và trạng thái thưởng: đó là chi tiết nội bộ, người học
+ * không đọc được gì từ chúng.
  */
 const toLessonProgressDto = (row) => {
   const counts = {

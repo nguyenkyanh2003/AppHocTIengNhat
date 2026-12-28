@@ -23,20 +23,9 @@ test('danh sách mới nhất trước, lọc cấp độ, phân trang', async (
 
   assert.deepEqual(result, { items: [{ title: 'Tin' }], total: 12, page: 2, limit: 5 });
   assert.deepEqual(calls, [
-    ['findPage', { filter: { level: 'N4' }, skip: 5, limit: 5 }],
-    ['count', { level: 'N4' }],
+    ['findPage', { filter: { level: 'N4', search: undefined }, skip: 5, limit: 5 }],
+    ['count', { level: 'N4', search: undefined }],
   ]);
-});
-
-test('từ khoá được khớp nguyên văn ở tiêu đề, mô tả và nội dung — ký tự đặc biệt không thành biểu thức', async () => {
-  const { calls, repository } = fakeRepository({ findPage: [], count: 0 });
-
-  await createNewsService({ repository }).list({ page: 1, limit: 10, search: 'C++ (N5)' });
-
-  const pattern = { $regex: 'C\\+\\+ \\(N5\\)', $options: 'i' };
-  assert.deepEqual(calls[1][1], {
-    $or: [{ title: pattern }, { description: pattern }, { content_html: pattern }],
-  });
 });
 
 test('chi tiết chỉ đọc, không cộng lượt xem; không có là 404', async () => {

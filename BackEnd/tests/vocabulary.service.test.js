@@ -93,32 +93,18 @@ test('danh sách tính skip/limit từ page và limit', async () => {
   const [, findPageArgs] = repository.calls.find(([name]) => name === 'findPage');
   assert.equal(findPageArgs.skip, 40);
   assert.equal(findPageArgs.limit, 20);
-  assert.deepEqual(findPageArgs.sort, { word: 1, _id: 1 });
+  assert.equal(findPageArgs.sortBy, 'alphabet');
   assert.deepEqual(result, { items: [VOCABULARY], page: 3, limit: 20, total: 1 });
 });
 
-test('sort mặc định là mới nhất theo _id vì model không có createdAt', async () => {
+test('không chọn cách sắp xếp thì mới nhất trước', async () => {
   const repository = fakeVocabularyRepository();
   const service = buildService({ repository });
 
   await service.list({ userId: 'u1', page: 1, limit: 20 });
 
   const [, findPageArgs] = repository.calls.find(([name]) => name === 'findPage');
-  assert.deepEqual(findPageArgs.sort, { _id: -1 });
-});
-
-/**
- * Nhiều từ cùng cấp, cùng mặt chữ, mà MongoDB không giữ thứ tự giữa các mục bằng
- * nhau: thiếu `_id` ở cuối thì lật trang có thể lặp từ này và sót từ khác.
- */
-test('mọi kiểu sắp xếp đều kết thúc bằng _id để lật trang không lặp, không sót', async () => {
-  for (const sortBy of ['alphabet', 'difficulty', 'newest']) {
-    const repository = fakeVocabularyRepository();
-    await buildService({ repository }).list({ userId: 'u1', page: 1, limit: 20, sortBy });
-
-    const [, { sort }] = repository.calls.find(([name]) => name === 'findPage');
-    assert.equal(Object.keys(sort).at(-1), '_id', `sortBy=${sortBy}`);
-  }
+  assert.equal(findPageArgs.sortBy, 'newest');
 });
 
 test('lọc "đã học" được đẩy vào filter, và count dùng đúng filter đó', async () => {
@@ -136,7 +122,7 @@ test('lọc "đã học" được đẩy vào filter, và count dùng đúng fil
     studyStatus: 'learned',
   });
 
-  const expectedFilter = { level: 'N5', _id: { $in: ['v1', 'v2'] } };
+  const expectedFilter = { level: 'N5', search: undefined, onlyIds: ['v1', 'v2'] };
   const [, findPageArgs] = repository.calls.find(([name]) => name === 'findPage');
   const [, countFilter] = repository.calls.find(([name]) => name === 'count');
 
@@ -161,7 +147,7 @@ test('lọc "chưa học" loại bỏ các item đã học', async () => {
   });
 
   const [, findPageArgs] = repository.calls.find(([name]) => name === 'findPage');
-  assert.deepEqual(findPageArgs.filter, { _id: { $nin: ['v1'] } });
+  assert.deepEqual(findPageArgs.filter, { level: undefined, search: undefined, excludeIds: ['v1'] });
 });
 
 test('không lọc trạng thái học thì không hỏi SRS', async () => {
@@ -178,17 +164,14 @@ test('không lọc trạng thái học thì không hỏi SRS', async () => {
   assert.equal(asked, false);
 });
 
-test('tìm kiếm khớp word/hiragana/meaning và escape ký tự regex', async () => {
+test('tìm kiếm theo từ khoá và cấp độ', async () => {
   const repository = fakeVocabularyRepository();
   const service = buildService({ repository });
 
   await service.search({ keyword: 'a.b', level: 'N5' });
 
   const [, args] = repository.calls.find(([name]) => name === 'findAll');
-  assert.equal(args.filter.level, 'N5');
-  assert.equal(args.filter.$or.length, 3);
-  assert.equal(args.filter.$or[0].word.source, 'a\\.b');
-  assert.equal(args.filter.$or[0].word.test('xAxbx'), false);
+  assert.deepEqual(args.filter, { level: 'N5', search: 'a.b' });
 });
 
 test('danh sách rỗng vẫn là danh sách, không phải lỗi', async () => {
@@ -265,8 +248,7 @@ test('danh sách lọc theo từ khoá cùng cấp độ, ngay ở truy vấn', 
   await buildService({ repository }).list({ page: 1, limit: 20, level: 'N5', search: 'học' });
 
   const [, { filter }] = repository.calls.find(([name]) => name === 'findPage');
-  assert.equal(filter.level, 'N5');
-  assert.ok(filter.$or.length > 1, 'khớp từ, cách đọc hoặc nghĩa');
+  assert.deepEqual(filter, { level: 'N5', search: 'học' });
 });
 
 test('thêm từ vào bài thì bài liệt kê luôn từ đó; từ không thuộc bài nào vẫn thêm được', async () => {

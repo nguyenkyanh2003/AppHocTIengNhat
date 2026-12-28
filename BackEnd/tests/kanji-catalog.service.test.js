@@ -51,11 +51,12 @@ test('danh sách theo cấp độ, phân trang; không chọn cấp thì lấy m
   assert.deepEqual(await service.list({ page: 3, limit: 20, level: 'N5' }), { items: [KANJI], total: 41, page: 3, limit: 20 });
   await service.list({ page: 1, limit: 20 });
 
+  const filter = { level: 'N5', radical: undefined, search: undefined };
   assert.deepEqual(calls, [
-    ['findPage', { filter: { level: 'N5' }, skip: 40, limit: 20 }],
-    ['count', { level: 'N5' }],
-    ['findPage', { filter: {}, skip: 0, limit: 20 }],
-    ['count', {}],
+    ['findPage', { filter, skip: 40, limit: 20 }],
+    ['count', filter],
+    ['findPage', { filter: { ...filter, level: undefined }, skip: 0, limit: 20 }],
+    ['count', { ...filter, level: undefined }],
   ]);
 });
 
@@ -64,7 +65,7 @@ test('danh sách lọc theo từ khoá ngay ở truy vấn, đếm đúng bộ l
 
   await service.list({ page: 1, limit: 20, level: 'N5', search: 'học' });
 
-  assert.equal(calls[0][1].filter.$or.length, 6);
+  assert.equal(calls[0][1].filter.search, 'học');
   assert.deepEqual(calls[1][1], calls[0][1].filter);
 });
 
@@ -73,7 +74,7 @@ test('lọc theo bộ thủ, mỗi chữ kèm tên và nghĩa của bộ', async
 
   const { items } = await service.list({ page: 1, limit: 20, level: 'N5', radical: 39 });
 
-  assert.deepEqual(calls[0], ['findPage', { filter: { level: 'N5', radical: 39 }, skip: 0, limit: 20 }]);
+  assert.deepEqual(calls[0], ['findPage', { filter: { level: 'N5', radical: 39, search: undefined }, skip: 0, limit: 20 }]);
   assert.deepEqual(items[0].radical_info, { number: 39, character: '子', name: 'Tử', meaning: 'con' });
 });
 
@@ -89,19 +90,12 @@ test('bộ thủ của một cấp: bộ nhiều chữ trước, kèm tên Hán 
   assert.equal(radicals[0].variant, '氵');
 });
 
-test('tìm nguyên văn trên chữ, Hán Việt, âm On/Kun và nghĩa; không thấy là danh sách rỗng', async () => {
+test('tìm theo từ khoá và cấp, tối đa 50 chữ; không thấy là danh sách rỗng', async () => {
   const { calls, service } = build({ results: { search: [] } });
 
   assert.deepEqual(await service.search({ keyword: 'HỌC (N5)', level: 'N5' }), []);
 
-  const pattern = { $regex: 'HỌC \\(N5\\)', $options: 'i' };
-  assert.deepEqual(calls, [['search', {
-    filter: {
-      level: 'N5',
-      $or: ['character', 'hanviet', 'onyomi', 'kunyomi', 'meaning', 'meaning_en'].map((field) => ({ [field]: pattern })),
-    },
-    limit: 50,
-  }]]);
+  assert.deepEqual(calls, [['search', { filter: { level: 'N5', search: 'HỌC (N5)' }, limit: 50 }]]);
 });
 
 test('thêm chữ: bài học phải tồn tại; chữ đã có là 409', async () => {
@@ -119,7 +113,7 @@ test('thêm chữ: bài học phải tồn tại; chữ đã có là 409', async
   const missing = build({ results: { existingLessonIds: [] } });
   await assert.rejects(missing.service.create(input), rejectsWith(404));
 
-  const duplicate = Object.assign(new Error('E11000'), { code: 11000 });
+  const duplicate = Object.assign(new Error('Duplicate entry'), { errno: 1062 });
   const taken = build({ results: { existingLessonIds: [LESSON], create: duplicate } });
   await assert.rejects(taken.service.create(input), rejectsWith(409, 'DUPLICATE_KANJI'));
 });

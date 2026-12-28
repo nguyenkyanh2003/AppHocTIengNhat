@@ -7,7 +7,7 @@ const DICTIONARY_TTL_MS = 10 * 60 * 1000;
 
 /**
  * Chế độ đọc của bài tin (xem `news-reading.js`). Từ điển dựng từ toàn bộ
- * `Vocabulary` và `Kanji`, giữ [ttlMs] rồi mới nạp lại, để mỗi lần mở bài
+ * từ vựng và Kanji, giữ [ttlMs] rồi mới nạp lại, để mỗi lần mở bài
  * không phải đọc lại vài nghìn từ.
  */
 export const createNewsReadingService = ({

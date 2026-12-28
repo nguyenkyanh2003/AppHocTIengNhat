@@ -34,7 +34,7 @@ export const setIdParams = z.object({
 
 export const lessonIdParams = z.object({ lessonId: objectId });
 
-/** Từ không bắt buộc thuộc bài nào: phần lớn kho chưa chia bài (xem `model/Vocabulary.js`). */
+/** Từ không bắt buộc thuộc bài nào: phần lớn kho chưa chia bài (cột `lesson_id` để trống được). */
 export const createBody = z.object({
   lesson: lessonRef.optional(),
   word: z.string().trim().min(1),
@@ -45,7 +45,6 @@ export const createBody = z.object({
   audio_url: z.string().nullish(),
   image_url: z.string().nullish(),
   examples: z.array(example).default([]),
-  related_kanjis: z.array(objectId).default([]),
 });
 
 /**
@@ -62,7 +61,6 @@ export const updateBody = z.object({
   audio_url: z.string().nullish(),
   image_url: z.string().nullish(),
   examples: z.array(example).optional(),
-  related_kanjis: z.array(objectId).optional(),
 });
 
 export const uploadBody = z.object({

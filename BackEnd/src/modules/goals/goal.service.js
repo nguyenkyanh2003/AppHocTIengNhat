@@ -99,7 +99,7 @@ export const createGoalService = ({
       const goals = await repository.findIncomplete({ userId, session });
       if (goals.length === 0) return [];
 
-      // Lần lượt, không song song: driver MongoDB khuyên tránh chạy song song trong transaction.
+      // Lần lượt, không song song: một giao dịch chỉ chạy được một lệnh mỗi lúc.
       const counts = {};
       for (const type of new Set(goals.map((goal) => goal.type))) {
         counts[type] = await countOf(type, userId, session);

@@ -12,7 +12,7 @@ import {
   wordQuestion,
 } from '../src/modules/hanviet/hanviet-quiz.js';
 import { HANVIET_TRAPS } from '../src/modules/hanviet/hanviet-traps.js';
-import { createHanvietRepository, KANJI_COMPOUND } from '../src/modules/hanviet/hanviet.repository.js';
+import { KANJI_COMPOUND } from '../src/modules/hanviet/hanviet.repository.js';
 import { createHanvietService, FAMILY_LIMIT } from '../src/modules/hanviet/hanviet.service.js';
 
 /** Nguồn "ngẫu nhiên" lặp lại được. */
@@ -131,39 +131,8 @@ test('lượt luyện lấy từ của đúng cấp, dư ra để có nghĩa nhi
   assert.ok(quiz.every((question) => question.choices.length === CHOICES));
 });
 
-test('repository: tìm từ chứa chữ có thoát ký tự regex và chỉ lấy từ có Hán Việt', async () => {
-  const calls = [];
-  const query = {
-    select: (fields) => { calls.push(['select', fields]); return query; },
-    sort: (order) => { calls.push(['sort', order]); return query; },
-    limit: (value) => { calls.push(['limit', value]); return query; },
-    lean: async () => [],
-  };
-  const repository = createHanvietRepository({
-    Kanji: {},
-    Vocabulary: {
-      find: (filter) => { calls.push(['find', filter]); return query; },
-      aggregate: async (pipeline) => { calls.push(['aggregate', pipeline]); return []; },
-    },
-  });
-
-  await repository.wordsContaining({ character: '+', limit: 3 });
-  await repository.sampleWords({ level: 'N4', size: 10 });
-
-  assert.deepEqual(calls.slice(0, 4), [
-    ['find', { word: { $regex: '\\+' }, hanviet: { $nin: [null, ''] } }],
-    ['select', 'word hiragana hanviet meaning level'],
-    ['sort', { level: -1, _id: 1 }],
-    ['limit', 3],
-  ]);
-  assert.deepEqual(calls[4][1].slice(0, 2), [
-    { $match: { level: 'N4', word: { $regex: KANJI_COMPOUND }, hanviet: { $nin: [null, ''] } } },
-    { $sample: { size: 10 } },
-  ]);
-});
-
 test('trò đoán chỉ lấy từ ghép Hán tự: âm Hán Việt mới gợi được nghĩa', () => {
   for (const good of ['地下鉄', '合理的な', '学校', '人々']) assert.ok(KANJI_COMPOUND.test(good), good);
   for (const bad of ['何とか', '右', '湧く', '「お」菓子', 'テレビ']) assert.ok(!KANJI_COMPOUND.test(bad), bad);
-  assert.ok(!KANJI_COMPOUND.source.includes('\\u'), 'MongoDB không hiểu cú pháp \\u của JavaScript');
+  assert.ok(!KANJI_COMPOUND.source.includes('\\u'), 'REGEXP của MySQL không hiểu cú pháp \\u của JavaScript');
 });

@@ -15,23 +15,13 @@ import { streakSettingsRepository } from './streak-settings.repository.js';
  *
  * Tách khỏi `streak.service.js` vì hai nửa có luật ngược nhau: cổng ghi được
  * phép (và phải) ghi trong transaction, còn đường đọc thì tuyệt đối không ghi
- * gì — mở app xem streak không được tạo document, không được reset chuỗi, không
+ * gì — mở app xem streak không được tạo bản ghi, không được reset chuỗi, không
  * được cộng XP. Đó chính là lỗi cũ của `GET /my-streak` (spec §3.5).
- *
- * Hình dạng response giữ nguyên như bản cũ để client hiện tại chạy tiếp. Trong
- * lúc chờ migration (spec §4.1), lịch sử cũ nằm trong ba mảng của `UserStreak`
- * vẫn được gộp vào khi đọc, để người học không thấy lịch sử của mình biến mất.
  */
 
 const XP_PER_LEVEL = 100;
 const PAGE_SIZE = 200;
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-/**
- * Giờ Việt Nam lệch cố định +07:00, không có giờ mùa hè — nên nửa đêm của một
- * `day_key` quy ra mốc UTC bằng một phép ghép chuỗi, không cần thư viện múi giờ.
- */
-const VIETNAM_OFFSET = '+07:00';
 
 /** Số ngày lịch Việt Nam của mỗi kỳ, **tính cả hôm nay**. */
 const PERIOD_DAYS = Object.freeze({ week: 7, month: 30 });
@@ -49,11 +39,6 @@ const OBJECT_ID = /^[a-f0-9]{24}$/i;
  */
 const encodeCursor = (value) => Buffer.from(JSON.stringify(value), 'utf8').toString('base64url');
 
-const isValidPosition = (value) =>
-  value.phase === 'events'
-    ? value.at === undefined || (!Number.isNaN(Date.parse(value.at)) && OBJECT_ID.test(value.id))
-    : value.phase === 'legacy' && Number.isSafeInteger(value.offset) && value.offset >= 0;
-
 const decodeCursor = (raw, userId) => {
   let value = null;
   try {
@@ -66,12 +51,11 @@ const decodeCursor = (raw, userId) => {
     typeof value === 'object' &&
     value.u === String(userId) &&
     !Number.isNaN(Date.parse(value.asOf)) &&
-    isValidPosition(value);
+    !Number.isNaN(Date.parse(value.at)) &&
+    OBJECT_ID.test(value.id);
   if (!valid) throw ApiError.badRequest('Cursor không hợp lệ.', { code: 'INVALID_CURSOR' });
   return value;
 };
-
-const newestFirst = (a, b) => new Date(b.earned_at) - new Date(a.earned_at);
 
 const dayRow = (day) => ({
   day_key: day.day_key,
@@ -97,10 +81,10 @@ const REASON_LABELS = Object.freeze({
 });
 
 /**
- * Level suy ra từ tổng XP, cùng công thức với virtual của model.
+ * Level suy ra từ tổng XP, 100 XP một level.
  *
  * Tính lại mỗi lần đọc thay vì đọc trường `level` đã lưu: đường ghi mới chỉ
- * cộng `total_xp`, nên `level` trong document là của cơ chế cũ và đứng yên.
+ * cộng `total_xp`, nên cột `level` là của cơ chế cũ và đứng yên.
  */
 export const levelFor = (totalXp) => Math.floor(Math.max(0, totalXp) / XP_PER_LEVEL) + 1;
 
@@ -155,40 +139,22 @@ export const createStreakReadService = ({
   /**
    * Ngày có học, cho lịch và heatmap.
    *
-   * Ngày băng (`frozen`) không phải ngày học nên bị loại. Ngày cũ giữ nguyên
-   * định dạng client đã quen đọc — đổi chúng sang `day_key` ở đây nghĩa là
-   * đoán múi giờ của dữ liệu legacy, việc mà spec §4.1 bước 2 cấm làm khi
-   * chưa audit.
+   * Ngày băng (`frozen`) không phải ngày học nên bị loại.
    */
-  const activityDates = async (userId, summary) => {
+  const activityDates = async (userId) => {
     const days = await allDays(userId);
-    const studied = days
+    return days
       .filter((day) => day.status === 'studied' || day.status === 'legacy')
-      .map((day) => day.day_key);
-    const legacy = (summary?.activity_dates ?? []).map((date) => new Date(date).toISOString());
-
-    return [...new Set([...legacy, ...studied])].sort();
+      .map((day) => day.day_key)
+      .sort();
   };
 
   const periodTotals = async ({ period, now }) => {
     const todayKey = dayKey(now);
     const fromDay = dayKey(new Date(now.getTime() - (PERIOD_DAYS[period] - 1) * DAY_MS));
 
-    const [eventTotals, migrated] = await Promise.all([
-      repository.sumXpByUserBetween({ fromDay, toDay: todayKey }),
-      repository.usersWithLegacyImport(),
-    ]);
-    const legacyTotals = await repository.sumLegacyXpByUserSince({
-      since: new Date(`${fromDay}T00:00:00${VIETNAM_OFFSET}`),
-      excludeUserIds: migrated,
-    });
-
-    const totals = new Map();
-    for (const { _id, total } of [...eventTotals, ...legacyTotals]) {
-      const key = String(_id);
-      totals.set(key, (totals.get(key) ?? 0) + total);
-    }
-    return totals;
+    const totals = await repository.sumXpByUserBetween({ fromDay, toDay: todayKey });
+    return new Map(totals.map(({ _id, total }) => [String(_id), total]));
   };
 
   const entryFor = ({ summary, user, rank, todayKey, periodXp }) => {
@@ -216,24 +182,9 @@ export const createStreakReadService = ({
     earned_at: event.occurred_at,
   });
 
-  /**
-   * Mảng `xp_history` cũ, mới nhất trước — rỗng khi migration đã chép nó
-   * thành event, để không dòng nào hiện hai lần.
-   */
-  const legacyXpRows = async (userId) => {
-    const [summary, imported] = await Promise.all([
-      repository.findByUser({ userId }),
-      repository.hasLegacyImport({ userId }),
-    ]);
-    if (imported) return [];
-    return (summary?.xp_history ?? [])
-      .map(({ amount, reason, earned_at: earnedAt }) => ({ amount, reason, earned_at: earnedAt }))
-      .sort(newestFirst);
-  };
-
   return {
     /**
-     * Tóm tắt cho trang chủ và màn streak. Không ghi, không tạo document,
+     * Tóm tắt cho trang chủ và màn streak. Không ghi, không tạo bản ghi,
      * không tiêu băng.
      *
      * Băng có hai con số tách bạch (spec §5.2): `freezes_available` là kho **đã
@@ -299,84 +250,55 @@ export const createStreakReadService = ({
         },
         // Mốc dừng cho client đọc lịch ngược từng khoảng qua `GET /days`.
         first_day: await repository.findFirstDayKey({ userId }),
-        activity_dates: await activityDates(userId, summary),
+        activity_dates: await activityDates(userId),
       };
     },
 
     /** Những ngày có học, cho lịch và heatmap. */
-    async activityDates(userId) {
-      return activityDates(userId, await repository.findByUser({ userId }));
-    },
+    activityDates,
 
     /**
      * Toàn bộ lịch sử XP, mới nhất trước — client export đọc đúng mảng này
      * nên không được cắt trang.
      */
     async xpHistory(userId) {
-      const [events, legacy] = await Promise.all([allXpEvents(userId), legacyXpRows(userId)]);
-      return [...events.map(historyRow), ...legacy].sort(newestFirst);
+      return (await allXpEvents(userId)).map(historyRow);
     },
 
     /**
      * Một trang lịch sử XP, mới nhất trước: `{ data, next_cursor, as_of }`.
      *
-     * Đọc qua hai pha nối tiếp: event trong nhật ký, rồi mảng `xp_history` cũ
-     * của user chưa migration. Nối như vậy vẫn đúng thứ tự mới → cũ vì mảng cũ
-     * đã đóng băng từ cutover — không writer nào ghi thêm vào đó nữa.
-     *
-     * Mỗi pha đọc dư một bản ghi để biết còn trang sau hay không, nên client
-     * không phải gọi thêm một lần chỉ để nhận về trang rỗng.
+     * Đọc dư một bản ghi để biết còn trang sau hay không, nên client không phải gọi thêm
+     * một lần chỉ để nhận về trang rỗng.
      */
     async xpHistoryPage(userId, { limit, cursor: rawCursor }) {
-      const cursor = rawCursor
-        ? decodeCursor(rawCursor, userId)
-        : { u: String(userId), asOf: clock().toISOString(), phase: 'events' };
-      const nextCursor = (position) => encodeCursor({ u: cursor.u, asOf: cursor.asOf, ...position });
-      const page = { data: [], next_cursor: null, as_of: cursor.asOf };
-
-      if (cursor.phase === 'events') {
-        const events = await repository.listEvents({
-          userId,
-          asOf: new Date(cursor.asOf),
-          withXpOnly: true,
-          limit: limit + 1,
-          cursor: cursor.at ? { occurredAt: new Date(cursor.at), id: cursor.id } : undefined,
-        });
-        const shown = events.slice(0, limit);
-        page.data.push(
-          ...shown.map((event) => ({
-            ...historyRow(event),
-            source: event.type === LEGACY_XP_TYPE ? 'legacy' : 'activity',
-          })),
-        );
-        if (events.length > limit) {
-          const last = shown[shown.length - 1];
-          page.next_cursor = nextCursor({
-            phase: 'events',
-            at: new Date(last.occurred_at).toISOString(),
-            id: String(last._id),
-          });
-          return page;
-        }
-      }
-
-      const offset = cursor.phase === 'legacy' ? cursor.offset : 0;
-      const room = limit - page.data.length;
-      const legacy = await legacyXpRows(userId);
-      page.data.push(...legacy.slice(offset, offset + room).map((row) => ({ ...row, source: 'legacy' })));
-      if (offset + room < legacy.length) {
-        page.next_cursor = nextCursor({ phase: 'legacy', offset: offset + room });
-      }
-      return page;
+      const cursor = rawCursor ? decodeCursor(rawCursor, userId) : null;
+      const asOf = cursor?.asOf ?? clock().toISOString();
+      const events = await repository.listEvents({
+        userId,
+        asOf: new Date(asOf),
+        withXpOnly: true,
+        limit: limit + 1,
+        cursor: cursor ? { occurredAt: new Date(cursor.at), id: cursor.id } : undefined,
+      });
+      const shown = events.slice(0, limit);
+      const last = shown.at(-1);
+      return {
+        data: shown.map((event) => ({
+          ...historyRow(event),
+          source: event.type === LEGACY_XP_TYPE ? 'legacy' : 'activity',
+        })),
+        next_cursor: events.length > limit
+          ? encodeCursor({ u: String(userId), asOf, at: new Date(last.occurred_at).toISOString(), id: String(last._id) })
+          : null,
+        as_of: asOf,
+      };
     },
 
     /**
      * Lịch học trong một khoảng ngày, mới nhất trước: `{ data, next_cursor, from, to }`.
      *
      * Thiếu `to` thì lấy hôm nay; thiếu `from` thì lùi đủ một khoảng tối đa.
-     * Chỉ đọc `StreakDay` — ngày trong mảng `activity_dates` cũ có mặt ở đây
-     * sau khi migration chép chúng thành ngày `legacy`, vì đổi Date cũ sang
-     * ngày lịch trước khi audit múi giờ là đoán (spec §4.1 bước 2).
      */
     async days(userId, { from, to, cursor, limit }) {
       const end = to ?? dayKey(clock());
@@ -401,7 +323,7 @@ export const createStreakReadService = ({
     /**
      * Bảng xếp hạng. `all` xếp theo tổng XP trọn đời; `week`/`month` xếp theo
      * XP kiếm được trong 7/30 ngày lịch Việt Nam gần nhất, tính cả hôm nay.
-     * Tài khoản quản trị và tài khoản đã xoá không có mặt ở kỳ nào và không có hạng.
+     * Tài khoản quản trị không có mặt ở kỳ nào và không có hạng.
      *
      * Hạng của người đang xem được tính trên **cùng** thứ tự với danh sách —
      * lệch nhau là cách để một người thấy mình hạng 3 mà đứng thứ 5.

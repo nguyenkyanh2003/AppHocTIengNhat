@@ -7,10 +7,10 @@ import { z } from 'zod';
  * loại dữ liệu sai luôn nhận cùng một câu báo lỗi, dù gọi endpoint nào.
  */
 
-/** `_id` của MongoDB: 24 ký tự hex. Câu báo khớp với lỗi `CastError` trong `error.middleware.js`. */
-export const objectId = z.string().regex(/^[a-f0-9]{24}$/i, 'Định danh không hợp lệ.');
+/** Mã bản ghi: 24 ký tự hex. Viết hoa vẫn nhận, nhưng database so chữ đúng từng ký tự nên đổi về thường. */
+export const objectId = z.string().regex(/^[a-f0-9]{24}$/i, 'Định danh không hợp lệ.').toLowerCase();
 
-/** Cấp độ JLPT, khớp enum `level` của các model nội dung. */
+/** Cấp độ JLPT, khớp ENUM `level` của các bảng nội dung. */
 export const JLPT_LEVELS = Object.freeze(['N5', 'N4', 'N3', 'N2', 'N1']);
 
 export const jlptLevel = z.enum(JLPT_LEVELS);

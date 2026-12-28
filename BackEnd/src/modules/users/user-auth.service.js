@@ -88,9 +88,6 @@ export const buildResetLink = (frontendUrl, token) => {
   return `${base}/#/reset-password?${query}`;
 };
 
-/** Document tạo trước khi có `tokenVersion` được coi như version 0. */
-const versionOf = (user) => user?.tokenVersion ?? 0;
-
 const defaultHasher = {
   hash: (plain) => bcrypt.hash(plain, BCRYPT_ROUNDS),
   compare: (plain, hashed) => bcrypt.compare(plain, hashed),
@@ -107,7 +104,7 @@ const logMailFailure = (error) => {
  *
  * Mọi phụ thuộc có tác dụng phụ (database, SMTP, bcrypt, đồng hồ) đều nhận qua
  * tham số, nên test dựng được chuỗi "đăng nhập → đổi mật khẩu → token cũ bị từ
- * chối" mà không cần MongoDB hay mail server.
+ * chối" mà không cần cơ sở dữ liệu hay mail server.
  */
 export const createUserAuthService = ({
   userRepository: repository = userRepository,
@@ -133,7 +130,7 @@ export const createUserAuthService = ({
         username: user.TenDangNhap,
         role: user.VaiTro,
         type: ACCESS_TOKEN_TYPE,
-        tokenVersion: versionOf(user),
+        tokenVersion: user.tokenVersion,
         sid: String(session._id),
         rotation: session.rotation,
       },
@@ -201,7 +198,6 @@ export const createUserAuthService = ({
       password_set: false,
       TrinhDo: trinhDo,
       VaiTro: 'user',
-      NgayTao: at,
       LanDangNhapCuoi: at,
     });
   };
@@ -339,7 +335,7 @@ export const createUserAuthService = ({
           {
             id: String(user._id),
             type: RESET_TOKEN_TYPE,
-            tokenVersion: versionOf(user),
+            tokenVersion: user.tokenVersion,
           },
           jwtSecret,
           { expiresIn: RESET_TOKEN_TTL },
@@ -374,17 +370,14 @@ export const createUserAuthService = ({
       if (!user) throw ApiError.notFound('Người dùng không tồn tại.');
 
       const expectedVersion = decoded.tokenVersion;
-      if (
-        typeof expectedVersion !== 'number' ||
-        expectedVersion !== versionOf(user)
-      ) {
+      if (typeof expectedVersion !== 'number' || expectedVersion !== user.tokenVersion) {
         throw ApiError.unauthorized(CONSUMED_RESET_TOKEN);
       }
 
       const passwordHash = await passwordHasher.hash(newPassword);
 
       // Ghi có điều kiện version: hai request cùng cầm một token thì chỉ request
-      // đầu tiên khớp, request còn lại không tìm thấy document để ghi.
+      // đầu tiên khớp, request còn lại không khớp dòng nào.
       const updated = await repository.replacePasswordIfVersionMatches({
         id: user._id,
         expectedVersion,

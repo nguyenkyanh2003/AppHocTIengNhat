@@ -1,25 +1,25 @@
-import Kanji from '../../../model/Kanji.js';
-import News from '../../../model/News.js';
-import Vocabulary from '../../../model/Vocabulary.js';
+import { database } from '../../shared/db/database.js';
+import { easiestFirst } from '../../shared/db/define-table.js';
+import { kanjis, news, vocabularies } from '../../shared/db/tables.js';
 
-/** Truy vấn Mongoose của chế độ đọc: nội dung bài và từ điển để cắt chữ. */
-export const createNewsReadingRepository = ({
-  News: newsModel = News,
-  Vocabulary: vocabularyModel = Vocabulary,
-  Kanji: kanjiModel = Kanji,
-} = {}) => ({
+/** Truy vấn MySQL của chế độ đọc: nội dung bài và từ điển để cắt chữ. */
+export const createNewsReadingRepository = ({ db = database } = {}) => ({
   /** Đọc nội dung **không** cộng lượt xem: lượt xem đã cộng khi mở bài. */
-  findContent(id) {
-    return newsModel.findById(id).select('title content_html').lean();
+  async findContent(id) {
+    return news.fromRow(await db.on()(news.name).where({ id }).first(news.columns(['title', 'content_html'])));
   },
 
   /** Từ cấp thấp trước, để mặt chữ có nhiều nghĩa lấy nghĩa dễ nhất làm nghĩa chính. */
-  findWords() {
-    return vocabularyModel.find({}).select('word hiragana meaning hanviet level').sort({ level: -1, _id: 1 }).lean();
+  async findWords() {
+    const rows = await db.on()(vocabularies.name)
+      .select(vocabularies.columns(['word', 'hiragana', 'meaning', 'hanviet', 'level']))
+      .orderByRaw(...easiestFirst(vocabularies))
+      .orderBy('id');
+    return rows.map(vocabularies.fromRow);
   },
 
-  findKanji() {
-    return kanjiModel.find({}).select('character hanviet meaning').lean();
+  async findKanji() {
+    return (await db.on()(kanjis.name).select(kanjis.columns(['character', 'hanviet', 'meaning']))).map(kanjis.fromRow);
   },
 });
 

@@ -70,16 +70,12 @@ const REVIEW_SOURCE = () => ({
 
 const isNotFound = (error) => error instanceof ApiError && error.status === 404;
 
-test('danh sách theo cấp độ hay bài học chỉ đếm câu hỏi, không lộ đáp án và lời giải', async () => {
-  const { calls, service } = build({ findActive: () => [EXERCISE(), { ...EXERCISE(), _id: 'e2', questions: undefined }] });
+test('danh sách lọc theo cấp độ hay bài học', async () => {
+  const { calls, service } = build({ findActive: [{ _id: 'e1', question_count: 1 }] });
 
-  const byLevel = await service.listByLevel('N5');
+  assert.deepEqual(await service.listByLevel('N5'), [{ _id: 'e1', question_count: 1 }]);
   await service.listByLesson(LESSON);
 
-  assert.deepEqual(byLevel.map((item) => [item._id, item.question_count, 'questions' in item]), [
-    ['e1', 1, false],
-    ['e2', 0, false],
-  ]);
   assert.deepEqual(calls, [['findActive', { level: 'N5' }], ['findActive', { lesson_id: LESSON }]]);
 });
 

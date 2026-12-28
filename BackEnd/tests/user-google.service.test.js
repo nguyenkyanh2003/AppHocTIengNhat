@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import User from '../model/User.js';
 import { createUserAuthService } from '../src/modules/users/user-auth.service.js';
 import { createUserService } from '../src/modules/users/user.service.js';
 
@@ -10,7 +9,7 @@ const LAN = { googleId: 'g-lan', email: 'lan@example.com', name: 'Nguyễn Lan' 
 
 const OLD_ACCOUNT = {
   _id: 'u-cu', TenDangNhap: 'lan_cu', HoTen: 'Lan', Email: LAN.email, MatKhau: 'hashed:mat-khau-cu',
-  VaiTro: 'user', TrangThai: 'active', TrinhDo: 'N4', tokenVersion: 0,
+  password_set: true, VaiTro: 'user', TrangThai: 'active', TrinhDo: 'N4', tokenVersion: 0,
 };
 const GOOGLE_ACCOUNT = { ...OLD_ACCOUNT, _id: 'u-gg', MatKhau: undefined, google_id: LAN.googleId, password_set: false };
 
@@ -143,9 +142,10 @@ test('xoá tài khoản chỉ có Google: phải xác nhận bằng đúng tài 
   const erased = [];
   const buildDelete = (googleId) =>
     createUserService({
-      repository: { findById: async () => ({ ...GOOGLE_ACCOUNT }) },
-      accountData: { eraseAccount: async ({ userId }) => { erased.push(userId); return {}; } },
-      unitOfWork: { run: (work) => work({ session: 'phien' }) },
+      repository: {
+        findById: async () => ({ ...GOOGLE_ACCOUNT }),
+        deleteById: async (userId) => { erased.push(userId); return {}; },
+      },
       passwordHasher: hasher,
       google: { verify: async () => ({ ...LAN, googleId }) },
       images: { remove: async () => {} },
@@ -163,10 +163,4 @@ test('xoá tài khoản chỉ có Google: phải xác nhận bằng đúng tài 
 test('xác nhận bằng Google không thay được mật khẩu của tài khoản có mật khẩu', async () => {
   const service = createUserService({ repository: { findById: async () => ({ ...OLD_ACCOUNT }) }, passwordHasher: hasher });
   await assert.rejects(service.deleteOwnAccount({ actor: { _id: 'u-cu', VaiTro: 'user' }, idToken: 't' }), rejectsWith(400));
-});
-
-test('model: thiếu mật khẩu chỉ hợp lệ với tài khoản tạo bằng Google', () => {
-  const errorsOf = (fields) => new User({ TenDangNhap: 'lan', HoTen: 'Lan', Email: LAN.email, ...fields }).validateSync()?.errors ?? {};
-  assert.ok(errorsOf({}).MatKhau);
-  assert.deepEqual(errorsOf({ google_id: LAN.googleId, password_set: false }), {});
 });

@@ -1,191 +1,134 @@
-import mongoose from 'mongoose';
+import { database } from '../../shared/db/database.js';
+import { exerciseResults, exercises, jlptExams, jlptResults, lessonProgress, lessons, users } from '../../shared/db/tables.js';
+import { JLPT_SECTIONS, jlptSectionRepository } from '../jlpt/jlpt-section.repository.js';
+import { vietnamDay } from '../streaks/streak-day.sql.js';
 
-import Exercise from '../../../model/Exercise.js';
-import ExerciseResult from '../../../model/ExerciseResult.js';
-import LearningHistory from '../../../model/LearningHistory.js';
-import Lesson from '../../../model/Lesson.js';
-import LessonProgress from '../../../model/LessonProgress.js';
-import User from '../../../model/User.js';
-import { STREAK_TIMEZONE } from '../streaks/streak-rules.js';
+/** Mọi truy vấn MySQL của thống kê học tập — chỉ đọc. */
+export const createProgressRepository = ({ db = database, sections = jlptSectionRepository } = {}) => {
+  const from = (table) => db.on()(table.name);
 
-/** `aggregate` không ép kiểu `user` như `find`; so chuỗi với ObjectId ra 0 dòng. */
-const toObjectId = (value) =>
-  value instanceof mongoose.Types.ObjectId ? value : new mongoose.Types.ObjectId(String(value));
+  const countOf = async (query) => {
+    const [{ total }] = await query.count({ total: '*' });
+    return total;
+  };
+  const secondsOf = async (query, column) => {
+    const [{ seconds }] = await query.sum({ seconds: column });
+    return seconds ?? 0;
+  };
 
-/** Khoá ngày `YYYY-MM-DD` theo giờ Việt Nam — cùng cách chia ngày với streak. */
-const dayOf = (field) => ({
-  $dateToString: { format: '%Y-%m-%d', date: `$${field}`, timezone: STREAK_TIMEZONE },
-});
+  /** `[{ _id: 'YYYY-MM-DD', value }]` theo ngày lịch Việt Nam, cùng cách chia ngày với streak. */
+  const byDay = (query, column) => query.select({ _id: vietnamDay(db.on(), column) }).groupBy('_id');
 
-const totalOf = async (rows) => (await rows)[0]?.seconds ?? 0;
+  const completedLessons = () => from(lessonProgress).where({ is_completed: true });
 
-/**
- * Mọi truy vấn Mongoose của thống kê học tập — chỉ đọc.
- *
- * Tên trường đối chiếu với `BackEnd/model/`: `ExerciseResult` dùng `user_id`,
- * `is_passed`, `completed_at`; `LessonProgress` dùng `user`, `lesson`;
- * `LearningHistory` là lượt thi JLPT với `taken_at`, `duration` (giây).
- */
-export const createProgressRepository = ({
-  ExerciseResult: resultModel = ExerciseResult,
-  Exercise: exerciseModel = Exercise,
-  LessonProgress: progressModel = LessonProgress,
-  Lesson: lessonModel = Lesson,
-  LearningHistory: historyModel = LearningHistory,
-  User: userModel = User,
-} = {}) => ({
-  /** Tổng số giây làm bài tập của user. */
-  sumExerciseSeconds(userId) {
-    return totalOf(
-      resultModel.aggregate([
-        { $match: { user_id: toObjectId(userId) } },
-        { $group: { _id: null, seconds: { $sum: '$time_spent' } } },
-      ]),
-    );
-  },
+  return {
+    /** Tổng số giây làm bài tập của user. */
+    sumExerciseSeconds(userId) {
+      return secondsOf(from(exerciseResults).where({ user_id: userId }), 'time_spent');
+    },
 
-  findExerciseResultsBetween({ userId, from, to }) {
-    return resultModel
-      .find({ user_id: userId, completed_at: { $gte: from, $lt: to } })
-      .select('completed_at time_spent')
-      .lean();
-  },
+    async findExerciseResultsBetween({ userId, from: start, to }) {
+      return from(exerciseResults).select('completed_at', 'time_spent')
+        .where({ user_id: userId }).where('completed_at', '>=', start).where('completed_at', '<', to);
+    },
 
-  /**
-   * Lượt thi JLPT gần nhất kèm đề (cấp, tên, các phần) để quy lại điểm từng
-   * phần. Mỗi cặp (người học, đề) chỉ có một bản ghi được ghi đè khi thi lại,
-   * và `taken_at` chỉ đặt lúc tạo — nên "gần nhất" là `updatedAt`.
-   */
-  findLatestJlptResult(userId) {
-    return historyModel
-      .findOne({ user: userId })
-      .sort({ updatedAt: -1 })
-      .select('exam score max_score is_passed taken_at updatedAt section_scores')
-      .populate('exam', 'title level sections')
-      .lean();
-  },
+    /**
+     * Lượt thi JLPT gần nhất kèm đề (cấp, tên, các phần) để quy lại điểm từng phần. Mỗi cặp
+     * (người học, đề) chỉ có một dòng được ghi đè khi thi lại, nên "gần nhất" là `updatedAt`.
+     */
+    async findLatestJlptResult(userId) {
+      const row = await from(jlptResults)
+        .join(jlptExams.name, jlptExams.column('_id'), jlptResults.column('exam'))
+        .select([...jlptResults.columns(), ...jlptExams.refColumns('exam', ['title', 'level'])])
+        .where(jlptResults.matching({ user: userId }))
+        .orderBy(jlptResults.column('updatedAt'), 'desc')
+        .first();
+      if (!row) return null;
+      const { user_answers: _answers, ...result } = jlptResults.fromRow(row);
+      const exam = jlptExams.refFrom(row, 'exam');
+      return {
+        ...result,
+        section_scores: Object.fromEntries(JLPT_SECTIONS.map((section) => [section, result[section]])),
+        exam: { ...exam, sections: (await sections.findByExams([exam._id])).get(exam._id) },
+      };
+    },
 
-  findLessonsStudiedBetween({ userId, from, to }) {
-    return progressModel
-      .find({ user: userId, last_studied_at: { $gte: from, $lt: to } })
-      .select('last_studied_at')
-      .lean();
-  },
+    findLessonsStudiedBetween({ userId, from: start, to }) {
+      return from(lessonProgress).select('last_studied_at')
+        .where({ user_id: userId }).where('last_studied_at', '>=', start).where('last_studied_at', '<', to);
+    },
 
-  /** Bài học hoàn thành trong khoảng — cùng nghĩa "bài học xong" với tổng trên dashboard. */
-  findLessonsCompletedBetween({ userId, from, to }) {
-    return progressModel
-      .find({ user: userId, is_completed: true, completed_at: { $gte: from, $lt: to } })
-      .select('completed_at')
-      .lean();
-  },
+    /** Bài học hoàn thành trong khoảng — cùng nghĩa "bài học xong" với tổng trên dashboard. */
+    findLessonsCompletedBetween({ userId, from: start, to }) {
+      return completedLessons().select('completed_at')
+        .where({ user_id: userId }).where('completed_at', '>=', start).where('completed_at', '<', to);
+    },
 
-  /** `[{ _id: level, completed, in_progress }]`, N5 trước. */
-  lessonsByLevel(userId) {
-    return progressModel.aggregate([
-      { $match: { user: toObjectId(userId) } },
-      {
-        $lookup: {
-          from: lessonModel.collection.name,
-          localField: 'lesson',
-          foreignField: '_id',
-          as: 'lesson',
-        },
-      },
-      { $unwind: '$lesson' },
-      {
-        $group: {
-          _id: '$lesson.level',
-          completed: { $sum: { $cond: ['$is_completed', 1, 0] } },
-          in_progress: { $sum: { $cond: ['$is_completed', 0, 1] } },
-        },
-      },
-      { $sort: { _id: -1 } },
-    ]);
-  },
+    /** `[{ _id: level, completed, in_progress }]`, N5 trước. */
+    lessonsByLevel(userId) {
+      const isCompleted = lessonProgress.column('is_completed');
+      return from(lessonProgress)
+        .join(lessons.name, lessons.column('_id'), lessonProgress.column('lesson'))
+        .where(lessonProgress.matching({ user: userId }))
+        .select({ _id: lessons.column('level') })
+        .select(db.on().raw('SUM(??) AS completed, SUM(NOT ??) AS in_progress', [isCompleted, isCompleted]))
+        .groupBy(lessons.column('level'))
+        .orderBy(lessons.column('level'));
+    },
 
-  /** `[{ _id: type, count, average_score, passed }]` — đếm theo lượt nộp. */
-  exercisesByType(userId) {
-    return resultModel.aggregate([
-      { $match: { user_id: toObjectId(userId) } },
-      {
-        $lookup: {
-          from: exerciseModel.collection.name,
-          localField: 'exercise_id',
-          foreignField: '_id',
-          as: 'exercise',
-        },
-      },
-      { $unwind: '$exercise' },
-      {
-        $group: {
-          _id: '$exercise.type',
-          count: { $sum: 1 },
-          average_score: { $avg: '$score' },
-          passed: { $sum: { $cond: ['$is_passed', 1, 0] } },
-        },
-      },
-      { $sort: { _id: 1 } },
-    ]);
-  },
+    /** `[{ _id: type, count, average_score, passed }]` — đếm theo lượt nộp. */
+    exercisesByType(userId) {
+      return from(exerciseResults)
+        .join(exercises.name, exercises.column('_id'), exerciseResults.column('exercise_id'))
+        .where(exerciseResults.matching({ user_id: userId }))
+        .select({ _id: exercises.column('type') })
+        .count({ count: '*' })
+        .avg({ average_score: exerciseResults.column('score') })
+        .sum({ passed: exerciseResults.column('is_passed') })
+        .groupBy(exercises.column('type'))
+        .orderByRaw('CAST(?? AS CHAR)', [exercises.column('type')]);
+    },
 
-  countUsers() {
-    return userModel.countDocuments();
-  },
+    countUsers() {
+      return countOf(from(users));
+    },
 
-  countUsersActiveSince({ since }) {
-    return userModel.countDocuments({ LanDangNhapCuoi: { $gte: since } });
-  },
+    countUsersActiveSince({ since }) {
+      return countOf(from(users).where('last_login_at', '>=', since));
+    },
 
-  countLessonsCompletedSince({ since }) {
-    return progressModel.countDocuments({ is_completed: true, completed_at: { $gte: since } });
-  },
+    countLessonsCompletedSince({ since }) {
+      return countOf(completedLessons().where('completed_at', '>=', since));
+    },
 
-  sumExamSecondsSince({ since }) {
-    return totalOf(
-      historyModel.aggregate([
-        { $match: { taken_at: { $gte: since } } },
-        { $group: { _id: null, seconds: { $sum: '$duration' } } },
-      ]),
-    );
-  },
+    sumExamSecondsSince({ since }) {
+      return secondsOf(from(jlptResults).where('taken_at', '>=', since), 'duration');
+    },
 
-  dailyRegistrations({ since }) {
-    return userModel.aggregate([
-      { $match: { createdAt: { $gte: since } } },
-      { $group: { _id: dayOf('createdAt'), value: { $sum: 1 } } },
-    ]);
-  },
+    dailyRegistrations({ since }) {
+      return byDay(from(users).where('created_at', '>=', since), 'created_at').count({ value: '*' });
+    },
 
-  /** User có lần đăng nhập **cuối** rơi vào từng ngày — model không lưu lịch sử đăng nhập. */
-  dailyActiveUsers({ since }) {
-    return userModel.aggregate([
-      { $match: { LanDangNhapCuoi: { $gte: since } } },
-      { $group: { _id: dayOf('LanDangNhapCuoi'), value: { $sum: 1 } } },
-    ]);
-  },
+    /** User có lần đăng nhập **cuối** rơi vào từng ngày — hệ thống không lưu lịch sử đăng nhập. */
+    dailyActiveUsers({ since }) {
+      return byDay(from(users).where('last_login_at', '>=', since), 'last_login_at').count({ value: '*' });
+    },
 
-  dailyLessonsCompleted({ since }) {
-    return progressModel.aggregate([
-      { $match: { is_completed: true, completed_at: { $gte: since } } },
-      { $group: { _id: dayOf('completed_at'), value: { $sum: 1 } } },
-    ]);
-  },
+    dailyLessonsCompleted({ since }) {
+      return byDay(completedLessons().where('completed_at', '>=', since), 'completed_at').count({ value: '*' });
+    },
 
-  dailyExamMinutes({ since }) {
-    return historyModel.aggregate([
-      { $match: { taken_at: { $gte: since } } },
-      { $group: { _id: dayOf('taken_at'), value: { $sum: { $divide: ['$duration', 60] } } } },
-    ]);
-  },
+    dailyExamMinutes({ since }) {
+      return byDay(from(jlptResults).where('taken_at', '>=', since), 'taken_at')
+        .select(db.on().raw('SUM(duration) / 60 AS value'));
+    },
 
-  levelDistribution() {
-    return userModel.aggregate([
-      { $group: { _id: '$TrinhDo', value: { $sum: 1 } } },
-      { $sort: { _id: 1 } },
-    ]);
-  },
-});
+    /** N1 trước, như thứ tự chữ. */
+    levelDistribution() {
+      return from(users).select({ _id: 'jlpt_level' }).count({ value: '*' }).groupBy('jlpt_level').orderBy('jlpt_level', 'desc');
+    },
+  };
+};
 
 export const progressRepository = createProgressRepository();
 

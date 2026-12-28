@@ -1,11 +1,11 @@
 
-/** Cùng danh sách với `Lesson.videos.kind` — không import model để test khỏi cần Mongoose. */
+/** Khớp ENUM `lesson_videos.kind` trong `db/schema.sql`. */
 const VIDEO_KINDS = ['scene', 'review'];
 
 /**
  * Kiểm và chuẩn hoá dữ liệu video + lời thoại của bài học.
  *
- * Tách khỏi script nhập để test không cần MongoDB, giống
+ * Tách khỏi script nhập để test không cần cơ sở dữ liệu, giống
  * `vocabulary-tags.review.js`. Dữ liệu video là file soạn tay nên mọi lỗi phải
  * chỉ đúng video và đúng dòng, không lọc bỏ trong im lặng.
  */

@@ -33,7 +33,7 @@ const authRateLimiter = (name, options = {}) =>
 
 /**
  * Nhận dependency qua tham số để test dựng router với service giả và auth giả,
- * không cần MongoDB, SMTP hay secret thật.
+ * không cần cơ sở dữ liệu, SMTP hay secret thật.
  */
 export const createUserRoutes = ({
   authService = userAuthService,

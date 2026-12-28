@@ -44,8 +44,7 @@ export const createAchievementService = ({
   streakSnapshot = readStreakSnapshot,
 } = {}) => {
   /**
-   * Đếm lần lượt, không `Promise.all`: trong transaction, các lệnh cùng một
-   * session không được chạy song song.
+   * Đếm lần lượt, không `Promise.all`: một giao dịch chỉ chạy được một lệnh mỗi lúc.
    */
   const gatherMetrics = async ({ userId, achievements, snapshot, session }) => {
     const metrics = { ...snapshot };

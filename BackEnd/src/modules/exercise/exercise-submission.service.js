@@ -73,10 +73,10 @@ export const createExerciseSubmissionService = ({
     });
 
     // Số "N lượt" ở danh sách bài tập tăng **sau** khi lượt nộp đã commit. Mọi
-    // lượt nộp một bài, của mọi người học, đều ghi vào cùng document bài tập:
-    // đặt lệnh này trong transaction thì cả lớp nộp cùng lúc sẽ xung đột ghi,
-    // hết lượt thử lại và nhận 500. Một `$inc` đơn lẻ ngoài transaction thì
-    // MongoDB tự xếp hàng. Gửi lại cùng lượt không phải lượt làm mới.
+    // lượt nộp một bài, của mọi người học, đều ghi vào cùng dòng bài tập:
+    // đặt lệnh này trong transaction thì cả lớp nộp cùng lúc phải chờ nhau
+    // giữ khoá, hết lượt thử lại thì nhận 500. Một lệnh `UPDATE` đơn lẻ ngoài
+    // transaction thì MySQL tự xếp hàng. Gửi lại cùng lượt không phải lượt làm mới.
     if (!submitted.replayed) await repository.incrementAttempts(exerciseId);
     return submitted;
   },

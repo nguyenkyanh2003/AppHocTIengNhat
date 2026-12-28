@@ -6,9 +6,9 @@
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
-    "test": "node --test --test-concurrency=1",
+    "test": "node --env-file=tests/unit.env --test --test-concurrency=1",
     "db:schema": "node scripts/load-schema.js",
-    "test:db": "node --env-file=tests/db/test.env --test --test-concurrency=1 \"tests/db/*.db.js\""
+    "test:db": "node --env-file=tests/db/test.env --test --test-concurrency=4 \"tests/db/*.db.js\""
   },
   "keywords": [],
   "author": "",

@@ -1,5 +1,5 @@
 /**
- * Lịch ôn tập Leitner, khớp với `model/SRSProgress.js` (box 1..5).
+ * Lịch ôn tập Leitner, khớp với bảng `srs_cards` (box 1..5).
  *
  * Đây là các hàm thuần: không chạm DB, không chạm req/res, nên unit test được
  * trực tiếp. Mọi nơi cần lên lịch ôn tập phải dùng các hàm này thay vì tự tính.

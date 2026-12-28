@@ -11,7 +11,7 @@ import * as schema from './streak.schema.js';
 /**
  * Route streak: đọc tóm tắt/lịch sử/lịch/bảng xếp hạng, và cài đặt mục tiêu —
  * không route nào ghi XP hay ngày học. Nhận dependency qua tham số để test dựng
- * router với service giả và auth giả, không cần MongoDB hay JWT.
+ * router với service giả và auth giả, không cần cơ sở dữ liệu hay JWT.
  */
 export const createStreakRoutes = ({
   readService = streakReadService,

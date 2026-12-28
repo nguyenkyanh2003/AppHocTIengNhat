@@ -1,71 +1,78 @@
-import Kanji from '../../../model/Kanji.js';
-import Lesson from '../../../model/Lesson.js';
+import { database } from '../../shared/db/database.js';
+import { kanjis, LESSON_LINKS, lessons } from '../../shared/db/tables.js';
 
-/** Thứ tự nhập kho (cũng là thứ tự giáo trình); `_id` đi kèm để trang không lặp hay sót chữ. */
-const OLDEST_FIRST = { createdAt: 1, _id: 1 };
+const SEARCHED_FIELDS = ['character', 'hanviet', 'onyomi', 'kunyomi', 'meaning', 'meaning_en'];
 
-/** Mọi truy vấn Mongoose của Kanji. */
-export const createKanjiRepository = ({ Kanji: kanjiModel = Kanji, Lesson: lessonModel = Lesson } = {}) => ({
-  findPage({ filter, skip, limit }) {
-    return kanjiModel.find(filter).sort(OLDEST_FIRST).skip(skip).limit(limit).lean();
-  },
+/** Thứ tự nhập kho (cũng là thứ tự giáo trình); `id` đi kèm để trang không lặp hay sót chữ. */
+const OLDEST_FIRST = ['created_at', 'id'];
 
-  count(filter) {
-    return kanjiModel.countDocuments(filter);
-  },
+/** Mọi truy vấn MySQL của Kanji. */
+export const createKanjiRepository = ({ db = database } = {}) => {
+  const find = (filter) => db.on()(kanjis.name).where(kanjis.matching(filter, SEARCHED_FIELDS));
+  const findById = async (id, { session } = {}) => kanjis.fromRow(await db.on(session)(kanjis.name).where({ id }).first());
 
-  /** Số chữ của từng bộ thủ trong [filter]: `[{ radical, count }]`, bỏ chữ chưa có bộ. */
-  async countByRadical(filter) {
-    const rows = await kanjiModel.aggregate([
-      { $match: { ...filter, radical: { $type: 'number' } } },
-      { $group: { _id: '$radical', count: { $sum: 1 } } },
-    ]);
-    return rows.map((row) => ({ radical: row._id, count: row.count }));
-  },
+  return {
+    findById,
 
-  search({ filter, limit }) {
-    return kanjiModel.find(filter).sort(OLDEST_FIRST).limit(limit).lean();
-  },
+    async findPage({ filter, skip, limit }) {
+      return (await find(filter).orderBy(OLDEST_FIRST).offset(skip).limit(limit)).map(kanjis.fromRow);
+    },
 
-  findById(id) {
-    return kanjiModel.findById(id).lean();
-  },
+    async count(filter) {
+      const [{ total }] = await find(filter).count({ total: '*' });
+      return total;
+    },
 
-  /** Chữ trong [characters] đã có trong kho (unique index `character`). */
-  async findCharacters(characters) {
-    const rows = await kanjiModel.find({ character: { $in: characters } }).select('character').lean();
-    return rows.map((row) => row.character);
-  },
+    /** Số chữ của từng bộ thủ trong [filter]: `[{ radical, count }]`, bỏ chữ chưa có bộ. */
+    countByRadical(filter) {
+      return find(filter).whereNotNull('radical').select('radical').count({ count: '*' }).groupBy('radical');
+    },
 
-  /** ID trong [ids] ứng với bài học có thật, dạng chuỗi. */
-  async existingLessonIds(ids) {
-    const found = await lessonModel.find({ _id: { $in: ids } }).distinct('_id');
-    return found.map(String);
-  },
+    async search({ filter, limit }) {
+      return (await find(filter).orderBy(OLDEST_FIRST).limit(limit)).map(kanjis.fromRow);
+    },
 
-  /** Mảng một phần tử vì `session` chỉ có tác dụng khi `create` nhận mảng. */
-  async create(doc, { session } = {}) {
-    const [created] = await kanjiModel.create([doc], { session });
-    return created.toObject();
-  },
+    /** Chữ trong [characters] đã có trong kho. */
+    findCharacters(characters) {
+      return db.on()(kanjis.name).whereIn('character', characters).pluck('character');
+    },
 
-  insertMany(docs, { session } = {}) {
-    return kanjiModel.insertMany(docs, { session });
-  },
+    /** ID trong [ids] ứng với bài học có thật. */
+    existingLessonIds(ids) {
+      return db.on()(lessons.name).whereIn('id', ids).pluck('id');
+    },
 
-  updateById({ id, set }, { session } = {}) {
-    return kanjiModel.findByIdAndUpdate(id, { $set: set }, { returnDocument: 'after', runValidators: true, session }).lean();
-  },
+    async create(doc, { session } = {}) {
+      const row = kanjis.newRow(doc);
+      await db.on(session)(kanjis.name).insert(row);
+      return findById(row.id, { session });
+    },
 
-  /** Bài học đang liệt kê chữ này trong mảng `kanjis`. */
-  findLessonsUsing(id) {
-    return lessonModel.find({ kanjis: id }).select('title').lean();
-  },
+    async insertMany(docs, { session } = {}) {
+      const rows = docs.map((doc) => kanjis.newRow(doc));
+      await db.on(session)(kanjis.name).insert(rows);
+      return rows.map((row, index) => ({ ...docs[index], _id: row.id }));
+    },
 
-  deleteById(id) {
-    return kanjiModel.findByIdAndDelete(id).lean();
-  },
-});
+    /** `null` khi không có chữ này. */
+    async updateById({ id, set }, { session } = {}) {
+      await db.on(session)(kanjis.name).where({ id }).update(kanjis.changes(set));
+      return findById(id, { session });
+    },
+
+    /** Bài học đang liệt kê chữ này trong bảng nối. */
+    async findLessonsUsing(id) {
+      const { table, column } = LESSON_LINKS.kanji;
+      const rows = await db.on()(table).join(lessons.name, lessons.column('_id'), `${table}.lesson_id`)
+        .where(`${table}.${column}`, id).select(lessons.columns(['title'])).orderBy(lessons.column('_id'));
+      return rows.map(lessons.fromRow);
+    },
+
+    async deleteById(id) {
+      return (await db.on()(kanjis.name).where({ id }).delete()) > 0;
+    },
+  };
+};
 
 export const kanjiRepository = createKanjiRepository();
 

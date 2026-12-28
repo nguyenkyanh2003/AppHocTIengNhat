@@ -20,10 +20,10 @@ const build = (results = {}) => {
   return { calls, service: createExerciseAdminService({ repository }) };
 };
 
-const duplicateKey = () => Object.assign(new Error('E11000 duplicate key error'), { code: 11000 });
+const duplicateKey = () => Object.assign(new Error('Duplicate entry'), { errno: 1062 });
 
-test('danh sách thấy cả bài đang ẩn, chỉ trả số câu chứ không kéo cả bộ câu hỏi', async () => {
-  const { calls, service } = build({ findPage: [{ _id: ID, questions: [{}, {}] }], count: 21 });
+test('danh sách thấy cả bài đang ẩn, phân trang', async () => {
+  const { calls, service } = build({ findPage: [{ _id: ID, question_count: 2 }], count: 21 });
 
   const page = await service.list({ page: 2, limit: 20 });
 
@@ -41,24 +41,24 @@ test('danh sách lọc theo cấp độ, loại, bài học, trạng thái và t
     type: 'Kanji',
     lesson_id: LESSON,
     is_active: false,
-    title: { $regex: 'bài \\(1\\)', $options: 'i' },
+    search: 'bài (1)',
   });
   assert.deepEqual(calls[1], ['count', calls[0][1].filter]);
 });
 
 test('thêm bài: bài học phải có thật; trùng tên trong cùng bài học là 409', async () => {
-  const { calls, service } = build({ lessonExists: { _id: LESSON }, create: (doc) => ({ _id: ID, ...doc }) });
+  const { calls, service } = build({ lessonExists: true, create: (doc) => ({ _id: ID, ...doc }) });
   assert.equal((await service.create(input))._id, ID);
   assert.deepEqual(calls, [['lessonExists', LESSON], ['create', input]]);
 
-  const missing = build({ lessonExists: null });
+  const missing = build({ lessonExists: false });
   await assert.rejects(missing.service.create(input), { status: 404 });
   assert.deepEqual(missing.calls.map(([name]) => name), ['lessonExists']);
 
-  const taken = build({ lessonExists: {}, create: duplicateKey() });
+  const taken = build({ lessonExists: true, create: duplicateKey() });
   await assert.rejects(taken.service.create(input), { status: 409, code: 'DUPLICATE_EXERCISE' });
 
-  const broken = build({ lessonExists: {}, create: new Error('mất kết nối') });
+  const broken = build({ lessonExists: true, create: new Error('mất kết nối') });
   await assert.rejects(broken.service.create(input), /mất kết nối/);
 });
 
@@ -72,14 +72,14 @@ test('sửa chỉ ghi trường được gửi, không đổi bài học thì kh
 });
 
 test('bài đã có người nộp thì không xoá được, chỉ ẩn; chưa ai nộp thì xoá; không có là 404', async () => {
-  const taken = build({ hasResults: { _id: 'r1' } });
+  const taken = build({ hasResults: true });
   await assert.rejects(taken.service.remove(ID), { status: 409, code: 'EXERCISE_HAS_RESULTS' });
   assert.deepEqual(taken.calls.map(([name]) => name), ['hasResults']);
 
-  const free = build({ hasResults: null, deleteById: { _id: ID } });
+  const free = build({ hasResults: false, deleteById: true });
   await free.service.remove(ID);
   assert.deepEqual(free.calls.at(-1), ['deleteById', ID]);
 
-  await assert.rejects(build({ hasResults: null, deleteById: null }).service.remove(ID), { status: 404 });
+  await assert.rejects(build({ hasResults: false, deleteById: false }).service.remove(ID), { status: 404 });
   await assert.rejects(build({ findById: null }).service.detail(ID), { status: 404 });
 });

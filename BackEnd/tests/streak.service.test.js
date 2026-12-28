@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { RetryTransaction } from '../src/shared/db/unit-of-work.js';
 import { createStreakService } from '../src/modules/streaks/streak.service.js';
 import { POLICY_VERSION } from '../src/modules/streaks/streak-policy.js';
 
@@ -65,10 +66,8 @@ const fakeRepository = ({ summary = {}, failCasTimes = 0 } = {}) => {
     async insertEvent(args) {
       calls.push(['insertEvent', args]);
       if (eventKeys.has(args.eventKey)) {
-        // Y như driver: lỗi trùng khoá, không phải `null`.
-        throw Object.assign(new Error('E11000'), {
-          errorLabels: ['TransientTransactionError'],
-        });
+        // Y như repository thật: xin chạy lại cả giao dịch, không trả `null`.
+        throw new RetryTransaction();
       }
       eventKeys.add(args.eventKey);
       const saved = { _id: `e${eventKeys.size}`, ...args };
@@ -226,20 +225,20 @@ test('the duplicate guard is the event key alone, never a list read from the sum
 
   // Lần hai không ghi gì: câu trả lời đến từ chính khoá event.
   assert.equal(namesOf(repository).includes('insertEvent'), false);
-  assert.equal(namesOf(repository)[0], 'findEventByKey');
+  assert.deepEqual(namesOf(repository).slice(0, 2), ['ensureSummary', 'findEventByKey']);
 });
 
-test('the first write looks up the key, then inserts, without reading a key list', async () => {
+test('the first write locks the summary before reading anything, then looks up the key and inserts', async () => {
   const repository = fakeRepository();
   const service = createStreakService({ goals: NO_GOALS, achievements: NO_ACHIEVEMENTS, repository });
   await service.recordActivity(activity(), { now: NOW });
 
-  // Không đọc lại tóm tắt để tra một mảng khoá: khe hở giữa lúc đọc và lúc
-  // ghi chính là lỗi mà thiết kế này loại bỏ.
+  // Khoá dòng tóm tắt trước mọi phép đọc: hai lượt nộp song song phải xếp hàng, nếu
+  // không cả hai cùng thấy "chưa trả XP cho bài này" và trần XP theo nguồn bị vượt.
   const order = namesOf(repository);
   const insertIndex = order.indexOf('insertEvent');
   assert.ok(insertIndex >= 0);
-  assert.deepEqual(order.slice(0, insertIndex), ['findEventByKey']);
+  assert.deepEqual(order.slice(0, insertIndex), ['ensureSummary', 'findEventByKey']);
 });
 
 // --- thứ tự ghi ------------------------------------------------------------
@@ -824,10 +823,7 @@ test('losing the race to insert is raised so the whole transaction runs again', 
 
   await assert.rejects(
     service.recordActivity(activity, { session: 'sess', now: NOW }),
-    (error) => {
-      assert.equal(error.errorLabels.includes('TransientTransactionError'), true);
-      return true;
-    },
+    RetryTransaction,
   );
 });
 

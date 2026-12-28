@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { paginationQuery } from '../../shared/http/pagination.js';
 import { objectId, optionalQuery } from '../../shared/http/schemas.js';
 
-/** Khớp enum `type` trong `model/NoteBook.js`. */
+/** Khớp ENUM `notebooks.type` trong `db/schema.sql`. */
 export const NOTE_TYPES = ['general', 'vocabulary', 'grammar', 'kanji', 'lesson'];
 
 const noteType = z.enum(NOTE_TYPES);

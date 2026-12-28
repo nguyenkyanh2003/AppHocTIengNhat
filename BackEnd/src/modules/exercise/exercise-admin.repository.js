@@ -1,57 +1,81 @@
-import Exercise from '../../../model/Exercise.js';
-import ExerciseResult from '../../../model/ExerciseResult.js';
-import Lesson from '../../../model/Lesson.js';
+import { database } from '../../shared/db/database.js';
+import { exerciseQuestions, exerciseResults, exercises, lessons } from '../../shared/db/tables.js';
+import { unitOfWork as defaultUnitOfWork } from '../../shared/db/unit-of-work.js';
+import { exerciseQuestionRepository } from './exercise-question.repository.js';
 
-const LESSON_FIELDS = 'title level';
-const NEWEST_FIRST = { createdAt: -1, _id: -1 };
+const SEARCHED_FIELDS = ['title'];
+const ID = exercises.column('_id');
+const NEWEST_FIRST = [{ column: exercises.column('createdAt'), order: 'desc' }, { column: ID, order: 'desc' }];
 
-/** Truy vấn Mongoose của phần quản trị bài tập: thấy cả bài đang ẩn và đáp án đúng. */
+/** `lesson_id` là `{ _id, title, level }` của bài học. */
+const read = (row) => ({ ...exercises.fromRow(row), lesson_id: lessons.refFrom(row, 'lesson') });
+
+/** Truy vấn MySQL của phần quản trị bài tập: thấy cả bài đang ẩn và đáp án đúng. */
 export const createExerciseAdminRepository = ({
-  Exercise: exerciseModel = Exercise,
-  ExerciseResult: resultModel = ExerciseResult,
-  Lesson: lessonModel = Lesson,
-} = {}) => ({
-  /** `questions` lấy về chỉ để đếm; service bỏ nó trước khi trả ra ngoài. */
-  findPage({ filter, skip, limit }) {
-    return exerciseModel
-      .find(filter)
-      .populate('lesson_id', LESSON_FIELDS)
-      .sort(NEWEST_FIRST)
-      .skip(skip)
-      .limit(limit)
-      .lean();
-  },
+  db = database,
+  questions = exerciseQuestionRepository,
+  unitOfWork = defaultUnitOfWork,
+} = {}) => {
+  const withLesson = () => db.on()(exercises.name)
+    .join(lessons.name, lessons.column('_id'), exercises.column('lesson_id'))
+    .select([...exercises.columns(), ...lessons.refColumns('lesson', ['title', 'level'])]);
 
-  count(filter) {
-    return exerciseModel.countDocuments(filter);
-  },
+  const findById = async (id) => {
+    const row = await withLesson().where(ID, id).first();
+    if (!row) return null;
+    return { ...read(row), questions: (await questions.findByExercises([id])).get(id) ?? [] };
+  };
 
-  findById(id) {
-    return exerciseModel.findById(id).populate('lesson_id', LESSON_FIELDS).lean();
-  },
+  return {
+    findById,
 
-  lessonExists(id) {
-    return lessonModel.exists({ _id: id });
-  },
+    /** Kèm `question_count`, không kèm câu hỏi. */
+    async findPage({ filter, skip, limit }) {
+      const rows = await withLesson()
+        .select({ question_count: db.on()(exerciseQuestions.name).count('*').where(exerciseQuestions.column('exercise'), db.on().ref(ID)) })
+        .where(exercises.matching(filter, SEARCHED_FIELDS))
+        .orderBy(NEWEST_FIRST)
+        .offset(skip)
+        .limit(limit);
+      return rows.map((row) => ({ ...read(row), question_count: row.question_count }));
+    },
 
-  hasResults(id) {
-    return resultModel.exists({ exercise_id: id });
-  },
+    async count(filter) {
+      const [{ total }] = await db.on()(exercises.name).where(exercises.matching(filter, SEARCHED_FIELDS)).count({ total: '*' });
+      return total;
+    },
 
-  async create(doc) {
-    return (await exerciseModel.create(doc)).toObject();
-  },
+    async lessonExists(id) {
+      return Boolean(await db.on()(lessons.name).where({ id }).first('id'));
+    },
 
-  updateById({ id, set }) {
-    return exerciseModel
-      .findByIdAndUpdate(id, { $set: set }, { returnDocument: 'after', runValidators: true })
-      .populate('lesson_id', LESSON_FIELDS)
-      .lean();
-  },
+    async hasResults(id) {
+      return Boolean(await db.on()(exerciseResults.name).where({ exercise_id: id }).first('id'));
+    },
 
-  deleteById(id) {
-    return exerciseModel.findByIdAndDelete(id).lean();
-  },
-});
+    async create({ questions: items, ...doc }) {
+      const row = exercises.newRow(doc);
+      await unitOfWork.run(async ({ session }) => {
+        await db.on(session)(exercises.name).insert(row);
+        await questions.replaceAll(row.id, items, { session });
+      });
+      return findById(row.id);
+    },
+
+    /** `null` khi không có bài này. */
+    async updateById({ id, set: { questions: items, ...set } }) {
+      const found = await unitOfWork.run(async ({ session }) => {
+        const matched = await db.on(session)(exercises.name).where({ id }).update(exercises.changes(set));
+        if (matched > 0 && items) await questions.replaceAll(id, items, { session });
+        return matched > 0;
+      });
+      return found ? findById(id) : null;
+    },
+
+    async deleteById(id) {
+      return (await db.on()(exercises.name).where({ id }).delete()) > 0;
+    },
+  };
+};
 
 export const exerciseAdminRepository = createExerciseAdminRepository();

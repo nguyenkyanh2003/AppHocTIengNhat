@@ -1,23 +1,25 @@
-import User from '../../../model/User.js';
+import { database } from '../../shared/db/database.js';
+import { users } from '../../shared/db/tables.js';
 
-/**
- * Cài đặt nằm trong document người dùng (`User.settings`). `null` khi tài khoản
- * không còn.
- */
-export const createSettingsRepository = ({ User: model }) => ({
-  async findSettings(userId) {
-    const user = await model.findById(userId).select('settings').lean();
-    return user ? (user.settings ?? {}) : null;
-  },
+const SETTING_FIELDS = ['notificationsEnabled', 'soundEnabled', 'vibrateEnabled', 'language', 'theme'];
 
-  async saveSettings({ userId, settings }) {
-    const set = Object.fromEntries(Object.entries(settings).map(([key, value]) => [`settings.${key}`, value]));
-    const user = await model
-      .findByIdAndUpdate(userId, { $set: set }, { returnDocument: 'after', runValidators: true })
-      .select('settings')
-      .lean();
-    return user ? user.settings : null;
-  },
-});
+/** Cài đặt là năm cột của chính người dùng. `null` khi tài khoản không còn. */
+export const createSettingsRepository = ({ db = database } = {}) => {
+  const findSettings = async (userId) => {
+    const row = await db.on()(users.name).select(users.columns(SETTING_FIELDS)).where({ id: userId }).first();
+    if (!row) return null;
+    const { _id, ...settings } = users.fromRow(row);
+    return settings;
+  };
 
-export const settingsRepository = createSettingsRepository({ User });
+  return {
+    findSettings,
+
+    async saveSettings({ userId, settings }) {
+      await db.on()(users.name).where({ id: userId }).update(users.changes(settings));
+      return findSettings(userId);
+    },
+  };
+};
+
+export const settingsRepository = createSettingsRepository();

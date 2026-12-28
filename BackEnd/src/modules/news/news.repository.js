@@ -1,38 +1,48 @@
-import News from '../../../model/News.js';
+import { database } from '../../shared/db/database.js';
+import { news } from '../../shared/db/tables.js';
 
-/** `_id` đi kèm để các bài cùng thời điểm luôn ra cùng một thứ tự giữa các trang. */
-const NEWEST_FIRST = { createdAt: -1, _id: -1 };
+const SEARCHED_FIELDS = ['title', 'description', 'content_html'];
+
+/** `id` đi kèm để các bài cùng thời điểm luôn ra cùng một thứ tự giữa các trang. */
+const NEWEST_FIRST = [{ column: 'created_at', order: 'desc' }, { column: 'id', order: 'desc' }];
 
 /**
- * Bài đọc do AI soạn, nên không trả hai trường làm nó trông như báo thật:
- * `source` (dữ liệu mẫu gán bài cho những cơ quan có thật) và `views` (gieo sẵn
- * từ lúc nạp mẫu). Dữ liệu trong DB giữ nguyên.
+ * Bài đọc do AI soạn, nên không trả hai trường làm nó trông như báo thật: `source` (dữ
+ * liệu mẫu gán bài cho những cơ quan có thật) và `views` (gieo sẵn từ lúc nạp mẫu). Dữ
+ * liệu trong bảng giữ nguyên.
  */
-const PUBLIC_FIELDS = '-source -views';
+const PUBLIC_FIELDS = ['title', 'description', 'content_html', 'image_url', 'audio_url', 'level', 'createdAt', 'updatedAt'];
 
-/** Mọi truy vấn Mongoose của tin tức. */
-export const createNewsRepository = ({ News: model }) => ({
-  findPage({ filter, skip, limit }) {
-    return model.find(filter).select(PUBLIC_FIELDS).sort(NEWEST_FIRST).skip(skip).limit(limit).lean();
-  },
+/** Mọi truy vấn MySQL của tin tức. */
+export const createNewsRepository = ({ db = database } = {}) => {
+  const find = () => db.on()(news.name).select(news.columns(PUBLIC_FIELDS));
 
-  count(filter) {
-    return model.countDocuments(filter);
-  },
+  return {
+    async findPage({ filter, skip, limit }) {
+      const rows = await find().where(news.matching(filter, SEARCHED_FIELDS)).orderBy(NEWEST_FIRST).offset(skip).limit(limit);
+      return rows.map(news.fromRow);
+    },
 
-  /** Đọc một bài. Không đếm lượt xem (xem `PUBLIC_FIELDS`). */
-  findById(id) {
-    return model.findById(id).select(PUBLIC_FIELDS).lean();
-  },
+    async count(filter) {
+      const [{ total }] = await db.on()(news.name).where(news.matching(filter, SEARCHED_FIELDS)).count({ total: '*' });
+      return total;
+    },
 
-  findLevel(id) {
-    return model.findById(id).select('level').lean();
-  },
+    /** Đọc một bài. Không đếm lượt xem (xem `PUBLIC_FIELDS`). */
+    async findById(id) {
+      return news.fromRow(await find().where({ id }).first());
+    },
 
-  /** `level: null` khớp cả bài không có trường cấp độ. */
-  findRelated({ excludeId, level, limit }) {
-    return model.find({ _id: { $ne: excludeId }, level }).select(PUBLIC_FIELDS).sort(NEWEST_FIRST).limit(limit).lean();
-  },
-});
+    async findLevel(id) {
+      return news.fromRow(await db.on()(news.name).where({ id }).first(news.columns(['level'])));
+    },
 
-export const newsRepository = createNewsRepository({ News });
+    /** `level: null` là các bài chưa gán cấp. */
+    async findRelated({ excludeId, level, limit }) {
+      const rows = await find().where(news.matching({ level })).whereNot('id', excludeId).orderBy(NEWEST_FIRST).limit(limit);
+      return rows.map(news.fromRow);
+    },
+  };
+};
+
+export const newsRepository = createNewsRepository();

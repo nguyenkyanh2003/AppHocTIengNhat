@@ -15,7 +15,7 @@ import { vocabularyService } from './vocabulary.service.js';
  * Route chỉ khai báo path, middleware và controller binding.
  *
  * Nhận dependency qua tham số để test có thể dựng router với service giả và
- * middleware auth giả, không cần MongoDB hay JWT.
+ * middleware auth giả, không cần cơ sở dữ liệu hay JWT.
  */
 export const createVocabularyRoutes = ({
   service = vocabularyService,

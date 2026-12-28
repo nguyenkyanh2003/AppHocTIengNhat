@@ -71,11 +71,11 @@ const memoryRepository = ({
       }
       return [...counts].map(([type, count]) => ({ _id: type, count }));
     },
-    async countDueByDay({ userId, itemType, until, timeZone }) {
-      calls.push(['countDueByDay', { until, timeZone }]);
+    async countDueByDay({ userId, itemType, until }) {
+      calls.push(['countDueByDay', { until }]);
       const counts = new Map();
       for (const row of store.rows.filter((r) => r.user === userId && ofType(itemType)(r) && r.next_review < until)) {
-        const key = dayKey(row.next_review, timeZone);
+        const key = dayKey(row.next_review);
         counts.set(key, (counts.get(key) ?? 0) + 1);
       }
       return [...counts].map(([key, count]) => ({ _id: key, count }));
@@ -412,8 +412,8 @@ test('dự báo ôn: hôm nay gồm cả thẻ quá hạn, chia theo ngày giờ
     { date: '2026-09-25', count: 0 },
     { date: '2026-09-26', count: 1 },
   ]);
-  const [, { until, timeZone }] = repository.calls.find(([name]) => name === 'countDueByDay');
-  assert.deepEqual([until.toISOString(), timeZone], ['2026-09-26T17:00:00.000Z', 'Asia/Ho_Chi_Minh']);
+  const [, { until }] = repository.calls.find(([name]) => name === 'countDueByDay');
+  assert.equal(until.toISOString(), '2026-09-26T17:00:00.000Z');
 
   const kanjiOnly = await service.stats({ userId: USER, itemType: 'Kanji' });
   assert.deepEqual(kanjiOnly.forecast.days.map(({ count }) => count), [0, 0, 1, 0, 0, 0, 0]);

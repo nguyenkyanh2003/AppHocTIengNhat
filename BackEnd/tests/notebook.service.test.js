@@ -32,22 +32,17 @@ test('danh sách chỉ lấy ghi chú của chính người dùng, phân trang',
 
   assert.deepEqual(page, { items: [{ _id: ID }], total: 21, page: 2, limit: 20 });
   assert.deepEqual(calls, [
-    ['findPage', { filter: { user_id: 'u1' }, skip: 20, limit: 20 }],
-    ['count', { user_id: 'u1' }],
+    ['findPage', { filter: { user_id: 'u1', type: undefined, search: undefined }, skip: 20, limit: 20 }],
+    ['count', { user_id: 'u1', type: undefined, search: undefined }],
   ]);
 });
 
-test('lọc theo loại và tìm nguyên văn trong tiêu đề hoặc nội dung', async () => {
+test('lọc theo loại và từ khoá luôn đi kèm người dùng', async () => {
   const { calls, service: notebook } = service({ findPage: [], count: 0 });
 
   await notebook.list({ userId: 'u1', page: 1, limit: 20, type: 'kanji', search: 'C++ (N5)' });
 
-  const pattern = { $regex: 'C\\+\\+ \\(N5\\)', $options: 'i' };
-  assert.deepEqual(calls[0][1].filter, {
-    user_id: 'u1',
-    type: 'kanji',
-    $or: [{ title: pattern }, { content: pattern }],
-  });
+  assert.deepEqual(calls[0][1].filter, { user_id: 'u1', type: 'kanji', search: 'C++ (N5)' });
 });
 
 test('ghi chú mới gắn với người đang đăng nhập', async () => {
@@ -65,7 +60,7 @@ test('xem, sửa, xoá chỉ chạm ghi chú của chính mình; không có là 
   const { calls, service: notebook } = service({
     findOwned: note,
     updateOwned: ({ set }) => ({ ...note, ...set }),
-    deleteOwned: note,
+    deleteOwned: true,
   });
 
   assert.equal(await notebook.detail({ userId: 'u1', id: ID }), note);
@@ -78,7 +73,7 @@ test('xem, sửa, xoá chỉ chạm ghi chú của chính mình; không có là 
     ['deleteOwned', { id: ID, userId: 'u1' }],
   ]);
 
-  const { service: missing } = service({ findOwned: null, updateOwned: null, deleteOwned: null });
+  const { service: missing } = service({ findOwned: null, updateOwned: null, deleteOwned: false });
   await assert.rejects(missing.detail({ userId: 'u2', id: ID }), isNotFound);
   await assert.rejects(missing.update({ userId: 'u2', id: ID, changes: { title: 'x' } }), isNotFound);
   await assert.rejects(missing.remove({ userId: 'u2', id: ID }), isNotFound);

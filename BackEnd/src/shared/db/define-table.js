@@ -88,11 +88,26 @@ export const defineTable = (name, fields, { timestamps = true } = {}) => {
       return toRow(withDefaults(doc, now));
     },
 
+    /** Cột của bảng được ghép vào câu truy vấn khác, đặt tên riêng theo [prefix]; không nêu tên là mọi cột. */
+    refColumns(prefix, names) {
+      return (names ? ['_id', ...names] : Object.keys(specs)).map((field) => `${column(field)} as ${prefix}__${specOf(field).column}`);
+    },
+
+    /** Bản ghi được ghép theo [prefix], `null` khi không có bản ghi nào khớp. */
+    refFrom(row, prefix) {
+      const id = `${prefix}__id`;
+      if (!Object.hasOwn(row, id)) throw new RangeError(`Câu truy vấn chưa lấy cột của "${prefix}" (refColumns).`);
+      if (row[id] === null) return null;
+      const own = Object.entries(row).filter(([key]) => key.startsWith(`${prefix}__`));
+      return this.fromRow(Object.fromEntries(own.map(([key, value]) => [key.slice(prefix.length + 2), value])));
+    },
+
     /**
      * Điều kiện lọc bằng tên trường, dùng với `query.where(...)`: mảng là "một trong",
-     * `null` là "đang trống", `undefined` là không lọc.
+     * `null` là "đang trống", `undefined` là không lọc. Ba khoá dành riêng: `search` là
+     * chuỗi phải có trong một trường của [searched], `onlyIds` và `excludeIds` giới hạn theo mã.
      */
-    matching(filter) {
+    matching({ search, onlyIds, excludeIds, ...filter }, searched = []) {
       return (query) => {
         for (const [field, value] of Object.entries(filter)) {
           if (value === undefined) continue;
@@ -100,6 +115,9 @@ export const defineTable = (name, fields, { timestamps = true } = {}) => {
           else if (Array.isArray(value)) query.whereIn(column(field), value);
           else query.where(column(field), value);
         }
+        if (onlyIds) query.whereIn(column('_id'), onlyIds);
+        if (excludeIds) query.whereNotIn(column('_id'), excludeIds);
+        if (search) query.where(this.containing(searched, search));
       };
     },
 
@@ -115,6 +133,9 @@ export const defineTable = (name, fields, { timestamps = true } = {}) => {
     },
   };
 };
+
+/** Thứ tự N5 → N1 (đúng thứ tự khai báo ENUM), mục chưa gán cấp xếp cuối. Dùng với `orderByRaw`. */
+export const easiestFirst = (table) => [`${table.column('level')} IS NULL, ${table.column('level')}`];
 
 /** `%`, `_` và `\` người dùng gõ là chữ thường, không phải ký tự đại diện của LIKE. */
 export const likePattern = (text) => `%${text.replace(/[\\%_]/g, '\\$&')}%`;

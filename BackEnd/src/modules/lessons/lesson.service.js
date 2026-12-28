@@ -1,5 +1,4 @@
 import { ApiError } from '../../shared/http/api-error.js';
-import { escapeRegExp } from '../../shared/utils/regexp.js';
 import { lessonRepository } from './lesson.repository.js';
 
 const RELATED_LABELS = Object.freeze({ vocabulary: 'từ vựng', kanji: 'Kanji', grammar: 'ngữ pháp', exercise: 'bài tập' });
@@ -10,19 +9,11 @@ const RELATED_LABELS = Object.freeze({ vocabulary: 'từ vựng', kanji: 'Kanji'
  */
 export const createLessonService = ({ lessonRepository: repository }) => ({
   async list({ page, limit, level, type, situation, search }) {
-    const filter = {};
-    if (level) filter.level = level;
-    if (type) filter.type = { $regex: escapeRegExp(type.trim()), $options: 'i' };
-    if (situation) filter.situation = situation;
-    if (search) {
-      const pattern = { $regex: escapeRegExp(search.trim()), $options: 'i' };
-      filter.$or = [{ title: pattern }, { description: pattern }];
-    }
+    const filter = { level, type, situation, search };
 
     const [items, total] = await Promise.all([
       repository.findMany({
         filter,
-        sort: { level: -1, order: 1, _id: 1 },
         skip: (page - 1) * limit,
         limit,
       }),
@@ -33,10 +24,9 @@ export const createLessonService = ({ lessonRepository: repository }) => ({
   },
 
   /**
-   * Chi tiết một bài học. `vocabularies`/`grammars`/`kanjis` populate rỗng khi
-   * bài học chưa gắn tham chiếu trực tiếp — khi đó tra ngược theo
-   * `Vocabulary.lesson`/`Grammar.lesson_id`/`Kanji.lessonId` thay vì trả mảng
-   * rỗng, đúng hành vi trước khi tách tầng. `tuvungs`/`nguphaps` là alias mà
+   * Chi tiết một bài học. `vocabularies`/`grammars`/`kanjis` rỗng khi bài
+   * chưa có dòng nào trong bảng nối: khi đó tra ngược theo khoá ngoại
+   * `lesson_id` của từng mục thay vì trả mảng rỗng. `tuvungs`/`nguphaps` là alias mà
    * Flutter đang đọc, không phải field mới.
    */
   async getDetail(id) {

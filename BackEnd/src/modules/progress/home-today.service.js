@@ -15,7 +15,7 @@ export const HOME_LESSON_LIMIT = 50;
  * nằm một chỗ, ở app. Các khối khác của Trang chủ (chuỗi ngày, nhiệm vụ, thẻ
  * đến hạn) vẫn gọi riêng để khối này hỏng không kéo khối kia hỏng theo.
  *
- * Nhận các service qua tham số để test không cần MongoDB.
+ * Nhận các service qua tham số để test không cần cơ sở dữ liệu.
  */
 export const createHomeTodayService = ({
   lessonProgress = lessonProgressService,

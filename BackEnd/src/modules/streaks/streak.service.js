@@ -241,11 +241,13 @@ export const createStreakService = ({
     const countsAsStudy = policy.countsAsStudy(type);
     const todayKey = rules.dayKey(now);
 
-    // Tra khoá **trước** khi ghi. Không phải để tối ưu: lệnh ghi đụng unique
-    // index sẽ huỷ cả transaction, kéo theo phần nghiệp vụ mà caller vừa ghi
-    // trong cùng session. Hai request song song vẫn có thể cùng vượt qua chỗ
-    // này — bên thua nhận lỗi transient từ `insertEvent` và cả transaction
-    // của nó chạy lại, lần đó thì thấy khoá đã có.
+    // Khoá dòng tóm tắt trước mọi phép đọc bên dưới, để các hoạt động của một người
+    // chạy lần lượt: lượt sau chỉ đọc khi lượt trước đã chốt, nên thấy đúng khoá đã
+    // ghi và số XP một bài đã cho.
+    await repository.ensureSummary({ userId, session });
+
+    // Tra khoá **trước** khi ghi: ghi đụng khoá duy nhất thì cả transaction phải chạy
+    // lại, kéo theo phần nghiệp vụ mà caller vừa ghi trong cùng session.
     const recorded = await repository.findEventByKey({
       userId,
       eventKey: occurrenceKey,
@@ -267,17 +269,14 @@ export const createStreakService = ({
 
     // Trần theo nguồn (mục 18): lượt này chỉ nhận phần bài/đề đó còn cho.
     //
-    // Đọc rồi mới ghi nhưng không có khe hở: số đã nhận đọc trong cùng
-    // transaction, và hoạt động học nào cũng CAS tóm tắt của user ở dưới. Hai
-    // lượt nộp song song cùng đọc "chưa nhận gì" thì bên ghi tóm tắt sau đụng
-    // write conflict, cả transaction của nó chạy lại và lần đó đọc thấy XP
-    // bên kia vừa nhận.
+    // Đọc rồi mới ghi nhưng không có khe hở: dòng tóm tắt đã bị khoá ở trên, nên
+    // hai lượt nộp song song không thể cùng đọc "chưa nhận gì".
     const awardedBefore = capped
       ? await repository.sourceXp({ userId, type, sourceId, session })
       : 0;
     const { xp, remaining } = policy.rewardFor(type, context?.outcome, { awardedBefore });
 
-    const event = await repository.insertEvent({
+    await repository.insertEvent({
       userId,
       eventKey: occurrenceKey,
       type,

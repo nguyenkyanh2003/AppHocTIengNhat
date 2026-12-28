@@ -2,12 +2,9 @@ import { isDuplicateKeyError } from '../../shared/db/duplicate-key.js';
 import { ApiError } from '../../shared/http/api-error.js';
 import { toSkip } from '../../shared/http/pagination.js';
 import { withoutUndefined } from '../../shared/utils/object.js';
-import { escapeRegExp } from '../../shared/utils/regexp.js';
 import { exerciseAdminRepository } from './exercise-admin.repository.js';
 
 const notFound = () => ApiError.notFound('Không tìm thấy bài tập.');
-
-const toListItem = ({ questions, ...exercise }) => ({ ...exercise, question_count: questions?.length ?? 0 });
 
 /** Khoá tự nhiên `(lesson_id, title)` là unique: trùng là lỗi của người nhập, không phải của máy chủ. */
 const rethrowDuplicate = (error) => {
@@ -30,13 +27,13 @@ export const createExerciseAdminService = ({ repository = exerciseAdminRepositor
         type,
         lesson_id: lesson,
         is_active: status === undefined ? undefined : status === 'active',
-        title: search && { $regex: escapeRegExp(search), $options: 'i' },
+        search,
       });
       const [items, total] = await Promise.all([
         repository.findPage({ filter, skip: toSkip({ page, limit }), limit }),
         repository.count(filter),
       ]);
-      return { items: items.map(toListItem), total, page, limit };
+      return { items, total, page, limit };
     },
 
     /** Đủ cả đáp án đúng và lời giải, để form sửa. */

@@ -41,23 +41,23 @@ const TYPES = [
   },
 ];
 
-/** Các trường được tìm của từng nhóm — test đối chiếu với model để không tìm trên trường không tồn tại. */
+/** Các trường được tìm của từng nhóm — test đối chiếu với repository để không tìm trên trường không lấy về. */
 export const SEARCH_FIELDS = Object.freeze(
   Object.fromEntries(TYPES.map((spec) => [spec.type, spec.groups.flat()])),
 );
 
-const filterFor = (spec, keyword) => {
+const criteriaFor = (spec, keyword) => {
   const plain = keywordPattern(keyword);
   const reading = readingPattern(keyword);
   return {
-    ...spec.filter,
-    $or: spec.groups.flat().map((field) => ({ [field]: OKURIGANA_FIELDS.has(field) ? reading : plain })),
+    filter: spec.filter,
+    patterns: Object.fromEntries(spec.groups.flat().map((field) => [field, OKURIGANA_FIELDS.has(field) ? reading : plain])),
   };
 };
 
 /**
  * Điểm liên quan, nhỏ hơn là tốt hơn: mức khớp (trọn → đầu chuỗi → chứa) quyết
- * định trước, bậc trường quyết định sau. Bản ghi MongoDB đã khớp mà không tính
+ * định trước, bậc trường quyết định sau. Bản ghi repository đã khớp mà không tính
  * được mức khớp vẫn được giữ, xếp cuối.
  */
 const scoreOf = (doc, spec, keyword) => {
@@ -108,7 +108,7 @@ const toResult = (spec, doc) => {
 /**
  * Tìm kiếm chung trên từ vựng, Kanji, bài học, ngữ pháp và tin tức.
  *
- * Service không biết `req`/`res` và không import model: truy vấn đi qua
+ * Service không biết `req`/`res` và không viết SQL: truy vấn đi qua
  * repository được tiêm vào, nên test chỉ cần repository giả.
  */
 export const createSearchService = ({ searchRepository: repository }) => ({
@@ -120,7 +120,7 @@ export const createSearchService = ({ searchRepository: repository }) => ({
     const keyword = normalizeKeyword(q);
     const groups = await Promise.all(
       TYPES.map(async (spec) => {
-        const docs = await repository.findMatches(spec.type, filterFor(spec, keyword));
+        const docs = await repository.findMatches(spec.type, criteriaFor(spec, keyword));
         return rank(docs, spec, keyword)
           .slice(0, limitPerType)
           .map((doc) => toResult(spec, doc));

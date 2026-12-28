@@ -16,11 +16,8 @@ const readOnlyRepository = ({
   summary = null,
   events = [],
   days = [],
-  legacyImported = false,
   summaries = [],
   eventTotals = [],
-  legacyTotals = [],
-  migratedUsers = [],
   users = [],
   rankedAbove = 0,
   admins = [],
@@ -52,10 +49,6 @@ const readOnlyRepository = ({
       calls.push(['findDay', { userId, dayKey }]);
       return days.find((day) => day.day_key === dayKey) ?? null;
     },
-    async hasLegacyImport({ userId }) {
-      calls.push(['hasLegacyImport', userId]);
-      return legacyImported;
-    },
     async topByTotalXp({ limit, excludeUserIds }) {
       calls.push(['topByTotalXp', limit]);
       return summaries.filter((s) => !excludeUserIds.map(String).includes(String(s.user))).slice(0, limit);
@@ -71,14 +64,6 @@ const readOnlyRepository = ({
     async sumXpByUserBetween(args) {
       calls.push(['sumXpByUserBetween', args]);
       return eventTotals;
-    },
-    async usersWithLegacyImport() {
-      calls.push(['usersWithLegacyImport']);
-      return migratedUsers;
-    },
-    async sumLegacyXpByUserSince(args) {
-      calls.push(['sumLegacyXpByUserSince', args]);
-      return legacyTotals;
     },
     async findSummaries({ userIds }) {
       calls.push(['findSummaries', userIds]);
@@ -157,20 +142,19 @@ test('summary keeps a streak that is still alive and flags studying today', asyn
   assert.equal(view.last_activity_date, TODAY);
 });
 
-test('summary activity dates merge studied days with legacy dates, newest days last', async () => {
-  const legacy = new Date('2026-09-01T02:00:00.000Z');
+test('summary activity dates are studied and legacy days only, newest last', async () => {
   const repository = readOnlyRepository({
-    summary: { user: USER, total_xp: 0, activity_dates: [legacy] },
+    summary: { user: USER, total_xp: 0 },
     days: [
       { day_key: '2026-09-19', status: 'studied' },
-      { day_key: '2026-09-18', status: 'studied' },
+      { day_key: '2026-09-18', status: 'legacy' },
       { day_key: '2026-09-17', status: 'frozen' },
     ],
   });
   const view = await build(repository).summary(USER);
 
-  // Ngày băng không phải ngày học. Ngày cũ giữ nguyên như client đã quen đọc.
-  assert.deepEqual(view.activity_dates, [legacy.toISOString(), '2026-09-18', '2026-09-19']);
+  // Ngày băng không phải ngày học.
+  assert.deepEqual(view.activity_dates, ['2026-09-18', '2026-09-19']);
 });
 
 test('summary pages through every calendar page, not just the first', async () => {
@@ -209,37 +193,6 @@ test('xp history reads events newest first with readable reasons', async () => {
   ]);
   const [, args] = repository.calls.find(([name]) => name === 'listEvents');
   assert.equal(args.withXpOnly, true);
-});
-
-test('xp history keeps legacy entries until the migration has copied them', async () => {
-  const repository = readOnlyRepository({
-    summary: {
-      user: USER,
-      xp_history: [{ amount: 10, reason: 'Daily login', earned_at: new Date('2026-09-15T01:00:00Z') }],
-    },
-    events: [
-      { _id: 'e1', type: 'srs.review', xp_delta: 2, occurred_at: new Date('2026-09-19T01:00:00Z') },
-    ],
-  });
-  const history = await build(repository).xpHistory(USER);
-
-  assert.deepEqual(
-    history.map((entry) => entry.reason),
-    ['Ôn tập SRS', 'Daily login'],
-  );
-});
-
-test('xp history drops legacy entries once they exist as imported events', async () => {
-  // Sau migration, lịch sử cũ đã nằm trong nhật ký dưới dạng event; đọc thêm
-  // mảng cũ nữa là hiện mỗi dòng hai lần.
-  const repository = readOnlyRepository({
-    legacyImported: true,
-    summary: {
-      user: USER,
-      xp_history: [{ amount: 10, reason: 'Daily login', earned_at: new Date('2026-09-15T01:00:00Z') }],
-    },
-  });
-  assert.deepEqual(await build(repository).xpHistory(USER), []);
 });
 
 test('xp history returns everything for export, across many pages', async () => {
@@ -328,24 +281,17 @@ test('weekly leaderboard sums XP over the last 7 Vietnamese days including today
   assert.equal(board.user_rank, 1);
 });
 
-test('monthly leaderboard adds legacy XP only for users not yet migrated', async () => {
+test('monthly leaderboard covers 30 Vietnamese days; no XP in the period means no rank', async () => {
   const repository = readOnlyRepository({
-    summaries: [{ user: 'u2', total_xp: 100 }, { user: 'u3', total_xp: 100 }],
-    eventTotals: [{ _id: 'u2', total: 5 }],
-    migratedUsers: ['u3'],
-    legacyTotals: [{ _id: 'u2', total: 20 }],
-    users: [{ _id: 'u2' }, { _id: 'u3' }],
+    summaries: [{ user: 'u2', total_xp: 100 }],
+    eventTotals: [{ _id: 'u2', total: 25 }],
+    users: [{ _id: 'u2' }],
   });
   const board = await build(repository).leaderboard({ userId: USER, period: 'month', limit: 50 });
 
   const [, range] = repository.calls.find(([name]) => name === 'sumXpByUserBetween');
-  assert.equal(range.fromDay, '2026-08-21');
-  const [, legacyArgs] = repository.calls.find(([name]) => name === 'sumLegacyXpByUserSince');
-  assert.deepEqual(legacyArgs.excludeUserIds, ['u3']);
-  assert.equal(legacyArgs.since.toISOString(), '2026-08-20T17:00:00.000Z');
-
+  assert.deepEqual(range, { fromDay: '2026-08-21', toDay: TODAY });
   assert.deepEqual(board.leaderboard.map((row) => row.period_xp), [25]);
-  // Người không có XP trong kỳ thì không có hạng trong kỳ đó.
   assert.equal(board.user_rank, null);
 });
 
@@ -404,33 +350,9 @@ test('xp history page does not hand out a cursor to an empty last page', async (
   assert.equal(page.next_cursor, null);
 });
 
-test('xp history page continues into legacy entries after the journal, marked as legacy', async () => {
+test('xp history page marks imported legacy events', async () => {
   const repository = readOnlyRepository({
-    events: xpEvents(2),
-    summary: {
-      user: USER,
-      xp_history: [
-        { amount: 10, reason: 'Daily login', earned_at: new Date('2026-09-10T01:00:00Z') },
-        { amount: 5, reason: 'Old lesson', earned_at: new Date('2026-09-12T01:00:00Z') },
-      ],
-    },
-  });
-  const service = build(repository);
-
-  const first = await service.xpHistoryPage(USER, { limit: 3 });
-  assert.deepEqual(first.data.map((row) => row.source), ['activity', 'activity', 'legacy']);
-  assert.equal(first.data[2].reason, 'Old lesson');
-
-  const second = await service.xpHistoryPage(USER, { limit: 3, cursor: first.next_cursor });
-  assert.deepEqual(second.data.map((row) => row.reason), ['Daily login']);
-  assert.equal(second.next_cursor, null);
-});
-
-test('xp history page marks imported legacy events and skips the old array', async () => {
-  const repository = readOnlyRepository({
-    legacyImported: true,
     events: [{ _id: oid(1), type: 'legacy.xp', reason: 'Daily login', xp_delta: 10, occurred_at: new Date('2026-09-10T01:00:00Z') }],
-    summary: { user: USER, xp_history: [{ amount: 10, reason: 'Daily login', earned_at: new Date('2026-09-10T01:00:00Z') }] },
   });
   const page = await build(repository).xpHistoryPage(USER, { limit: 20 });
 

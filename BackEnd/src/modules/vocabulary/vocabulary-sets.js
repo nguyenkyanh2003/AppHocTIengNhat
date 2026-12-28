@@ -27,8 +27,8 @@ import {
 export const SET_SIZE = 20;
 
 // Id có dạng `N5.food.1` (cấp.chủ đề.phần), `N3.1.v.2` (cấp.độ khó.từ
-// loại.phần) hoặc `N3.x.other.1`: đọc được bằng mắt và không phụ thuộc `_id`
-// của MongoDB.
+// loại.phần) hoặc `N3.x.other.1`: đọc được bằng mắt và không phụ thuộc mã của
+// từng từ trong database.
 export const SET_ID_PATTERN = /^(N[1-5])\.([a-z0-9]+(?:\.[a-z]+)?)\.(\d+)$/;
 
 const TOPIC_ORDER = Object.keys(TOPICS);

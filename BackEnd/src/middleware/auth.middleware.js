@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
-import User from '../../model/User.js';
 import env from '../config/env.js';
 import { authSessionRepository } from '../modules/users/auth-session.repository.js';
+import { userRepository } from '../modules/users/user.repository.js';
 
 const JWT_SECRET = env.jwtSecret;
 
@@ -19,16 +19,6 @@ const BYPASS_USER = {
 };
 
 /**
- * Đọc user kèm `tokenVersion`.
- *
- * `tokenVersion` khai báo `select: false` nên phải xin thêm tường minh. Trả về
- * plain object vì không chỗ nào gọi method của document trên `req.user`, và
- * plain object cho phép bỏ hẳn `tokenVersion` trước khi gắn vào request.
- */
-const findUserByIdWithVersion = (id) =>
-    User.findById(id).select('-MatKhau +tokenVersion').lean();
-
-/**
  * Phiên còn dùng được: tồn tại, chưa thu hồi (đăng xuất, đổi mật khẩu, phát hiện
  * token bị dùng lại), chưa hết hạn và đúng là của người trong token.
  */
@@ -37,9 +27,6 @@ const isLiveSession = (session, userId, now) =>
     && !session.revoked_at
     && new Date(session.expires_at) > now
     && String(session.user) === String(userId);
-
-/** Document tạo trước khi có `tokenVersion` được coi như version 0. */
-const versionOf = (value) => value ?? 0;
 
 /**
  * Mã cho mọi lỗi "token đang giữ không còn dùng được": hết hạn, sai chữ ký, bị
@@ -56,10 +43,10 @@ const rejectSession = (res, message) =>
  * Middleware xác thực user.
  *
  * Nhận `findUserById` qua tham số để test dựng được chuỗi "đăng nhập → đổi mật
- * khẩu → token cũ bị từ chối" mà không cần MongoDB.
+ * khẩu → token cũ bị từ chối" mà không cần cơ sở dữ liệu.
  */
 export const createAuthenticateUser = ({
-    findUserById = findUserByIdWithVersion,
+    findUserById = (id) => userRepository.findForAuthentication(id),
     findSession = (id) => authSessionRepository.findById(id),
     jwtSecret = JWT_SECRET,
     bypassAuth = BYPASS_AUTH,
@@ -97,7 +84,6 @@ export const createAuthenticateUser = ({
             throw err;
         }
 
-        // Tìm user trong MongoDB
         if (decoded.type && decoded.type !== 'access') {
             return rejectSession(res, 'Loại token không hợp lệ.');
         }
@@ -124,7 +110,7 @@ export const createAuthenticateUser = ({
         // Đổi mật khẩu tăng `tokenVersion` trong database. Không đối chiếu ở đây
         // thì token phát trước lúc đổi vẫn dùng được tới khi hết hạn, tức là đổi
         // mật khẩu không đuổi được người đang giữ token cũ.
-        if (versionOf(decoded.tokenVersion) !== versionOf(user.tokenVersion)) {
+        if (decoded.tokenVersion !== user.tokenVersion) {
             return rejectSession(res, 'Phiên đăng nhập đã kết thúc. Vui lòng đăng nhập lại.');
         }
 

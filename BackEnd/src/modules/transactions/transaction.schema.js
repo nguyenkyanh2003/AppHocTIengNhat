@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { paginationQuery } from '../../shared/http/pagination.js';
 import { objectId, optionalQuery } from '../../shared/http/schemas.js';
 
-/** Khớp enum trong `model/Transaction.js`. */
+/** Khớp các ENUM của bảng `transactions` trong `db/schema.sql`. */
 export const TRANSACTION_TYPES = ['SUBSCRIPTION', 'DEPOSIT', 'SPEND', 'REWARD'];
 export const TRANSACTION_STATUSES = ['pending', 'processing', 'completed', 'failed', 'cancelled', 'refunded'];
 export const CURRENCIES = ['VND', 'GOLD', 'GEM'];

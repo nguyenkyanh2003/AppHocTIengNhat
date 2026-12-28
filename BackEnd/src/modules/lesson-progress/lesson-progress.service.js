@@ -45,7 +45,7 @@ const rewardStateBefore = (progress) => {
  * Rule nghiệp vụ của tiến độ bài học.
  *
  * Repository nhận qua tham số nên test chỉ cần một repository giả; không test
- * nào chạm MongoDB.
+ * nào chạm cơ sở dữ liệu.
  */
 export const createLessonProgressService = ({
   repository = lessonProgressRepository,

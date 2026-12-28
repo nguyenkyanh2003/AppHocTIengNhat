@@ -8,6 +8,12 @@
  */
 export const STREAK_TIMEZONE = 'Asia/Ho_Chi_Minh';
 
+/** Giờ Việt Nam lệch cố định, không có giờ mùa hè, nên một chuỗi là đủ để quy đổi ngày ↔ giờ UTC. */
+export const STREAK_UTC_OFFSET = '+07:00';
+
+/** 0 giờ của một ngày lịch Việt Nam. */
+export const startOfDay = (key) => new Date(`${key}T00:00:00${STREAK_UTC_OFFSET}`);
+
 /** Một băng bảo vệ đúng một ngày nghỉ; kho băng không bao giờ vượt quá số này. */
 export const MAX_FREEZES = 2;
 

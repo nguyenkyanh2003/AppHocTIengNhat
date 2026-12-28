@@ -8,7 +8,7 @@ import {
 /**
  * Kiểm file nhãn chia bộ (`data/vocabulary-tags.json`) và tính việc cần ghi.
  *
- * Tách khỏi script để test được không cần MongoDB, giống
+ * Tách khỏi script để test được không cần cơ sở dữ liệu, giống
  * `vocabulary-import.review.js`. File nhãn là dữ liệu soạn tay, nên mọi lỗi
  * phải chỉ ra đúng dòng — không được lọc bỏ trong im lặng.
  */

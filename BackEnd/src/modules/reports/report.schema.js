@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { paginationQuery } from '../../shared/http/pagination.js';
 import { objectId, optionalQuery } from '../../shared/http/schemas.js';
 
-/** Khớp enum trong `model/Report.js`. */
+/** Khớp các ENUM của bảng `reports` trong `db/schema.sql`. */
 export const REPORT_TYPES = ['bug', 'suggestion', 'content', 'other'];
 export const REPORT_PRIORITIES = ['low', 'medium', 'high', 'urgent'];
 export const REPORT_STATUSES = ['pending', 'in_progress', 'resolved', 'rejected'];

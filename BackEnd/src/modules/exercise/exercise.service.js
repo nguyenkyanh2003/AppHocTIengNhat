@@ -7,12 +7,6 @@ import { exerciseRepository } from './exercise.repository.js';
 /** Loại thẻ ôn của một câu hỏi bài tập (`ITEM_TYPES` trong `srs-scheduling.js`). */
 const REVIEW_ITEM_TYPE = 'ExerciseQuestion';
 
-/**
- * Danh sách chỉ đếm câu hỏi: mảng `questions` chứa `answers[].is_correct` và
- * `explanation`, tức là đáp án của bài.
- */
-const toListItem = ({ questions, ...exercise }) => ({ ...exercise, question_count: questions?.length ?? 0 });
-
 /** Đề để làm bài: bỏ đáp án đúng và lời giải, người học chưa nộp. */
 const withoutAnswers = ({ _id, content, answers = [] }) => ({
   _id,
@@ -23,7 +17,7 @@ const withoutAnswers = ({ _id, content, answers = [] }) => ({
 /**
  * Kết quả đã lưu đổi sang đúng hình dạng mà lần nộp bài trả về
  * (`exercise-submission.service.js`), để client chỉ phải đọc một kiểu.
- * Bài tập populate sẵn nằm ở `exercise`; bài đã bị xoá thì cả hai là `null`.
+ * Thông tin bài tập nằm ở `exercise`.
  */
 const toResultDto = (doc) => ({
   _id: doc._id,
@@ -44,11 +38,11 @@ export const createExerciseService = ({
   clock = () => new Date(),
 } = {}) => ({
   async listByLevel(level) {
-    return (await repository.findActive({ level })).map(toListItem);
+    return repository.findActive({ level });
   },
 
   async listByLesson(lessonId) {
-    return (await repository.findActive({ lesson_id: lessonId })).map(toListItem);
+    return repository.findActive({ lesson_id: lessonId });
   },
 
   async detail(id) {

@@ -4,10 +4,6 @@ import { toSkip } from '../../shared/http/pagination.js';
 import { withoutUndefined } from '../../shared/utils/object.js';
 import { transactionRepository } from './transaction.repository.js';
 
-/** Khoảng ngày theo `createdAt`; không truyền đầu nào thì không lọc theo ngày. */
-const createdBetween = (startDate, endDate) =>
-  startDate || endDate ? withoutUndefined({ $gte: startDate, $lte: endDate }) : undefined;
-
 /**
  * Trạng thái mà từ đó được chuyển sang từng trạng thái đích. Giao dịch đã thất bại,
  * huỷ hay hoàn tiền là kết thúc: không quay lại "hoàn thành" được.
@@ -38,7 +34,7 @@ export const createTransactionService = ({ repository }) => ({
   },
 
   async listAll({ page, limit, status, type, userId, startDate, endDate }) {
-    const filter = withoutUndefined({ status, type, user: userId, createdAt: createdBetween(startDate, endDate) });
+    const filter = { status, type, user: userId, createdFrom: startDate, createdTo: endDate };
     const [items, total] = await Promise.all([
       repository.findPage({ filter, skip: toSkip({ page, limit }), limit }),
       repository.count(filter),

@@ -4,7 +4,7 @@ import test from 'node:test';
 
 /**
  * Máy kiểm "một kiểu" của backend (spec one-style §3.3): mọi module đi đúng bốn
- * tầng routes → controller → service → repository, không cần MongoDB để kiểm.
+ * tầng routes → controller → service → repository, không cần MySQL để kiểm.
  *
  * Module chưa chuyển khuôn nằm trong `LEGACY_MODULES`. Chuyển xong module nào
  * thì gỡ tên nó khỏi danh sách; danh sách phải rỗng khi đợt chuyển khuôn kết thúc.
@@ -28,7 +28,8 @@ const filesOf = (moduleName, layer) =>
       source: fs.readFileSync(new URL(`${moduleName}/${file}`, MODULES_DIR), 'utf8'),
     }));
 
-const IMPORTS_DATABASE = /from\s+['"](?:mongoose|[^'"]*\/model\/[^'"]*)['"]/;
+/** Truy vấn chỉ nằm ở repository; service được mở giao dịch qua `unit-of-work` nhưng không viết SQL. */
+const IMPORTS_DATABASE = /from\s+['"](?:knex|mysql2[^'"]*|[^'"]*\/db\/(?:database|tables|define-table)\.js)['"]/;
 
 /** Từng lời khai `router.<method>(...)`, tính cả lời khai viết trên nhiều dòng. */
 const routeDeclarations = (source) =>
@@ -42,12 +43,12 @@ const violationsOf = (moduleName) => {
   }
   for (const { name, source } of filesOf(moduleName, 'controller')) {
     if (/\btry\s*\{/.test(source)) found.push(`${name}: controller tự try/catch`);
-    if (IMPORTS_DATABASE.test(source)) found.push(`${name}: controller import model hoặc mongoose`);
+    if (IMPORTS_DATABASE.test(source)) found.push(`${name}: controller truy vấn thẳng MySQL`);
     // Response đi qua ok/created/list/paginated để luôn đúng contract `{ data }`.
     if (/\bres\.(?:json|send|status)\(/.test(source)) found.push(`${name}: controller tự dựng response`);
   }
   for (const { name, source } of filesOf(moduleName, 'service')) {
-    if (IMPORTS_DATABASE.test(source)) found.push(`${name}: service import model hoặc mongoose`);
+    if (IMPORTS_DATABASE.test(source)) found.push(`${name}: service truy vấn thẳng MySQL`);
     if (/\b(?:req|res)\./.test(source)) found.push(`${name}: service chạm req/res`);
   }
   for (const { name, source } of filesOf(moduleName, 'routes')) {

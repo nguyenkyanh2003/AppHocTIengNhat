@@ -1,5 +1,4 @@
 import { ApiError } from '../../shared/http/api-error.js';
-import { escapeRegExp } from '../../shared/utils/regexp.js';
 import { unitOfWork as defaultUnitOfWork } from '../../shared/db/unit-of-work.js';
 import { goalService } from '../goals/goal.service.js';
 import { lessonContentRepository } from '../lessons/lesson-content.repository.js';
@@ -16,24 +15,9 @@ const RELATED_LIMIT = 6;
 const CONTENT_KIND = 'vocabulary';
 const ITEM_TYPE = 'Vocabulary';
 
-/**
- * `Vocabulary` không bật `timestamps`, nên `createdAt` không tồn tại và sort
- * theo nó không có tác dụng. `_id` của MongoDB đã mã hoá thời điểm tạo, nên
- * sort giảm dần theo `_id` chính là "mới nhất trước".
- *
- * Kiểu nào cũng phải kết thúc bằng `_id`: hàng nghìn từ cùng `level` và nhiều từ
- * cùng `word`, mà MongoDB không giữ thứ tự giữa các mục bằng nhau, nên thiếu nó
- * thì lật trang lặp từ này và sót từ khác.
- */
-const SORT_OPTIONS = Object.freeze({
-  alphabet: { word: 1, _id: 1 },
-  difficulty: { level: -1, _id: 1 },
-  newest: { _id: -1 },
-});
+const DEFAULT_SORT = 'newest';
 
-const sortFor = (sortBy) => SORT_OPTIONS[sortBy] ?? SORT_OPTIONS.newest;
-
-/** Một từ được nhận diện bằng cặp (mặt chữ, cách đọc), đúng như index unique của model. */
+/** Một từ được nhận diện bằng cặp (mặt chữ, cách đọc), đúng như khoá duy nhất của bảng. */
 const wordKey = ({ word, hiragana }) => `${word}\u0000${hiragana}`;
 const wordLabel = ({ word, hiragana }) => `${word} (${hiragana})`;
 
@@ -46,13 +30,6 @@ const repeatedWords = (rows) => {
     seen.add(key);
   }
   return [...repeated.values()];
-};
-
-const buildKeywordFilter = (keyword) => {
-  const pattern = new RegExp(escapeRegExp(keyword.trim()), 'i');
-  return {
-    $or: [{ word: pattern }, { hiragana: pattern }, { meaning: pattern }],
-  };
 };
 
 /**
@@ -83,11 +60,7 @@ export const createVocabularyService = ({
       itemType: ITEM_TYPE,
     });
 
-    return {
-      ...filter,
-      _id:
-        studyStatus === 'learned' ? { $in: learnedIds } : { $nin: learnedIds },
-    };
+    return { ...filter, ...(studyStatus === 'learned' ? { onlyIds: learnedIds } : { excludeIds: learnedIds }) };
   };
 
   const learnedIdSet = async (userId) =>
@@ -132,14 +105,13 @@ export const createVocabularyService = ({
       };
     },
 
-    async list({ userId, page, limit, level, studyStatus, sortBy, search }) {
-      const baseFilter = { ...(level && { level }), ...(search && buildKeywordFilter(search)) };
-      const filter = await applyStudyStatus(baseFilter, { userId, studyStatus });
+    async list({ userId, page, limit, level, studyStatus, sortBy = DEFAULT_SORT, search }) {
+      const filter = await applyStudyStatus({ level, search }, { userId, studyStatus });
 
       const [items, total] = await Promise.all([
         repository.findPage({
           filter,
-          sort: sortFor(sortBy),
+          sortBy,
           skip: (page - 1) * limit,
           limit,
         }),
@@ -150,10 +122,7 @@ export const createVocabularyService = ({
     },
 
     search({ keyword, level }) {
-      const filter = buildKeywordFilter(keyword);
-      if (level) filter.level = level;
-
-      return repository.findAll({ filter, sort: sortFor('newest') });
+      return repository.findAll({ filter: { level, search: keyword }, sortBy: DEFAULT_SORT });
     },
 
     async getById({ id, userId }) {
@@ -184,7 +153,7 @@ export const createVocabularyService = ({
     listByLesson(lessonId) {
       return repository.findAll({
         filter: { lesson: lessonId },
-        sort: sortFor('newest'),
+        sortBy: DEFAULT_SORT,
       });
     },
 
@@ -257,7 +226,7 @@ export const createVocabularyService = ({
         });
       }
 
-      // Index unique (word, hiragana) là chỗ chặn cuối nếu hai lần nhập chạy cùng lúc;
+      // Khoá duy nhất (word, hiragana) là chỗ chặn cuối nếu hai lần nhập chạy cùng lúc;
       // transaction đảm bảo khi đó không dòng nào được ghi.
       return unitOfWork.run(async ({ session }) => {
         const inserted = await repository.insertMany(rows, { session });

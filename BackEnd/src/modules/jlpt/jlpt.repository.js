@@ -1,47 +1,60 @@
-import JLPT from '../../../model/JLPT.js';
-import LearningHistory from '../../../model/LearningHistory.js';
+import { database } from '../../shared/db/database.js';
+import { jlptExams, jlptResults } from '../../shared/db/tables.js';
+import { jlptSectionRepository } from './jlpt-section.repository.js';
 
 /** Người học chỉ thấy đề đã xuất bản và còn hoạt động. */
-const PUBLISHED = { is_published: true, is_active: true };
+const PUBLISHED = Object.freeze({ is_published: true, is_active: true });
+
 /**
- * N5 trước, N1 sau (chuỗi 'N5' > 'N1' nên sắp giảm), trong một cấp đề mới trước.
+ * N5 trước, N1 sau (đúng thứ tự khai báo ENUM), trong một cấp đề mới trước.
  * Người học tìm đề theo cấp mình đang ôn, không theo ngày soạn đề.
  */
-export const EXAM_ORDER = { level: -1, year: -1, month: -1, createdAt: -1, _id: -1 };
+const EXAM_ORDER = [
+  { column: 'level', order: 'asc' },
+  ...['exam_year', 'exam_month', 'created_at', 'id'].map((column) => ({ column, order: 'desc' })),
+];
 
-/** Truy vấn Mongoose để xem đề, đáp án và luyện nhanh. Phần nộp đề ở `jlpt-submission.repository.js`. */
-export const createJlptRepository = ({ JLPT: examModel = JLPT, LearningHistory: historyModel = LearningHistory } = {}) => ({
-  findPublishedPage({ filter, skip, limit }) {
-    return examModel.find({ ...filter, ...PUBLISHED }).sort(EXAM_ORDER).skip(skip).limit(limit).lean();
-  },
+/** Truy vấn MySQL để xem đề, đáp án và luyện nhanh. Phần nộp đề ở `jlpt-submission.repository.js`. */
+export const createJlptRepository = ({ db = database, sections = jlptSectionRepository } = {}) => {
+  const published = (filter) => db.on()(jlptExams.name).where(jlptExams.matching({ ...filter, ...PUBLISHED }));
 
-  countPublished(filter) {
-    return examModel.countDocuments({ ...filter, ...PUBLISHED });
-  },
+  const withSections = async (rows, options) => {
+    const contents = await sections.findByExams(rows.map((row) => row.id), options);
+    return rows.map((row) => ({ ...jlptExams.fromRow(row), sections: contents.get(row.id) }));
+  };
 
-  /** Kết quả gần nhất của người học trên từng đề (mỗi cặp người–đề một bản ghi). */
-  findLatestResults({ userId, examIds }) {
-    return historyModel
-      .find({ user: userId, exam: { $in: examIds } })
-      .select('exam score max_score is_passed taken_at createdAt')
-      .lean();
-  },
+  return {
+    async findPublishedPage({ filter, skip, limit }) {
+      return withSections(await published(filter).orderBy(EXAM_ORDER).offset(skip).limit(limit));
+    },
 
-  findPublished(id) {
-    return examModel.findOne({ _id: id, ...PUBLISHED }).lean();
-  },
+    async countPublished(filter) {
+      const [{ total }] = await published(filter).count({ total: '*' });
+      return total;
+    },
 
-  async hasResult({ userId, examId }) {
-    return Boolean(await historyModel.exists({ user: userId, exam: examId }));
-  },
+    /** Kết quả gần nhất của người học trên từng đề (mỗi cặp người–đề một dòng). */
+    async findLatestResults({ userId, examIds }) {
+      const rows = await db.on()(jlptResults.name)
+        .where(jlptResults.matching({ user: userId, exam: examIds }))
+        .select(jlptResults.columns(['exam', 'score', 'max_score', 'is_passed', 'taken_at', 'createdAt']));
+      return rows.map(jlptResults.fromRow);
+    },
 
-  /** Chỉ lấy một phần thi của mọi đề phù hợp: đủ để rút câu luyện nhanh. */
-  findPracticeSections({ type, level }) {
-    return examModel
-      .find({ ...PUBLISHED, ...(level && { level }) })
-      .select(`level title sections.${type}`)
-      .lean();
-  },
-});
+    async findPublished(id) {
+      const [exam] = await withSections(await published({ _id: id }));
+      return exam ?? null;
+    },
+
+    async hasResult({ userId, examId }) {
+      return Boolean(await db.on()(jlptResults.name).where({ user_id: userId, exam_id: examId }).first('id'));
+    },
+
+    /** Chỉ lấy một phần thi của mọi đề phù hợp: đủ để rút câu luyện nhanh. */
+    async findPracticeSections({ type, level }) {
+      return withSections(await published({ level }).select(jlptExams.columns(['level', 'title'])), { sections: [type] });
+    },
+  };
+};
 
 export const jlptRepository = createJlptRepository();

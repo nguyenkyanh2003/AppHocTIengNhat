@@ -1,70 +1,66 @@
-import Notification from '../../../model/Notification.js';
-import User from '../../../model/User.js';
+import { database } from '../../shared/db/database.js';
+import { notifications, users } from '../../shared/db/tables.js';
 
-/** Người học còn nhận được thông báo chung: không phải admin, chưa bị khoá hay cấm. */
-const BROADCAST_AUDIENCE = Object.freeze({ VaiTro: 'user', TrangThai: { $nin: ['locked', 'banned'] } });
+const NEWEST_FIRST = [{ column: 'created_at', order: 'desc' }, { column: 'id', order: 'desc' }];
 
 /**
- * Mọi truy vấn Mongoose của thông báo. Thao tác trên một thông báo luôn kèm
- * `recipient` trong điều kiện, để không bao giờ chạm bản ghi của người khác.
+ * Mọi truy vấn MySQL của thông báo. Thao tác trên một thông báo luôn kèm `recipient` trong
+ * điều kiện, để không bao giờ chạm bản ghi của người khác.
  */
-export const createNotificationRepository = ({ Notification: model, User: userModel }) => ({
-  findPage({ filter, skip, limit }) {
-    return model.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(limit).lean();
-  },
+export const createNotificationRepository = ({ db = database } = {}) => {
+  const rowsOf = (session) => db.on(session)(notifications.name);
+  const findOne = async (filter, session) => notifications.fromRow(await rowsOf(session).where(notifications.matching(filter)).first());
 
-  count(filter) {
-    return model.countDocuments(filter);
-  },
+  return {
+    async findPage({ filter, skip, limit }) {
+      const rows = await rowsOf().where(notifications.matching(filter)).orderBy(NEWEST_FIRST).offset(skip).limit(limit);
+      return rows.map(notifications.fromRow);
+    },
 
-  /** Chỉ khớp bản **chưa đọc**, nên đọc lại không ghi đè `read_at`; `null` khi không khớp. */
-  markRead({ id, recipient, readAt }) {
-    return model
-      .findOneAndUpdate(
-        { _id: id, recipient, is_read: false },
-        { $set: { is_read: true, read_at: readAt } },
-        { returnDocument: 'after' },
-      )
-      .lean();
-  },
+    async count(filter) {
+      const [{ total }] = await rowsOf().where(notifications.matching(filter)).count({ total: '*' });
+      return total;
+    },
 
-  findOwned({ id, recipient }) {
-    return model.findOne({ _id: id, recipient }).lean();
-  },
+    /** Chỉ khớp bản **chưa đọc**, nên đọc lại không ghi đè `read_at`; `null` khi không khớp. */
+    async markRead({ id, recipient, readAt }) {
+      const changed = await rowsOf().where({ id, recipient_id: recipient, is_read: false })
+        .update(notifications.changes({ is_read: true, read_at: readAt }));
+      return changed ? findOne({ _id: id, recipient }) : null;
+    },
 
-  async markAllRead({ recipient, readAt }) {
-    const result = await model.updateMany(
-      { recipient, is_read: false },
-      { $set: { is_read: true, read_at: readAt } },
-    );
-    return result.modifiedCount;
-  },
+    findOwned: ({ id, recipient }) => findOne({ _id: id, recipient }),
 
-  async deleteOwned({ id, recipient }) {
-    const result = await model.deleteOne({ _id: id, recipient });
-    return result.deletedCount;
-  },
+    markAllRead({ recipient, readAt }) {
+      return rowsOf().where({ recipient_id: recipient, is_read: false })
+        .update(notifications.changes({ is_read: true, read_at: readAt }));
+    },
 
-  /** `session` để ghi cùng transaction với việc gây ra thông báo (vd. cấp huy hiệu). */
-  async create(doc, { session } = {}) {
-    // Dạng mảng là dạng duy nhất của `Model.create` nhận được `session`.
-    const [created] = await model.create([doc], { session });
-    return created.toObject();
-  },
+    deleteOwned({ id, recipient }) {
+      return rowsOf().where({ id, recipient_id: recipient }).delete();
+    },
 
-  async insertMany(docs) {
-    const created = await model.insertMany(docs);
-    return created.length;
-  },
+    /** `session` để ghi cùng giao dịch với việc gây ra thông báo (vd. cấp huy hiệu). */
+    async create(doc, { session } = {}) {
+      const row = notifications.newRow(doc);
+      await rowsOf(session).insert(row);
+      return findOne({ _id: row.id }, session);
+    },
 
-  async userExists(id) {
-    return Boolean(await userModel.exists({ _id: id }));
-  },
+    async insertMany(docs) {
+      await rowsOf().insert(docs.map((doc) => notifications.newRow(doc)));
+      return docs.length;
+    },
 
-  async findBroadcastRecipientIds() {
-    const users = await userModel.find(BROADCAST_AUDIENCE).select('_id').lean();
-    return users.map((user) => user._id);
-  },
-});
+    async userExists(id) {
+      return Boolean(await db.on()(users.name).where({ id }).first('id'));
+    },
 
-export const notificationRepository = createNotificationRepository({ Notification, User });
+    /** Người học còn nhận được thông báo chung: không phải admin, chưa bị khoá hay cấm. */
+    findBroadcastRecipientIds() {
+      return db.on()(users.name).where({ role: 'user' }).whereNotIn('status', ['locked', 'banned']).pluck('id');
+    },
+  };
+};
+
+export const notificationRepository = createNotificationRepository();

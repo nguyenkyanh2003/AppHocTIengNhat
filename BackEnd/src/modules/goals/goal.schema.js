@@ -1,7 +1,12 @@
 import { z } from 'zod';
 
-import { DATE_KEY, GOAL_TYPES } from '../../../model/LearningGoal.js';
 import { objectId } from '../../shared/http/schemas.js';
+
+/** Khớp ENUM `learning_goals.type` trong `db/schema.sql`. */
+export const GOAL_TYPES = ['lessons', 'vocabulary', 'kanji'];
+
+/** Ngày theo lịch người học chọn, không kèm giờ — tránh lệch ngày giữa các múi giờ. */
+const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
 export const TITLE_MAX = 120;
 export const TARGET_MAX = 100000;

@@ -9,7 +9,6 @@ import {
   shiftDay,
   XP_QUEST_ID,
 } from '../src/modules/quests/quest-rules.js';
-import { createQuestRepository } from '../src/modules/quests/quest.repository.js';
 import { createQuestService } from '../src/modules/quests/quest.service.js';
 import * as policy from '../src/modules/streaks/streak-policy.js';
 
@@ -153,28 +152,3 @@ test('thưởng nhiệm vụ không phải hoạt động học và có XP cố 
   assert.equal(policy.xpFor('quest.daily'), 20);
 });
 
-test('repository lọc theo người học và khoảng ngày', async () => {
-  const calls = [];
-  const repository = createQuestRepository({
-    ActivityEvent: {
-      find: (filter) => {
-        calls.push(['find', filter]);
-        const query = { select: (fields) => { calls.push(['select', fields]); return query; }, lean: async () => [] };
-        return query;
-      },
-      distinct: async (field, filter) => { calls.push(['distinct', field, filter]); return ['srs.review']; },
-      exists: async (filter) => { calls.push(['exists', filter]); return null; },
-    },
-  });
-
-  await repository.eventsOfDay({ userId: 'u1', dayKey: DAY });
-  assert.deepEqual(await repository.typesBetween({ userId: 'u1', fromDay: '2026-11-19', beforeDay: DAY }), ['srs.review']);
-  assert.equal(await repository.hasEvent({ userId: 'u1', eventKey: 'k' }), false);
-
-  assert.deepEqual(calls, [
-    ['find', { user: 'u1', day_key: DAY }],
-    ['select', 'type xp_delta'],
-    ['distinct', 'type', { user: 'u1', day_key: { $gte: '2026-11-19', $lt: DAY } }],
-    ['exists', { user: 'u1', event_key: 'k' }],
-  ]);
-});

@@ -3,7 +3,6 @@ import { unitOfWork as defaultUnitOfWork } from '../../shared/db/unit-of-work.js
 import { readSheetRows } from '../../shared/excel/sheet.js';
 import { ApiError } from '../../shared/http/api-error.js';
 import { toSkip } from '../../shared/http/pagination.js';
-import { escapeRegExp } from '../../shared/utils/regexp.js';
 import { lessonContentRepository } from '../lessons/lesson-content.repository.js';
 import { toSrsProgressDto } from '../srs/srs.dto.js';
 import { srsRepository } from '../srs/srs.repository.js';
@@ -15,22 +14,15 @@ import { kanjiRepository } from './kanji.repository.js';
 const ITEM_TYPE = 'Kanji';
 const CONTENT_KIND = 'kanji';
 const SEARCH_LIMIT = 50;
-const SEARCHED_FIELDS = ['character', 'hanviet', 'onyomi', 'kunyomi', 'meaning', 'meaning_en'];
 
 const kanjiNotFound = () => ApiError.notFound('Không tìm thấy Kanji.');
 
 /** Kèm tên và nghĩa của bộ thủ, để app hiện "Bộ Thủy 水" mà không phải giữ bảng 214 bộ. */
 const withRadical = (kanji) => (kanji.radical ? { ...kanji, radical_info: radicalInfo(kanji.radical) } : kanji);
 
-/** Từ khoá khớp nguyên văn, không phân biệt hoa thường, ở bất kỳ trường nào trong `SEARCHED_FIELDS`. */
-const matching = (keyword) => {
-  const pattern = { $regex: escapeRegExp(keyword), $options: 'i' };
-  return { $or: SEARCHED_FIELDS.map((field) => ({ [field]: pattern })) };
-};
-
 const duplicateKanji = (message) => ApiError.conflict(message, { code: 'DUPLICATE_KANJI' });
 
-/** Unique index `character` là chỗ chặn cuối khi hai lần ghi chạy cùng lúc. */
+/** Khoá duy nhất `character` là chỗ chặn cuối khi hai lần ghi chạy cùng lúc. */
 const rethrowDuplicate = (error) => {
   if (isDuplicateKeyError(error)) throw duplicateKanji('Chữ Kanji này đã có trong kho.');
   throw error;
@@ -59,7 +51,7 @@ export const createKanjiService = ({
 
   return {
     async list({ page, limit, level, radical, search }) {
-      const filter = { ...(level && { level }), ...(radical && { radical }), ...(search && matching(search)) };
+      const filter = { level, radical, search };
       const [items, total] = await Promise.all([
         repository.findPage({ filter, skip: toSkip({ page, limit }), limit }),
         repository.count(filter),
@@ -73,7 +65,7 @@ export const createKanjiService = ({
      * khi kho chưa có chữ nào mang số bộ.
      */
     async radicals({ level }) {
-      const rows = await repository.countByRadical(level ? { level } : {});
+      const rows = await repository.countByRadical({ level });
       return rows
         .map(({ radical, count }) => ({ ...radicalInfo(radical), count }))
         .filter((row) => row.character)
@@ -82,8 +74,7 @@ export const createKanjiService = ({
 
     /** Không thấy là danh sách rỗng. */
     async search({ keyword, level }) {
-      const filter = { ...(level && { level }), ...matching(keyword) };
-      return (await repository.search({ filter, limit: SEARCH_LIMIT })).map(withRadical);
+      return (await repository.search({ filter: { level, search: keyword }, limit: SEARCH_LIMIT })).map(withRadical);
     },
 
     /** Chi tiết một chữ kèm tiến độ ôn của user đang xem, `null` khi chưa thêm. */

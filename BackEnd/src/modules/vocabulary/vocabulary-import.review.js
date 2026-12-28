@@ -1,5 +1,5 @@
 /**
- * Kiểm và chuẩn hoá dữ liệu từ vựng **trước khi** chạm tới MongoDB.
+ * Kiểm và chuẩn hoá dữ liệu từ vựng **trước khi** chạm tới cơ sở dữ liệu.
  *
  * Hàm thuần, không đụng DB, không đọc file — nhận mảng dòng thô (đã đọc từ
  * CSV/Excel) và trả về một bản báo cáo: dòng nào ghi được, dòng nào sai và sai
@@ -12,10 +12,10 @@
  *    và người soạn đinh ninh dữ liệu đã vào đủ.
  * 2. **Không chuẩn hoá.** `ＡＢＣ`, `ｶﾞｸｾｲ`, `　学生　` là ba cách viết của
  *    những thứ vốn phải bằng nhau. Không chuẩn hoá thì unique index
- *    `(word, hiragana)` vô dụng: Mongo thấy chúng khác nhau.
+ *    `(word, hiragana)` vô dụng: cơ sở dữ liệu thấy chúng khác nhau.
  */
 
-/** Các cấp độ JLPT hợp lệ, khớp enum trong `model/Vocabulary.js`. */
+/** Các cấp độ JLPT hợp lệ, khớp ENUM `vocabularies.level` trong `db/schema.sql`. */
 const LEVELS = new Set(['N5', 'N4', 'N3', 'N2', 'N1']);
 
 /**
@@ -371,7 +371,7 @@ export const reviewRows = (rawRows, { level: defaultLevel = null, columns, start
 const isEmptyValue = (value) =>
   value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0);
 
-/** Ví dụ so theo câu và nghĩa: `_id` Mongo gắn cho từng ví dụ không phải dữ liệu của file. */
+/** Ví dụ so theo câu và nghĩa: `_id` gắn sẵn trong ví dụ cũ không phải dữ liệu của file. */
 const exampleText = (examples) =>
   examples.map(({ sentence, meaning }) => `${sentence ?? ''}|${meaning ?? ''}`).join('\n');
 

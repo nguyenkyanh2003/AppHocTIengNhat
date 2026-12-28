@@ -13,7 +13,7 @@ import { lessonService } from './lesson.service.js';
 /**
  * Route chỉ khai báo path, middleware và controller binding. Nhận dependency
  * qua tham số để test dựng router với service giả và middleware auth giả,
- * không cần MongoDB hay JWT — giống `createVocabularyRoutes`.
+ * không cần cơ sở dữ liệu hay JWT — giống `createVocabularyRoutes`.
  */
 export const createLessonRoutes = ({
   service = lessonService,

@@ -1,35 +1,44 @@
-import NoteBook from '../../../model/NoteBook.js';
+import { database } from '../../shared/db/database.js';
+import { notebooks } from '../../shared/db/tables.js';
 
-const NEWEST_FIRST = { createdAt: -1, _id: -1 };
+const SEARCHED_FIELDS = ['title', 'content'];
+const NEWEST_FIRST = [{ column: 'created_at', order: 'desc' }, { column: 'id', order: 'desc' }];
 
-/** Ghi chú luôn được tìm theo cặp (id, chủ sở hữu): không ai đọc hay sửa được sổ tay của người khác. */
-const owned = ({ id, userId }) => ({ _id: id, user_id: userId });
+/** Mọi truy vấn MySQL của sổ tay. */
+export const createNotebookRepository = ({ db = database } = {}) => {
+  const notes = () => db.on()(notebooks.name);
 
-/** Mọi truy vấn Mongoose của sổ tay. */
-export const createNotebookRepository = ({ NoteBook: model }) => ({
-  findPage({ filter, skip, limit }) {
-    return model.find(filter).sort(NEWEST_FIRST).skip(skip).limit(limit).lean();
-  },
+  /** Ghi chú luôn được tìm theo cặp (id, chủ sở hữu): không ai đọc hay sửa được sổ tay của người khác. */
+  const owned = ({ id, userId }) => notes().where({ id, user_id: userId });
+  const findOwned = async (key) => notebooks.fromRow(await owned(key).first());
 
-  count(filter) {
-    return model.countDocuments(filter);
-  },
+  return {
+    async findPage({ filter, skip, limit }) {
+      const rows = await notes().where(notebooks.matching(filter, SEARCHED_FIELDS)).orderBy(NEWEST_FIRST).offset(skip).limit(limit);
+      return rows.map(notebooks.fromRow);
+    },
 
-  findOwned(key) {
-    return model.findOne(owned(key)).lean();
-  },
+    async count(filter) {
+      const [{ total }] = await notes().where(notebooks.matching(filter, SEARCHED_FIELDS)).count({ total: '*' });
+      return total;
+    },
 
-  async create(doc) {
-    return (await model.create(doc)).toObject();
-  },
+    findOwned,
 
-  updateOwned({ set, ...key }) {
-    return model.findOneAndUpdate(owned(key), { $set: set }, { returnDocument: 'after', runValidators: true }).lean();
-  },
+    async create(doc) {
+      const row = notebooks.newRow(doc);
+      await notes().insert(row);
+      return findOwned({ id: row.id, userId: row.user_id });
+    },
 
-  deleteOwned(key) {
-    return model.findOneAndDelete(owned(key)).lean();
-  },
-});
+    async updateOwned({ set, ...key }) {
+      return (await owned(key).update(notebooks.changes(set))) ? findOwned(key) : null;
+    },
 
-export const notebookRepository = createNotebookRepository({ NoteBook });
+    async deleteOwned(key) {
+      return (await owned(key).delete()) > 0;
+    },
+  };
+};
+
+export const notebookRepository = createNotebookRepository();

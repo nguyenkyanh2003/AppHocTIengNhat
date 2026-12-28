@@ -36,15 +36,7 @@ test('list dựng filter theo level/type/situation/search và tính totalPages',
     search: 'tàu',
   });
 
-  assert.equal(captured.filter.level, 'N5');
-  assert.equal(captured.filter.situation, 'train');
-  assert.deepEqual(captured.filter.type, { $regex: 'ngữ pháp', $options: 'i' });
-  assert.deepEqual(captured.filter.$or, [
-    { title: { $regex: 'tàu', $options: 'i' } },
-    { description: { $regex: 'tàu', $options: 'i' } },
-  ]);
-  // `_id` ở cuối: hai bài cùng cấp, cùng số thứ tự vẫn có thứ tự cố định giữa các trang.
-  assert.deepEqual(captured.sort, { level: -1, order: 1, _id: 1 });
+  assert.deepEqual(captured.filter, { level: 'N5', type: 'ngữ pháp', situation: 'train', search: 'tàu' });
   assert.equal(captured.skip, 5);
   assert.equal(captured.limit, 5);
   assert.equal(result.total, 12);
@@ -61,8 +53,9 @@ test('list không lọc situation khi không truyền — không loại bài ch�
 
   await service.list({ page: 1, limit: 10 });
 
-  assert.ok(!('situation' in captured.filter));
-  assert.ok(!('level' in captured.filter));
+  // `undefined` là không lọc; `null` mới là "bài chưa gắn tình huống".
+  assert.equal(captured.filter.situation, undefined);
+  assert.equal(captured.filter.level, undefined);
 });
 
 test('listSituations chỉ trả tình huống có bài, đã sort', async () => {

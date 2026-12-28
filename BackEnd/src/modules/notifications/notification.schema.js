@@ -1,8 +1,16 @@
 import { z } from 'zod';
 
-import { NOTIFICATION_TYPES, SENDABLE_NOTIFICATION_TYPES } from '../../../model/Notification.js';
 import { paginationQuery } from '../../shared/http/pagination.js';
 import { objectId } from '../../shared/http/schemas.js';
+
+/** Loại admin được chọn khi gửi tay. */
+export const SENDABLE_NOTIFICATION_TYPES = ['SYSTEM', 'LESSON', 'EXAM'];
+
+/**
+ * Mọi loại có thể nằm trong bảng `notifications`. `ACHIEVEMENT` chỉ do server tạo khi cấp huy
+ * hiệu (cùng giao dịch), admin không gửi được để không có huy hiệu giả.
+ */
+export const NOTIFICATION_TYPES = [...SENDABLE_NOTIFICATION_TYPES, 'ACHIEVEMENT'];
 
 export const TITLE_MAX = 120;
 export const MESSAGE_MAX = 2000;

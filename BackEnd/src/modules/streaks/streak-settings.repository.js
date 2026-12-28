@@ -1,43 +1,38 @@
-import StreakSettings from '../../../model/StreakSettings.js';
-import { isDuplicateKeyError } from '../../shared/db/duplicate-key.js';
+import { database } from '../../shared/db/database.js';
+import { streakSettings } from '../../shared/db/tables.js';
 
 /**
  * Truy cập cài đặt mục tiêu ngày và nhắc học.
  *
- * Không chạy trong transaction: mỗi lần lưu chỉ đụng một document, và chống
- * ghi đè giữa hai thiết bị đã có CAS trên `revision`.
+ * Không chạy trong giao dịch: mỗi lần lưu chỉ đụng một dòng, và chống ghi đè giữa hai
+ * thiết bị đã có so khớp trên `revision`.
  */
-export const createStreakSettingsRepository = ({
-  StreakSettings: settingsModel = StreakSettings,
-} = {}) => ({
-  findByUser({ userId }) {
-    return settingsModel.findOne({ user: userId }).lean();
-  },
+export const createStreakSettingsRepository = ({ db = database } = {}) => {
+  const rows = () => db.on()(streakSettings.name);
+  const findByUser = async ({ userId }) => streakSettings.fromRow(await rows().where({ user_id: userId }).first());
 
-  /**
-   * Tạo bản cài đặt đầu tiên. Trả `null` khi một request khác vừa tạo trước —
-   * caller đọc lại rồi đi đường CAS. Mảng `[doc]` để `create` luôn trả mảng,
-   * cùng một hình dạng dù chèn một hay nhiều.
-   */
-  async create({ userId, fields }) {
-    try {
-      const [created] = await settingsModel.create([{ user: userId, ...fields, revision: 1 }]);
-      return created.toObject();
-    } catch (error) {
-      if (isDuplicateKeyError(error)) return null;
-      throw error;
-    }
-  },
+  return {
+    findByUser,
 
-  /** Ghi có điều kiện: chỉ thành công khi `revision` vẫn đúng bằng giá trị vừa đọc. */
-  cas({ userId, expectedRevision, patch }) {
-    return settingsModel.findOneAndUpdate(
-      { user: userId, revision: expectedRevision },
-      { $set: patch, $inc: { revision: 1 } },
-      { returnDocument: 'after', runValidators: true, lean: true },
-    );
-  },
-});
+    /**
+     * Tạo bản cài đặt đầu tiên. Trả `null` khi một request khác vừa tạo trước — caller đọc
+     * lại rồi đi đường so khớp.
+     */
+    async create({ userId, fields }) {
+      const row = streakSettings.newRow({ user: userId, ...fields, revision: 1 });
+      await rows().insert(row).onConflict('user_id').merge(['user_id']);
+      const saved = await findByUser({ userId });
+      return saved?._id === row.id ? saved : null;
+    },
+
+    /** Ghi có điều kiện: chỉ thành công khi `revision` vẫn đúng bằng giá trị vừa đọc. */
+    async cas({ userId, expectedRevision, patch }) {
+      const won = await rows().where({ user_id: userId, revision: expectedRevision })
+        .update(streakSettings.changes({ ...patch, revision: expectedRevision + 1 }));
+      return won ? findByUser({ userId }) : null;
+    },
+  };
+};
 
 export const streakSettingsRepository = createStreakSettingsRepository();
 

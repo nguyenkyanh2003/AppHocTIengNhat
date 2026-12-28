@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { paginationQuery } from '../../shared/http/pagination.js';
 import { objectId } from '../../shared/http/schemas.js';
 
-/** Khớp enum trong `model/FlashcardDeck.js`. */
+/** Khớp các ENUM của bảng `flashcard_decks` trong `db/schema.sql`. */
 export const DECK_CATEGORIES = ['vocabulary', 'kanji', 'grammar', 'custom', 'other'];
 export const DECK_LEVELS = ['N5', 'N4', 'N3', 'N2', 'N1', 'beginner', 'intermediate', 'advanced', 'other'];
 

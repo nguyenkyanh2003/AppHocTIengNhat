@@ -3,23 +3,13 @@ import { unitOfWork as defaultUnitOfWork } from '../../shared/db/unit-of-work.js
 import { ApiError } from '../../shared/http/api-error.js';
 import { toSkip } from '../../shared/http/pagination.js';
 import { withoutUndefined } from '../../shared/utils/object.js';
-import { escapeRegExp } from '../../shared/utils/regexp.js';
 import { lessonContentRepository } from '../lessons/lesson-content.repository.js';
 import { grammarRepository } from './grammar.repository.js';
 
 /**
- * Cách sắp ngoài thứ tự giáo trình (`course`, mặc định, xem repository). `_id`
- * đi kèm để hai ngữ pháp cùng tiêu đề luôn ra cùng một thứ tự giữa các trang.
- */
-const SORTS = Object.freeze({
-  title: { title: 1, _id: 1 },
-  newest: { createdAt: -1, _id: -1 },
-});
-
-/**
- * Body của form quản trị dùng `lessonID` và `relatedGrammar`; model dùng
- * `lesson_id` và `related_grammar`. Trường không gửi bị bỏ hẳn: `$set` một giá
- * trị `undefined` là ghi đè nội dung cũ bằng khoảng trống.
+ * Body của form quản trị dùng `lessonID` và `relatedGrammar`; repository dùng
+ * `lesson_id` và `related_grammar`. Trường không gửi bị bỏ hẳn để
+ * không ghi đè nội dung cũ.
  */
 const toDocument = ({ lessonID, relatedGrammar, ...fields }) =>
   withoutUndefined({ ...fields, lesson_id: lessonID, related_grammar: relatedGrammar });
@@ -36,17 +26,6 @@ const rethrowDuplicate = (error, message) => {
 };
 
 const CONTENT_KIND = 'grammar';
-const SEARCHED_FIELDS = ['title', 'structure', 'meaning'];
-
-/**
- * Khớp một phần chuỗi, không phân biệt hoa thường. Không dùng `$text`: nó chỉ khớp
- * trọn một "từ" ngăn bởi dấu cách, mà tiếng Nhật viết liền nên gõ `てもいい` không
- * ra `〜てもいいです`.
- */
-const matching = (keyword) => {
-  const pattern = { $regex: escapeRegExp(keyword), $options: 'i' };
-  return { $or: SEARCHED_FIELDS.map((field) => ({ [field]: pattern })) };
-};
 
 export const createGrammarService = ({
   repository,
@@ -55,16 +34,9 @@ export const createGrammarService = ({
 }) => ({
   /** Mặc định theo thứ tự giáo trình, để người học biết nên học mẫu nào trước. */
   async list({ page, limit, level, search, sortBy = 'course' }) {
-    const filter = {
-      is_active: true,
-      ...(level && { level }),
-      ...(search && matching(search)),
-    };
-    const skip = toSkip({ page, limit });
+    const filter = { is_active: true, level, search };
     const [items, total] = await Promise.all([
-      sortBy === 'course'
-        ? repository.findPageInCourseOrder({ filter, skip, limit })
-        : repository.findPage({ filter, sort: SORTS[sortBy], skip, limit }),
+      repository.findPage({ filter, sortBy, skip: toSkip({ page, limit }), limit }),
       repository.count(filter),
     ]);
     return { items, total, page, limit };

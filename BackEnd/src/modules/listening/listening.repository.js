@@ -1,31 +1,25 @@
-import mongoose from 'mongoose';
-
-import ListeningResult from '../../../model/ListeningResult.js';
+import { database } from '../../shared/db/database.js';
+import { listeningResults } from '../../shared/db/tables.js';
 
 /**
- * Truy vấn Mongoose của luyện nghe. Nội dung bài nghe là giáo trình cố định,
- * đọc từ file (`listening-content.js`); DB chỉ giữ kết quả từng lượt.
+ * Truy vấn MySQL của luyện nghe. Nội dung bài nghe là giáo trình cố định, đọc từ file
+ * (`listening-content.js`); cơ sở dữ liệu chỉ giữ kết quả từng lượt.
  */
-export const createListeningRepository = ({ ListeningResult: resultModel = ListeningResult } = {}) => ({
+export const createListeningRepository = ({ db = database } = {}) => ({
   /** Điểm cao nhất, số lượt và lần đạt của người học theo từng bài nghe. */
-  progressByTrack(userId) {
-    return resultModel.aggregate([
-      { $match: { user_id: new mongoose.Types.ObjectId(String(userId)) } },
-      {
-        $group: {
-          _id: '$track_id',
-          best_score: { $max: '$score' },
-          attempts: { $sum: 1 },
-          passed: { $max: '$passed' },
-        },
-      },
-    ]);
+  async progressByTrack(userId) {
+    const rows = await db.on()(listeningResults.name).where({ user_id: userId })
+      .select({ _id: 'track_id' })
+      .max({ best_score: 'score', passed: 'passed' })
+      .count({ attempts: '*' })
+      .groupBy('track_id');
+    return rows.map((row) => ({ ...row, passed: Boolean(row.passed) }));
   },
 
-  /** `create` với mảng một phần tử để `session` có tác dụng (xem exercise). */
   async createResult(doc, { session } = {}) {
-    const [created] = await resultModel.create([doc], { session });
-    return created.toObject();
+    const row = listeningResults.newRow(doc);
+    await db.on(session)(listeningResults.name).insert(row);
+    return listeningResults.fromRow(row);
   },
 });
 

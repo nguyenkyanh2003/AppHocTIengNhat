@@ -1,20 +1,16 @@
 import bcrypt from 'bcrypt';
 
-import { unitOfWork as defaultUnitOfWork } from '../../shared/db/unit-of-work.js';
 import { imageStore } from '../../shared/files/image-store.js';
 import { ApiError } from '../../shared/http/api-error.js';
 import { toSkip } from '../../shared/http/pagination.js';
-import { withoutUndefined } from '../../shared/utils/object.js';
-import { escapeRegExp } from '../../shared/utils/regexp.js';
 import { getVietnamTime } from '../../shared/utils/timezone.js';
-import { accountDataRepository } from './account-data.repository.js';
 import { googleIdentity } from './google-identity.js';
 import { publicUser } from './public-user.js';
 import { userRepository } from './user.repository.js';
 
 const BCRYPT_ROUNDS = 10;
 
-/** Tên trường client gửi -> field tiếng Việt của model `User`. */
+/** Tên trường client gửi -> tên trường của người dùng trong repository. */
 const PROFILE_FIELDS = Object.freeze({
   hoTen: 'HoTen',
   email: 'Email',
@@ -30,7 +26,7 @@ const PROFILE_FIELDS = Object.freeze({
 const toModelFields = (changes) =>
   Object.fromEntries(Object.entries(changes).map(([field, value]) => [PROFILE_FIELDS[field], value]));
 
-/** Người chưa học gì: chưa có `UserStreak`. */
+/** Người chưa học gì: chưa có dòng `user_streaks`. */
 const NO_STREAK = Object.freeze({ total_xp: 0, current_streak: 0 });
 
 const userNotFound = () => ApiError.notFound('Người dùng không tồn tại.');
@@ -45,8 +41,6 @@ const isSelf = (actor, userId) => String(actor?._id) === String(userId);
  */
 export const createUserService = ({
   repository = userRepository,
-  accountData = accountDataRepository,
-  unitOfWork = defaultUnitOfWork,
   passwordHasher = {
     hash: (plain) => bcrypt.hash(plain, BCRYPT_ROUNDS),
     compare: (plain, hashed) => bcrypt.compare(plain, hashed),
@@ -75,11 +69,10 @@ export const createUserService = ({
   };
 
   /**
-   * Xoá tài khoản cùng mọi dữ liệu học trong một transaction: hỏng giữa chừng thì
-   * không còn tài khoản mất nửa dữ liệu. Ảnh đại diện là tệp, xoá sau khi commit.
+   * Xoá tài khoản cùng mọi dữ liệu học. Ảnh đại diện là tệp nên xoá sau cùng.
    */
   const erase = async (userId) => {
-    const removed = await unitOfWork.run(({ session }) => accountData.eraseAccount({ userId, session }));
+    const removed = await repository.deleteById(userId);
     if (!removed) throw userNotFound();
     await images.remove(removed.AnhDaiDien);
   };
@@ -128,7 +121,6 @@ export const createUserService = ({
           MatKhau: await passwordHasher.hash(password),
           TrinhDo: trinhDo,
           VaiTro: 'user',
-          NgayTao: at,
           LanDangNhapCuoi: at,
         }),
       );
@@ -162,13 +154,7 @@ export const createUserService = ({
 
     /** Từ khoá khớp nguyên văn trong họ tên, email hoặc tên đăng nhập. */
     async adminList({ page, limit, search, role, status, trinhDo }) {
-      const pattern = search && { $regex: escapeRegExp(search), $options: 'i' };
-      const filter = withoutUndefined({
-        VaiTro: role,
-        TrangThai: status,
-        TrinhDo: trinhDo,
-        $or: pattern ? [{ HoTen: pattern }, { Email: pattern }, { TenDangNhap: pattern }] : undefined,
-      });
+      const filter = { VaiTro: role, TrangThai: status, TrinhDo: trinhDo, search };
       const [items, total] = await Promise.all([
         repository.findPage({ filter, skip: toSkip({ page, limit }), limit }),
         repository.count(filter),

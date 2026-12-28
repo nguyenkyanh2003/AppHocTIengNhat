@@ -28,10 +28,9 @@ const required = (message) => z.string().trim().min(1, message);
 /**
  * Đăng nhập chỉ nhận chuỗi.
  *
- * Mongoose ép một mảng trên path String thành `$in`, nên `username` dạng mảng
- * hoặc object toán tử (`{ "$ne": null }`) vẫn tạo ra truy vấn hợp lệ và trả về
- * một tài khoản mà người gửi không chỉ định. Chốt kiểu ở đây chặn cả họ payload
- * đó trước khi chạm tới database.
+ * Truy vấn SQL dựng từ giá trị không phải chuỗi có thể khác nghĩa hẳn: một mảng hay
+ * object ở chỗ `username` được trải thành nhiều giá trị trong câu lệnh. Chốt kiểu ở
+ * đây chặn cả họ payload đó trước khi chạm tới cơ sở dữ liệu.
  */
 export const loginBody = z.object({
   username: z.string().trim().min(1, 'Vui lòng nhập tên đăng nhập.'),
@@ -48,12 +47,12 @@ export const loginBody = z.object({
 export const forgotPasswordBody = z.object({
   // Cắt khoảng trắng **trước** khi kiểm tra định dạng: thứ tự ngược lại sẽ từ
   // chối địa chỉ hợp lệ mà người dùng dán kèm dấu cách.
-  email: z.string().trim().pipe(z.email('Email không hợp lệ.')),
+  email: z.string().trim().toLowerCase().pipe(z.email('Email không hợp lệ.')),
 });
 
 /**
  * Đăng ký: mọi trường là chuỗi — cùng lý do với [loginBody], `username` hay
- * `email` dạng object toán tử không được chạm tới truy vấn kiểm tra trùng.
+ * `email` dạng mảng, object không được chạm tới truy vấn kiểm tra trùng.
  * Email về chữ thường như model lưu, để kiểm tra trùng không lọt chữ hoa.
  */
 export const registerBody = z.object({
@@ -115,7 +114,7 @@ export const changePasswordBody = z.object({
   newPassword,
 });
 
-/** Khớp enum trong `model/User.js`. */
+/** Khớp các ENUM của bảng `users` trong `db/schema.sql`. */
 export const USER_ROLES = ['user', 'admin'];
 export const USER_STATUSES = ['active', 'inactive', 'locked', 'banned'];
 export const GENDERS = ['Nam', 'Nữ', 'Khác'];

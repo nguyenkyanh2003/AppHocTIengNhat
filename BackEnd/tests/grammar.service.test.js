@@ -6,7 +6,7 @@ import { createGrammarService } from '../src/modules/grammar/grammar.service.js'
 const ID = '507f1f77bcf86cd799439011';
 const LESSON = '507f1f77bcf86cd799439022';
 
-const duplicateKey = () => Object.assign(new Error('E11000 duplicate key error'), { code: 11000 });
+const duplicateKey = () => Object.assign(new Error('Duplicate entry'), { errno: 1062 });
 
 /** Repository giả ghi lại mọi lời gọi; mỗi phương thức trả kết quả cho trước. */
 const fakeRepository = (results = {}) => {
@@ -43,21 +43,11 @@ test('danh sách chỉ lấy ngữ pháp đang hoạt động, lọc cấp độ
   const result = await service.list({ page: 2, limit: 10, level: 'N5', search: 'が?', sortBy: 'title' });
 
   assert.deepEqual(result, { items: [{ title: 'が' }], total: 31, page: 2, limit: 10 });
-  // Khớp một phần chuỗi: `$text` chỉ khớp trọn "từ" ngăn bởi dấu cách, tiếng Nhật không có.
-  const pattern = { $regex: 'が\\?', $options: 'i' };
-  const filter = { is_active: true, level: 'N5', $or: [{ title: pattern }, { structure: pattern }, { meaning: pattern }] };
+  const filter = { is_active: true, level: 'N5', search: 'が?' };
   assert.deepEqual(calls, [
-    ['findPage', { filter, sort: { title: 1, _id: 1 }, skip: 10, limit: 10 }],
+    ['findPage', { filter, sortBy: 'title', skip: 10, limit: 10 }],
     ['count', filter],
   ]);
-});
-
-test('không chọn cách sắp xếp thì theo thứ tự giáo trình; không lọc gì thì chỉ còn điều kiện đang hoạt động', async () => {
-  const { calls, repository } = fakeRepository({ findPageInCourseOrder: [], count: 0 });
-
-  await createGrammarService({ repository }).list({ page: 2, limit: 20 });
-
-  assert.deepEqual(calls[0], ['findPageInCourseOrder', { filter: { is_active: true }, skip: 20, limit: 20 }]);
 });
 
 test('chi tiết chỉ đọc, không cộng lượt xem; ngữ pháp đã xoá hoặc không có là 404', async () => {

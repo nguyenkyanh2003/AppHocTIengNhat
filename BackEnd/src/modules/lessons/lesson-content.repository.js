@@ -1,41 +1,39 @@
-import Lesson from '../../../model/Lesson.js';
-
-/** Mảng của `Lesson` giữ từng loại nội dung. */
-const ARRAY_OF = Object.freeze({ vocabulary: 'vocabularies', grammar: 'grammars', kanji: 'kanjis' });
+import { database } from '../../shared/db/database.js';
+import { LESSON_LINKS } from '../../shared/db/tables.js';
 
 const sameId = (a, b) => String(a ?? '') === String(b ?? '');
 
 /**
- * Giữ mảng nội dung của bài học khớp với khoá ngoại của từ vựng, ngữ pháp, Kanji.
+ * Giữ bảng nối bài học – nội dung khớp với khoá ngoại `lesson_id` của từ vựng, ngữ pháp, Kanji.
  *
- * Màn học và tiến độ bài đọc mảng này trước, khoá ngoại chỉ là dự phòng cho bài
- * có mảng rỗng. Ghi mỗi khoá ngoại thì từ quản trị viên vừa thêm vào bài không
- * hiện ra trong bài, và ID đã xoá vẫn tính vào tổng nên bài không bao giờ học đủ.
+ * Màn học và tiến độ bài đọc bảng nối trước, khoá ngoại chỉ là dự phòng cho bài chưa có
+ * dòng nối nào. Ghi mỗi khoá ngoại thì từ quản trị viên vừa thêm vào bài không hiện ra
+ * trong bài, và mục đã gỡ vẫn tính vào tổng nên bài không bao giờ học đủ.
  *
  * Chạy trong cùng transaction với lệnh ghi nội dung (`session`).
  */
-export const createLessonContentRepository = ({ Lesson: lessonModel = Lesson } = {}) => {
+export const createLessonContentRepository = ({ db = database } = {}) => {
   /**
-   * Bài có mảng rỗng thì bỏ qua: nó đang đọc theo khoá ngoại, thêm một phần tử
-   * vào mảng sẽ che mất mọi nội dung còn lại.
+   * Bài chưa có dòng nối nào thì bỏ qua: nó đang đọc theo khoá ngoại, thêm một dòng sẽ
+   * che mất mọi nội dung còn lại.
    */
-  const attach = ({ kind, ids, lessonId, session }) => {
-    const field = ARRAY_OF[kind];
-    return lessonModel.updateOne(
-      { _id: lessonId, [`${field}.0`]: { $exists: true } },
-      { $addToSet: { [field]: { $each: ids } } },
-      { session },
-    );
+  const attach = async ({ kind, ids, lessonId, session }) => {
+    const { table, column } = LESSON_LINKS[kind];
+    const query = db.on(session);
+    const linked = await query(table).where({ lesson_id: lessonId }).forUpdate().select(column, 'position');
+    if (linked.length === 0) return;
+
+    const existing = new Set(linked.map((row) => row[column]));
+    const next = Math.max(...linked.map((row) => row.position)) + 1;
+    const added = [...new Set(ids.map(String))].filter((id) => !existing.has(id));
+    if (added.length === 0) return;
+    await query(table).insert(added.map((id, index) => ({ lesson_id: lessonId, [column]: id, position: next + index })));
   };
 
   /** Không truyền `lessonId` là gỡ khỏi mọi bài. */
-  const detach = ({ kind, id, lessonId, session }) => {
-    const field = ARRAY_OF[kind];
-    return lessonModel.updateMany(
-      { [field]: id, ...(lessonId && { _id: lessonId }) },
-      { $pull: { [field]: id } },
-      { session },
-    );
+  const detach = async ({ kind, id, lessonId, session }) => {
+    const { table, column } = LESSON_LINKS[kind];
+    await db.on(session)(table).where({ [column]: id, ...(lessonId && { lesson_id: lessonId }) }).delete();
   };
 
   return {
@@ -44,7 +42,7 @@ export const createLessonContentRepository = ({ Lesson: lessonModel = Lesson } =
 
     /**
      * Chuyển một mục từ bài `from` sang bài `to`; một trong hai để trống được.
-     * Chỉ gỡ khỏi `from`: một ngữ pháp có thể nằm trong mảng của nhiều bài.
+     * Chỉ gỡ khỏi `from`: một ngữ pháp có thể nằm trong nhiều bài.
      */
     async move({ kind, id, from, to, session }) {
       if (from && !sameId(from, to)) await detach({ kind, id, lessonId: from, session });

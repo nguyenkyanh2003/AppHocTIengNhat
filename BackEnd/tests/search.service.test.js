@@ -3,17 +3,14 @@ import test from 'node:test';
 
 import { SEARCH_FIELDS, createSearchService } from '../src/modules/search/search.service.js';
 
-/**
- * Repository giả: trả bản ghi dựng sẵn theo nhóm và ghi lại mọi truy vấn. Có
- * `limit` thì cắt như MongoDB thật — bỏ qua nó từng che mất lỗi bỏ sót kết quả.
- */
+/** Repository giả: trả bản ghi dựng sẵn theo nhóm và ghi lại mọi truy vấn. */
 const fakeRepository = (docs = {}) => {
   const calls = [];
   return {
     calls,
-    findMatches: async (type, filter, limit) => {
-      calls.push({ type, filter, limit });
-      return (docs[type] ?? []).slice(0, limit);
+    findMatches: async (type, criteria) => {
+      calls.push({ type, ...criteria });
+      return docs[type] ?? [];
     },
   };
 };
@@ -30,8 +27,7 @@ test('tìm cả năm nhóm, mỗi nhóm trên đúng các trường đã chốt'
 
   assert.deepEqual(repository.calls.map((call) => call.type), ['vocabulary', 'kanji', 'lesson', 'grammar', 'news']);
   for (const call of repository.calls) {
-    const fields = call.filter.$or.map((condition) => Object.keys(condition)[0]);
-    assert.deepEqual(fields, SEARCH_FIELDS[call.type]);
+    assert.deepEqual(Object.keys(call.patterns), SEARCH_FIELDS[call.type]);
   }
   assert.deepEqual(SEARCH_FIELDS, {
     vocabulary: ['word', 'hiragana', 'hanviet', 'meaning'],
@@ -49,10 +45,9 @@ test('ngữ pháp chỉ lấy bài đang hiển thị; âm Kun khớp được o
   const grammar = repository.calls.find((call) => call.type === 'grammar');
   assert.equal(grammar.filter.is_active, true);
   const kanji = repository.calls.find((call) => call.type === 'kanji');
-  const kunyomi = kanji.filter.$or.find((condition) => 'kunyomi' in condition).kunyomi;
-  const meaning = kanji.filter.$or.find((condition) => 'meaning' in condition).meaning;
-  assert.ok(kunyomi.test('た(べる)'));
-  assert.ok(!meaning.test('た(べる)'));
+  const { kunyomi, meaning } = kanji.patterns;
+  assert.ok(new RegExp(kunyomi, 'i').test('た(べる)'));
+  assert.ok(!new RegExp(meaning, 'i').test('た(べる)'));
 });
 
 test('xếp độ liên quan trước rồi mới cắt theo giới hạn mỗi nhóm', async () => {
@@ -96,8 +91,8 @@ test('gõ hiragana tìm được chữ Kanji qua âm On lưu bằng katakana', a
   ];
   const { repository, results } = search({ kanji }, { q: 'げつ' });
 
-  const onyomi = repository.calls.find((call) => call.type === 'kanji').filter.$or.find((condition) => 'onyomi' in condition).onyomi;
-  assert.ok(onyomi.test('ゲツ'));
+  const { onyomi } = repository.calls.find((call) => call.type === 'kanji').patterns;
+  assert.ok(new RegExp(onyomi).test('ゲツ'));
   assert.equal((await results)[0].title, '月');
 });
 
@@ -126,8 +121,7 @@ test('từ khoá được chuẩn hoá trước khi dựng truy vấn', async ()
   const { repository, results } = search({}, { q: 'mặt trăng'.normalize('NFD') });
   await results;
 
-  const meaning = repository.calls[0].filter.$or.find((condition) => 'meaning' in condition).meaning;
-  assert.ok(meaning.test('Mặt trăng, trăng'));
+  assert.ok(new RegExp(repository.calls[0].patterns.meaning, 'i').test('Mặt trăng, trăng'));
 });
 
 test('không nhóm nào khớp thì trả mảng rỗng', async () => {

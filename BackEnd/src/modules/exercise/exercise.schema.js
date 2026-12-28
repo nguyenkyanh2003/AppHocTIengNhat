@@ -13,7 +13,7 @@ export const resultParams = z.object({ resultId: objectId });
 
 export const historyQuery = paginationQuery;
 
-/** Khớp enum và giới hạn trong `model/Exercise.js`. */
+/** Khớp ENUM và giới hạn cột trong `db/schema.sql`. */
 export const EXERCISE_TYPES = ['Từ vựng', 'Ngữ pháp', 'Kanji', 'Tổng hợp'];
 
 const required = (label) => z.string().trim().min(1, `Vui lòng nhập ${label}.`);

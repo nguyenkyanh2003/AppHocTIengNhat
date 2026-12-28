@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** Khớp enum trong `model/User.js` (`settings.language`, `settings.theme`). */
+/** Khớp ENUM `users.language`, `users.theme` trong `db/schema.sql`. */
 export const LANGUAGES = ['vi', 'en', 'ja'];
 export const THEMES = ['light', 'dark', 'auto'];
 

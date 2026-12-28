@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import LessonProgress from '../model/LessonProgress.js';
-import { createLessonProgressRepository } from '../src/modules/lesson-progress/lesson-progress.repository.js';
 import { createLessonProgressService } from '../src/modules/lesson-progress/lesson-progress.service.js';
 import { xpFor } from '../src/modules/streaks/streak-policy.js';
 
@@ -480,36 +479,4 @@ test('reset xoá tiến độ của bài', async () => {
 
   await service.resetLesson({ userId: USER_ID, lessonId: LESSON_ID });
   assert.equal(await service.getProgress({ userId: USER_ID, lessonId: LESSON_ID }), null);
-});
-
-test('nội dung bài lấy từ khoá ngoại khi mảng tham chiếu rỗng', async () => {
-  const repository = createLessonProgressRepository({
-    Lesson: {
-      findById: () => ({
-        lean: async () => ({
-          _id: LESSON_ID,
-          vocabularies: [],
-          grammars: [],
-          kanjis: [],
-        }),
-      }),
-    },
-    Vocabulary: { distinct: async () => [VOCAB_A, VOCAB_B] },
-    Grammar: { distinct: async () => [] },
-    Kanji: { distinct: async () => [KANJI_A] },
-  });
-
-  const content = await repository.findLessonContent(LESSON_ID);
-
-  assert.deepEqual(content.vocabularyIds, [VOCAB_A, VOCAB_B]);
-  assert.deepEqual(content.grammarIds, []);
-  assert.deepEqual(content.kanjiIds, [KANJI_A]);
-});
-
-test('bài học không tồn tại trả về null nội dung', async () => {
-  const repository = createLessonProgressRepository({
-    Lesson: { findById: () => ({ lean: async () => null }) },
-  });
-
-  assert.equal(await repository.findLessonContent(LESSON_ID), null);
 });

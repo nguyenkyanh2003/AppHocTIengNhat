@@ -1,20 +1,13 @@
 import { ApiError } from '../../shared/http/api-error.js';
 import { toSkip } from '../../shared/http/pagination.js';
-import { escapeRegExp } from '../../shared/utils/regexp.js';
 import { newsRepository } from './news.repository.js';
-
-const SEARCHED_FIELDS = ['title', 'description', 'content_html'];
 
 const notFound = () => ApiError.notFound('Không tìm thấy tin tức.');
 
 export const createNewsService = ({ repository }) => ({
-  /** Từ khoá khớp nguyên văn, không phân biệt hoa thường: `C++` không thành biểu thức. */
+  /** Từ khoá khớp nguyên văn, không phân biệt hoa thường. */
   async list({ page, limit, level, search }) {
-    const pattern = search && { $regex: escapeRegExp(search), $options: 'i' };
-    const filter = {
-      ...(level && { level }),
-      ...(pattern && { $or: SEARCHED_FIELDS.map((field) => ({ [field]: pattern })) }),
-    };
+    const filter = { level, search };
     const [items, total] = await Promise.all([
       repository.findPage({ filter, skip: toSkip({ page, limit }), limit }),
       repository.count(filter),

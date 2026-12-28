@@ -1,96 +1,111 @@
-import Grammar from '../../../model/Grammar.js';
-import Lesson from '../../../model/Lesson.js';
+import { database } from '../../shared/db/database.js';
+import { easiestFirst } from '../../shared/db/define-table.js';
+import { grammars, lessons } from '../../shared/db/tables.js';
 
-const LESSON_FIELDS = 'title level';
-const RELATED_FIELDS = 'title structure level';
+const SEARCHED_FIELDS = ['title', 'structure', 'meaning'];
+const RELATED_FIELDS = ['title', 'structure', 'level'];
+const RELATIONS = 'grammar_relations';
+const ID = grammars.column('_id');
 
 /**
- * Thứ tự giáo trình: cấp dễ trước (`'N5' > 'N1'` khi so chuỗi, nên giảm dần là
- * N5 → N1), rồi theo bài đầu tiên dạy mẫu đó — cấp và số thứ tự của bài trong
- * `lesson_id`. Mẫu chưa gắn bài nào xếp cuối cấp của nó (thiếu trường là nhỏ
- * nhất khi sắp giảm dần). `_id` giữ thứ tự cố định giữa các trang.
+ * `course` là thứ tự giáo trình: cấp dễ trước, rồi theo bài đầu tiên dạy mẫu đó (cấp và số
+ * thứ tự của bài trong `lesson_id`). Mẫu chưa gắn bài nào xếp cuối cấp của nó. Kiểu nào
+ * cũng kết thúc bằng `id` để thứ tự cố định giữa các trang.
  */
-export const COURSE_ORDER = Object.freeze({ level: -1, 'lesson.level': -1, 'lesson.order': 1, _id: 1 });
-
-/** Mọi truy vấn Mongoose của ngữ pháp. */
-export const createGrammarRepository = ({ Grammar: model, Lesson: lessonModel }) => ({
-  findPage({ filter, sort, skip, limit }) {
-    return model.find(filter).populate('lesson_id', LESSON_FIELDS).sort(sort).skip(skip).limit(limit).lean();
-  },
-
-  /**
-   * Một trang theo [COURSE_ORDER]. Thứ tự nằm ở bài học nên phải nối sang
-   * `lessons`; kết quả giữ đúng hình dạng của `findPage`, với `lesson_id` là
-   * `{ _id, title, level }` hoặc `null`. `$match` đứng đầu để lọc xong mới nối.
-   */
-  findPageInCourseOrder({ filter, skip, limit }) {
-    return model.aggregate([
-      { $match: filter },
-      {
-        $lookup: {
-          from: lessonModel.collection.name,
-          let: { lessonId: '$lesson_id' },
-          pipeline: [{ $match: { $expr: { $eq: ['$_id', '$$lessonId'] } } }, { $project: { title: 1, level: 1, order: 1 } }],
-          as: 'lesson',
-        },
-      },
-      { $set: { lesson: { $first: '$lesson' } } },
-      { $sort: COURSE_ORDER },
-      { $skip: skip },
-      { $limit: limit },
-      {
-        $set: {
-          lesson_id: {
-            $cond: [{ $ifNull: ['$lesson._id', false] }, { _id: '$lesson._id', title: '$lesson.title', level: '$lesson.level' }, null],
-          },
-        },
-      },
-      { $unset: 'lesson' },
-    ]);
-  },
-
-  count(filter) {
-    return model.countDocuments(filter);
-  },
-
-  /**
-   * Chi tiết một ngữ pháp đang hoạt động. Không đếm lượt xem: mỗi lần mở lại
-   * đều cộng thì con số chẳng nói lên điều gì, và app không còn sắp theo nó.
-   */
-  findActive(id) {
-    return model
-      .findOne({ _id: id, is_active: true })
-      .populate('lesson_id', LESSON_FIELDS)
-      .populate('related_grammar', RELATED_FIELDS)
-      .lean();
-  },
-
-  /** Bật lại bản đã xoá mềm có đúng khoá tự nhiên `(level, title)`, ghi nội dung mới. */
-  reviveInactive({ level, title, set }, { session } = {}) {
-    return model
-      .findOneAndUpdate({ level, title, is_active: false }, { $set: { ...set, is_active: true } }, { returnDocument: 'after', runValidators: true, session })
-      .lean();
-  },
-
-  /** Mảng một phần tử vì `session` chỉ có tác dụng khi `create` nhận mảng. */
-  async create(doc, { session } = {}) {
-    const [created] = await model.create([doc], { session });
-    return created.toObject();
-  },
-
-  /** ID bài đang gắn, để biết chuyển bài từ đâu; `undefined` khi không có ngữ pháp này. */
-  async findLessonId(id) {
-    const grammar = await model.findById(id).select('lesson_id').lean();
-    return grammar ? (grammar.lesson_id ?? null) : undefined;
-  },
-
-  updateById({ id, set }, { session } = {}) {
-    return model.findByIdAndUpdate(id, { $set: set }, { returnDocument: 'after', runValidators: true, session }).lean();
-  },
-
-  deactivate(id) {
-    return model.findByIdAndUpdate(id, { $set: { is_active: false } }, { returnDocument: 'after' }).lean();
-  },
+const SORTS = Object.freeze({
+  course: (query) => query
+    .orderByRaw(...easiestFirst(grammars))
+    .orderByRaw(...easiestFirst(lessons))
+    .orderBy([lessons.column('order'), ID]),
+  title: (query) => query.orderBy([grammars.column('title'), ID]),
+  newest: (query) => query.orderBy([{ column: grammars.column('createdAt'), order: 'desc' }, { column: ID, order: 'desc' }]),
 });
 
-export const grammarRepository = createGrammarRepository({ Grammar, Lesson });
+/** `lesson_id` là `{ _id, title, level }`, hoặc `null` khi chưa gắn bài. */
+const withLesson = (db) => db(grammars.name)
+  .leftJoin(lessons.name, lessons.column('_id'), grammars.column('lesson_id'))
+  .select([...grammars.columns(), ...lessons.refColumns('lesson', ['title', 'level'])]);
+
+const read = (row) => row && { ...grammars.fromRow(row), lesson_id: lessons.refFrom(row, 'lesson') };
+
+/** Mọi truy vấn MySQL của ngữ pháp. */
+export const createGrammarRepository = ({ db = database } = {}) => {
+  const relatedIds = (id, session) => db.on(session)(RELATIONS).where({ grammar_id: id }).orderBy('related_id').pluck('related_id');
+
+  const findPlain = async (id, session) => {
+    const row = await db.on(session)(grammars.name).where({ id }).first();
+    return row ? { ...grammars.fromRow(row), related_grammar: await relatedIds(id, session) } : null;
+  };
+
+  /** Ghi lại danh sách ngữ pháp liên quan; không gửi thì giữ nguyên. */
+  const saveRelated = async (id, related, session) => {
+    if (!related) return;
+    await db.on(session)(RELATIONS).where({ grammar_id: id }).delete();
+    const ids = await db.on(session)(grammars.name).whereIn('id', related).pluck('id');
+    if (ids.length > 0) await db.on(session)(RELATIONS).insert(ids.map((relatedId) => ({ grammar_id: id, related_id: relatedId })));
+  };
+
+  const update = async (id, { related_grammar: related, ...set }, session) => {
+    await db.on(session)(grammars.name).where({ id }).update(grammars.changes(set));
+    const updated = await findPlain(id, session);
+    if (!updated || !related) return updated;
+    await saveRelated(id, related, session);
+    return findPlain(id, session);
+  };
+
+  return {
+    async findPage({ filter, sortBy, skip, limit }) {
+      const query = withLesson(db.on()).where(grammars.matching(filter, SEARCHED_FIELDS)).offset(skip).limit(limit);
+      return (await SORTS[sortBy](query)).map(read);
+    },
+
+    async count(filter) {
+      const [{ total }] = await db.on()(grammars.name).where(grammars.matching(filter, SEARCHED_FIELDS)).count({ total: '*' });
+      return total;
+    },
+
+    /**
+     * Chi tiết một ngữ pháp đang hoạt động. Không đếm lượt xem: mỗi lần mở lại đều cộng
+     * thì con số chẳng nói lên điều gì, và app không còn sắp theo nó.
+     */
+    async findActive(id) {
+      const grammar = read(await withLesson(db.on()).where(grammars.matching({ _id: id, is_active: true })).first());
+      if (!grammar) return null;
+      const related = await db.on()(RELATIONS)
+        .join(grammars.name, ID, `${RELATIONS}.related_id`)
+        .where(`${RELATIONS}.grammar_id`, id)
+        .select(grammars.columns(RELATED_FIELDS))
+        .orderBy(ID);
+      return { ...grammar, related_grammar: related.map(grammars.fromRow) };
+    },
+
+    /** Bật lại bản đã xoá mềm có đúng khoá tự nhiên `(level, title)`, ghi nội dung mới. */
+    async reviveInactive({ level, title, set }, { session } = {}) {
+      const hidden = await db.on(session)(grammars.name).where({ level, title, is_active: false }).first('id');
+      return hidden ? update(hidden.id, { ...set, is_active: true }, session) : null;
+    },
+
+    async create({ related_grammar: related, ...doc }, { session } = {}) {
+      const row = grammars.newRow(doc);
+      await db.on(session)(grammars.name).insert(row);
+      await saveRelated(row.id, related, session);
+      return findPlain(row.id, session);
+    },
+
+    /** ID bài đang gắn, để biết chuyển bài từ đâu; `undefined` khi không có ngữ pháp này. */
+    async findLessonId(id) {
+      return (await db.on()(grammars.name).where({ id }).first('lesson_id'))?.lesson_id;
+    },
+
+    /** `null` khi không có ngữ pháp này. */
+    updateById({ id, set }, { session } = {}) {
+      return update(id, set, session);
+    },
+
+    deactivate(id) {
+      return update(id, { is_active: false });
+    },
+  };
+};
+
+export const grammarRepository = createGrammarRepository();

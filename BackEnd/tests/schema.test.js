@@ -1,37 +1,41 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import { LINK_TABLES, TABLES } from '../src/shared/db/tables.js';
-
-const schema = readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8');
-
-/** Tên cột của từng bảng trong `schema.sql`. */
-const columnsOf = Object.fromEntries(
-  [...schema.matchAll(/CREATE TABLE (\w+) \(\n([\s\S]*?)\n\) DEFAULT/g)].map(([, name, body]) => [
-    name,
-    [...body.matchAll(/^ {2}`?([a-z_]+)`? +[A-Z]/gm)].map(([, column]) => column),
-  ]),
-);
-const declared = TABLES;
+import { LINK_TABLES, TABLES, vocabularies } from '../src/shared/db/tables.js';
+import { problemsWriting, schemaColumns, schemaSql } from './schema-rules.js';
 
 test('mỗi bảng khai báo đúng và đủ cột như lược đồ', () => {
-  for (const table of declared) {
+  for (const table of TABLES) {
     const columns = table.columns().map((column) => column.split('.')[1]);
-    assert.deepEqual([...columns].sort(), [...(columnsOf[table.name] ?? [])].sort(), table.name);
+    assert.deepEqual([...columns].sort(), Object.keys(schemaColumns[table.name] ?? {}).sort(), table.name);
   }
 });
 
 test('danh sách bảng theo đúng thứ tự lược đồ: bảng cha trước bảng con', () => {
-  const inSchema = Object.keys(columnsOf).filter((name) => !LINK_TABLES.includes(name));
-  assert.deepEqual(declared.map((table) => table.name), inSchema);
+  const inSchema = Object.keys(schemaColumns).filter((name) => !LINK_TABLES.includes(name));
+  assert.deepEqual(TABLES.map((table) => table.name), inSchema);
 });
 
 test('mọi bảng trong lược đồ đều được khai báo', () => {
-  assert.equal(Object.keys(columnsOf).length, 38);
-  assert.deepEqual([...declared.map((table) => table.name), ...LINK_TABLES].sort(), Object.keys(columnsOf).sort());
+  assert.equal(Object.keys(schemaColumns).length, 38);
+  assert.deepEqual([...TABLES.map((table) => table.name), ...LINK_TABLES].sort(), Object.keys(schemaColumns).sort());
 });
 
 test('mọi bảng dùng utf8mb4_bin: collation mặc định coi はし và ハシ là một', () => {
-  assert.equal([...schema.matchAll(/COLLATE = utf8mb4_bin;/g)].length, 38);
+  assert.equal([...schemaSql.matchAll(/COLLATE = utf8mb4_bin;/g)].length, 38);
+});
+
+test('xoá tài khoản xoá theo mọi dữ liệu của người đó; thông báo họ gửi cho người khác chỉ mất tên', () => {
+  const rules = [...schemaSql.matchAll(/CONSTRAINT (\w+) FOREIGN KEY \((\w+)\) REFERENCES users \(id\) ON DELETE ([A-Z ]+?)(?:,|\n)/g)];
+  assert.equal(rules.length, [...schemaSql.matchAll(/REFERENCES users/g)].length);
+  assert.deepEqual(rules.filter(([, , , action]) => action !== 'CASCADE').map(([, , column, action]) => [column, action]), [
+    ['sender_id', 'SET NULL'],
+  ]);
+});
+
+test('bộ kiểm của test bắt đúng lỗi mà MySQL sẽ báo', () => {
+  assert.deepEqual(problemsWriting(vocabularies, { word: '水', hiragana: 'みず', meaning: 'nước', level: 'N5' }), []);
+  assert.deepEqual(problemsWriting(vocabularies, { word: 'x'.repeat(1000), hiragana: null, level: 'N9' }), [
+    'thiếu hiragana', 'thiếu meaning', `word dài quá ${schemaColumns.vocabularies.word.size} ký tự`, 'hiragana không được trống', 'level = "N9" không có trong ENUM',
+  ]);
 });

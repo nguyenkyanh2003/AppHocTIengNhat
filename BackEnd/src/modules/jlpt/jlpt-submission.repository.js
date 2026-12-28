@@ -1,41 +1,24 @@
-import mongoose from 'mongoose';
-
-import JLPT from '../../../model/JLPT.js';
-import LearningHistory from '../../../model/LearningHistory.js';
+import { database } from '../../shared/db/database.js';
+import { jlptExams, jlptResults } from '../../shared/db/tables.js';
+import { jlptSectionRepository } from './jlpt-section.repository.js';
 
 /**
- * Truy vấn Mongoose của việc nộp đề JLPT.
+ * Truy vấn MySQL của việc nộp đề JLPT.
  *
- * `LearningHistory` giữ **một** bản ghi cho mỗi cặp (người học, đề), nên nó
- * là "kết quả gần nhất" chứ không phải nhật ký từng lượt thi. Điểm của từng
- * lượt nằm trong receipt của `ActivityEvent`; ở đây chỉ cập nhật bản ghi gần
- * nhất, đúng như hành vi cũ.
+ * `jlpt_results` giữ **một** dòng cho mỗi cặp (người học, đề), nên nó là "kết quả gần nhất"
+ * chứ không phải nhật ký từng lượt thi. Điểm của từng lượt nằm trong receipt của
+ * `activity_events`; ở đây chỉ cập nhật dòng gần nhất.
  */
-/**
- * ID câu hỏi trong bài làm có thể thiếu hoặc không phải ObjectId (câu nằm
- * trong nhóm đọc/nghe không có ID riêng). Sinh ID mới cho những câu đó để bản
- * ghi lịch sử vẫn hợp lệ.
- */
-const toQuestionId = (questionId) =>
-  questionId && mongoose.Types.ObjectId.isValid(questionId)
-    ? new mongoose.Types.ObjectId(String(questionId))
-    : new mongoose.Types.ObjectId();
-
-export const createJlptSubmissionRepository = ({
-  JLPT: examModel = JLPT,
-  LearningHistory: historyModel = LearningHistory,
-} = {}) => ({
-  findExam(id, { session } = {}) {
-    return examModel.findById(id).session(session).lean();
+export const createJlptSubmissionRepository = ({ db = database, sections = jlptSectionRepository } = {}) => ({
+  async findExam(id, { session } = {}) {
+    const exam = jlptExams.fromRow(await db.on(session)(jlptExams.name).where({ id }).first());
+    return exam && { ...exam, sections: (await sections.findByExams([id], { session })).get(id) };
   },
 
-  async saveHistory({ userId, examId, patch }, { session } = {}) {
-    const userAnswers = patch.user_answers?.map((answer) => ({ ...answer, question_id: toQuestionId(answer.question_id) }));
-    return historyModel.findOneAndUpdate(
-      { user: userId, exam: examId },
-      { $set: { ...patch, ...(userAnswers && { user_answers: userAnswers }) } },
-      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true, session },
-    );
+  async saveHistory({ userId, examId, patch: { section_scores: scores, ...patch } }, { session } = {}) {
+    const row = jlptResults.newRow({ user: userId, exam: examId, ...patch, ...scores });
+    const { id, user_id: _user, exam_id: _exam, created_at: _created, ...changes } = row;
+    await db.on(session)(jlptResults.name).insert(row).onConflict(['user_id', 'exam_id']).merge(changes);
   },
 });
 

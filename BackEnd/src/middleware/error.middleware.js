@@ -8,8 +8,11 @@ export const notFoundHandler = (req, res) => {
   res.status(404).json({ message: 'API không tồn tại' });
 };
 
-/** Giá trị không vừa cột: quá dài, vượt khoảng số, sai ENUM, sai kiểu hoặc vi phạm CHECK. */
-const INVALID_VALUE_ERRNOS = new Set([1406, 1264, 1265, 1366, 3819]);
+/** Giá trị không vừa cột: quá dài, vượt khoảng số, sai ENUM, sai kiểu, trống, vi phạm CHECK hay trỏ tới bản ghi không có. */
+const INVALID_VALUE_ERRNOS = new Set([1406, 1264, 1265, 1366, 1048, 3819, 1452]);
+
+/** Xoá một bản ghi mà bảng khác còn trỏ tới (`ON DELETE RESTRICT`). */
+const STILL_REFERENCED = 1451;
 
 const GENERIC_MESSAGE = 'Đã có lỗi xảy ra ở máy chủ';
 
@@ -26,6 +29,10 @@ const translate = (err) => {
 
   if (isDuplicateKeyError(err)) {
     return { status: 409, message: 'Dữ liệu đã tồn tại.', code: 'DUPLICATE_KEY' };
+  }
+
+  if (err?.errno === STILL_REFERENCED) {
+    return { status: 409, message: 'Dữ liệu này đang được dùng ở nơi khác nên không xoá được.', code: 'STILL_REFERENCED' };
   }
 
   // Schema zod đã chặn gần hết; đây là chốt cuối khi giá trị vẫn không vừa cột.

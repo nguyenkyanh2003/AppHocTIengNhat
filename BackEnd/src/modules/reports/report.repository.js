@@ -1,56 +1,71 @@
-import Report from '../../../model/Report.js';
+import { database } from '../../shared/db/database.js';
+import { reports, users } from '../../shared/db/tables.js';
 
-/** Người gửi hiện trên màn quản trị (tên field tiếng Việt của model `User`). */
-const USER_FIELDS = 'HoTen Email TenDangNhap';
-const NEWEST_FIRST = { createdAt: -1, _id: -1 };
+/** Người gửi hiện trên màn quản trị. */
+const USER_FIELDS = ['HoTen', 'Email', 'TenDangNhap'];
+const NEWEST_FIRST = [
+  { column: reports.column('createdAt'), order: 'desc' },
+  { column: reports.column('_id'), order: 'desc' },
+];
 
-const countBy = (model, field) => model.aggregate([{ $group: { _id: `$${field}`, count: { $sum: 1 } } }]);
+const readWithUser = (row) => ({ ...reports.fromRow(row), user_id: users.refFrom(row, 'user') });
 
-/** Mọi truy vấn Mongoose của báo cáo. */
-export const createReportRepository = ({ Report: model }) => ({
-  async create(doc) {
-    return (await model.create(doc)).toObject();
-  },
+/** Mọi truy vấn MySQL của báo cáo. */
+export const createReportRepository = ({ db = database } = {}) => {
+  const rowsOf = () => db.on()(reports.name);
+  /** `user_id` là người gửi ({ _id, HoTen, Email, TenDangNhap }) thay vì mã. */
+  const withUser = () => rowsOf()
+    .join(users.name, users.column('_id'), reports.column('user_id'))
+    .select([...reports.columns(), ...users.refColumns('user', USER_FIELDS)]);
 
-  findPage({ filter, skip, limit, withUser }) {
-    const query = model.find(filter).sort(NEWEST_FIRST).skip(skip).limit(limit);
-    return (withUser ? query.populate('user_id', USER_FIELDS) : query).lean();
-  },
+  const countAll = async (filter = {}) => {
+    const [{ total }] = await rowsOf().where(reports.matching(filter)).count({ total: '*' });
+    return total;
+  };
+  const countBy = (field) => rowsOf().select({ _id: field }).count({ count: '*' }).groupBy(field).orderByRaw('CAST(?? AS CHAR)', [field]);
+  const findById = async (id) => reports.fromRow(await rowsOf().where({ id }).first());
 
-  count(filter) {
-    return model.countDocuments(filter);
-  },
+  return {
+    async create(doc) {
+      const row = reports.newRow(doc);
+      await rowsOf().insert(row);
+      return findById(row.id);
+    },
 
-  findById(id) {
-    return model.findById(id).lean();
-  },
+    async findPage({ filter, skip, limit, withUser: includeUser }) {
+      const query = includeUser ? withUser() : rowsOf();
+      const rows = await query.where(reports.matching(filter)).orderBy(NEWEST_FIRST).offset(skip).limit(limit);
+      return rows.map(includeUser ? readWithUser : reports.fromRow);
+    },
 
-  updateStatus({ id, set }) {
-    return model
-      .findByIdAndUpdate(id, { $set: set }, { returnDocument: 'after', runValidators: true })
-      .populate('user_id', USER_FIELDS)
-      .lean();
-  },
+    count: countAll,
+    findById,
 
-  deleteById(id) {
-    return model.findByIdAndDelete(id).lean();
-  },
+    /** `null` khi báo cáo đã bị xoá. */
+    async updateStatus({ id, set }) {
+      await rowsOf().where({ id }).update(reports.changes(set));
+      const row = await withUser().where(reports.matching({ _id: id })).first();
+      return row ? readWithUser(row) : null;
+    },
 
-  /** Đếm theo trạng thái/loại/mức ưu tiên, 10 báo cáo mới nhất và thời gian xử lý trung bình (ms). */
-  async stats() {
-    const [total, byStatus, byType, byPriority, recentReports, resolution] = await Promise.all([
-      model.countDocuments(),
-      countBy(model, 'status'),
-      countBy(model, 'type'),
-      countBy(model, 'priority'),
-      model.find().populate('user_id', USER_FIELDS).sort(NEWEST_FIRST).limit(10).lean(),
-      model.aggregate([
-        { $match: { status: 'resolved', resolved_at: { $ne: null } } },
-        { $group: { _id: null, avgMs: { $avg: { $subtract: ['$resolved_at', '$createdAt'] } } } },
-      ]),
-    ]);
-    return { total, byStatus, byType, byPriority, recentReports, avgResolutionMs: resolution[0]?.avgMs ?? null };
-  },
-});
+    async deleteById(id) {
+      return (await rowsOf().where({ id }).delete()) > 0;
+    },
 
-export const reportRepository = createReportRepository({ Report });
+    /** Đếm theo trạng thái/loại/mức ưu tiên, 10 báo cáo mới nhất và thời gian xử lý trung bình (ms). */
+    async stats() {
+      const [total, byStatus, byType, byPriority, recent, [resolution]] = await Promise.all([
+        countAll(),
+        countBy('status'),
+        countBy('type'),
+        countBy('priority'),
+        withUser().orderBy(NEWEST_FIRST).limit(10),
+        rowsOf().where({ status: 'resolved' }).whereNotNull('resolved_at')
+          .select(db.on().raw('AVG(TIMESTAMPDIFF(MICROSECOND, created_at, resolved_at)) / 1000 AS avgMs')),
+      ]);
+      return { total, byStatus, byType, byPriority, recentReports: recent.map(readWithUser), avgResolutionMs: resolution.avgMs };
+    },
+  };
+};
+
+export const reportRepository = createReportRepository();

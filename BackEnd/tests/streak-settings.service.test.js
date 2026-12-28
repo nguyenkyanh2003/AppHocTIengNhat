@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createStreakSettingsRepository } from '../src/modules/streaks/streak-settings.repository.js';
 import { createStreakSettingsService } from '../src/modules/streaks/streak-settings.service.js';
 
 const USER = 'u1';
@@ -150,59 +149,4 @@ test('giá trị sai bị chặn ở service dù đã qua lớp validate', async
   for (const changes of [{ daily_goal_xp: 25 }, { reminder_time: '22:30' }, { reminder_enabled: 'yes' }, {}]) {
     await assert.rejects(service.update(USER, changes), (error) => error.status === 400, JSON.stringify(changes));
   }
-});
-
-// --- repository ----------------------------------------------------------------
-
-const fakeModel = ({ result = null, createError = null } = {}) => {
-  const calls = [];
-  return {
-    calls,
-    findOne: (filter) => {
-      calls.push(['findOne', filter]);
-      return { lean: async () => result };
-    },
-    create: async (docs) => {
-      calls.push(['create', docs]);
-      if (createError) throw createError;
-      return docs.map((doc) => ({ toObject: () => ({ _id: 's1', ...doc }) }));
-    },
-    findOneAndUpdate: async (filter, update, options) => {
-      calls.push(['findOneAndUpdate', filter, update, options]);
-      return result;
-    },
-  };
-};
-
-test('repository tạo bản đầu với revision 1, trùng user thì trả null', async () => {
-  const model = fakeModel();
-  const saved = await createStreakSettingsRepository({ StreakSettings: model }).create({
-    userId: USER,
-    fields: { reminder_enabled: true },
-  });
-  assert.deepEqual(model.calls[0], ['create', [{ user: USER, reminder_enabled: true, revision: 1 }]]);
-  assert.equal(saved.revision, 1);
-
-  const duplicate = Object.assign(new Error('E11000'), { code: 11000 });
-  const raced = createStreakSettingsRepository({ StreakSettings: fakeModel({ createError: duplicate }) });
-  assert.equal(await raced.create({ userId: USER, fields: {} }), null);
-
-  const broken = createStreakSettingsRepository({ StreakSettings: fakeModel({ createError: new Error('mất kết nối') }) });
-  await assert.rejects(broken.create({ userId: USER, fields: {} }), /mất kết nối/);
-});
-
-test('repository CAS theo revision và tăng revision trong cùng lệnh ghi', async () => {
-  const model = fakeModel({ result: { revision: 5 } });
-  await createStreakSettingsRepository({ StreakSettings: model }).cas({
-    userId: USER,
-    expectedRevision: 4,
-    patch: { reminder_time: '08:00' },
-  });
-
-  const [, filter, update, options] = model.calls[0];
-  assert.deepEqual(filter, { user: USER, revision: 4 });
-  assert.deepEqual(update, { $set: { reminder_time: '08:00' }, $inc: { revision: 1 } });
-  assert.equal(options.returnDocument, 'after');
-  assert.equal(options.runValidators, true);
-  assert.equal(options.lean, true);
 });

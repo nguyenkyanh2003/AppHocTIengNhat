@@ -36,7 +36,7 @@ test('yêu cầu giao dịch gắn với người đang đăng nhập và luôn 
 });
 
 test('mã thanh toán đã dùng là 409, không phải lỗi máy chủ', async () => {
-  const duplicate = Object.assign(new Error('E11000 duplicate key'), { code: 11000 });
+  const duplicate = Object.assign(new Error('Duplicate entry'), { errno: 1062 });
   const { service: transactions } = service({ create: duplicate });
 
   await assert.rejects(
@@ -45,6 +45,9 @@ test('mã thanh toán đã dùng là 409, không phải lỗi máy chủ', async
   );
 });
 
+/** Tiêu chí `undefined` là không lọc (`defineTable().matching`). */
+const NO_FILTER = { status: undefined, type: undefined, user: undefined, createdFrom: undefined, createdTo: undefined };
+
 test('danh sách quản trị không truyền bộ lọc nào thì không tự thêm điều kiện', async () => {
   const { calls, service: transactions } = service({ findPage: [{ _id: ID }], count: 41 });
 
@@ -52,8 +55,8 @@ test('danh sách quản trị không truyền bộ lọc nào thì không tự t
 
   assert.deepEqual(page, { items: [{ _id: ID }], total: 41, page: 3, limit: 20 });
   assert.deepEqual(calls, [
-    ['findPage', { filter: {}, skip: 40, limit: 20 }],
-    ['count', {}],
+    ['findPage', { filter: NO_FILTER, skip: 40, limit: 20 }],
+    ['count', NO_FILTER],
   ]);
 });
 
@@ -65,8 +68,10 @@ test('danh sách quản trị lọc theo trạng thái, loại, người dùng v
   await transactions.listAll({ page: 1, limit: 20, status: 'pending', type: 'DEPOSIT', userId: 'u2', startDate });
   await transactions.listAll({ page: 1, limit: 20, startDate, endDate });
 
-  assert.deepEqual(calls[0][1].filter, { status: 'pending', type: 'DEPOSIT', user: 'u2', createdAt: { $gte: startDate } });
-  assert.deepEqual(calls[2][1].filter, { createdAt: { $gte: startDate, $lte: endDate } });
+  assert.deepEqual(calls[0][1].filter, {
+    status: 'pending', type: 'DEPOSIT', user: 'u2', createdFrom: startDate, createdTo: undefined,
+  });
+  assert.deepEqual(calls[2][1].filter, { ...NO_FILTER, createdFrom: startDate, createdTo: endDate });
 });
 
 test('đổi trạng thái kèm ghi chú; ghi chú bỏ trống thì giữ ghi chú cũ', async () => {
@@ -82,7 +87,7 @@ test('đổi trạng thái kèm ghi chú; ghi chú bỏ trống thì giữ ghi c
 });
 
 test('chỉ hoàn tiền giao dịch đã hoàn thành; giao dịch đã kết thúc không mở lại được', async () => {
-  const { calls, service: transactions } = service({ updateStatus: null, exists: { _id: ID } });
+  const { calls, service: transactions } = service({ updateStatus: null, exists: true });
 
   await assert.rejects(transactions.updateStatus({ id: ID, status: 'refunded' }), { status: 409, code: 'TRANSACTION_STATUS_CONFLICT' });
   await assert.rejects(transactions.updateStatus({ id: ID, status: 'pending' }), { status: 409 });
@@ -91,7 +96,7 @@ test('chỉ hoàn tiền giao dịch đã hoàn thành; giao dịch đã kết t
 });
 
 test('đổi trạng thái giao dịch không tồn tại là 404', async () => {
-  const { service: transactions } = service({ updateStatus: null, exists: null });
+  const { service: transactions } = service({ updateStatus: null, exists: false });
 
   await assert.rejects(
     transactions.updateStatus({ id: ID, status: 'completed' }),

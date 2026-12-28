@@ -1,9 +1,6 @@
 import { ApiError } from '../../shared/http/api-error.js';
 import { toSkip } from '../../shared/http/pagination.js';
-import { escapeRegExp } from '../../shared/utils/regexp.js';
 import { notebookRepository } from './notebook.repository.js';
-
-const SEARCHED_FIELDS = ['title', 'content'];
 
 /** Ghi chú của người khác cũng là "không tìm thấy": không lộ việc id đó có tồn tại. */
 const found = (note) => {
@@ -12,14 +9,9 @@ const found = (note) => {
 };
 
 export const createNotebookService = ({ repository }) => ({
-  /** Từ khoá khớp nguyên văn, không phân biệt hoa thường: `C++` không thành biểu thức. */
+  /** Từ khoá khớp nguyên văn trong tiêu đề hoặc nội dung, không phân biệt hoa thường. */
   async list({ userId, page, limit, type, search }) {
-    const pattern = search && { $regex: escapeRegExp(search), $options: 'i' };
-    const filter = {
-      user_id: userId,
-      ...(type && { type }),
-      ...(pattern && { $or: SEARCHED_FIELDS.map((field) => ({ [field]: pattern })) }),
-    };
+    const filter = { user_id: userId, type, search };
     const [items, total] = await Promise.all([
       repository.findPage({ filter, skip: toSkip({ page, limit }), limit }),
       repository.count(filter),

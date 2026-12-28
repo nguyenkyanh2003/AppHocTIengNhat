@@ -38,23 +38,11 @@ const fakeImages = () => {
 
 const AVATAR = '/uploads/avatars/cu.png';
 
-/**
- * `erased`: hồ sơ mà kho dữ liệu tài khoản giả trả về khi xoá (`null` là không có
- * tài khoản). Transaction giả chạy thẳng hàm với một session cố định.
- */
-const build = (results, { erased = { ...USER, AnhDaiDien: AVATAR } } = {}) => {
+const build = (results) => {
   const fake = fakeRepository(results);
   const images = fakeImages();
-  const erasures = [];
   const service = createUserService({
     repository: fake.repository,
-    accountData: {
-      async eraseAccount(args) {
-        erasures.push(args);
-        return erased;
-      },
-    },
-    unitOfWork: { run: (fn) => fn({ session: 'phien' }) },
     passwordHasher: {
       hash: async (plain) => `hashed:${plain}`,
       compare: async (plain, hashed) => hashed === `hashed:${plain}`,
@@ -62,7 +50,7 @@ const build = (results, { erased = { ...USER, AnhDaiDien: AVATAR } } = {}) => {
     now: () => NOW,
     images,
   });
-  return { ...fake, images, erasures, service };
+  return { ...fake, images, service };
 };
 
 const asUser = { _id: ME, VaiTro: 'user' };
@@ -78,7 +66,7 @@ test('đăng ký: băm mật khẩu, mặc định N5 và vai trò người họ
   const { calls, service } = build({
     usernameTaken: false,
     emailTaken: false,
-    create: (doc) => ({ _id: ME, ...doc, __v: 0 }),
+    create: (doc) => ({ _id: ME, ...doc }),
   });
 
   const user = await service.register({ username: 'an', hoTen: 'Nguyễn An', email: 'an@example.com', password: '12345678' });
@@ -90,11 +78,9 @@ test('đăng ký: băm mật khẩu, mặc định N5 và vai trò người họ
     MatKhau: 'hashed:12345678',
     TrinhDo: 'N5',
     VaiTro: 'user',
-    NgayTao: NOW,
     LanDangNhapCuoi: NOW,
   }]);
   assert.equal('MatKhau' in user, false);
-  assert.equal('__v' in user, false);
 });
 
 test('đăng ký: tên đăng nhập hay email đã dùng là 409', async () => {
@@ -184,19 +170,12 @@ test('quản trị: lọc người dùng theo từ khoá nguyên văn, vai trò,
 
   await service.adminList({ page: 1, limit: 20, search: 'an (N5)', role: 'user', status: 'active', trinhDo: 'N5' });
 
-  const pattern = { $regex: 'an \\(N5\\)', $options: 'i' };
-  assert.deepEqual(calls[0][1].filter, {
-    VaiTro: 'user',
-    TrangThai: 'active',
-    TrinhDo: 'N5',
-    $or: [{ HoTen: pattern }, { Email: pattern }, { TenDangNhap: pattern }],
-  });
+  assert.deepEqual(calls[0][1].filter, { VaiTro: 'user', TrangThai: 'active', TrinhDo: 'N5', search: 'an (N5)' });
 });
 
-test('quản trị: XP và chuỗi ngày lấy từ streak thật, không từ trường cũ của User', async () => {
-  const legacy = { ...USER, DiemTichLuy: 0, StreakHienTai: 0, StreakDaiNhat: 0, TongThoiGianHoc: 0 };
+test('quản trị: danh sách kèm XP và chuỗi ngày, người chưa học là 0', async () => {
   const { calls, service } = build({
-    findPage: [legacy, { ...legacy, _id: OTHER }],
+    findPage: [USER, { ...USER, _id: OTHER }],
     count: 2,
     streakSummaries: new Map([[ME, { total_xp: 120, current_streak: 3 }]]),
   });
@@ -208,17 +187,6 @@ test('quản trị: XP và chuỗi ngày lấy từ streak thật, không từ t
     items.map(({ _id, total_xp: xp, current_streak: streak }) => [_id, xp, streak]),
     [[ME, 120, 3], [OTHER, 0, 0]],
   );
-  for (const field of ['DiemTichLuy', 'StreakHienTai', 'StreakDaiNhat', 'TongThoiGianHoc']) {
-    assert.ok(!(field in items[0]), `${field} là trường cũ không ai ghi, không được trả ra`);
-  }
-});
-
-test('hồ sơ không trả các trường XP/chuỗi ngày cũ (luôn 0, gây hiểu nhầm)', async () => {
-  const { service } = build({ findPublicById: { ...USER, DiemTichLuy: 0, StreakHienTai: 0, TongThoiGianHoc: 0 } });
-
-  const profile = await service.profile({ actor: asUser, userId: ME });
-
-  assert.ok(!('DiemTichLuy' in profile) && !('StreakHienTai' in profile) && !('TongThoiGianHoc' in profile));
 });
 
 test('quản trị: sửa người dùng đổi tên trường sang model; không có 404', async () => {
@@ -242,23 +210,25 @@ test('quản trị không tự hạ quyền hay khoá mình, để hệ thống 
 });
 
 test('quản trị: xoá một người là xoá cả dữ liệu học; không tự xoá mình; người không có là 404', async () => {
-  const { erasures, images, service } = build({});
+  const { calls, images, service } = build({ deleteById: { ...USER, AnhDaiDien: AVATAR } });
 
   await service.adminRemove({ actor: asAdmin, userId: ME });
-  assert.deepEqual(erasures, [{ userId: ME, session: 'phien' }], 'xoá trong một transaction');
+  assert.deepEqual(calls, [['deleteById', ME]]);
   assert.deepEqual(images.calls, [['remove', AVATAR]], 'xoá tài khoản thì xoá luôn ảnh đại diện');
 
   await assert.rejects(service.adminRemove({ actor: asAdmin, userId: OTHER }), rejectsWith(400));
-  await assert.rejects(build({}, { erased: null }).service.adminRemove({ actor: asAdmin, userId: ME }), rejectsWith(404));
+  await assert.rejects(build({ deleteById: null }).service.adminRemove({ actor: asAdmin, userId: ME }), rejectsWith(404));
 });
 
 test('tự xoá tài khoản: đúng mật khẩu thì xoá tài khoản cùng mọi dữ liệu học, rồi xoá ảnh', async () => {
-  const { calls, erasures, images, service } = build({ findById: { ...USER, MatKhau: 'hashed:dung-mat-khau' } });
+  const { calls, images, service } = build({
+    findById: { ...USER, MatKhau: 'hashed:dung-mat-khau' },
+    deleteById: { ...USER, AnhDaiDien: AVATAR },
+  });
 
   await service.deleteOwnAccount({ actor: asUser, password: 'dung-mat-khau' });
 
-  assert.deepEqual(calls, [['findById', ME]]);
-  assert.deepEqual(erasures, [{ userId: ME, session: 'phien' }]);
+  assert.deepEqual(calls, [['findById', ME], ['deleteById', ME]]);
   assert.deepEqual(images.calls, [['remove', AVATAR]]);
 });
 
@@ -277,8 +247,8 @@ test('tự xoá tài khoản: sai mật khẩu, tài khoản quản trị hay t�
   const gone = build({ findById: null });
   await assert.rejects(gone.service.deleteOwnAccount({ actor: asUser, password: 'bat-ky' }), rejectsWith(404));
 
-  for (const { erasures, images } of [wrong, admin, gone]) {
-    assert.deepEqual(erasures, []);
+  for (const { calls, images } of [wrong, admin, gone]) {
+    assert.equal(calls.some(([name]) => name === 'deleteById'), false);
     assert.deepEqual(images.calls, []);
   }
 });

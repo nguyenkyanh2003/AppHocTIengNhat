@@ -1,27 +1,29 @@
-import ActivityEvent from '../../../model/ActivityEvent.js';
+import { database } from '../../shared/db/database.js';
+import { activityEvents } from '../../shared/db/tables.js';
 
 /**
- * Đọc nhật ký hoạt động cho nhiệm vụ hằng ngày. Chỉ đọc: thưởng nhiệm vụ
- * được ghi qua `streakService.recordActivity`, cùng một đường với mọi XP khác.
- *
- * Dùng `find`/`distinct` chứ không `aggregate`: Mongoose chỉ ép `user` sang
- * ObjectId ở các lệnh này, một id dạng chuỗi lọt vào `$match` sẽ khớp 0 bản ghi.
+ * Đọc nhật ký hoạt động cho nhiệm vụ hằng ngày. Chỉ đọc: thưởng nhiệm vụ được ghi qua
+ * `streakService.recordActivity`, cùng một đường với mọi XP khác.
  */
-export const createQuestRepository = ({ ActivityEvent: eventModel = ActivityEvent } = {}) => ({
-  /** Event của một ngày — chỉ loại và XP, đủ để đếm. */
-  eventsOfDay({ userId, dayKey }) {
-    return eventModel.find({ user: userId, day_key: dayKey }).select('type xp_delta').lean();
-  },
+export const createQuestRepository = ({ db = database } = {}) => {
+  const eventsOf = (userId) => db.on()(activityEvents.name).where({ user_id: userId });
 
-  /** Các loại hoạt động đã có trong khoảng `[fromDay, beforeDay)`. */
-  typesBetween({ userId, fromDay, beforeDay }) {
-    return eventModel.distinct('type', { user: userId, day_key: { $gte: fromDay, $lt: beforeDay } });
-  },
+  return {
+    /** Event của một ngày — chỉ loại và XP, đủ để đếm. */
+    eventsOfDay({ userId, dayKey }) {
+      return eventsOf(userId).where({ day_key: dayKey }).select('type', 'xp_delta');
+    },
 
-  async hasEvent({ userId, eventKey }) {
-    return (await eventModel.exists({ user: userId, event_key: eventKey })) !== null;
-  },
-});
+    /** Các loại hoạt động đã có trong khoảng `[fromDay, beforeDay)`. */
+    typesBetween({ userId, fromDay, beforeDay }) {
+      return eventsOf(userId).where('day_key', '>=', fromDay).where('day_key', '<', beforeDay).distinct().pluck('type');
+    },
+
+    async hasEvent({ userId, eventKey }) {
+      return Boolean(await eventsOf(userId).where({ event_key: eventKey }).first('id'));
+    },
+  };
+};
 
 export const questRepository = createQuestRepository();
 

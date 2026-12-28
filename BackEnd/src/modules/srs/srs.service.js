@@ -1,6 +1,6 @@
 import { unitOfWork as defaultUnitOfWork } from '../../shared/db/unit-of-work.js';
 import { ApiError } from '../../shared/http/api-error.js';
-import { addDays, dayKey, STREAK_TIMEZONE } from '../streaks/streak-rules.js';
+import { addDays, dayKey, startOfDay } from '../streaks/streak-rules.js';
 import { streakService } from '../streaks/streak.service.js';
 import { toSrsProgressDto } from './srs.dto.js';
 import { srsRepository } from './srs.repository.js';
@@ -34,12 +34,6 @@ const sameInstant = (a, b) => new Date(a).getTime() === new Date(b).getTime();
 export const FORECAST_DAYS = 7;
 
 const HOUR_IN_MS = 60 * 60 * 1000;
-
-/**
- * 0 giờ của một ngày theo giờ Việt Nam — cùng múi với chuỗi ngày học
- * (`STREAK_TIMEZONE`), không đổi giờ theo mùa nên offset cố định.
- */
-const startOfDay = (key) => new Date(`${key}T00:00:00+07:00`);
 
 export const createSrsService = ({
   repository = srsRepository,
@@ -88,7 +82,6 @@ export const createSrsService = ({
         userId,
         itemType,
         until: startOfDay(addDays(today, FORECAST_DAYS)),
-        timeZone: STREAK_TIMEZONE,
       }),
       repository.countDueBetween({ userId, itemType, after: now, until: new Date(now.getTime() + 24 * HOUR_IN_MS) }),
     ]);
