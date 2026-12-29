@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { paginationQuery } from '../../shared/http/pagination.js';
-import { objectId, optionalQuery } from '../../shared/http/schemas.js';
+import { recordId, optionalQuery } from '../../shared/http/schemas.js';
 
 /** Khớp ENUM `notebooks.type` trong `db/schema.sql`. */
 export const NOTE_TYPES = ['general', 'vocabulary', 'grammar', 'kanji', 'lesson'];
@@ -26,7 +26,7 @@ export const listQuery = paginationQuery.extend({
   search: optionalQuery(z.string().trim().min(1).max(100)),
 });
 
-export const idParams = z.object({ id: objectId });
+export const idParams = z.object({ id: recordId });
 
 /** Chủ ghi chú do server đặt; trường lạ trong body (kể cả `user_id`) bị bỏ. */
 export const createBody = z.object({

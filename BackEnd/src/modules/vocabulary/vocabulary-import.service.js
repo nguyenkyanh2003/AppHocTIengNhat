@@ -17,7 +17,7 @@ const REQUIRED_HEADERS = [
 ];
 
 /**
- * Chuyển các dòng đã đọc từ Excel thành document từ vựng.
+ * Chuyển các dòng đã đọc từ Excel thành bản ghi từ vựng.
  *
  * Hàm thuần: nhận mảng object theo header, trả về mảng sẵn sàng insert. Dòng
  * thiếu cột bắt buộc bị bỏ qua, đúng như hành vi trước đây.

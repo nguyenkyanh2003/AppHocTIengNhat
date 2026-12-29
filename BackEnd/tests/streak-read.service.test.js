@@ -107,7 +107,7 @@ test('summary of a user with no streak yet is all zeros and writes nothing', asy
 });
 
 test('summary derives level from total_xp instead of trusting the stored level', async () => {
-  // Đường ghi mới chỉ cộng `total_xp`; `level` lưu trong document là của cơ chế
+  // Đường ghi mới chỉ cộng `total_xp`; `level` lưu trong bảng là của cơ chế
   // cũ và sẽ đứng yên. Đọc nó ra là hiển thị level sai.
   const repository = readOnlyRepository({
     summary: { _id: 's1', user: USER, total_xp: 253, level: 1, current_streak: 2, longest_streak: 4, last_activity_day: TODAY },

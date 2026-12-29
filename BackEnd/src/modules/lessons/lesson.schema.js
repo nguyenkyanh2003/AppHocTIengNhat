@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { paginationQuery } from '../../shared/http/pagination.js';
-import { JLPT_LEVELS, jlptLevel, objectId, optionalQuery } from '../../shared/http/schemas.js';
+import { JLPT_LEVELS, jlptLevel, recordId, optionalQuery } from '../../shared/http/schemas.js';
 import { SITUATIONS } from './situation-catalog.js';
 
 export const LEVELS = JLPT_LEVELS;
@@ -38,7 +38,7 @@ export const situationsQuery = z.object({
   level: optionalQuery(level),
 });
 
-export const idParams = z.object({ id: objectId });
+export const idParams = z.object({ id: recordId });
 
 
 export const createBody = z.preprocess(

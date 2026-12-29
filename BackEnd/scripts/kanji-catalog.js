@@ -106,7 +106,7 @@ export const pickExamples = (character, level, vocabularies) => {
 };
 
 /**
- * Document Kanji đầy đủ cho một chữ mới. [vietnamese] là `[hanviet, nghĩa]` soạn
+ * Bản ghi Kanji đầy đủ cho một chữ mới. [vietnamese] là `[hanviet, nghĩa]` soạn
  * tay (N5–N4); không có thì lấy âm Hán Việt đầu tiên của KANJIDIC2 và để nghĩa
  * tiếng Việt trống (app hiện nghĩa tiếng Anh).
  */

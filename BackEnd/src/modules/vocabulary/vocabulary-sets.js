@@ -9,7 +9,7 @@ import {
  * Chia từ vựng của một cấp thành các **bộ học** khoảng 20 từ.
  *
  * Bộ không lưu trong DB mà được tính lại từ `topic` / `word_type` /
- * `difficulty` mỗi lần hỏi. Lưu bộ thành collection riêng thì mỗi lần nhập
+ * `difficulty` mỗi lần hỏi. Lưu bộ thành bảng riêng thì mỗi lần nhập
  * thêm từ hay sửa nhãn lại phải đồng bộ hai nơi; tính lại thì một cấp chỉ
  * khoảng 1.000 từ, rẻ, và luôn khớp dữ liệu.
  *

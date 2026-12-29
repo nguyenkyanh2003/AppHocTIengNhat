@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { paginationQuery } from '../../shared/http/pagination.js';
-import { jlptLevel, objectId, optionalQuery } from '../../shared/http/schemas.js';
+import { jlptLevel, recordId, optionalQuery } from '../../shared/http/schemas.js';
 
 /**
  * Độ dài tối thiểu của mật khẩu — **một** ngưỡng cho đăng ký, đặt lại và đổi
@@ -102,7 +102,7 @@ export const resetPasswordBody = z.object({
   newPassword,
 });
 
-export const changePasswordParams = z.object({ id: objectId });
+export const changePasswordParams = z.object({ id: recordId });
 
 /**
  * `oldPassword` không bắt buộc ở tầng schema vì admin đổi mật khẩu tài khoản
@@ -122,9 +122,9 @@ export const GENDERS = ['Nam', 'Nữ', 'Khác'];
 const nonEmpty = (schema) => schema.refine((changes) => Object.keys(changes).length > 0, 'Không có gì để cập nhật.');
 const optionalText = (max) => z.string().trim().max(max);
 
-export const idParams = z.object({ id: objectId });
+export const idParams = z.object({ id: recordId });
 
-export const avatarParams = z.object({ userID: objectId });
+export const avatarParams = z.object({ userID: recordId });
 
 /**
  * Một ngày trên lịch, không phải một thời điểm. App gửi nửa đêm theo giờ máy người dùng mà

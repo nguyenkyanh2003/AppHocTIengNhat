@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { paginationQuery } from '../../shared/http/pagination.js';
-import { jlptLevel, lessonRef, objectId, optionalQuery } from '../../shared/http/schemas.js';
+import { jlptLevel, lessonRef, recordId, optionalQuery } from '../../shared/http/schemas.js';
 
 const required = (label) => z.string().trim().min(1, `Vui lòng nhập ${label}.`);
 const text = z.string().trim();
@@ -22,7 +22,7 @@ export const listQuery = paginationQuery.extend({
   sortBy: optionalQuery(z.enum(['course', 'title', 'newest'])),
 });
 
-export const idParams = z.object({ id: objectId });
+export const idParams = z.object({ id: recordId });
 
 /** Tên trường giữ như form quản trị và file CSV đang gửi (`lessonID`, `relatedGrammar`). */
 export const createBody = z.object({
@@ -35,7 +35,7 @@ export const createBody = z.object({
   examples: examples.default([]),
   difficulty: difficulty.default(3),
   lessonID: lessonRef.optional(),
-  relatedGrammar: z.array(objectId).default([]),
+  relatedGrammar: z.array(recordId).default([]),
 });
 
 /** Sửa chỉ ghi trường được gửi, nên không có `.default()` ở đây. */
@@ -50,6 +50,6 @@ export const updateBody = z
     examples: examples.optional(),
     difficulty: difficulty.optional(),
     lessonID: lessonRef.optional(),
-    relatedGrammar: z.array(objectId).optional(),
+    relatedGrammar: z.array(recordId).optional(),
   })
   .refine((changes) => Object.keys(changes).length > 0, 'Không có gì để cập nhật.');

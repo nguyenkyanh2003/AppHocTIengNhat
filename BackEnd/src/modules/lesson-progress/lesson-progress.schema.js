@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { objectId } from '../../shared/http/schemas.js';
+import { recordId } from '../../shared/http/schemas.js';
 
 export const ITEM_TYPES = ['vocabulary', 'grammar', 'kanji'];
 
-export const lessonIdParams = z.object({ lessonId: objectId });
+export const lessonIdParams = z.object({ lessonId: recordId });
 
 /**
  * `completed` phải là boolean thật.
@@ -14,6 +14,6 @@ export const lessonIdParams = z.object({ lessonId: objectId });
  */
 export const updateBody = z.object({
   item_type: z.enum(ITEM_TYPES),
-  item_id: objectId,
+  item_id: recordId,
   completed: z.boolean(),
 });

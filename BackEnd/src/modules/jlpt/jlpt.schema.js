@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
 import { paginationQuery } from '../../shared/http/pagination.js';
-import { jlptLevel, objectId, optionalQuery } from '../../shared/http/schemas.js';
+import { jlptLevel, recordId, optionalQuery } from '../../shared/http/schemas.js';
 
 export const PRACTICE_TYPES = ['moji_goi', 'bunpou', 'dokkai', 'choukai'];
 
-export const idParams = z.object({ id: objectId });
+export const idParams = z.object({ id: recordId });
 
 export const listQuery = paginationQuery.extend({
   level: optionalQuery(jlptLevel),

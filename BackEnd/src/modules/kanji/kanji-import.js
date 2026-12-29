@@ -51,7 +51,7 @@ const problemOf = (doc, firstLineOf) => {
 };
 
 /**
- * Hàm thuần: dòng Excel -> document Kanji, kèm lỗi của từng dòng sai.
+ * Hàm thuần: dòng Excel -> bản ghi Kanji, kèm lỗi của từng dòng sai.
  *
  * Số dòng tính như trên Excel (header là dòng 1) để người nhập tìm lại được.
  * Có lỗi nào thì người gọi bỏ cả file — nhập một nửa file còn khó sửa hơn.

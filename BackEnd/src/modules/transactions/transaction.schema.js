@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { paginationQuery } from '../../shared/http/pagination.js';
-import { objectId, optionalQuery } from '../../shared/http/schemas.js';
+import { recordId, optionalQuery } from '../../shared/http/schemas.js';
 
 /** Khớp các ENUM của bảng `transactions` trong `db/schema.sql`. */
 export const TRANSACTION_TYPES = ['SUBSCRIPTION', 'DEPOSIT', 'SPEND', 'REWARD'];
@@ -12,7 +12,7 @@ export const PAYMENT_METHODS = ['BANK', 'MOMO', 'VNPAY', 'CARD', 'NONE'];
 const status = z.enum(TRANSACTION_STATUSES);
 const type = z.enum(TRANSACTION_TYPES);
 
-export const idParams = z.object({ id: objectId });
+export const idParams = z.object({ id: recordId });
 
 /** Người dùng và trạng thái do server đặt; trường lạ trong body bị bỏ. */
 export const createBody = z.object({
@@ -30,7 +30,7 @@ export const adminQuery = paginationQuery
   .extend({
     status: optionalQuery(status),
     type: optionalQuery(type),
-    userId: optionalQuery(objectId),
+    userId: optionalQuery(recordId),
     startDate: optionalQuery(z.coerce.date()),
     endDate: optionalQuery(z.coerce.date()),
   })

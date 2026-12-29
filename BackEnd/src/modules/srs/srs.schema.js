@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { ITEM_TYPES } from './srs-scheduling.js';
-import { objectId } from '../../shared/http/schemas.js';
+import { recordId } from '../../shared/http/schemas.js';
 
 /**
  * Schema của sáu route SRS (spec SRS §3.3–3.4, §6; spec Kanji SRS §2).
@@ -31,7 +31,7 @@ const expectedNextReview = z.iso.datetime().transform((value) => new Date(value)
 const excludedCardIds = z
   .string()
   .transform((value) => [...new Set(value.split(',').map((id) => id.trim()).filter(Boolean))])
-  .pipe(z.array(objectId).max(MAX_EXCLUDED_CARDS));
+  .pipe(z.array(recordId).max(MAX_EXCLUDED_CARDS));
 
 export const itemTypeQuery = z.strictObject({ item_type: itemTypeFilter });
 
@@ -45,13 +45,13 @@ export const dueQuery = z.strictObject({
 });
 
 export const reviewBody = z.strictObject({
-  item_id: objectId,
+  item_id: recordId,
   item_type: itemType,
   is_correct: z.boolean(),
   expected_next_review: expectedNextReview,
 });
 
-export const itemParams = z.strictObject({ itemId: objectId });
+export const itemParams = z.strictObject({ itemId: recordId });
 
 export const resetBody = z.strictObject({
   item_type: itemType,

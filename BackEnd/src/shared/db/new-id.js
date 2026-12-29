@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
  * Mã bản ghi: 24 ký tự hex, bốn byte đầu là giây tạo, rồi năm byte riêng của tiến
  * trình và một bộ đếm ba byte.
  *
- * Cùng dạng với mã đã có từ trước, nên `objectId` trong `schemas.js`, phiên đăng nhập
+ * Cùng dạng với mã đã có từ trước, nên `recordId` trong `schemas.js`, phiên đăng nhập
  * và app đang cài không phải đổi. Mã tăng dần theo thời gian: sắp theo `id` cũng là
  * sắp theo lúc tạo.
  */

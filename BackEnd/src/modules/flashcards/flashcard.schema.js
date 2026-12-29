@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { paginationQuery } from '../../shared/http/pagination.js';
-import { objectId } from '../../shared/http/schemas.js';
+import { recordId } from '../../shared/http/schemas.js';
 
 /** Khớp các ENUM của bảng `flashcard_decks` trong `db/schema.sql`. */
 export const DECK_CATEGORIES = ['vocabulary', 'kanji', 'grammar', 'custom', 'other'];
@@ -19,7 +19,7 @@ const deckFields = {
   category: z.enum(DECK_CATEGORIES),
   level: z.enum(DECK_LEVELS),
   /** Bộ chứa bộ này; `null` là đưa ra ngoài cùng. */
-  parent: objectId.nullable(),
+  parent: recordId.nullable(),
 };
 
 const cardFields = {
@@ -33,9 +33,9 @@ const nonEmpty = (schema) => schema.refine((changes) => Object.keys(changes).len
 
 export const listQuery = paginationQuery;
 
-export const deckParams = z.object({ id: objectId });
+export const deckParams = z.object({ id: recordId });
 
-export const cardParams = z.object({ deckId: objectId, cardId: objectId });
+export const cardParams = z.object({ deckId: recordId, cardId: recordId });
 
 /** Chủ bộ thẻ do server đặt; trường lạ trong body (kể cả `user`) bị bỏ. */
 export const createDeckBody = z.object({

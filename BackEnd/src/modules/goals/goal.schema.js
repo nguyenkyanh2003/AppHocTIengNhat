@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { objectId } from '../../shared/http/schemas.js';
+import { recordId } from '../../shared/http/schemas.js';
 
 /** Khớp ENUM `learning_goals.type` trong `db/schema.sql`. */
 export const GOAL_TYPES = ['lessons', 'vocabulary', 'kanji'];
@@ -26,7 +26,7 @@ const deadline = z
     return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
   }, 'Hạn không phải một ngày có thật.');
 
-export const idParams = z.object({ id: objectId });
+export const idParams = z.object({ id: recordId });
 
 /** `strict`: trường lạ (kể cả `current_value` của bản mẫu cũ) là 400, không bị lờ đi. */
 export const createBody = z.strictObject({

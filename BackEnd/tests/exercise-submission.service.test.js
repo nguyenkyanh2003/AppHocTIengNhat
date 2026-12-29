@@ -202,9 +202,8 @@ test('mọi lệnh ghi của một lần nộp dùng chung một session', async
 });
 
 test('bộ đếm lượt làm tăng sau khi lượt nộp đã commit, ngoài transaction', async () => {
-  // Mọi lượt nộp một bài, của mọi người học, đều ghi vào cùng document bài tập.
-  // Tăng trong transaction thì cả lớp nộp cùng lúc sẽ xung đột ghi, hết lượt
-  // thử lại và nhận 500 — đo được trên Atlas với 6 lượt nộp đồng thời.
+  // Mọi lượt nộp một bài, của mọi người học, đều ghi vào cùng dòng của bảng `exercises`.
+  // Tăng trong giao dịch thì cả lớp nộp cùng lúc phải chờ nhau giữ khoá dòng đó.
   const repository = fakeRepository();
   await submit(buildService(repository));
 

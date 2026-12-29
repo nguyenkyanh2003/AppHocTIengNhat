@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { paginationQuery } from '../../shared/http/pagination.js';
-import { jlptLevel, lessonRef, objectId, optionalQuery } from '../../shared/http/schemas.js';
+import { jlptLevel, lessonRef, recordId, optionalQuery } from '../../shared/http/schemas.js';
 
 const required = (label) => z.string().trim().min(1, `Vui lòng nhập ${label}.`);
 const readings = z.array(z.string().trim().min(1)).max(20);
@@ -13,7 +13,7 @@ const example = z.object({
 });
 const examples = z.array(example).max(20, 'Tối đa 20 ví dụ.');
 
-export const idParams = z.object({ id: objectId });
+export const idParams = z.object({ id: recordId });
 
 /** Số bộ thủ Khang Hy (1–214), xem `kanji-radicals.js`. */
 const radicalNumber = z.coerce.number().int().min(1).max(214);

@@ -4,7 +4,7 @@ import 'vocabulary.dart';
 ///
 /// N5–N4 chia theo chủ đề ("Ăn uống"), N3–N1 chia theo từ loại và độ khó
 /// ("Cơ bản" · "Động từ"). Bộ không lưu trong DB mà được tính từ nhãn của
-/// từ, nên [id] là mã đọc được như `N5.food.1`, không phải ObjectId.
+/// từ, nên [id] là mã đọc được như `N5.food.1`, không phải mã 24 ký tự của bản ghi.
 class VocabularySet {
   const VocabularySet({
     required this.id,

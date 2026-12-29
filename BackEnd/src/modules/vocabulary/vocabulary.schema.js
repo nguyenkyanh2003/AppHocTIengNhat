@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { paginationQuery } from '../../shared/http/pagination.js';
-import { jlptLevel, lessonRef, objectId, optionalQuery } from '../../shared/http/schemas.js';
+import { jlptLevel, lessonRef, recordId, optionalQuery } from '../../shared/http/schemas.js';
 import { SET_ID_PATTERN } from './vocabulary-sets.js';
 
 const level = jlptLevel;
@@ -24,7 +24,7 @@ export const searchQuery = z.object({
   level: optionalQuery(level),
 });
 
-export const idParams = z.object({ id: objectId });
+export const idParams = z.object({ id: recordId });
 
 export const setListQuery = z.object({ level });
 
@@ -32,7 +32,7 @@ export const setIdParams = z.object({
   setId: z.string().regex(SET_ID_PATTERN, 'Mã bộ từ vựng không hợp lệ.'),
 });
 
-export const lessonIdParams = z.object({ lessonId: objectId });
+export const lessonIdParams = z.object({ lessonId: recordId });
 
 /** Từ không bắt buộc thuộc bài nào: phần lớn kho chưa chia bài (cột `lesson_id` để trống được). */
 export const createBody = z.object({
@@ -64,6 +64,6 @@ export const updateBody = z.object({
 });
 
 export const uploadBody = z.object({
-  lesson: objectId,
+  lesson: recordId,
   level,
 });

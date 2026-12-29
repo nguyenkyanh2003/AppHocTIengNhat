@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { paginationQuery } from '../../shared/http/pagination.js';
-import { objectId } from '../../shared/http/schemas.js';
+import { recordId } from '../../shared/http/schemas.js';
 
 /** Loại admin được chọn khi gửi tay. */
 export const SENDABLE_NOTIFICATION_TYPES = ['SYSTEM', 'LESSON', 'EXAM'];
@@ -21,7 +21,7 @@ export const listQuery = paginationQuery.extend({
   type: z.enum(NOTIFICATION_TYPES).optional(),
 });
 
-export const idParams = z.object({ id: objectId });
+export const idParams = z.object({ id: recordId });
 
 const content = {
   title: z.string().trim().min(1, 'Vui lòng nhập tiêu đề.').max(TITLE_MAX),
@@ -30,6 +30,6 @@ const content = {
 };
 
 /** `strict`: tên trường cũ (`NguoiHocID`, `TieuDe`...) là 400, không bị lờ đi rồi lưu thiếu. */
-export const sendBody = z.strictObject({ recipient_id: objectId, ...content });
+export const sendBody = z.strictObject({ recipient_id: recordId, ...content });
 
 export const broadcastBody = z.strictObject(content);

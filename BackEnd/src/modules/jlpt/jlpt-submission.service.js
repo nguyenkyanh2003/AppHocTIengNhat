@@ -8,9 +8,6 @@ import { jlptSubmissionRepository } from './jlpt-submission.repository.js';
  * Nộp đề JLPT: chấm, lưu kết quả gần nhất, ghi hoạt động học — trong một lượt
  * thi có định danh.
  *
- * Bản cũ không cộng XP cho việc thi (chỉ `upsert` một document streak rỗng với
- * trường `xp` không có trong schema), nên thi xong không được ghi nhận gì.
- *
  * Đỗ/trượt tính trên thang 180 của kỳ thi thật, có điểm sàn từng phần (xem
  * `jlpt-scale.js`), không còn so điểm thô với `pass_score` của đề.
  */

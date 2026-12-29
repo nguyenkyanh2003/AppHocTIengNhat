@@ -1,15 +1,15 @@
 import { z } from 'zod';
 
 import { paginationQuery } from '../../shared/http/pagination.js';
-import { jlptLevel, objectId, optionalQuery } from '../../shared/http/schemas.js';
+import { jlptLevel, recordId, optionalQuery } from '../../shared/http/schemas.js';
 
-export const idParams = z.object({ id: objectId });
+export const idParams = z.object({ id: recordId });
 
 export const levelParams = z.object({ level: jlptLevel });
 
-export const lessonParams = z.object({ lessonID: objectId });
+export const lessonParams = z.object({ lessonID: recordId });
 
-export const resultParams = z.object({ resultId: objectId });
+export const resultParams = z.object({ resultId: recordId });
 
 export const historyQuery = paginationQuery;
 
@@ -21,7 +21,7 @@ const required = (label) => z.string().trim().min(1, `Vui lòng nhập ${label}.
 export const adminQuery = paginationQuery.extend({
   level: optionalQuery(jlptLevel),
   type: optionalQuery(z.enum(EXERCISE_TYPES)),
-  lesson: optionalQuery(objectId),
+  lesson: optionalQuery(recordId),
   status: optionalQuery(z.enum(['active', 'hidden'])),
   search: optionalQuery(z.string().trim().min(1).max(100)),
 });
@@ -31,13 +31,13 @@ export const adminQuery = paginationQuery.extend({
  * chúng, đổi `_id` là người học xem lại bài cũ không còn thấy câu mình đã chọn.
  */
 const answerBody = z.object({
-  _id: objectId.optional(),
+  _id: recordId.optional(),
   content: required('nội dung đáp án').max(500),
   is_correct: z.boolean(),
 });
 
 const questionBody = z.object({
-  _id: objectId.optional(),
+  _id: recordId.optional(),
   content: required('nội dung câu hỏi').max(2000),
   explanation: z.string().trim().max(2000).optional(),
   answers: z
@@ -52,7 +52,7 @@ const questionBody = z.object({
 });
 
 const exerciseFields = {
-  lesson_id: objectId,
+  lesson_id: recordId,
   title: required('tên bài tập').max(200),
   type: z.enum(EXERCISE_TYPES),
   level: jlptLevel,
@@ -82,8 +82,8 @@ export const updateBody = z
  * trong `questions[]` của bài tập nên phải đúng dạng mã 24 ký tự hex.
  */
 export const checkBody = z.object({
-  question_id: objectId,
-  answer_id: objectId,
+  question_id: recordId,
+  answer_id: recordId,
 });
 
 /**

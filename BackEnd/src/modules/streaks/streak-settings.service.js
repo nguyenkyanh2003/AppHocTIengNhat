@@ -6,7 +6,7 @@ import { streakSettingsRepository } from './streak-settings.repository.js';
 /**
  * Đọc và lưu cài đặt mục tiêu ngày, nhắc học (spec §5.1, §5.3).
  *
- * Đọc không bao giờ tạo document: người chưa lưu gì nhận mặc định. Lưu là
+ * Đọc không bao giờ tạo dòng mới: người chưa lưu gì nhận mặc định. Lưu là
  * đọc – tính – ghi có điều kiện trên `revision`; thua thì đọc lại, vì mục tiêu
  * mới được tính **từ** mục tiêu đang có hiệu lực, không ghi đè mù được.
  */

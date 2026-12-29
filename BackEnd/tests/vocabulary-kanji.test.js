@@ -26,7 +26,7 @@ test('lệch số âm thì không đoán, để trống', () => {
   assert.deepEqual(breakdown.map((item) => item.hanviet), [null, null]);
 });
 
-test('document Kanji được ưu tiên và mang theo nghĩa', () => {
+test('bản ghi Kanji được ưu tiên và mang theo nghĩa', () => {
   const breakdown = buildKanjiBreakdown(
     { word: '学生', hanviet: 'HỌC SINH' },
     [{ _id: 'k1', character: '学', hanviet: 'HỌC', meaning: 'học' }],

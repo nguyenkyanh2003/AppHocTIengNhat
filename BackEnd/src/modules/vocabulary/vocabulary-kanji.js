@@ -2,13 +2,13 @@
  * Tách chữ Hán của một từ để màn chi tiết phân tích từng chữ.
  *
  * Nguồn dữ liệu theo thứ tự ưu tiên:
- * 1. Document `Kanji` của chữ đó (có âm Hán-Việt **và** nghĩa riêng).
+ * 1. Bản ghi `kanjis` của chữ đó (có âm Hán-Việt **và** nghĩa riêng).
  * 2. Âm Hán-Việt của cả từ, tách theo khoảng trắng: `学生` + "HỌC SINH" →
  *    学 = HỌC, 生 = SINH. Chỉ ghép khi số âm bằng số chữ Hán — "ĐOẠN/ĐOÁN
  *    TUYỆT" cho hai chữ thì ghép được, còn lệch số thì bỏ, vì ghép sai tệ hơn
  *    không ghép.
  *
- * Phần lớn từ chỉ có nguồn 2 (collection `Kanji` mới có vài chục chữ), nên
+ * Phần lớn từ chỉ có nguồn 2 (kho Kanji không có đủ mọi chữ), nên
  * `meaning` thường là `null` — giao diện phải chịu được điều đó.
  */
 

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
  * `data/listening/irodori.json` bằng `scripts/build-irodori-listening.py`.
  *
  * Nội dung cố định theo giáo trình nên đọc từ file một lần, không cần
- * collection. File âm thanh nằm ở `data/audio/` (không đưa vào git) và được
+ * bảng riêng. File âm thanh nằm ở `data/audio/` (không đưa vào git) và được
  * phục vụ tĩnh dưới `/media/listening/`.
  */
 export const LISTENING_AUDIO_ROOT = fileURLToPath(new URL('../../../data/audio/', import.meta.url));

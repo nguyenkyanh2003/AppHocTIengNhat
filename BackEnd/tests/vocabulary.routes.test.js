@@ -157,7 +157,7 @@ test('ApiError từ service được dịch sang đúng status', async () => {
 test('lỗi không lường trước vẫn là 500 với message chung', async () => {
   const app = buildApp({
     getById: async () => {
-      throw new Error('mongo down');
+      throw new Error('database down');
     },
   });
 
@@ -247,7 +247,7 @@ test('đánh dấu đã học trả về tiến độ và message', async () => 
   assert.equal(response.body.data.box, 1);
 });
 
-test('xoá một từ trả { deleted: true }, không trả lại document vừa xoá', async () => {
+test('xoá một từ trả { deleted: true }, không trả lại bản ghi vừa xoá', async () => {
   const app = buildApp({ remove: async () => undefined });
 
   const response = await request(app).delete(`/api/vocabulary/${VALID_ID}`);
