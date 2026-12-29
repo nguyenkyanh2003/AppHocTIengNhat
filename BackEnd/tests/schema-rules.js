@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 
-/** Đọc `db/schema.sql` để test đối chiếu mà không cần MySQL. */
-export const schemaSql = readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8');
+/** Đọc `db/schema.sql` để test đối chiếu mà không cần MySQL. Git trên Windows đổi xuống dòng thành CRLF, nên đưa về LF. */
+export const schemaSql = readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 
 const parseColumn = ([, name, type, rest]) => {
   const [, size] = /^(?:VAR)?CHAR\((\d+)\)$/.exec(type) ?? [];
