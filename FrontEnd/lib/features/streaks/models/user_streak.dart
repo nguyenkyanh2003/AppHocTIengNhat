@@ -11,7 +11,6 @@ class UserStreak {
   final int totalXP;
   final int level;
   final List<DateTime> activityDates;
-  final List<XPHistory> xpHistory;
   final int xpToNextLevel;
 
   /// Số ngày học đã xác minh theo luật mới (không gồm ngày legacy, ngày băng).
@@ -48,7 +47,6 @@ class UserStreak {
     required this.totalXP,
     required this.level,
     required this.activityDates,
-    required this.xpHistory,
     required this.xpToNextLevel,
     this.totalActiveDays = 0,
     this.lastActivityDay,
@@ -77,10 +75,6 @@ class UserStreak {
       activityDates: (json['activity_dates'] as List<dynamic>?)
               ?.map((date) => DateTime.tryParse(date.toString()))
               .whereType<DateTime>()
-              .toList() ??
-          [],
-      xpHistory: (json['xp_history'] as List<dynamic>?)
-              ?.map((item) => XPHistory.fromJson(item))
               .toList() ??
           [],
       xpToNextLevel: _int(json['xp_to_next_level'], 100),
@@ -113,7 +107,6 @@ class UserStreak {
       'level': level,
       'activity_dates':
           activityDates.map((date) => date.toIso8601String()).toList(),
-      'xp_history': xpHistory.map((item) => item.toJson()).toList(),
       'xp_to_next_level': xpToNextLevel,
       'total_active_days': totalActiveDays,
       'last_activity_day': lastActivityDay,

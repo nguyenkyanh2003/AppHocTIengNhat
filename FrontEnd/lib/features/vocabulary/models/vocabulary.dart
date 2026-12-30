@@ -12,7 +12,6 @@ class Vocabulary {
   final String? imageUrl;
   final String? lessonId;
   final List<VocabExample> examples;
-  final List<String> relatedKanjis;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final bool isLearned; // User đã học chưa
@@ -41,7 +40,6 @@ class Vocabulary {
     this.imageUrl,
     this.lessonId,
     this.examples = const [],
-    this.relatedKanjis = const [],
     this.createdAt,
     this.updatedAt,
     this.isLearned = false,
@@ -66,10 +64,6 @@ class Vocabulary {
       lessonId: json['lesson'] is Map ? json['lesson']['_id'] : json['lesson'],
       examples: (json['examples'] as List<dynamic>?)
               ?.map((e) => VocabExample.fromJson(e))
-              .toList() ??
-          [],
-      relatedKanjis: (json['related_kanjis'] as List<dynamic>?)
-              ?.map((e) => e.toString())
               .toList() ??
           [],
       createdAt:
@@ -107,7 +101,6 @@ class Vocabulary {
       'image_url': imageUrl,
       'lesson': lessonId,
       'examples': examples.map((e) => e.toJson()).toList(),
-      'related_kanjis': relatedKanjis,
       'createdAt': createdAt?.toIso8601String(),
       'updatedAt': updatedAt?.toIso8601String(),
     };
@@ -125,7 +118,6 @@ class Vocabulary {
     String? imageUrl,
     String? lessonId,
     List<VocabExample>? examples,
-    List<String>? relatedKanjis,
     DateTime? createdAt,
     DateTime? updatedAt,
     bool? isLearned,
@@ -144,7 +136,6 @@ class Vocabulary {
       imageUrl: imageUrl ?? this.imageUrl,
       lessonId: lessonId ?? this.lessonId,
       examples: examples ?? this.examples,
-      relatedKanjis: relatedKanjis ?? this.relatedKanjis,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       isLearned: isLearned ?? this.isLearned,

@@ -109,7 +109,6 @@ void main() {
           totalXP: xp,
           level: 1,
           activityDates: const [],
-          xpHistory: const [],
           xpToNextLevel: 100,
           dailyGoal: DailyGoalProgress(todayXp: today),
         );

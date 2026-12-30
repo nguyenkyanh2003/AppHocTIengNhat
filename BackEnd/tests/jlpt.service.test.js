@@ -16,7 +16,6 @@ const EXAM = () => ({
   time_limit: 105,
   pass_score: 80,
   total_score: 180,
-  total_views: 9,
   createdAt: new Date('2026-07-01T00:00:00.000Z'),
   sections: {
     moji_goi: [{ question_text: 'A', choices: ['1', '2'], correct_answer: 0, explanation: 'vì A' }],

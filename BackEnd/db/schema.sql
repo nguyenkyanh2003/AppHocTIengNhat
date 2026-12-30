@@ -1,5 +1,5 @@
 -- Lược đồ MySQL của Mixi: 38 bảng. Nạp bằng `npm run db:schema`.
--- Quy ước: id là mã 24 ký tự (giữ nguyên _id cũ), giờ lưu theo UTC, bảng số nhiều, cột snake_case.
+-- Quy ước: id là mã 24 ký tự hex tăng dần theo lúc tạo (API trả ra là _id), giờ lưu theo UTC, bảng số nhiều, cột snake_case.
 -- utf8mb4_bin: phân biệt ひらがな/カタカナ và dấu; collation mặc định của MySQL coi はし và ハシ là một.
 
 SET NAMES utf8mb4;

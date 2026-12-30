@@ -678,7 +678,7 @@ BackEnd/
 ├── src/
 │   ├── app.js              Express composition, middleware, đăng ký route
 │   ├── server.js           validate env · kết nối DB · listen · shutdown
-│   ├── config/             env.js · database.js
+│   ├── config/             env.js
 │   ├── middleware/         auth · upload · security (rate limit) · error
 │   ├── modules/            24 domain: vocabulary · srs · lessons · kanji
 │   │                       grammar · exercise · jlpt · users · streaks…

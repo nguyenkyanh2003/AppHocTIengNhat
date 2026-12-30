@@ -51,39 +51,6 @@ export const getEndOfDayVietnam = (date = new Date()) => {
 };
 
 /**
- * Chuyển đổi user object với các field date sang timezone Việt Nam
- * @param {Object} user - User object
- * @returns {Object} User object với dates đã convert
- */
-export const convertUserDatesToVietnam = (user) => {
-    if (!user) return null;
-    
-    const userObj = user.toObject ? user.toObject() : { ...user };
-    
-    // Convert các field date
-    if (userObj.NgayTao) {
-        userObj.NgayTao = formatVietnamTime(userObj.NgayTao);
-    }
-    if (userObj.LanDangNhapCuoi) {
-        userObj.LanDangNhapCuoi = formatVietnamTime(userObj.LanDangNhapCuoi);
-    }
-    if (userObj.NgayHocGanNhat) {
-        userObj.NgayHocGanNhat = formatVietnamTime(userObj.NgayHocGanNhat);
-    }
-    if (userObj.NgaySinh) {
-        userObj.NgaySinh = formatVietnamTime(userObj.NgaySinh, 'YYYY-MM-DD');
-    }
-    if (userObj.createdAt) {
-        userObj.createdAt = formatVietnamTime(userObj.createdAt);
-    }
-    if (userObj.updatedAt) {
-        userObj.updatedAt = formatVietnamTime(userObj.updatedAt);
-    }
-    
-    return userObj;
-};
-
-/**
  * Convert tất cả các field date trong object sang timezone Việt Nam
  * Hỗ trợ cả object đơn và array of objects
  * @param {Object|Array} data - Object hoặc array cần convert
@@ -110,7 +77,7 @@ export const convertDatesToVietnam = (data) => {
     }
 
     // Convert object
-    const obj = data.toObject ? data.toObject() : { ...data };
+    const obj = { ...data };
     
     // Danh sách các field date thường gặp
     const dateFields = [
@@ -137,7 +104,6 @@ export default {
     formatVietnamTime,
     getStartOfDayVietnam,
     getEndOfDayVietnam,
-    convertUserDatesToVietnam,
     convertDatesToVietnam,
     VIETNAM_TIMEZONE
 };

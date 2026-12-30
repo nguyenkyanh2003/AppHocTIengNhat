@@ -101,7 +101,6 @@ test('tiến độ cá nhân đọc LessonProgress của đúng user và trả D
           is_completed: false,
           last_studied_at: studiedAt,
           completion_reward_state: 'pending',
-          __v: 0,
         },
       ];
     },
